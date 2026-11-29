@@ -12,7 +12,8 @@ namespace WorldTour.Core.Data
     /// </summary>
     public static class WorldDataSync
     {
-        public static readonly string[] Files = { "weeks.json", "math_config.json" };
+        /// <summary>Phase 11B adds the science and social studies questions and their config, mirrored the same way; phase 11C adds the writing prompts.</summary>
+        public static readonly string[] Files = { "weeks.json", "math_config.json", "science.json", "social_studies.json", "subjects_config.json", "writing.json" };
 
         /// <summary>Copies each deployed file into projectDir when it differs. Throws if the deployed folder or a file is missing. Never writes deployedDir.</summary>
         public static List<string> SyncToProject(string deployedDir, string projectDir)

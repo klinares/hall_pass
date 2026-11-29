@@ -14,6 +14,14 @@ Try it locally from the repo root: `node world_tour_unity/Tests/Web/server.mjs w
 
 Edit `world/StreamingAssets/math_config.json`, then validate and push the same way. What each switch does is in `Tools/MATH_CONFIG.md`.
 
+## Change the science and social studies questions
+
+Edit `world/StreamingAssets/science.json`, `social_studies.json` or `subjects_config.json` (which units play, and how much of a show they take), then validate and push the same way. The fields are in `Tools/SUBJECTS_FORMAT.md`. She plays them with the scientist at the science lab and the librarian at the library on the neighborhood hub, and a few turn up in the venue shows.
+
+## Change the writing prompts
+
+Edit `world/StreamingAssets/writing.json` (the songwriter's notebook: opinion, informative, narrative and short prompts, each with a word target, three planning questions and a self-check list), then validate and push the same way. The fields are in `Tools/WRITING_FORMAT.md`. Her pieces are kept in the save; writing is never graded by the game.
+
 ## Rebuild
 
 Needs Unity 6000.3.29f1 with Web build support. From the repo root:

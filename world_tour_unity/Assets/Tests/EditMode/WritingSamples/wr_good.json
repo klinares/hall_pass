@@ -1,0 +1,10 @@
+{
+  "prompts": [
+    { "id": "wr.short.001", "kind": "short", "title": "postcard", "prompt": "write a postcard.", "target": { "size": "short", "min": 40, "max": 60 },
+      "plan": ["who?", "what?", "how?"], "check": ["a", "b", "c", "d"] },
+    { "id": "wr.informative.001", "kind": "informative", "unit": "science:matter", "title": "ice", "prompt": "explain ice.", "target": { "size": "long", "min": 120, "max": 200 },
+      "plan": ["one?", "two?", "three?"], "check": ["a", "b", "c", "d", "e"] },
+    { "id": "wr.short.002", "kind": "short", "title": "A verse", "prompt": "Write a verse, four to six lines.", "target": { "size": "verse", "min": 20, "max": 40 },
+      "plan": ["One?", "Two?", "Three?"], "check": ["A", "B", "C", "D"] }
+  ]
+}

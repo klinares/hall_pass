@@ -3,6 +3,10 @@
 
    node world_tour_unity/Tools/validate_data.mjs [weeks.json] [math_config.json]
 
+   It then checks science.json, social_studies.json and subjects_config.json (phase 11B) with validate_subjects.mjs,
+   and writing.json (phase 11C) with validate_writing.mjs;
+   a path with one of those names is checked as that file. --parity covers only weeks and math_config.
+
    With no paths it checks the deployed copies in world/StreamingAssets/, and for a file that isn't deployed yet,
    the project copy in world_tour_unity/Assets/StreamingAssets/. Prints "ok", or a numbered list of problems.
    Exit code 1 when there is an error (the game would refuse the file); warnings alone exit 0.
@@ -16,6 +20,8 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
+import { checkAllSubjects } from './validate_subjects.mjs';   /* phase 11B: science, social studies and their config */
+import { checkWriting } from './validate_writing.mjs';   /* phase 11C: the notebook's writing prompts */
 
 /* ---------------- strict JSON reader (mirror of StrictJson.cs) ---------------- */
 
@@ -187,14 +193,14 @@ const isSpace = c => { const n = c.charCodeAt(0); return (n >= 0x09 && n <= 0x0d
 const hex4 = n => 'U+' + n.toString(16).toUpperCase().padStart(4, '0');
 const firstNonLetter = w => { for (let i = 0; i < w.length; i++) if (w[i] < 'a' || w[i] > 'z') return i; return -1; };
 const nameChar = c => { const n = c.charCodeAt(0); return c === ' ' ? 'a space' : (n > 0x20 && n < 0x7f) ? `"${c}"` : hex4(n); };
-const asciiLower = s => s.replace(/[A-Z]/g, c => String.fromCharCode(c.charCodeAt(0) + 32));
+export const asciiLower = s => s.replace(/[A-Z]/g, c => String.fromCharCode(c.charCodeAt(0) + 32));
 const isInvisible = n => n < 0x20 || (n >= 0x7f && n <= 0x9f) || n === 0xa0 || n === 0xad || n === 0x1680 || n === 0x180e
   || (n >= 0x2000 && n <= 0x200f) || (n >= 0x2028 && n <= 0x202f) || (n >= 0x205f && n <= 0x2064) || n === 0x3000 || n === 0xfeff;
 const visible = s => { let o = ''; for (const c of s.split('')) o += isInvisible(c.charCodeAt(0)) ? hex4(c.charCodeAt(0)) : c; return o; };
 
-const finding = (severity, file, line, column, message) => ({ severity, file, line, column, message: visible(message) });
-const err = (file, line, msg) => finding('E', file, line, 0, msg);
-const warn = (file, line, msg) => finding('W', file, line, 0, msg);
+export const finding = (severity, file, line, column, message) => ({ severity, file, line, column, message: visible(message) });
+export const err = (file, line, msg) => finding('E', file, line, 0, msg);
+export const warn = (file, line, msg) => finding('W', file, line, 0, msg);
 export const parityKey = f => `${f.severity}|${f.line}|${f.column}|${f.message}`;
 export const show = f => {
   let where = f.file || '';
@@ -204,10 +210,10 @@ export const show = f => {
 
 /* ---------------- shared raw checks (mirror of DataFiles.cs) ---------------- */
 
-const get = (node, key) => { const f = node.fields.find(x => x.key === key); return f ? f.value : null; };
-const blank = s => s == null || s.split('').every(isSpace);
+export const get = (node, key) => { const f = node.fields.find(x => x.key === key); return f ? f.value : null; };
+export const blank = s => s == null || s.split('').every(isSpace);
 const EXPECTED = { string: 'text in double quotes', bool: 'true or false (without quotes)', number: 'a number', array: 'a list in [ ]', object: 'a { } block' };
-function describe(v) {
+export function describe(v) {
   switch (v.kind) {
     case 'string': return `the text "${v.text.length > 40 ? v.text.slice(0, 40) + '...' : v.text}"`;
     case 'number': return v.text;
@@ -217,7 +223,7 @@ function describe(v) {
     default: return 'a { } block';
   }
 }
-function unknown(f, file, node, at, known) {
+export function unknown(f, file, node, at, known) {
   for (const fld of node.fields) {
     if (known.includes(fld.key)) continue;
     let near = null;
@@ -226,13 +232,13 @@ function unknown(f, file, node, at, known) {
       (near !== null ? ` (did you mean "${near}"? names are case-sensitive)` : ` (fields here: ${known.join(', ')})`)));
   }
 }
-function expect(f, file, at, key, v, kind) {
+export function expect(f, file, at, key, v, kind) {
   if (v.kind === kind) return true;
   f.push(err(file, v.line, `${at}: "${key}" should be ${EXPECTED[kind]}, but it is ${describe(v)}`));
   return false;
 }
 function expectOptional(f, file, at, key, node, kind) { const v = get(node, key); if (v) expect(f, file, at, key, v, kind); }
-const isWhole = v => v.kind === 'number' && !/[.eE]/.test(v.text);
+export const isWhole = v => v.kind === 'number' && !/[.eE]/.test(v.text);
 function expectInt(f, file, at, key, node) {
   const v = get(node, key);
   if (!v) return;
@@ -243,8 +249,8 @@ function expectInt(f, file, at, key, node) {
   /* every bound must be above 0; checked on what was typed, since MathConfig keeps -1 as "not set" */
   else if (neg || Number(digits) === 0) f.push(err(file, v.line, `${at}: "${key}" should be a whole number above 0, but it is ${v.text}`));
 }
-const hasErrors = f => f.some(x => x.severity === 'E');
-function parseOrReport(text, file, f) {
+export const hasErrors = f => f.some(x => x.severity === 'E');
+export function parseOrReport(text, file, f) {
   const { root, error } = parseStrict(text);
   if (error) f.push(finding('E', file, error.line, error.column, error.message));
   return root;
@@ -516,9 +522,14 @@ function main(argv) {
   };
   /* a path named weeks.json or math_config.json is checked as that file wherever it is given; any other name goes by position */
   let weeksArg, configArg;
+  const subjectArgs = {};   /* phase 11B files are only ever taken by name */
   argv.filter(a => !a.startsWith('--')).forEach((a, i) => {
     const base = a.split(/[\\/]/).pop();
-    if (base === 'math_config.json') configArg = a;
+    if (base === 'science.json') subjectArgs.science = a;
+    else if (base === 'social_studies.json') subjectArgs.social_studies = a;
+    else if (base === 'subjects_config.json') subjectArgs.config = a;
+    else if (base === 'writing.json') subjectArgs.writing = a;
+    else if (base === 'math_config.json') configArg = a;
     else if (base === 'weeks.json') weeksArg = a;
     else if (i === 0) weeksArg = a;
     else configArg = a;
@@ -533,6 +544,18 @@ function main(argv) {
     if (name === 'weeks.json' && r.model === null) notes.push('until weeks.json is fixed, the game shows these problems instead of the words.');
     else if (name !== 'weeks.json' && hasErrors(r.findings)) notes.push('until math_config.json is fixed, the game uses its built-in math settings.');
   }
+  /* science.json, social_studies.json, subjects_config.json: rules in validate_subjects.mjs and SUBJECTS_FORMAT.md */
+  const subjects = checkAllSubjects({
+    science: pick(subjectArgs.science, 'science.json'),
+    social_studies: pick(subjectArgs.social_studies, 'social_studies.json'),
+    config: pick(subjectArgs.config, 'subjects_config.json'),
+  }, console.log);
+  findings.push(...subjects.findings);
+  notes.push(...subjects.notes);
+  /* writing.json: rules in validate_writing.mjs and WRITING_FORMAT.md */
+  const writing = checkWriting(pick(subjectArgs.writing, 'writing.json'), console.log);
+  findings.push(...writing.findings);
+  notes.push(...writing.notes);
   const errors = findings.filter(x => x.severity === 'E'), warnings = findings.filter(x => x.severity === 'W');
   if (!findings.length) { console.log('ok'); return 0; }
   let n = 0;

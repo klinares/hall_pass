@@ -1,0 +1,26 @@
+{
+  "prompts": [
+    { "id": "wr.short.001", "kind": "short", "title": "ok", "prompt": "fine.", "target": { "size": "short", "min": 40, "max": 60 }, "plan": ["a?", "b?", "c?"], "check": ["a", "b", "c", "d"] },
+    { "id": "wr.short.001", "kind": "short", "title": "same id", "prompt": "dup.", "target": { "size": "short", "min": 40, "max": 60 }, "plan": ["a?", "b?", "c?"], "check": ["a", "b", "c", "d"] },
+    { "id": "wr.opinion.002", "kind": "short", "title": "id kind differs", "prompt": "x.", "target": { "size": "short", "min": 40, "max": 60 }, "plan": ["a?", "b?", "c?"], "check": ["a", "b", "c", "d"] },
+    { "id": "wr.short.003", "kind": "short", "title": "long target on short", "prompt": "x.", "target": { "size": "long", "min": 120, "max": 200 }, "plan": ["a?", "b?", "c?"], "check": ["a", "b", "c", "d"] },
+    { "id": "wr.opinion.004", "kind": "opinion", "title": "out of band", "prompt": "x.", "target": { "size": "long", "min": 100, "max": 200 }, "plan": ["a?", "b?", "c?"], "check": ["a", "b", "c", "d"] },
+    { "id": "wr.opinion.005", "kind": "opinion", "title": "two plan", "prompt": "x.", "target": { "size": "short", "min": 40, "max": 60 }, "plan": ["a?", "b?"], "check": ["a", "b", "c", "d"] },
+    { "id": "wr.opinion.006", "kind": "opinion", "title": "three checks", "prompt": "x.", "target": { "size": "short", "min": 40, "max": 60 }, "plan": ["a?", "b?", "c?"], "check": ["a", "b", "c"] },
+    { "id": "wr.opinion.007", "kind": "opinion", "title": "repeat check", "prompt": "x.", "target": { "size": "short", "min": 40, "max": 60 }, "plan": ["a?", "b?", "c?"], "check": ["a", "b", "c", "A"] },
+    { "id": "wr.informative.008", "kind": "informative", "title": "no unit", "prompt": "x.", "target": { "size": "short", "min": 40, "max": 60 }, "plan": ["a?", "b?", "c?"], "check": ["a", "b", "c", "d"] },
+    { "id": "wr.informative.009", "kind": "informative", "unit": "math:fractions", "title": "bad unit", "prompt": "x.", "target": { "size": "short", "min": 40, "max": 60 }, "plan": ["a?", "b?", "c?"], "check": ["a", "b", "c", "d"] },
+    { "id": "wr.narrative.010", "kind": "narrative", "title": "", "prompt": "x.", "target": { "size": "short", "min": 40, "max": 60 }, "plan": ["a?", "b?", "c?"], "check": ["a", "b", "c", "d"] },
+    { "id": "wr.narrative.011", "kind": "narrative", "title": "extra field", "prompt": "x.", "coins": 5, "target": { "size": "short", "min": 40, "max": 60 }, "plan": ["a?", "b?", "c?"], "check": ["a", "b", "c", "d"] },
+    { "id": "wr.narrative.012", "kind": "narrative", "title": "min max wrong", "prompt": "x.", "target": { "size": "short", "min": 60, "max": 40 }, "plan": ["a?", "b?", "c?"], "check": ["a", "b", "c", "d"] },
+    { "id": "wr.narrative.013", "kind": "narrative", "title": "fraction", "prompt": "x.", "target": { "size": "short", "min": 40.5, "max": 60 }, "plan": ["a?", "b?", "c?"], "check": ["a", "b", "c", "d"] },
+    { "kind": "story", "title": "no id, bad kind", "prompt": "x.", "target": { "size": "short", "min": 40, "max": 60 }, "plan": ["a?", "b?", "c?"], "check": ["a", "b", "c", "d"] },
+    "not an object",
+    { "id": "wr.narrative.016", "kind": "narrative", "title": "no target", "prompt": "x.", "plan": ["a?", "b?", "c?"], "check": ["a", "b", "c", "d"] },
+    { "id": "wr.opinion.018", "kind": "opinion", "title": "verse on opinion", "prompt": "x.", "target": { "size": "verse", "min": 20, "max": 40 }, "plan": ["a?", "b?", "c?"], "check": ["a", "b", "c", "d"] },
+    { "id": "wr.short.019", "kind": "short", "title": "verse too long", "prompt": "x.", "target": { "size": "verse", "min": 20, "max": 50 }, "plan": ["a?", "b?", "c?"], "check": ["a", "b", "c", "d"] },
+    { "id": "wr.short.020", "kind": "short", "title": "verse too short", "prompt": "x.", "target": { "size": "verse", "min": 10, "max": 30 }, "plan": ["a?", "b?", "c?"], "check": ["a", "b", "c", "d"] },
+    { "id": "wr.short.021", "kind": "short", "title": "short at verse length", "prompt": "x.", "target": { "size": "short", "min": 20, "max": 40 }, "plan": ["a?", "b?", "c?"], "check": ["a", "b", "c", "d"] },
+    { "id": "wr.narrative.017", "kind": "narrative", "title": "warning only", "prompt": "x.", "target": { "size": "short", "min": 40, "max": 60 }, "plan": ["no question mark", "b?", "c?"], "check": ["colour", "b", "c", "d"] }
+  ]
+}

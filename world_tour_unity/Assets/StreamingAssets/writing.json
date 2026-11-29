@@ -1,0 +1,310 @@
+{
+  "prompts": [
+    {
+      "id": "wr.opinion.001",
+      "kind": "opinion",
+      "title": "The best place for a first show",
+      "prompt": "Which tour stop is the best place for a brand new singer's first show? Pick one and convince a reader you are right.",
+      "target": { "size": "long", "min": 120, "max": 200 },
+      "plan": ["Which place do you pick?", "What are two reasons it is the best?", "What will you say at the end to wrap it up?"],
+      "check": ["My claim is clear at the start", "I gave two reasons with details", "I used linking words like because and also", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.opinion.002",
+      "kind": "opinion",
+      "title": "Music class for everyone",
+      "prompt": "Should every school have a music class? Write your opinion and give two reasons.",
+      "target": { "size": "long", "min": 120, "max": 200 },
+      "plan": ["Do you say yes or no?", "What are your two best reasons?", "How will you end so the reader remembers your opinion?"],
+      "check": ["My claim is clear at the start", "I gave two reasons with details", "I used linking words like because and also", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.opinion.003",
+      "kind": "opinion",
+      "title": "A quiet hour on the bus",
+      "prompt": "Should the tour bus have one quiet hour every day? Tell what you think and why.",
+      "target": { "size": "short", "min": 40, "max": 60 },
+      "plan": ["Is a quiet hour a good idea or not?", "What are two reasons?", "What is your last sentence?"],
+      "check": ["My claim is clear at the start", "I gave two reasons", "I used linking words like because and also", "Every sentence starts with a capital and ends with an end mark"]
+    },
+    {
+      "id": "wr.opinion.004",
+      "kind": "opinion",
+      "title": "Alone or with a friend",
+      "prompt": "Is it better to write a song alone or with a friend? Choose one side and explain your thinking.",
+      "target": { "size": "long", "min": 120, "max": 200 },
+      "plan": ["Which side do you choose?", "What are two reasons, with an example for each?", "How will you sum up your opinion at the end?"],
+      "check": ["My claim is clear at the start", "I gave two reasons with details", "I used linking words like because, also and for example", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.opinion.005",
+      "kind": "opinion",
+      "title": "More trees in the park",
+      "prompt": "Should towns plant more trees in their parks? Give your opinion and two reasons.",
+      "target": { "size": "long", "min": 120, "max": 200 },
+      "plan": ["What is your opinion?", "What are two reasons, like what trees do for people, animals or air?", "What is your conclusion?"],
+      "check": ["My claim is clear at the start", "I gave two reasons with details", "I used linking words like because and also", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.opinion.006",
+      "kind": "opinion",
+      "title": "The best season for a festival",
+      "prompt": "Which season is the best time for an outdoor music festival? Convince your crew.",
+      "target": { "size": "short", "min": 40, "max": 60 },
+      "plan": ["Which season do you pick?", "What are two reasons?", "How will you end?"],
+      "check": ["My claim is clear at the start", "I gave two reasons", "I used linking words like because and also", "Every sentence starts with a capital and ends with an end mark"]
+    },
+    {
+      "id": "wr.opinion.007",
+      "kind": "opinion",
+      "title": "Recycling at shows",
+      "prompt": "Should every concert have recycling bins? Write to the people who run the arena and tell them what you think.",
+      "target": { "size": "long", "min": 120, "max": 200 },
+      "plan": ["What do you want them to do?", "What are two reasons it helps Earth or the crowd?", "How will you close your letter?"],
+      "check": ["My claim is clear at the start", "I gave two reasons with details", "I used linking words like because and also", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.opinion.008",
+      "kind": "opinion",
+      "title": "A dog on tour",
+      "prompt": "Is a dog a good friend to take on tour? Tell what you think and give two reasons.",
+      "target": { "size": "short", "min": 40, "max": 60 },
+      "plan": ["Yes or no?", "What are your two reasons?", "What is your last sentence?"],
+      "check": ["My claim is clear at the start", "I gave two reasons", "I used linking words like because and also", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.informative.001",
+      "kind": "informative",
+      "unit": "science:matter",
+      "title": "Ice, water and steam",
+      "prompt": "Explain what happens to water when it freezes, melts and boils. Is it still water each time?",
+      "target": { "size": "long", "min": 120, "max": 200 },
+      "plan": ["What are the three states of water?", "What makes water change from one state to another?", "What stays the same when it changes?"],
+      "check": ["My main idea is clear at the start", "I gave facts and details that explain it", "I used linking words like first, also and so", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.informative.002",
+      "kind": "informative",
+      "unit": "science:ecosystems",
+      "title": "A food chain in the pond",
+      "prompt": "Explain a food chain you might find in or near a pond. Start with where the energy comes from.",
+      "target": { "size": "long", "min": 120, "max": 200 },
+      "plan": ["Where does the energy in a food chain start?", "Which plants and animals are in your chain, in order?", "What would happen if one of them disappeared?"],
+      "check": ["My main idea is clear at the start", "I gave facts and details that explain it", "I used linking words like first, then and so", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.informative.003",
+      "kind": "informative",
+      "unit": "science:earth_systems",
+      "title": "The water cycle",
+      "prompt": "Explain the water cycle to a younger kid. Tell how water moves from the ocean to the sky and back.",
+      "target": { "size": "long", "min": 120, "max": 200 },
+      "plan": ["What happens when the sun warms the water?", "How do clouds form and what falls from them?", "Where does the water go after it falls?"],
+      "check": ["My main idea is clear at the start", "I explained each step in order", "I used linking words like first, next and then", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.informative.004",
+      "kind": "informative",
+      "unit": "science:space",
+      "title": "Why we have day and night",
+      "prompt": "Explain why we have day and night. Use what you know about how Earth moves.",
+      "target": { "size": "short", "min": 40, "max": 60 },
+      "plan": ["How does Earth move each day?", "What happens when your side faces the sun?", "What happens when it faces away?"],
+      "check": ["My main idea is clear at the start", "I gave facts that explain it", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.informative.005",
+      "kind": "informative",
+      "unit": "science:gravity",
+      "title": "What gravity does",
+      "prompt": "Explain what gravity is and what it does. Give two examples you could see at a show or on the street.",
+      "target": { "size": "long", "min": 120, "max": 200 },
+      "plan": ["What is gravity?", "Which way does Earth's gravity pull things?", "What are two examples you have seen?"],
+      "check": ["My main idea is clear at the start", "I gave two examples with details", "I used linking words like for example and also", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.informative.006",
+      "kind": "informative",
+      "unit": "social_studies:constitution",
+      "title": "Three branches",
+      "prompt": "Explain the three branches of the United States government and what each one does.",
+      "target": { "size": "long", "min": 120, "max": 200 },
+      "plan": ["What are the names of the three branches?", "What job does each branch do?", "Why did the writers of the Constitution split the power?"],
+      "check": ["My main idea is clear at the start", "I explained each branch with a detail", "I used linking words like first, also and so", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.informative.007",
+      "kind": "informative",
+      "unit": "social_studies:growing_nation",
+      "title": "The Louisiana Purchase",
+      "prompt": "Explain what the Louisiana Purchase was and how it changed the United States.",
+      "target": { "size": "long", "min": 120, "max": 200 },
+      "plan": ["What did the United States buy, and from which country?", "Which president made the purchase, and when?", "How did it change the size of the country?"],
+      "check": ["My main idea is clear at the start", "I gave facts and details that explain it", "I used linking words like also and because", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.informative.008",
+      "kind": "informative",
+      "unit": "social_studies:economics",
+      "title": "Needs, wants and choices",
+      "prompt": "Explain the difference between a need and a want. Then explain opportunity cost with an example from tour life.",
+      "target": { "size": "long", "min": 120, "max": 200 },
+      "plan": ["What is a need and what is a want?", "What is opportunity cost?", "What tour example shows giving up one thing to get another?"],
+      "check": ["My main idea is clear at the start", "I gave an example with details", "I used linking words like for example and so", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.informative.009",
+      "kind": "informative",
+      "unit": "social_studies:geography",
+      "title": "How to read a map",
+      "prompt": "Explain how to use a map to find your way to the next tour stop. Tell what the compass rose, key and scale do.",
+      "target": { "size": "short", "min": 40, "max": 60 },
+      "plan": ["What does the compass rose show?", "What does the key tell you?", "How does the scale help?"],
+      "check": ["My main idea is clear at the start", "I explained each part", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.narrative.001",
+      "kind": "narrative",
+      "title": "Tour diary: my first show",
+      "prompt": "Write a tour diary entry about the night of your first show at the corner coffee shop.",
+      "target": { "size": "long", "min": 120, "max": 200 },
+      "plan": ["How did you feel before the show began?", "What happened in the middle of the show?", "How did the night end?"],
+      "check": ["My story has a beginning, a middle and an end", "I used details so a reader can picture it", "I used time words like first, then and at last", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.narrative.002",
+      "kind": "narrative",
+      "title": "Tour diary: a rainy day",
+      "prompt": "It rains all day, and the crew is stuck on the tour bus. Write a diary entry about that day.",
+      "target": { "size": "long", "min": 120, "max": 200 },
+      "plan": ["What did the morning look and sound like?", "What did the crew do to have fun?", "How did the day end?"],
+      "check": ["My story has a beginning, a middle and an end", "I used details so a reader can picture it", "I used time words like first, then and at last", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.narrative.003",
+      "kind": "narrative",
+      "title": "Riff and the lucky pick",
+      "prompt": "Riff runs off with your lucky guitar pick right before a show. Write the scene.",
+      "target": { "size": "long", "min": 120, "max": 200 },
+      "plan": ["Where are you when Riff grabs the pick?", "What happens while you try to get it back?", "How does it end?"],
+      "check": ["My story has a beginning, a middle and an end", "I used details so a reader can picture it", "I used time words like first, then and at last", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.narrative.004",
+      "kind": "narrative",
+      "title": "The lights go out",
+      "prompt": "In the middle of a song at the old movie palace, all the lights go out. Write what happens next.",
+      "target": { "size": "long", "min": 120, "max": 200 },
+      "plan": ["What were you doing when the lights went out?", "What did you and the crowd do in the dark?", "How did the show end?"],
+      "check": ["My story has a beginning, a middle and an end", "I used details so a reader can picture it", "I used time words like suddenly, then and finally", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.narrative.005",
+      "kind": "narrative",
+      "title": "Tour diary: a fan at the record store",
+      "prompt": "Write a diary entry about meeting a young fan in the record store basement.",
+      "target": { "size": "short", "min": 40, "max": 60 },
+      "plan": ["Who did you meet?", "What did the fan say or do?", "How did you feel at the end?"],
+      "check": ["My story has a beginning, a middle and an end", "I used one or two details", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.narrative.006",
+      "kind": "narrative",
+      "title": "A song is born",
+      "prompt": "You sit by the pond in the park, and a new song starts to come to you. Write the scene.",
+      "target": { "size": "long", "min": 120, "max": 200 },
+      "plan": ["What do you see and hear by the pond?", "How does the song start to come together?", "What is the first line of your song at the end?"],
+      "check": ["My story has a beginning, a middle and an end", "I used details so a reader can picture it", "I used time words like first, then and at last", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.narrative.007",
+      "kind": "narrative",
+      "title": "Lost on the way to the festival",
+      "prompt": "The tour bus takes a wrong turn on the way to the summer festival. Write the story of how you get there.",
+      "target": { "size": "long", "min": 120, "max": 200 },
+      "plan": ["How did the crew find out they were lost?", "What problem did you have to solve?", "How did you make it to the stage?"],
+      "check": ["My story has a beginning, a middle and an end", "I used details so a reader can picture it", "I used time words like first, then and at last", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.short.001",
+      "kind": "short",
+      "title": "Postcard from the coffee shop",
+      "prompt": "Write a postcard to a friend from the corner coffee shop. Tell one thing you saw and one thing you felt.",
+      "target": { "size": "short", "min": 40, "max": 60 },
+      "plan": ["Who is the postcard to?", "What is one thing you saw?", "What is one thing you felt?"],
+      "check": ["My main idea is clear", "I added one or two details", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.short.002",
+      "kind": "short",
+      "title": "Postcard from the rooftop",
+      "prompt": "Write a postcard home from the rooftop party. Describe the view of the city at night.",
+      "target": { "size": "short", "min": 40, "max": 60 },
+      "plan": ["Who will read it?", "What can you see from the rooftop?", "What do you want to tell them most?"],
+      "check": ["My main idea is clear", "I added details a reader can picture", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.short.003",
+      "kind": "short",
+      "title": "Postcard from the arena",
+      "prompt": "You just played the arena! Write a postcard to your old music teacher about it.",
+      "target": { "size": "short", "min": 40, "max": 60 },
+      "plan": ["What do you want to thank your teacher for?", "What was the best part of the show?", "How will you sign off?"],
+      "check": ["My main idea is clear", "I added one or two details", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.short.004",
+      "kind": "short",
+      "title": "A verse about Riff",
+      "prompt": "Write one verse of a song about Riff. Try four to six lines, and make two of them rhyme.",
+      "target": { "size": "verse", "min": 20, "max": 40 },
+      "plan": ["What does Riff do that makes you smile?", "Which two words will rhyme?", "How will the verse end?"],
+      "check": ["My verse has one clear idea", "Two of my lines rhyme", "Each line starts with a capital letter", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.short.005",
+      "kind": "short",
+      "title": "A verse about the bus",
+      "prompt": "Write a song verse about life on the tour bus, four to six lines. Use words that let a listener hear the road.",
+      "target": { "size": "verse", "min": 20, "max": 40 },
+      "plan": ["What sounds do you hear on the bus?", "What feeling do you want in the verse?", "Which words will rhyme?"],
+      "check": ["My verse has one clear idea", "I used sound words", "Each line starts with a capital letter", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.short.006",
+      "kind": "short",
+      "title": "A verse about the park",
+      "prompt": "Write a song verse about a sunny day in the neighborhood park, four to six lines.",
+      "target": { "size": "verse", "min": 20, "max": 40 },
+      "plan": ["What do you see in the park?", "What do you hear and smell?", "How will the verse end?"],
+      "check": ["My verse has one clear idea", "I added details you can see, hear or smell", "Each line starts with a capital letter", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.short.007",
+      "kind": "short",
+      "title": "Reply to a nervous fan",
+      "prompt": "A fan writes: \"I want to sing at my school show, but I am scared.\" Write back to help.",
+      "target": { "size": "short", "min": 40, "max": 60 },
+      "plan": ["How can you show you understand the feeling?", "What is one tip that helps you?", "How will you cheer them on at the end?"],
+      "check": ["My main idea is clear", "I gave one tip with a detail", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.short.008",
+      "kind": "short",
+      "title": "Reply to a fan who practices",
+      "prompt": "A fan asks: \"How do you practice every day?\" Write a short reply with your best advice.",
+      "target": { "size": "short", "min": 40, "max": 60 },
+      "plan": ["What do you practice first?", "How do you keep going when it is hard?", "What is your last tip?"],
+      "check": ["My main idea is clear", "I gave reasons or details", "I used linking words like first and then", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.short.009",
+      "kind": "short",
+      "title": "Reply to a fan's drawing",
+      "prompt": "A fan mailed you a drawing of you and Riff on stage. Write a thank-you note.",
+      "target": { "size": "short", "min": 40, "max": 60 },
+      "plan": ["What do you like best about the drawing?", "Where will you keep it?", "What do you want to tell the fan?"],
+      "check": ["My main idea is clear", "I added one or two details", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    }
+  ]
+}

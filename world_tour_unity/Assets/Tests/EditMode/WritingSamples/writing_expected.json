@@ -1,0 +1,51 @@
+{
+ "note": "written by Tools/validate_writing.mjs --parity-writing; the C# loader must skip the same prompts",
+ "samples": {
+  "wr_bad_prompts.json": {
+   "refused": false,
+   "skipped": [
+    "wr.short.001",
+    "wr.opinion.002",
+    "wr.short.003",
+    "wr.opinion.004",
+    "wr.opinion.005",
+    "wr.opinion.006",
+    "wr.opinion.007",
+    "wr.informative.008",
+    "wr.informative.009",
+    "wr.narrative.010",
+    "wr.narrative.011",
+    "wr.narrative.012",
+    "wr.narrative.013",
+    "#15",
+    "#16",
+    "wr.narrative.016",
+    "wr.opinion.018",
+    "wr.short.019",
+    "wr.short.020",
+    "wr.short.021"
+   ],
+   "kept": 2
+  },
+  "wr_good.json": {
+   "refused": false,
+   "skipped": [],
+   "kept": 3
+  },
+  "wr_syntax.json": {
+   "refused": true,
+   "skipped": [],
+   "kept": 0
+  },
+  "wr_top_bad.json": {
+   "refused": true,
+   "skipped": [],
+   "kept": 0
+  },
+  "wr_top_missing.json": {
+   "refused": true,
+   "skipped": [],
+   "kept": 0
+  }
+ }
+}

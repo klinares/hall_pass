@@ -26,6 +26,7 @@ namespace WorldTour.Core.Tests
         {
             File.WriteAllText(Path.Combine(deployed, "weeks.json"), "{\"weeks\":[{\"id\":\"deployed\"}]}");
             File.WriteAllText(Path.Combine(deployed, "math_config.json"), "{\"a\":1}");
+            foreach (var name in new[] { "science.json", "social_studies.json", "subjects_config.json", "writing.json" }) File.WriteAllText(Path.Combine(deployed, name), "{\"" + name + "\":1}");   // phase 11B, 11C
         }
 
         [Test]
@@ -39,6 +40,7 @@ namespace WorldTour.Core.Tests
             WorldDataSync.SyncToProject(deployed, project);
             Assert.AreEqual(File.ReadAllText(Path.Combine(deployed, "weeks.json")), File.ReadAllText(Path.Combine(project, "weeks.json")));
             Assert.AreEqual(File.ReadAllText(Path.Combine(deployed, "math_config.json")), File.ReadAllText(Path.Combine(project, "math_config.json")));
+            foreach (var name in WorldDataSync.Files) Assert.AreEqual(File.ReadAllText(Path.Combine(deployed, name)), File.ReadAllText(Path.Combine(project, name)), name);
             CollectionAssert.AreEqual(before, WorldDataSync.Fingerprint(deployed));
             Assert.AreEqual(stamp, File.GetLastWriteTimeUtc(Path.Combine(deployed, "weeks.json")));
         }

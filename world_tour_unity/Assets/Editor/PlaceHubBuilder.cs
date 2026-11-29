@@ -185,6 +185,7 @@ public static class PlaceHubBuilder
             new Lot { X = 8f, Id = "music", Sign = "music shop", Body = "#d9d0ff", Trim = "#8a7cf0", Awning = "#5f4fd8", Door = true, DoorTint = "#3f338f", FrontTint = "#efeaff" },
             new Lot { X = 16f, Id = "pets", Sign = "pet shop", Body = "#ffeeb0", Trim = "#ffbf3a", Awning = "#4fb866", Door = true, DoorTint = "#ff8a5c", FrontTint = "#fff7dc" },
             new Lot { X = 24f, Id = "Lot_ScienceLab", Sign = "science lab", Sub = "coming soon", Body = "#dff5f2", Trim = "#5ccfc0" },
+            new Lot { X = 31.7f, Id = "Lot_WritingStudio", Sign = "writing studio", Sub = "coming soon", Body = "#f3e6ff", Trim = "#a88be8" },   // 11C: dressed at runtime by NotebookStudio (the row is full, so the east end by the plaza)
         };
         foreach (Lot l in lots)
         {

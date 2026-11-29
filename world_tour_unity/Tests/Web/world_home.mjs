@@ -1,5 +1,5 @@
 // Phase 10B.2: her home and the decorating, by keyboard alone and by mouse alone, in the real browser.
-//   node Tests/Web/world_home.mjs [--gpu d3d11] [--shots <dir>] [--only keyboard|mouse|routes|rooms|buy]
+//   node Tests/Web/world_home.mjs [--gpu d3d11] [--dir <build folder>] [--shots <dir>] [--only keyboard|mouse|routes|rooms|buy]
 // Needs a build of world/ made after the home went in. Test hooks (page URL with wt_test): wt_goto=home opens the page inside her home; SendMessage('WorldGame','TestHome', cmd)
 // with cmd = grant (every piece and 1000 coins), layout, state, room:n, cell:x:z (logs WT_HOME_CELL x z sx sy), map (the tour map's go home) or in/out.
 // The game logs WT_HOME_DECO / DROP / AWAY / COLOR / STATE (what she holds and whether it fits), WT_HOME_LAYOUT (the home key of the save) and, with wt_test, where every button,
@@ -25,7 +25,7 @@ const gpu = opt('--gpu', 'swiftshader') === 'd3d11';
 const shots = path.resolve(opt('--shots', path.join(project, 'Temp', 'home-shots')));
 fs.mkdirSync(shots, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const world = await startServer(path.join(repo, 'world'));
+const world = await startServer(path.resolve(opt('--dir', path.join(repo, 'world'))));   // --dir: another build folder (11C)
 const browser = await chromium.launch({ headless: true, args: gpu ? ['--use-gl=angle', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--enable-webgl'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const fails = [];
 const check = (ok, msg) => { if (!ok) fails.push(msg); console.log((ok ? '  ok   ' : '  FAIL ') + msg); };

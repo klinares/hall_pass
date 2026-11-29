@@ -137,15 +137,16 @@ await page.keyboard.press('Enter');
 await page.keyboard.type(PIECE1.split('\n')[1], { delay: 18 });
 for (const k of ['w', 'a', 's', 'd']) { await page.keyboard.down(k); await sleep(250); await page.keyboard.up(k); }
 await page.keyboard.press('Backspace'); await page.keyboard.press('Backspace'); await page.keyboard.press('Backspace'); await page.keyboard.press('Backspace');
+const typedAt = lines.length;   // the autosave after the last key (one may already have fired while she was typing)
 await sleep(400);
 let st = await state();
 check(+st.words === words(PIECE1), `typing shows in the box: ${st.words} words (typed ${words(PIECE1)})`);
 const afterTyping = await pos();
 check(afterTyping && before && Math.hypot(afterTyping.x - before.x, afterTyping.z - before.z) < 0.01, 'w, a, s and d typed in the box do not walk her');
 await shot('11C_writing.png');
-check((await wait(/^WT_NOTE_AUTOSAVE why=auto .*words=4\d/, 8000)) >= 0, `autosave within a few seconds (${last(/^WT_NOTE_AUTOSAVE/)})`);
+check((await wait(new RegExp(`^WT_NOTE_AUTOSAVE why=auto .*words=${words(PIECE1)} `), 8000, typedAt)) >= 0, `autosave within a few seconds of the last key (${last(/^WT_NOTE_AUTOSAVE/)})`);
 let nb = notebook(await saved());
-check(nb && nb.p && nb.p[0] && nb.p[0].text === PIECE1, 'the save holds exactly what she typed (capitals and the line break kept)');
+check(nb && nb.p && nb.p[0] && nb.p[0].text === PIECE1, `the save holds exactly what she typed (capitals and the line break kept): ${JSON.stringify(nb && nb.p && nb.p[0] && nb.p[0].text)}`);
 check(nb && nb.p && nb.p[0] && nb.p[0].plan && nb.p[0].plan[0] === 'my friend Sam', 'the planning note is saved');
 
 // ---------------------------------------------------------------- reload keeps it
@@ -195,11 +196,11 @@ check(await coinsNow() === startCoins + 10, 'coins unchanged');
 
 // ---------------------------------------------------------------- pages, parent star, print
 console.log('notebook pages');
-check((await press('Pages', /^WT_NOTE_VIEW view=pages page=3\/3/)) >= 0, '"my notebook" opens on the newest page (3 of 3)');
-check((await press('Prev', /^WT_NOTE_VIEW view=pages page=2\/3/)) >= 0, '"prev" pages back');
-check((await press('Prev', /^WT_NOTE_VIEW view=pages page=1\/3/)) >= 0, '"prev" again: page 1');
-check((await press('Next', /^WT_NOTE_VIEW view=pages page=2\/3/)) >= 0, '"next" pages forward');
-await press('Prev', /^WT_NOTE_VIEW view=pages page=1\/3/);
+check((await press('Pages', /^WT_NOTE_VIEW view=pages.* page=3\/3/)) >= 0, '"my notebook" opens on the newest page (3 of 3)');
+check((await press('Prev', /^WT_NOTE_VIEW view=pages.* page=2\/3/)) >= 0, '"prev" pages back');
+check((await press('Prev', /^WT_NOTE_VIEW view=pages.* page=1\/3/)) >= 0, '"prev" again: page 1');
+check((await press('Next', /^WT_NOTE_VIEW view=pages.* page=2\/3/)) >= 0, '"next" pages forward');
+await press('Prev', /^WT_NOTE_VIEW view=pages.* page=1\/3/);
 
 console.log('parent star');
 check((await press('Star', /^WT_NOTE_VIEW view=star/)) >= 0, '"parent star" opens the grown-up card');
@@ -242,6 +243,67 @@ check(free && free.mode === 'Free', `closing gives the world back (${free && fre
 const final = await saved();
 check(final && final.v === seed.v || (final && final.v >= 3), 'the save keeps its version');
 check(final && notebook(final) && notebook(final).p.length === 3, 'three pages in the saved notebook');
+
+/** Walks her to (x, z) with the TestHub hook and waits until she stops. */
+async function walkTo(x, z, ms = 40000) {
+  await send('WorldGame', 'TestHub', `walk:${x}:${z}`);
+  const end = Date.now() + ms; let prev = null;
+  while (Date.now() < end) {
+    await sleep(600);
+    const p = await pos();
+    if (prev && p && Math.hypot(p.x - prev.x, p.z - prev.z) < 0.02) return p;
+    prev = p;
+  }
+  return prev;
+}
+
+// ---------------------------------------------------------------- the desk at home
+if (!argv.includes('--no-places')) {
+  console.log('the desk at home');
+  mark = lines.length;
+  await page.goto(world.url + '?wt_test=1&wt_goto=home', { waitUntil: 'load' });
+  check((await wait(/^WT_WORLD_GAME_READY/, 150000, mark)) >= 0, 'the game is ready (home)');
+  check((await wait(/^WT_WORLD_ARRIVED place=coffee interior=home|^WT_WORLD_ARRIVED .*home/, 60000, mark)) >= 0, 'wt_goto=home takes her home');
+  await page.evaluate(() => { const c = document.getElementById('unity-canvas'); if (c) c.focus(); });
+  await sleep(2500);
+  const atDesk = await walkTo(3.75, 4.0);
+  check(atDesk && Math.hypot(atDesk.x - 3.75, atDesk.z - 4.0) < 1.2, `she walks to the desk (${atDesk && atDesk.x},${atDesk && atDesk.z})`);
+  await sleep(600);
+  await shot('11C_home_desk.png');
+  m0 = lines.length;
+  await page.keyboard.press('e');
+  check((await wait(/^WT_NOTE_OPEN .*pages=3/, 15000, m0)) >= 0, 'E at the desk opens her notebook (3 pages)');
+  check(!lines.slice(m0).some(l => /^WT_HOME_DECO|WT_HOME_MODE mode=deco/.test(l)), 'E at the desk does not start decorating');
+  await sleep(800);
+  await press('Close', /^WT_NOTE_CLOSE/);
+
+  // ---------------------------------------------------------------- the writing studio on the hub
+  console.log('the writing studio on the hub');
+  mark = lines.length;
+  await page.goto(world.url + '?wt_test=1&wt_goto=hub', { waitUntil: 'load' });
+  check((await wait(/^WT_WORLD_GAME_READY/, 150000, mark)) >= 0, 'the game is ready (hub)');
+  check((await wait(/^WT_WORLD_ARRIVED place=hub /, 60000, mark)) >= 0, 'wt_goto=hub takes her to the hub');
+  const si = await wait(/^WT_NOTE_STUDIO at=/, 20000, mark);
+  check(si >= 0, 'the writing studio is dressed on its lot');
+  const sm = si >= 0 ? /at=(-?[\d.]+):(-?[\d.]+)/.exec(lines[si]) : null;
+  await page.evaluate(() => { const c = document.getElementById('unity-canvas'); if (c) c.focus(); });
+  await sleep(2000);
+  if (sm) {
+    const sx = +sm[1], sz = +sm[2];
+    const at = await walkTo(sx - 0.3, sz - 2.2);
+    await sleep(800);
+    await shot('11C_studio.png');
+    const at2 = await walkTo(sx - 0.2, sz - 0.4);
+    check(at2 && Math.hypot(at2.x - sx, at2.z - sz) < 2.2, `she walks up to the studio (${at2 && at2.x},${at2 && at2.z})`);
+    await sleep(600);
+    m0 = lines.length;
+    await page.keyboard.press('e');
+    check((await wait(/^WT_NOTE_OPEN .*pages=3/, 15000, m0)) >= 0, 'E at the writing studio opens her notebook');
+    await sleep(600);
+    await press('Close', /^WT_NOTE_CLOSE/);
+    void at;
+  }
+}
 
 const bad = errs.filter(e => !/favicon|404/.test(e));
 check(bad.length === 0, `no console errors (${bad.slice(0, 3).join(' | ')})`);

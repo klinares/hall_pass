@@ -49,6 +49,7 @@ namespace WorldTour.Core.Meta
             var l = new List<HomeRect>();
             l.Add(new HomeRect(19, 0, 3, 3));   // the put-away box
             if (room == 0) l.Add(new HomeRect(9, 0, 6, 4));   // the way out
+            if (room == 0) l.Add(new HomeRect(18, 21, 3, 3));   // 11C: the writing desk against the back wall (cells x 18-20, z 21-23)
             if (DoorTarget(room, false) >= 0) l.Add(new HomeRect(0, 10, 3, 5));
             if (DoorTarget(room, true) >= 0) l.Add(new HomeRect(21, 10, 3, 5));
             return l;

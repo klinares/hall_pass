@@ -184,6 +184,10 @@ namespace WorldTour.World.Gameplay
                 Transform box = t.Find("PutAwayBox");
                 if (box != null)
                     _spots.Add(new Spot { Key = "box", Label = HomeRules.BoxName, Verb = "decorate", T = box, Stand = box.position + new Vector3(-1.2f, 0f, 0.4f), PinLift = 1.9f, ClickLift = 0.5f, Act = EnterDecorate });
+                Transform desk = t.Find("NotebookDesk_Spot");
+                if (desk != null)
+                    _spots.Add(new Spot { Key = "desk", Label = "desk", Verb = "write", T = desk, Stand = desk.position, Range = 1.6f, PinLift = 1.6f, ClickLift = 0.6f,
+                        Act = () => { if (NotebookDesk.Instance != null) NotebookDesk.Instance.OpenNotebook(); } });   // 11C: the songwriter's notebook
                 for (int side = 0; side < 2; side++)
                 {
                     bool east = side == 1;

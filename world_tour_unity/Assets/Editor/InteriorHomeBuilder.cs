@@ -124,6 +124,7 @@ public static class InteriorHomeBuilder
         MakeDoors(t, room);
         MakeBox(t);
         if (room == 0) MakeDoorMat(t);   // wrap-up: the ticket wall, sticker board and outfit rack were never filled, so they are not built
+        if (room == 0) MakeWritingDesk(t);   // 11C: the songwriter's notebook desk (HomeGame spot "desk")
     }
 
     static readonly string[] DoorText = { "ROOM", "DEN", "STUDIO", "GARDEN" };
@@ -169,6 +170,24 @@ public static class InteriorHomeBuilder
     }
 
     /// <summary>The put-away box: a chest by the front wall, where the pieces she is not using wait.</summary>
+    static void MakeWritingDesk(Transform t)
+    {
+        // 11C: her writing desk against the back wall of room 0 (cells x 18-20, z 21-23 are reserved for it), a stool and an open book; she stands at NotebookDesk_Spot
+        var desk = Empty("WritingDesk", t, V(3.75f, 0, 5.5f));
+        var wood = M("desk_wood", "#c98a52", 0.25f);
+        var page = M("desk_page", "#fffaf0", 0.1f);
+        var pink = M("chest_pink", "#f98bb0", 0.2f);
+        Prim(PrimitiveType.Cube, "Top", desk.transform, V(0, 0.76f, 0), V(1.4f, 0.06f, 0.7f), wood);
+        Prim(PrimitiveType.Cube, "LegL", desk.transform, V(-0.64f, 0.38f, 0), V(0.07f, 0.76f, 0.62f), wood);
+        Prim(PrimitiveType.Cube, "LegR", desk.transform, V(0.64f, 0.38f, 0), V(0.07f, 0.76f, 0.62f), wood);
+        Prim(PrimitiveType.Cube, "Cover", desk.transform, V(0, 0.795f, -0.05f), V(0.74f, 0.02f, 0.48f), pink, null, false);
+        Prim(PrimitiveType.Cube, "PageL", desk.transform, V(-0.17f, 0.81f, -0.05f), V(0.32f, 0.02f, 0.42f), page, V(0, 6f, 0), false);
+        Prim(PrimitiveType.Cube, "PageR", desk.transform, V(0.17f, 0.81f, -0.05f), V(0.32f, 0.02f, 0.42f), page, V(0, -6f, 0), false);
+        Prim(PrimitiveType.Cylinder, "Stool", desk.transform, V(0, 0.42f, -0.75f), V(0.42f, 0.04f, 0.42f), wood);
+        Prim(PrimitiveType.Cylinder, "StoolLeg", desk.transform, V(0, 0.2f, -0.75f), V(0.08f, 0.2f, 0.08f), wood, null, false);
+        Empty("NotebookDesk_Spot", t, V(3.75f, 0, 4.0f));
+    }
+
     static void MakeBox(Transform t)
     {
         var box = Empty("PutAwayBox", t, V(4.25f, 0, -5.25f));

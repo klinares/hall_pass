@@ -112,16 +112,16 @@ namespace WorldTour.World.Gameplay
             ShowUi.Stretch(face, Tokens.BorderWidth);
             ShowUi.Panel(face, ColorRole.Paper);
 
-            RectTransform head = Box(_card, "Heading", new Vector2(Pad, -Pad - 44f), new Vector2(760f, 44f));
+            RectTransform head = Box(_card, "Heading", new Vector2(Pad, -Pad + 2f), new Vector2(760f, 52f));   // above the body (look fix: it overlapped the first line)
             _heading = ShowUi.Label(head, "Text", "", Tokens.Fs3, FontRole.Display, ColorRole.Ink, TextAlignmentOptions.MidlineLeft);
-            RectTransform coins = Box(_card, "Coins", new Vector2(CardW - Pad - 160f - 200f - 12f, -Pad - 44f), new Vector2(200f, 44f));
+            RectTransform coins = Box(_card, "Coins", new Vector2(CardW - Pad - 160f - 220f - 12f, -Pad + 2f), new Vector2(220f, 52f));
             _coins = ShowUi.Label(coins, "Text", "", Tokens.Fs1, FontRole.BodyBold, ColorRole.Muted, TextAlignmentOptions.MidlineRight);
-            Button(_card, "Close", "close", new Vector2(CardW - Pad - 160f, -Pad - 48f), new Vector2(160f, 52f), true, Close, register: false);
+            Button(_card, "Close", "close", new Vector2(CardW - Pad - 160f, -Pad + 2f), new Vector2(160f, 52f), true, Close, register: false);
             _close = (RectTransform)_card.Find("Close");
 
             _body = ShowUi.Rect("Body", _card);
             _body.anchorMin = new Vector2(0, 0); _body.anchorMax = new Vector2(1, 1);
-            _body.offsetMin = new Vector2(Pad, Pad); _body.offsetMax = new Vector2(-Pad, -Pad - 60f);
+            _body.offsetMin = new Vector2(Pad, Pad); _body.offsetMax = new Vector2(-Pad, -Pad - 66f);
             _canvas.gameObject.SetActive(false);
         }
 

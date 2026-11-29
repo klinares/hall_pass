@@ -157,6 +157,8 @@ namespace WorldTour.Core.Shows
         {
             get
             {
+                var own = Current != null ? Current.Item as IOwnSkillItem : null;
+                if (own != null && own.Record != null) return own.Level;   // phase 11B: a subject question plays at its unit's level
                 var m = Current != null ? Current.Item as MathItem : null;
                 return m != null && m.Level.HasValue ? m.Level.Value : SkillLevel;
             }
@@ -198,6 +200,8 @@ namespace WorldTour.Core.Shows
             HintsLocked = false;
             Resolved = false;
             Current = _q[Index];
+            var own = Current.Item as IOwnSkillItem;
+            if (own != null) own.Prepare();   // phase 11B: the item picks its question at her level now
             var m = Current.Item as MathItem;
             if (IsMath && m != null)
             {
@@ -301,7 +305,8 @@ namespace WorldTour.Core.Shows
         {
             RequireSong();
             if (string.IsNullOrEmpty(tag)) return;
-            LevelRules.NoteMistake(SkillRecord, tag);
+            var own = Current.Item as IOwnSkillItem;
+            LevelRules.NoteMistake(own != null && own.Record != null ? own.Record : SkillRecord, tag);
             Raise(new ShowEvent { Kind = ShowEventKind.MistakeNoted, Index = Index, Slot = Current, Tag = tag });
         }
 
@@ -320,14 +325,20 @@ namespace WorldTour.Core.Shows
         private void RecordSkill(bool correct)
         {
             bool hinted = Hints > 0;
-            int moved = LevelRules.Record(SkillRecord, correct, hinted, null, Policy);
+            // phase 11B: an item with its own record (a subject question) moves that record, never the show's skill
+            var own = Current.Item as IOwnSkillItem;
+            bool mine = own != null && own.Record != null;
+            SkillRecord record = mine ? own.Record : SkillRecord;
+            LevelPolicy policy = mine ? (own.Policy ?? LevelPolicy.Legacy) : Policy;
+            int moved = LevelRules.Record(record, correct, hinted, null, policy);
+            int level = mine ? policy.Effective(record.Level) : SkillLevel;
             Raise(new ShowEvent
             {
                 Kind = ShowEventKind.SkillRecorded, Index = Index, Slot = Current,
-                Correct = correct, Hinted = hinted, Moved = moved, Level = SkillLevel
+                Correct = correct, Hinted = hinted, Moved = moved, Level = level
             });
             if (moved != 0)
-                Raise(new ShowEvent { Kind = ShowEventKind.LevelChanged, Index = Index, Slot = Current, Moved = moved, Level = SkillLevel });
+                Raise(new ShowEvent { Kind = ShowEventKind.LevelChanged, Index = Index, Slot = Current, Moved = moved, Level = level });
         }
 
         // show.js:182-187 requeue(), with one intended difference (QUESTIONS 10): a miss on the final song of the

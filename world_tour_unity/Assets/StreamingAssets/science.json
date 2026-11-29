@@ -1,0 +1,2046 @@
+{
+  "subject": "science",
+  "units": [
+    {
+      "id": "matter",
+      "name": "matter and how it changes"
+    },
+    {
+      "id": "ecosystems",
+      "name": "food webs and ecosystems"
+    },
+    {
+      "id": "earth_systems",
+      "name": "earth's systems"
+    },
+    {
+      "id": "space",
+      "name": "sun, moon and stars"
+    },
+    {
+      "id": "gravity",
+      "name": "gravity"
+    }
+  ],
+  "items": [
+    {
+      "id": "sci.matter.001",
+      "unit": "matter",
+      "level": 0,
+      "kind": "fill_in",
+      "prompt": "solid, liquid and ___ are three states of matter.",
+      "answer": [
+        "gas",
+        "gases",
+        "a gas"
+      ],
+      "hints": [
+        "think of the air you breathe.",
+        "it spreads out to fill any container."
+      ],
+      "explanation": "matter can be a solid, a liquid or a gas.",
+      "source_note": "5-PS1 (states of matter)"
+    },
+    {
+      "id": "sci.matter.002",
+      "unit": "matter",
+      "level": 0,
+      "kind": "choice",
+      "prompt": "what is all matter made of?",
+      "answer": "particles too small to see",
+      "wrong": [
+        {
+          "text": "living cells",
+          "why": "only living things are made of cells; a rock is matter too."
+        },
+        {
+          "text": "light",
+          "why": "light is energy, not matter."
+        },
+        {
+          "text": "only liquids",
+          "why": "solids and gases are matter too."
+        }
+      ],
+      "hints": [
+        "matter is anything that has mass and takes up space.",
+        "think of tiny pieces, far too small for your eyes."
+      ],
+      "explanation": "all matter is made of particles that are too small to see.",
+      "source_note": "5-PS1-1"
+    },
+    {
+      "id": "sci.matter.003",
+      "unit": "matter",
+      "level": 0,
+      "kind": "true_false_reason",
+      "prompt": "true or false: air is matter.",
+      "answer": {
+        "value": true,
+        "reason": "air takes up space and has mass."
+      },
+      "wrong": [
+        {
+          "text": "you can see air inside a balloon.",
+          "why": "air is a clear gas; you cannot see it."
+        },
+        {
+          "text": "air is made only of water.",
+          "why": "air is a mix of gases, mostly nitrogen and oxygen."
+        },
+        {
+          "text": "air is a solid.",
+          "why": "air is a gas, so it spreads out to fill its container."
+        }
+      ],
+      "hints": [
+        "what happens to a balloon when you blow air into it?",
+        "matter is anything that takes up space and has mass."
+      ],
+      "explanation": "air is a gas, and gases are matter because they take up space and have mass.",
+      "source_note": "5-PS1-1"
+    },
+    {
+      "id": "sci.matter.004",
+      "unit": "matter",
+      "level": 1,
+      "kind": "fill_in",
+      "prompt": "when liquid water turns into ice, it is called ___.",
+      "answer": [
+        "freezing",
+        "freeze",
+        "freezes",
+        "frezing"
+      ],
+      "hints": [
+        "it happens when water gets very cold.",
+        "it is the opposite of melting."
+      ],
+      "explanation": "freezing is the change from a liquid to a solid.",
+      "source_note": "5-PS1 (changes of state)"
+    },
+    {
+      "id": "sci.matter.005",
+      "unit": "matter",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "a sugar cube dissolves in water and you cannot see it. what happened to the sugar?",
+      "answer": "it broke into particles too small to see",
+      "wrong": [
+        {
+          "text": "it disappeared and is gone",
+          "why": "the water tastes sweet, so the sugar is still there."
+        },
+        {
+          "text": "it turned into water",
+          "why": "the sugar is still sugar; it is just mixed in."
+        },
+        {
+          "text": "it floated away into the air",
+          "why": "the sugar stays in the water; you can get it back by drying the water."
+        }
+      ],
+      "hints": [
+        "taste the water: is it still sweet?",
+        "the pieces became too small for your eyes."
+      ],
+      "explanation": "dissolved sugar is still in the water as particles too small to see.",
+      "source_note": "5-PS1-1"
+    },
+    {
+      "id": "sci.matter.006",
+      "unit": "matter",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "a 50 g ice cube melts inside a sealed bag. what is the mass of the water?",
+      "answer": "50 g",
+      "wrong": [
+        {
+          "text": "less than 50 g",
+          "why": "melting does not destroy any matter."
+        },
+        {
+          "text": "more than 50 g",
+          "why": "no matter was added to the sealed bag."
+        },
+        {
+          "text": "it depends on how warm the room is",
+          "why": "the mass stays the same at any temperature."
+        }
+      ],
+      "hints": [
+        "did any matter get in or out of the bag?",
+        "a change of state does not change the mass."
+      ],
+      "explanation": "when matter changes state, its mass stays the same.",
+      "source_note": "5-PS1-2"
+    },
+    {
+      "id": "sci.matter.007",
+      "unit": "matter",
+      "level": 1,
+      "kind": "match",
+      "prompt": "match each property to the tool that measures it.",
+      "answer": [
+        {
+          "left": "mass",
+          "right": "pan balance"
+        },
+        {
+          "left": "volume of a liquid",
+          "right": "graduated cylinder"
+        },
+        {
+          "left": "temperature",
+          "right": "thermometer"
+        },
+        {
+          "left": "length",
+          "right": "ruler"
+        }
+      ],
+      "mistake": "a pan balance measures mass; a graduated cylinder measures how much space a liquid takes up.",
+      "hints": [
+        "start with the one you are sure of, like temperature.",
+        "a graduated cylinder has lines for milliliters."
+      ],
+      "explanation": "scientists use different tools to measure different properties of matter.",
+      "source_note": "5-PS1-3"
+    },
+    {
+      "id": "sci.matter.008",
+      "unit": "matter",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "which test tells iron nails apart from aluminum foil?",
+      "answer": "see if a magnet attracts them",
+      "wrong": [
+        {
+          "text": "check if they are solids",
+          "why": "both the nails and the foil are solids."
+        },
+        {
+          "text": "see if they are shiny",
+          "why": "both metals can be shiny."
+        },
+        {
+          "text": "see if they conduct electricity",
+          "why": "both metals conduct electricity."
+        }
+      ],
+      "hints": [
+        "look for a property only one of them has.",
+        "think about what sticks to a refrigerator magnet."
+      ],
+      "explanation": "a magnet attracts iron but not aluminum, so magnetism tells them apart.",
+      "source_note": "5-PS1-3"
+    },
+    {
+      "id": "sci.matter.009",
+      "unit": "matter",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "which of these makes a new substance?",
+      "answer": "baking soda and vinegar fizzing",
+      "wrong": [
+        {
+          "text": "ice melting",
+          "why": "melted ice is still water; only its state changed."
+        },
+        {
+          "text": "salt dissolving in water",
+          "why": "the salt is still salt and can be dried back out."
+        },
+        {
+          "text": "cutting paper into pieces",
+          "why": "the small pieces are still paper."
+        }
+      ],
+      "hints": [
+        "look for signs like bubbles of a new gas.",
+        "a new substance cannot be easily turned back."
+      ],
+      "explanation": "baking soda and vinegar react to make a new gas, so a new substance forms.",
+      "source_note": "5-PS1-4"
+    },
+    {
+      "id": "sci.matter.010",
+      "unit": "matter",
+      "level": 2,
+      "kind": "true_false_reason",
+      "prompt": "true or false: when baking soda and vinegar fizz in an open cup, the cup and its contents get lighter.",
+      "answer": {
+        "value": true,
+        "reason": "a gas forms and escapes into the air."
+      },
+      "wrong": [
+        {
+          "text": "matter is destroyed in the reaction.",
+          "why": "matter is never destroyed; it only changes form."
+        },
+        {
+          "text": "the cup itself melts away.",
+          "why": "the cup does not change; nothing heats it."
+        },
+        {
+          "text": "the bubbles add mass to the cup.",
+          "why": "the bubbles leave the cup, taking mass with them."
+        }
+      ],
+      "hints": [
+        "what are the bubbles made of?",
+        "where does that gas go in an open cup?"
+      ],
+      "explanation": "the total mass stays the same, but the gas that forms escapes into the air.",
+      "source_note": "5-PS1-2"
+    },
+    {
+      "id": "sci.matter.011",
+      "unit": "matter",
+      "level": 2,
+      "kind": "order",
+      "prompt": "put the steps in order to get salt back from salt water.",
+      "answer": [
+        "pour the salt water into a shallow dish",
+        "set the dish in a warm, sunny spot",
+        "the water evaporates into the air",
+        "salt crystals are left in the dish"
+      ],
+      "mistake": "the salt shows up only after the water has evaporated, so it comes last.",
+      "hints": [
+        "what has to happen to the water first?",
+        "evaporation needs warmth and time."
+      ],
+      "explanation": "evaporation removes the water and leaves the dissolved salt behind.",
+      "source_note": "5-PS1-4"
+    },
+    {
+      "id": "sci.matter.012",
+      "unit": "matter",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "rust forms on a bike left out in the rain. what is happening?",
+      "answer": "a new substance is forming",
+      "wrong": [
+        {
+          "text": "the metal is melting",
+          "why": "nothing is hot enough to melt the metal."
+        },
+        {
+          "text": "dirt is sticking to the bike",
+          "why": "rust is made from the iron itself, not dirt."
+        },
+        {
+          "text": "the metal is freezing",
+          "why": "freezing is a change of state; rust is a new substance."
+        }
+      ],
+      "hints": [
+        "rust is a different color and texture than the metal.",
+        "iron, water and air react together."
+      ],
+      "explanation": "iron reacts with water and oxygen to form rust, a new substance.",
+      "source_note": "5-PS1-4"
+    },
+    {
+      "id": "sci.matter.013",
+      "unit": "matter",
+      "level": 2,
+      "kind": "match",
+      "prompt": "match each state of matter to how it behaves.",
+      "answer": [
+        {
+          "left": "solid",
+          "right": "keeps its own shape"
+        },
+        {
+          "left": "liquid",
+          "right": "flows and takes the shape of its container"
+        },
+        {
+          "left": "gas",
+          "right": "spreads out to fill any container"
+        }
+      ],
+      "mistake": "a liquid takes its container's shape but does not spread out to fill it; a gas does.",
+      "hints": [
+        "think of a block, a glass of juice and the air in a balloon.",
+        "which one fills the whole balloon?"
+      ],
+      "explanation": "solids keep their shape, liquids flow, and gases spread out to fill a space.",
+      "source_note": "5-PS1 (states of matter)"
+    },
+    {
+      "id": "sci.matter.014",
+      "unit": "matter",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "20 g of salt dissolves in 100 g of water. what is the total mass?",
+      "answer": "120 g",
+      "wrong": [
+        {
+          "text": "100 g",
+          "why": "the salt is still there, just dissolved."
+        },
+        {
+          "text": "80 g",
+          "why": "nothing was taken away."
+        },
+        {
+          "text": "20 g",
+          "why": "the water still has mass too."
+        }
+      ],
+      "hints": [
+        "dissolving does not destroy matter.",
+        "add the two masses together."
+      ],
+      "explanation": "mass is conserved, so the total is 100 g plus 20 g.",
+      "source_note": "5-PS1-2"
+    },
+    {
+      "id": "sci.matter.015",
+      "unit": "matter",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "you smell cookies baking from another room. what best explains this?",
+      "answer": "tiny gas particles from the cookies spread through the air",
+      "wrong": [
+        {
+          "text": "the smell travels as light",
+          "why": "light is energy; smells are particles of matter."
+        },
+        {
+          "text": "heat itself has a smell",
+          "why": "heat is energy; your nose senses particles."
+        },
+        {
+          "text": "the cookies grow and fill the house",
+          "why": "the cookies stay in the oven."
+        }
+      ],
+      "hints": [
+        "your nose senses tiny bits of matter.",
+        "gas particles spread out to fill a space."
+      ],
+      "explanation": "gas particles too small to see travel through the air to your nose.",
+      "source_note": "5-PS1-1"
+    },
+    {
+      "id": "sci.matter.016",
+      "unit": "matter",
+      "level": 3,
+      "kind": "true_false_reason",
+      "prompt": "true or false: mixing two substances always makes a new substance.",
+      "answer": {
+        "value": false,
+        "reason": "some mixtures, like sand and water, can be separated and stay the same."
+      },
+      "wrong": [
+        {
+          "text": "mixing never makes a new substance.",
+          "why": "some mixes, like baking soda and vinegar, do make a new one."
+        },
+        {
+          "text": "only heating can make a new substance.",
+          "why": "baking soda and vinegar react without heating."
+        },
+        {
+          "text": "new substances form only inside living things.",
+          "why": "rust forms on metal, which is not alive."
+        }
+      ],
+      "hints": [
+        "think of sand stirred into water.",
+        "can you get the sand back the same as before?"
+      ],
+      "explanation": "some substances react to make new ones, but many mixtures can be separated back into what went in.",
+      "source_note": "5-PS1-4"
+    },
+    {
+      "id": "sci.matter.017",
+      "unit": "matter",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "which property makes copper a good choice for electrical wires?",
+      "answer": "it conducts electricity well",
+      "wrong": [
+        {
+          "text": "it is attracted to magnets",
+          "why": "copper is not attracted to magnets."
+        },
+        {
+          "text": "it dissolves in water",
+          "why": "copper does not dissolve in water."
+        },
+        {
+          "text": "it is a gas at room temperature",
+          "why": "copper is a solid at room temperature."
+        }
+      ],
+      "hints": [
+        "what does a wire need to carry?",
+        "metals let electricity flow through them."
+      ],
+      "explanation": "copper conducts electricity well, so it is used in wires.",
+      "source_note": "5-PS1-3"
+    },
+    {
+      "id": "sci.ecosystems.001",
+      "unit": "ecosystems",
+      "level": 0,
+      "kind": "choice",
+      "prompt": "where does a plant get the energy to make its food?",
+      "answer": "sunlight",
+      "wrong": [
+        {
+          "text": "the soil",
+          "why": "soil gives water and minerals, not energy."
+        },
+        {
+          "text": "eating insects",
+          "why": "plants make their own food instead of eating."
+        },
+        {
+          "text": "warm rain",
+          "why": "rain gives water, not the energy for food."
+        }
+      ],
+      "hints": [
+        "plants need it to grow, and it comes from the sky.",
+        "plants grow toward it."
+      ],
+      "explanation": "plants use energy from sunlight to make their own food.",
+      "source_note": "5-PS3-1"
+    },
+    {
+      "id": "sci.ecosystems.002",
+      "unit": "ecosystems",
+      "level": 0,
+      "kind": "match",
+      "prompt": "match each role to what it does.",
+      "answer": [
+        {
+          "left": "producer",
+          "right": "makes its own food using sunlight"
+        },
+        {
+          "left": "consumer",
+          "right": "eats other living things"
+        },
+        {
+          "left": "decomposer",
+          "right": "breaks down dead plants and animals"
+        }
+      ],
+      "mistake": "a decomposer breaks down dead things; a producer makes its own food.",
+      "hints": [
+        "a producer produces, or makes, something.",
+        "think of what happens to fallen leaves."
+      ],
+      "explanation": "producers make food, consumers eat, and decomposers break down dead matter.",
+      "source_note": "5-LS2-1"
+    },
+    {
+      "id": "sci.ecosystems.003",
+      "unit": "ecosystems",
+      "level": 0,
+      "kind": "choice",
+      "prompt": "which living thing is a decomposer?",
+      "answer": "mushroom",
+      "wrong": [
+        {
+          "text": "oak tree",
+          "why": "an oak tree is a producer; it makes food from sunlight."
+        },
+        {
+          "text": "rabbit",
+          "why": "a rabbit is a consumer; it eats plants."
+        },
+        {
+          "text": "hawk",
+          "why": "a hawk is a consumer; it eats other animals."
+        }
+      ],
+      "hints": [
+        "decomposers break down dead things.",
+        "look for something that grows on rotting logs."
+      ],
+      "explanation": "mushrooms are fungi that break down dead plants and animals.",
+      "source_note": "5-LS2-1"
+    },
+    {
+      "id": "sci.ecosystems.004",
+      "unit": "ecosystems",
+      "level": 0,
+      "kind": "true_false_reason",
+      "prompt": "true or false: plants need sunlight to make food.",
+      "answer": {
+        "value": true,
+        "reason": "they use light energy to make sugar from air and water."
+      },
+      "wrong": [
+        {
+          "text": "sunlight is the food that plants eat.",
+          "why": "light is energy; plants use it to make food."
+        },
+        {
+          "text": "plants make food only at night.",
+          "why": "plants make food when light shines on them."
+        },
+        {
+          "text": "sunlight keeps insects off plants.",
+          "why": "that is not how sunlight helps plants."
+        }
+      ],
+      "hints": [
+        "what happens to a plant kept in a dark closet?",
+        "plants turn light energy into stored food."
+      ],
+      "explanation": "plants capture energy from sunlight to make sugar, their food.",
+      "source_note": "5-PS3-1"
+    },
+    {
+      "id": "sci.ecosystems.005",
+      "unit": "ecosystems",
+      "level": 1,
+      "kind": "fill_in",
+      "prompt": "a living thing that makes its own food using sunlight is a ___.",
+      "answer": [
+        "producer",
+        "producers",
+        "a producer",
+        "plant",
+        "plants",
+        "a plant",
+        "green plant",
+        "prodcer"
+      ],
+      "hints": [
+        "it is the first link in a food chain.",
+        "grass and trees are examples."
+      ],
+      "explanation": "producers, like green plants, make their own food from sunlight.",
+      "source_note": "5-LS2-1"
+    },
+    {
+      "id": "sci.ecosystems.006",
+      "unit": "ecosystems",
+      "level": 1,
+      "kind": "order",
+      "prompt": "put this food chain in order, starting with where the energy comes from.",
+      "answer": [
+        "sun",
+        "grass",
+        "rabbit",
+        "fox"
+      ],
+      "mistake": "energy moves from the food to the eater, so the fox comes last, not first.",
+      "hints": [
+        "start with the source of energy for plants.",
+        "ask: who eats whom?"
+      ],
+      "explanation": "energy flows from the sun to grass, then to the rabbit that eats it, then to the fox.",
+      "source_note": "5-PS3-1"
+    },
+    {
+      "id": "sci.ecosystems.007",
+      "unit": "ecosystems",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "the energy in the food you eat first came from...",
+      "answer": "the sun",
+      "wrong": [
+        {
+          "text": "the grocery store",
+          "why": "stores sell food but do not make its energy."
+        },
+        {
+          "text": "the refrigerator",
+          "why": "a refrigerator only keeps food cold."
+        },
+        {
+          "text": "the stove",
+          "why": "cooking heats food, but its energy was stored by plants."
+        }
+      ],
+      "hints": [
+        "trace your food back to a plant.",
+        "what did that plant need to grow?"
+      ],
+      "explanation": "the energy in all food can be traced back to the sun.",
+      "source_note": "5-PS3-1"
+    },
+    {
+      "id": "sci.ecosystems.008",
+      "unit": "ecosystems",
+      "level": 1,
+      "kind": "true_false_reason",
+      "prompt": "true or false: decomposers return matter to the soil.",
+      "answer": {
+        "value": true,
+        "reason": "they break down dead things into materials plants can use."
+      },
+      "wrong": [
+        {
+          "text": "they make food from sunlight.",
+          "why": "that is what producers do."
+        },
+        {
+          "text": "they eat only living animals.",
+          "why": "that describes predators, not decomposers."
+        },
+        {
+          "text": "they turn soil into rock.",
+          "why": "decomposers make soil richer, not rocky."
+        }
+      ],
+      "hints": [
+        "think of a fallen log rotting away.",
+        "where do the log's materials go?"
+      ],
+      "explanation": "decomposers break down dead matter and return nutrients to the soil.",
+      "source_note": "5-LS2-1"
+    },
+    {
+      "id": "sci.ecosystems.009",
+      "unit": "ecosystems",
+      "level": 1,
+      "kind": "fill_in",
+      "prompt": "animals that eat only plants are called ___.",
+      "answer": [
+        "herbivores",
+        "herbivore",
+        "herbivors",
+        "herbavores",
+        "herbavore",
+        "herbivour"
+      ],
+      "hints": [
+        "think about what cows, deer and rabbits eat.",
+        "they never eat meat."
+      ],
+      "explanation": "herbivores are consumers that eat only plants.",
+      "source_note": "5-LS2-1"
+    },
+    {
+      "id": "sci.ecosystems.010",
+      "unit": "ecosystems",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "a small tree grows into a huge tree. where does most of its new mass come from?",
+      "answer": "air and water",
+      "wrong": [
+        {
+          "text": "the soil",
+          "why": "the soil barely changes; it adds only small amounts of minerals."
+        },
+        {
+          "text": "sunlight",
+          "why": "sunlight gives energy, not matter."
+        },
+        {
+          "text": "insects it eats",
+          "why": "trees do not eat insects."
+        }
+      ],
+      "hints": [
+        "the soil around a big tree is not used up.",
+        "plants take in a gas through their leaves."
+      ],
+      "explanation": "plants build their bodies mainly from carbon dioxide in the air and water.",
+      "source_note": "5-LS1-1"
+    },
+    {
+      "id": "sci.ecosystems.011",
+      "unit": "ecosystems",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "if all the decomposers in a forest disappeared, what would happen?",
+      "answer": "dead leaves and animals would pile up",
+      "wrong": [
+        {
+          "text": "plants would grow faster",
+          "why": "plants would lose the nutrients decomposers return to soil."
+        },
+        {
+          "text": "the sun would stop shining",
+          "why": "the sun does not depend on decomposers."
+        },
+        {
+          "text": "animals would never get hungry",
+          "why": "animals still need food to live."
+        }
+      ],
+      "hints": [
+        "what do decomposers do with dead things?",
+        "imagine nothing ever rotting away."
+      ],
+      "explanation": "without decomposers, dead matter would build up and soil would lose nutrients.",
+      "source_note": "5-LS2-1"
+    },
+    {
+      "id": "sci.ecosystems.012",
+      "unit": "ecosystems",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "in a pond, frogs eat insects and herons eat frogs. if the herons leave, what happens to the frogs at first?",
+      "answer": "there would likely be more frogs",
+      "wrong": [
+        {
+          "text": "all the frogs would die right away",
+          "why": "losing a predator does not take away the frogs' food."
+        },
+        {
+          "text": "nothing would change",
+          "why": "herons ate frogs, so now fewer frogs are eaten."
+        },
+        {
+          "text": "the frogs would make their own food",
+          "why": "frogs are consumers; they cannot make food."
+        }
+      ],
+      "hints": [
+        "herons are the frogs' predator.",
+        "what happens when fewer frogs are eaten?"
+      ],
+      "explanation": "with fewer predators, more frogs survive, at least for a while.",
+      "source_note": "5-LS2-1"
+    },
+    {
+      "id": "sci.ecosystems.013",
+      "unit": "ecosystems",
+      "level": 2,
+      "kind": "match",
+      "prompt": "match each part of the forest to the matter it moves.",
+      "answer": [
+        {
+          "left": "plants take in",
+          "right": "carbon dioxide from the air"
+        },
+        {
+          "left": "animals breathe in",
+          "right": "oxygen"
+        },
+        {
+          "left": "decomposers return",
+          "right": "nutrients to the soil"
+        }
+      ],
+      "mistake": "plants take in carbon dioxide to make food; animals breathe in oxygen.",
+      "hints": [
+        "which gas do plants use to make food?",
+        "decomposers work in the soil."
+      ],
+      "explanation": "matter cycles between the air, the soil, plants, animals and decomposers.",
+      "source_note": "5-LS2-1"
+    },
+    {
+      "id": "sci.ecosystems.014",
+      "unit": "ecosystems",
+      "level": 3,
+      "kind": "true_false_reason",
+      "prompt": "true or false: a lion gets its energy from the sun.",
+      "answer": {
+        "value": true,
+        "reason": "it eats animals that ate plants, and plants stored the sun's energy."
+      },
+      "wrong": [
+        {
+          "text": "lions make food from sunlight like plants.",
+          "why": "lions are consumers; they cannot make food."
+        },
+        {
+          "text": "lions soak up energy when they nap in the sun.",
+          "why": "warmth is not the same as food energy."
+        },
+        {
+          "text": "lions get all their energy from water.",
+          "why": "water has no food energy."
+        }
+      ],
+      "hints": [
+        "what does a lion eat?",
+        "what did the lion's food eat?"
+      ],
+      "explanation": "food energy passes from the sun to plants to plant eaters to the lion.",
+      "source_note": "5-PS3-1"
+    },
+    {
+      "id": "sci.ecosystems.015",
+      "unit": "ecosystems",
+      "level": 3,
+      "kind": "order",
+      "prompt": "put in order how matter moves through a forest.",
+      "answer": [
+        "a leaf grows using air and water",
+        "a caterpillar eats the leaf",
+        "the caterpillar dies",
+        "decomposers break it down into the soil"
+      ],
+      "mistake": "decomposers work after something dies, so they come last.",
+      "hints": [
+        "start with a producer.",
+        "the soil step comes at the end."
+      ],
+      "explanation": "matter moves from the air and water into plants, then animals, then back to the soil.",
+      "source_note": "5-LS2-1"
+    },
+    {
+      "id": "sci.ecosystems.016",
+      "unit": "ecosystems",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "a sealed jar holds water, a water plant and a snail. why can the snail live for a while?",
+      "answer": "the plant gives off oxygen and is food for the snail",
+      "wrong": [
+        {
+          "text": "the snail makes its own food",
+          "why": "snails are consumers; they cannot make food."
+        },
+        {
+          "text": "fresh air gets into the jar",
+          "why": "the jar is sealed, so no air gets in."
+        },
+        {
+          "text": "snails do not need oxygen",
+          "why": "snails need oxygen, like other animals."
+        }
+      ],
+      "hints": [
+        "what does the snail need to live?",
+        "what does a plant give off in light?"
+      ],
+      "explanation": "plants and animals can share matter in a closed system: the plant gives oxygen and food.",
+      "source_note": "5-LS2-1"
+    },
+    {
+      "id": "sci.earth_systems.001",
+      "unit": "earth_systems",
+      "level": 0,
+      "kind": "match",
+      "prompt": "match each of Earth's spheres to what it is made of.",
+      "answer": [
+        {
+          "left": "geosphere",
+          "right": "rocks, soil and land"
+        },
+        {
+          "left": "hydrosphere",
+          "right": "water"
+        },
+        {
+          "left": "atmosphere",
+          "right": "air"
+        },
+        {
+          "left": "biosphere",
+          "right": "living things"
+        }
+      ],
+      "mistake": "the atmosphere is the air; the hydrosphere is the water.",
+      "hints": [
+        "bio means life.",
+        "hydro means water."
+      ],
+      "explanation": "Earth has four main systems: land, water, air and living things.",
+      "source_note": "5-ESS2-1"
+    },
+    {
+      "id": "sci.earth_systems.002",
+      "unit": "earth_systems",
+      "level": 0,
+      "kind": "choice",
+      "prompt": "where is most of Earth's water?",
+      "answer": "in the oceans",
+      "wrong": [
+        {
+          "text": "in lakes and rivers",
+          "why": "they hold only a tiny part of Earth's water."
+        },
+        {
+          "text": "in clouds",
+          "why": "clouds hold only a tiny part of Earth's water."
+        },
+        {
+          "text": "under the ground",
+          "why": "there is water underground, but far less than in the oceans."
+        }
+      ],
+      "hints": [
+        "look at a globe: what covers most of it?",
+        "it is salty."
+      ],
+      "explanation": "most of Earth's water is salt water in the oceans.",
+      "source_note": "5-ESS2-2"
+    },
+    {
+      "id": "sci.earth_systems.003",
+      "unit": "earth_systems",
+      "level": 1,
+      "kind": "fill_in",
+      "prompt": "the layer of gases around Earth is called the ___.",
+      "answer": [
+        "atmosphere",
+        "the atmosphere",
+        "atmospher",
+        "atmosfere",
+        "atomsphere"
+      ],
+      "hints": [
+        "it is the air.",
+        "birds and airplanes fly through it."
+      ],
+      "explanation": "the atmosphere is the layer of air that surrounds Earth.",
+      "source_note": "5-ESS2-1"
+    },
+    {
+      "id": "sci.earth_systems.004",
+      "unit": "earth_systems",
+      "level": 1,
+      "kind": "fill_in",
+      "prompt": "about 97 out of every 100 cups of Earth's water would be ___ water.",
+      "answer": [
+        "salt",
+        "salty",
+        "ocean",
+        "sea",
+        "salt water"
+      ],
+      "hints": [
+        "where is most of Earth's water?",
+        "you would not want to drink it."
+      ],
+      "explanation": "about 97 percent of Earth's water is salt water in the oceans.",
+      "source_note": "5-ESS2-2"
+    },
+    {
+      "id": "sci.earth_systems.005",
+      "unit": "earth_systems",
+      "level": 1,
+      "kind": "true_false_reason",
+      "prompt": "true or false: people can safely drink ocean water.",
+      "answer": {
+        "value": false,
+        "reason": "ocean water is too salty for people to drink."
+      },
+      "wrong": [
+        {
+          "text": "it is always too cold to drink.",
+          "why": "even warm ocean water is too salty to drink."
+        },
+        {
+          "text": "the ocean is fresh water, like rain.",
+          "why": "the ocean is salt water."
+        },
+        {
+          "text": "people who live by the sea can drink it.",
+          "why": "the salt must be removed before anyone can drink it."
+        }
+      ],
+      "hints": [
+        "what is ocean water mixed with?",
+        "think of how ocean water tastes."
+      ],
+      "explanation": "people need fresh water to drink, and ocean water is salt water.",
+      "source_note": "5-ESS2-2"
+    },
+    {
+      "id": "sci.earth_systems.006",
+      "unit": "earth_systems",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "which helps protect a river from pollution?",
+      "answer": "keeping trash and chemicals out of storm drains",
+      "wrong": [
+        {
+          "text": "pouring old paint down the drain",
+          "why": "paint in drains can reach rivers and pollute them."
+        },
+        {
+          "text": "cutting down the trees along the bank",
+          "why": "roots hold soil so it does not wash into the river."
+        },
+        {
+          "text": "dumping grass clippings in the river",
+          "why": "extra plant waste in rivers can harm fish."
+        }
+      ],
+      "hints": [
+        "storm drains often lead straight to rivers.",
+        "which choice keeps harmful things out?"
+      ],
+      "explanation": "what goes into storm drains often flows into rivers, so keeping it clean protects them.",
+      "source_note": "5-ESS3-1"
+    },
+    {
+      "id": "sci.earth_systems.007",
+      "unit": "earth_systems",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "which is a way a community protects Earth's resources?",
+      "answer": "starting a recycling program",
+      "wrong": [
+        {
+          "text": "burning trash in open fires",
+          "why": "smoke pollutes the air."
+        },
+        {
+          "text": "draining a wetland for a parking lot",
+          "why": "wetlands clean water and are homes for animals."
+        },
+        {
+          "text": "leaving lights on in empty buildings",
+          "why": "that wastes energy."
+        }
+      ],
+      "hints": [
+        "which choice saves materials?",
+        "reduce, reuse, recycle."
+      ],
+      "explanation": "recycling saves resources and keeps trash out of landfills.",
+      "source_note": "5-ESS3-1"
+    },
+    {
+      "id": "sci.earth_systems.008",
+      "unit": "earth_systems",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "most of Earth's fresh water is...",
+      "answer": "frozen in glaciers and ice caps",
+      "wrong": [
+        {
+          "text": "in lakes",
+          "why": "lakes hold far less fresh water than the ice does."
+        },
+        {
+          "text": "in rivers",
+          "why": "rivers hold only a tiny part of the fresh water."
+        },
+        {
+          "text": "in the oceans",
+          "why": "ocean water is salt water, not fresh."
+        }
+      ],
+      "hints": [
+        "it is not liquid.",
+        "think of the North and South Poles."
+      ],
+      "explanation": "most of Earth's fresh water is frozen in glaciers and ice caps.",
+      "source_note": "5-ESS2-2"
+    },
+    {
+      "id": "sci.earth_systems.009",
+      "unit": "earth_systems",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "wind slowly wears a rock down into sand. which two spheres are interacting?",
+      "answer": "atmosphere and geosphere",
+      "wrong": [
+        {
+          "text": "biosphere and hydrosphere",
+          "why": "no living things or water are part of this."
+        },
+        {
+          "text": "hydrosphere and geosphere",
+          "why": "wind is moving air, not water."
+        },
+        {
+          "text": "biosphere and atmosphere",
+          "why": "the rock is part of the geosphere."
+        }
+      ],
+      "hints": [
+        "wind is moving air.",
+        "rock is part of the land."
+      ],
+      "explanation": "wind (atmosphere) wearing down rock (geosphere) is two spheres interacting.",
+      "source_note": "5-ESS2-1"
+    },
+    {
+      "id": "sci.earth_systems.010",
+      "unit": "earth_systems",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "tree roots grow into a crack and split a rock. which spheres are interacting?",
+      "answer": "biosphere and geosphere",
+      "wrong": [
+        {
+          "text": "atmosphere and hydrosphere",
+          "why": "no air or water is named here."
+        },
+        {
+          "text": "hydrosphere and geosphere",
+          "why": "the roots belong to a living thing."
+        },
+        {
+          "text": "atmosphere and biosphere",
+          "why": "the rock is part of the geosphere."
+        }
+      ],
+      "hints": [
+        "a tree is alive.",
+        "a rock is part of the land."
+      ],
+      "explanation": "living roots (biosphere) breaking rock (geosphere) are two spheres interacting.",
+      "source_note": "5-ESS2-1"
+    },
+    {
+      "id": "sci.earth_systems.011",
+      "unit": "earth_systems",
+      "level": 2,
+      "kind": "order",
+      "prompt": "put the steps of the water cycle in order, starting at the ocean.",
+      "answer": [
+        "water evaporates from the ocean",
+        "water vapor cools and condenses into clouds",
+        "rain or snow falls",
+        "water flows back to the ocean in rivers"
+      ],
+      "mistake": "clouds form after water evaporates, because a cloud is cooled water vapor.",
+      "hints": [
+        "the sun warms the ocean first.",
+        "what must form before it can rain?"
+      ],
+      "explanation": "water evaporates, condenses into clouds, falls, and flows back to the ocean.",
+      "source_note": "5-ESS2-1"
+    },
+    {
+      "id": "sci.earth_systems.012",
+      "unit": "earth_systems",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "how does the ocean affect the atmosphere?",
+      "answer": "water evaporates from it and forms clouds",
+      "wrong": [
+        {
+          "text": "the ocean turns air into rock",
+          "why": "air and water do not make rock."
+        },
+        {
+          "text": "the ocean stops all wind",
+          "why": "winds blow over oceans all the time."
+        },
+        {
+          "text": "the ocean has no effect on the air",
+          "why": "ocean water moves into the air as water vapor."
+        }
+      ],
+      "hints": [
+        "think of the water cycle.",
+        "what rises from warm water?"
+      ],
+      "explanation": "water vapor from the ocean rises into the atmosphere and forms clouds.",
+      "source_note": "5-ESS2-1"
+    },
+    {
+      "id": "sci.earth_systems.013",
+      "unit": "earth_systems",
+      "level": 2,
+      "kind": "true_false_reason",
+      "prompt": "true or false: planting trees on a hillside can help stop soil from washing away.",
+      "answer": {
+        "value": true,
+        "reason": "tree roots hold the soil in place."
+      },
+      "wrong": [
+        {
+          "text": "trees make it stop raining.",
+          "why": "trees cannot stop the rain."
+        },
+        {
+          "text": "trees turn soil into rock.",
+          "why": "trees do not make rock."
+        },
+        {
+          "text": "trees soak up every drop of rain.",
+          "why": "much rain still reaches the ground."
+        }
+      ],
+      "hints": [
+        "look underground: what does a tree have there?",
+        "roots spread out through the soil."
+      ],
+      "explanation": "roots hold soil in place, so planting trees helps stop erosion.",
+      "source_note": "5-ESS3-1"
+    },
+    {
+      "id": "sci.earth_systems.014",
+      "unit": "earth_systems",
+      "level": 3,
+      "kind": "match",
+      "prompt": "match each problem to a way people help.",
+      "answer": [
+        {
+          "left": "too much trash in landfills",
+          "right": "reduce, reuse and recycle"
+        },
+        {
+          "left": "smoke from cars in the air",
+          "right": "walk, bike or share rides"
+        },
+        {
+          "left": "soil washing off farm fields",
+          "right": "plant trees and grass to hold soil"
+        },
+        {
+          "left": "wasting fresh water",
+          "right": "turn off the tap while brushing"
+        }
+      ],
+      "mistake": "recycling helps with trash, but walking or biking is what cuts car smoke.",
+      "hints": [
+        "match the problem to the part of Earth it harms.",
+        "roots hold soil."
+      ],
+      "explanation": "people can protect land, water and air by changing what they do each day.",
+      "source_note": "5-ESS3-1"
+    },
+    {
+      "id": "sci.earth_systems.015",
+      "unit": "earth_systems",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "if all of Earth's water were 100 cups, about how much would be fresh water that people can easily use?",
+      "answer": "less than 1 cup",
+      "wrong": [
+        {
+          "text": "about 50 cups",
+          "why": "most of Earth's water is salty, not fresh."
+        },
+        {
+          "text": "about 97 cups",
+          "why": "that is about how much is salt water."
+        },
+        {
+          "text": "all 100 cups",
+          "why": "ocean water is too salty to use without treatment."
+        }
+      ],
+      "hints": [
+        "most water is salty.",
+        "most fresh water is frozen in ice."
+      ],
+      "explanation": "less than 1 percent of Earth's water is fresh water that people can easily use.",
+      "source_note": "5-ESS2-2"
+    },
+    {
+      "id": "sci.earth_systems.016",
+      "unit": "earth_systems",
+      "level": 3,
+      "kind": "true_false_reason",
+      "prompt": "true or false: what people do on land can change the ocean.",
+      "answer": {
+        "value": true,
+        "reason": "trash and chemicals can wash from land into rivers and then the ocean."
+      },
+      "wrong": [
+        {
+          "text": "the land and the ocean never touch.",
+          "why": "rivers carry water from the land to the ocean."
+        },
+        {
+          "text": "only fish can change the ocean.",
+          "why": "people's trash and runoff change the ocean too."
+        },
+        {
+          "text": "the ocean is too big to be harmed.",
+          "why": "plastic and other pollution build up in the ocean."
+        }
+      ],
+      "hints": [
+        "where do most rivers end?",
+        "think of litter washed away by rain."
+      ],
+      "explanation": "Earth's systems are connected, so pollution on land can travel to the ocean.",
+      "source_note": "5-ESS3-1"
+    },
+    {
+      "id": "sci.space.001",
+      "unit": "space",
+      "level": 0,
+      "kind": "choice",
+      "prompt": "what causes day and night?",
+      "answer": "Earth spinning on its axis",
+      "wrong": [
+        {
+          "text": "the sun moving around Earth",
+          "why": "the sun only seems to move; Earth is spinning."
+        },
+        {
+          "text": "the moon blocking the sun",
+          "why": "that is an eclipse, and it is rare."
+        },
+        {
+          "text": "clouds covering the sun",
+          "why": "clouds cannot make night."
+        }
+      ],
+      "hints": [
+        "one side of Earth faces the sun at a time.",
+        "Earth turns like a spinning top."
+      ],
+      "explanation": "as Earth spins, each place turns toward the sun (day) and away from it (night).",
+      "source_note": "5-ESS1-2"
+    },
+    {
+      "id": "sci.space.002",
+      "unit": "space",
+      "level": 0,
+      "kind": "fill_in",
+      "prompt": "Earth spins once on its axis about every ___ hours.",
+      "answer": [
+        "24",
+        "twenty-four",
+        "twenty four"
+      ],
+      "hints": [
+        "one spin is one day and one night.",
+        "count the hours in a day."
+      ],
+      "explanation": "one full spin of Earth takes about 24 hours, which is one day.",
+      "source_note": "5-ESS1-2"
+    },
+    {
+      "id": "sci.space.003",
+      "unit": "space",
+      "level": 0,
+      "kind": "choice",
+      "prompt": "the sun is a...",
+      "answer": "star",
+      "wrong": [
+        {
+          "text": "planet",
+          "why": "planets do not make their own light."
+        },
+        {
+          "text": "moon",
+          "why": "moons circle planets and do not make their own light."
+        },
+        {
+          "text": "comet",
+          "why": "comets are balls of ice and dust."
+        }
+      ],
+      "hints": [
+        "it makes its own light and heat.",
+        "it looks like the twinkling dots at night, only much closer."
+      ],
+      "explanation": "the sun is a star, the closest one to Earth.",
+      "source_note": "5-ESS1-1"
+    },
+    {
+      "id": "sci.space.004",
+      "unit": "space",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "at what time of day is your shadow shortest?",
+      "answer": "around midday",
+      "wrong": [
+        {
+          "text": "at sunrise",
+          "why": "the sun is low then, so shadows are long."
+        },
+        {
+          "text": "at sunset",
+          "why": "the sun is low then, so shadows are long."
+        },
+        {
+          "text": "at midnight",
+          "why": "there is no sunlight to make a shadow."
+        }
+      ],
+      "hints": [
+        "shadows are short when the sun is high.",
+        "when is the sun highest in the sky?"
+      ],
+      "explanation": "when the sun is highest, around midday, shadows are shortest.",
+      "source_note": "5-ESS1-2"
+    },
+    {
+      "id": "sci.space.005",
+      "unit": "space",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "why does the sun look bigger and brighter than other stars?",
+      "answer": "it is much closer to Earth",
+      "wrong": [
+        {
+          "text": "it is the biggest star there is",
+          "why": "many stars are bigger; they are just much farther away."
+        },
+        {
+          "text": "it is the only star that makes light",
+          "why": "all stars make their own light."
+        },
+        {
+          "text": "other stars shine only at night",
+          "why": "stars shine all the time; daylight hides them."
+        }
+      ],
+      "hints": [
+        "think about how a car's headlights look far away.",
+        "distance changes how bright something looks."
+      ],
+      "explanation": "the sun looks brighter than other stars because it is so much closer to us.",
+      "source_note": "5-ESS1-1"
+    },
+    {
+      "id": "sci.space.006",
+      "unit": "space",
+      "level": 1,
+      "kind": "true_false_reason",
+      "prompt": "true or false: stars look dim because they are all small.",
+      "answer": {
+        "value": false,
+        "reason": "most look dim because they are very far away."
+      },
+      "wrong": [
+        {
+          "text": "stars shine only at night.",
+          "why": "stars shine all the time; sunlight hides them in the day."
+        },
+        {
+          "text": "stars are smaller than the moon.",
+          "why": "stars are far bigger; they only look small."
+        },
+        {
+          "text": "stars reflect light from the sun.",
+          "why": "that is the moon; stars make their own light."
+        }
+      ],
+      "hints": [
+        "the sun is a star. is it small?",
+        "how far away are the other stars?"
+      ],
+      "explanation": "many stars are as big as the sun or bigger, but they are so far away that they look dim.",
+      "source_note": "5-ESS1-1"
+    },
+    {
+      "id": "sci.space.007",
+      "unit": "space",
+      "level": 1,
+      "kind": "match",
+      "prompt": "match each motion to what it causes.",
+      "answer": [
+        {
+          "left": "Earth spins on its axis",
+          "right": "day and night"
+        },
+        {
+          "left": "Earth orbits the sun",
+          "right": "one year"
+        },
+        {
+          "left": "the moon orbits Earth",
+          "right": "about one month"
+        }
+      ],
+      "mistake": "one spin of Earth takes a day; one trip around the sun takes a year.",
+      "hints": [
+        "which motion is the fastest?",
+        "a year is the longest time."
+      ],
+      "explanation": "Earth spins once a day, orbits the sun once a year, and the moon orbits Earth about once a month.",
+      "source_note": "5-ESS1-2"
+    },
+    {
+      "id": "sci.space.008",
+      "unit": "space",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "the moon shines at night because it...",
+      "answer": "reflects light from the sun",
+      "wrong": [
+        {
+          "text": "makes its own light like a star",
+          "why": "the moon makes no light of its own."
+        },
+        {
+          "text": "is on fire",
+          "why": "the moon is cold rock; nothing burns there."
+        },
+        {
+          "text": "glows from city lights",
+          "why": "city lights are far too weak to light the moon."
+        }
+      ],
+      "hints": [
+        "the moon is a big ball of rock.",
+        "light bounces off it like a mirror."
+      ],
+      "explanation": "moonlight is sunlight that bounces off the moon.",
+      "source_note": "5-ESS1-2"
+    },
+    {
+      "id": "sci.space.009",
+      "unit": "space",
+      "level": 1,
+      "kind": "fill_in",
+      "prompt": "Earth takes about 365 ___ to orbit the sun once.",
+      "answer": [
+        "days",
+        "day"
+      ],
+      "hints": [
+        "one orbit is one year.",
+        "how many of these are in a year?"
+      ],
+      "explanation": "Earth orbits the sun once about every 365 days, which is one year.",
+      "source_note": "5-ESS1-2"
+    },
+    {
+      "id": "sci.space.010",
+      "unit": "space",
+      "level": 2,
+      "kind": "order",
+      "prompt": "in the morning your shadow is long. put a sunny day's shadows in order.",
+      "answer": [
+        "a long shadow points west",
+        "the shadow gets shorter",
+        "the shadow is shortest",
+        "a long shadow points east"
+      ],
+      "mistake": "the shadow is shortest at midday, when the sun is highest, not at sunrise.",
+      "hints": [
+        "the sun rises in the east, so shadows first point west.",
+        "shadows shrink as the sun climbs."
+      ],
+      "explanation": "as the sun moves across the sky, a shadow shrinks until midday and then grows the other way.",
+      "source_note": "5-ESS1-2"
+    },
+    {
+      "id": "sci.space.011",
+      "unit": "space",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "in the morning, your shadow points west. where is the sun?",
+      "answer": "in the east",
+      "wrong": [
+        {
+          "text": "in the west",
+          "why": "shadows point away from the light."
+        },
+        {
+          "text": "straight overhead",
+          "why": "then your shadow would be very short and under you."
+        },
+        {
+          "text": "it has not risen yet",
+          "why": "without the sun there would be no shadow."
+        }
+      ],
+      "hints": [
+        "a shadow points away from the light.",
+        "where does the sun rise?"
+      ],
+      "explanation": "shadows point away from the sun, and the morning sun is in the east.",
+      "source_note": "5-ESS1-2"
+    },
+    {
+      "id": "sci.space.012",
+      "unit": "space",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "two equal flashlights shine at night, one near you and one far across a field. which looks dimmer?",
+      "answer": "the far one",
+      "wrong": [
+        {
+          "text": "the near one",
+          "why": "a closer light looks brighter."
+        },
+        {
+          "text": "they look the same",
+          "why": "distance makes a light look dimmer."
+        },
+        {
+          "text": "you cannot see either one",
+          "why": "both lights can be seen; one is dimmer."
+        }
+      ],
+      "hints": [
+        "think of a car coming toward you at night.",
+        "does a light look brighter or dimmer as it moves away?"
+      ],
+      "explanation": "a light looks dimmer the farther away it is, which is why faraway stars look dim.",
+      "source_note": "5-ESS1-1"
+    },
+    {
+      "id": "sci.space.013",
+      "unit": "space",
+      "level": 2,
+      "kind": "order",
+      "prompt": "put these in order from closest to Earth to farthest.",
+      "answer": [
+        "the moon",
+        "the sun",
+        "other stars"
+      ],
+      "mistake": "the sun is much closer than any other star, which is why it looks so big and bright.",
+      "hints": [
+        "which one orbits Earth?",
+        "the sun is the closest star."
+      ],
+      "explanation": "the moon is closest, then the sun, then all the other stars.",
+      "source_note": "5-ESS1-1"
+    },
+    {
+      "id": "sci.space.014",
+      "unit": "space",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "why do we see some star patterns only in certain seasons?",
+      "answer": "as Earth orbits the sun, our night side faces different stars",
+      "wrong": [
+        {
+          "text": "the stars move away in winter",
+          "why": "the stars stay where they are; Earth moves."
+        },
+        {
+          "text": "some stars turn off in summer",
+          "why": "stars shine all the time."
+        },
+        {
+          "text": "clouds hide them all summer",
+          "why": "clouds come and go in every season."
+        }
+      ],
+      "hints": [
+        "at night, we look out into space away from the sun.",
+        "Earth is in a different place in its orbit each season."
+      ],
+      "explanation": "as Earth travels around the sun, the night sky faces different stars in different seasons.",
+      "source_note": "5-ESS1-2"
+    },
+    {
+      "id": "sci.space.015",
+      "unit": "space",
+      "level": 3,
+      "kind": "true_false_reason",
+      "prompt": "true or false: it is summer when Earth is closest to the sun.",
+      "answer": {
+        "value": false,
+        "reason": "seasons come from the tilt of Earth's axis."
+      },
+      "wrong": [
+        {
+          "text": "the sun is hotter in summer.",
+          "why": "the sun gives about the same light all year."
+        },
+        {
+          "text": "the moon blocks the sun in winter.",
+          "why": "the moon does not cause seasons."
+        },
+        {
+          "text": "Earth spins faster in summer.",
+          "why": "a day is about 24 hours all year."
+        }
+      ],
+      "hints": [
+        "when it is summer in the U.S., it is winter in Australia.",
+        "Earth is tilted, so one half leans toward the sun."
+      ],
+      "explanation": "seasons happen because Earth's axis is tilted, so each half gets more direct sunlight for part of the year.",
+      "source_note": "5-ESS1-2 (seasons)"
+    },
+    {
+      "id": "sci.space.016",
+      "unit": "space",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "why can't we see other stars during the day?",
+      "answer": "the sun's bright light hides them",
+      "wrong": [
+        {
+          "text": "stars stop shining during the day",
+          "why": "stars shine all the time, day and night."
+        },
+        {
+          "text": "stars move behind the sun every morning",
+          "why": "the stars stay put; Earth turns."
+        },
+        {
+          "text": "clouds always cover them in the daytime",
+          "why": "even on clear days we cannot see them."
+        }
+      ],
+      "hints": [
+        "the stars are still there in the daytime.",
+        "think of a flashlight in a bright, sunny room."
+      ],
+      "explanation": "stars shine all the time, but the bright sunlight hides their faint light during the day.",
+      "source_note": "5-ESS1-1"
+    },
+    {
+      "id": "sci.gravity.001",
+      "unit": "gravity",
+      "level": 0,
+      "kind": "choice",
+      "prompt": "which way does Earth's gravity pull a ball you drop?",
+      "answer": "down, toward the center of Earth",
+      "wrong": [
+        {
+          "text": "up, toward the sky",
+          "why": "dropped things fall; they do not rise."
+        },
+        {
+          "text": "sideways",
+          "why": "gravity pulls toward Earth's center, not sideways."
+        },
+        {
+          "text": "it does not pull small things",
+          "why": "gravity pulls on every object."
+        }
+      ],
+      "hints": [
+        "what happens when you let go of a ball?",
+        "down always points toward the middle of Earth."
+      ],
+      "explanation": "Earth's gravity pulls objects down, toward its center.",
+      "source_note": "5-PS2-1"
+    },
+    {
+      "id": "sci.gravity.002",
+      "unit": "gravity",
+      "level": 0,
+      "kind": "fill_in",
+      "prompt": "the force that pulls objects toward Earth's center is ___.",
+      "answer": [
+        "gravity",
+        "gravitation",
+        "gravitational force",
+        "the force of gravity",
+        "gravaty",
+        "gravety"
+      ],
+      "hints": [
+        "it makes dropped things fall.",
+        "it keeps your feet on the ground."
+      ],
+      "explanation": "gravity is the force that pulls objects toward Earth's center.",
+      "source_note": "5-PS2-1"
+    },
+    {
+      "id": "sci.gravity.003",
+      "unit": "gravity",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "a ball rolls off a table. why does it fall to the floor?",
+      "answer": "Earth's gravity pulls it down",
+      "wrong": [
+        {
+          "text": "the air pushes it down",
+          "why": "air actually slows a falling ball a little."
+        },
+        {
+          "text": "the table pushes it",
+          "why": "the table only held the ball up."
+        },
+        {
+          "text": "the floor is a magnet",
+          "why": "a floor does not pull balls like a magnet."
+        }
+      ],
+      "hints": [
+        "nothing is holding the ball up anymore.",
+        "what force pulls everything down?"
+      ],
+      "explanation": "once nothing holds it up, gravity pulls the ball down.",
+      "source_note": "5-PS2-1"
+    },
+    {
+      "id": "sci.gravity.004",
+      "unit": "gravity",
+      "level": 1,
+      "kind": "true_false_reason",
+      "prompt": "true or false: people in Australia are pulled toward Earth's center too.",
+      "answer": {
+        "value": true,
+        "reason": "down always means toward Earth's center, everywhere on Earth."
+      },
+      "wrong": [
+        {
+          "text": "gravity works only in some countries.",
+          "why": "gravity works everywhere on Earth."
+        },
+        {
+          "text": "people in Australia hold on so they do not fall off.",
+          "why": "gravity keeps everyone on the ground."
+        },
+        {
+          "text": "Australia is on top of Earth.",
+          "why": "Earth is round; there is no top."
+        }
+      ],
+      "hints": [
+        "Earth is a round ball.",
+        "where does down point on a ball?"
+      ],
+      "explanation": "gravity pulls everything toward Earth's center, so down is toward the center everywhere.",
+      "source_note": "5-PS2-1"
+    },
+    {
+      "id": "sci.gravity.005",
+      "unit": "gravity",
+      "level": 1,
+      "kind": "true_false_reason",
+      "prompt": "true or false: without gravity, a ball thrown up would come back down.",
+      "answer": {
+        "value": false,
+        "reason": "gravity is what pulls the ball back down."
+      },
+      "wrong": [
+        {
+          "text": "air always pushes balls down.",
+          "why": "air does not push a ball back to the ground."
+        },
+        {
+          "text": "balls are attracted to grass.",
+          "why": "grass does not pull on balls."
+        },
+        {
+          "text": "the ball gets tired and stops.",
+          "why": "objects do not get tired."
+        }
+      ],
+      "hints": [
+        "what pulls a thrown ball back to you?",
+        "imagine that pull was gone."
+      ],
+      "explanation": "gravity pulls a thrown ball back to the ground.",
+      "source_note": "5-PS2-1"
+    },
+    {
+      "id": "sci.gravity.006",
+      "unit": "gravity",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "two kids drop balls, one at the North Pole and one at the South Pole. which way do the balls fall?",
+      "answer": "both fall toward Earth's center",
+      "wrong": [
+        {
+          "text": "the South Pole ball falls into space",
+          "why": "gravity pulls it toward Earth too."
+        },
+        {
+          "text": "both float in place",
+          "why": "gravity pulls them both down."
+        },
+        {
+          "text": "both fall toward the equator",
+          "why": "gravity pulls toward the center, not the equator."
+        }
+      ],
+      "hints": [
+        "gravity pulls toward the middle of Earth.",
+        "down is toward the center everywhere."
+      ],
+      "explanation": "everywhere on Earth, gravity pulls objects toward the center of the planet.",
+      "source_note": "5-PS2-1"
+    },
+    {
+      "id": "sci.gravity.007",
+      "unit": "gravity",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "what does an object's weight measure?",
+      "answer": "how hard gravity pulls on it",
+      "wrong": [
+        {
+          "text": "how much space it takes up",
+          "why": "that is its volume."
+        },
+        {
+          "text": "how hot it is",
+          "why": "that is its temperature."
+        },
+        {
+          "text": "how fast it moves",
+          "why": "that is its speed."
+        }
+      ],
+      "hints": [
+        "you step on a scale to find it.",
+        "weight comes from a force."
+      ],
+      "explanation": "weight is the pull of gravity on an object.",
+      "source_note": "5-PS2-1"
+    },
+    {
+      "id": "sci.gravity.008",
+      "unit": "gravity",
+      "level": 2,
+      "kind": "order",
+      "prompt": "you throw a ball straight up. put what happens in order.",
+      "answer": [
+        "the ball leaves your hand moving up",
+        "the ball slows down",
+        "the ball stops at its highest point",
+        "gravity pulls it back down to the ground"
+      ],
+      "mistake": "the ball slows on the way up because gravity pulls down the whole time.",
+      "hints": [
+        "gravity pulls on the ball the whole time.",
+        "it has to stop going up before it falls."
+      ],
+      "explanation": "gravity slows the ball as it rises, stops it, then pulls it back down.",
+      "source_note": "5-PS2-1"
+    },
+    {
+      "id": "sci.gravity.009",
+      "unit": "gravity",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "astronauts can jump higher on the moon than on Earth. why?",
+      "answer": "the moon's gravity pulls less than Earth's",
+      "wrong": [
+        {
+          "text": "the moon has no gravity",
+          "why": "it does; that is why astronauts land back down."
+        },
+        {
+          "text": "their suits have springs",
+          "why": "space suits do not have springs."
+        },
+        {
+          "text": "the moon pushes them up",
+          "why": "gravity pulls; it does not push."
+        }
+      ],
+      "hints": [
+        "they still come back down, so there is some pull.",
+        "the moon is much smaller than Earth."
+      ],
+      "explanation": "the moon has gravity, but it pulls much less than Earth's gravity.",
+      "source_note": "5-PS2-1 (moon)"
+    },
+    {
+      "id": "sci.gravity.010",
+      "unit": "gravity",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "you throw a ball straight ahead. why does its path curve down to the ground?",
+      "answer": "gravity pulls it down while it moves forward",
+      "wrong": [
+        {
+          "text": "the ball runs out of air",
+          "why": "a ball does not need air to keep moving."
+        },
+        {
+          "text": "the wind always pushes balls down",
+          "why": "it curves down even when there is no wind."
+        },
+        {
+          "text": "the ground pulls only round things",
+          "why": "gravity pulls on every object, round or not."
+        }
+      ],
+      "hints": [
+        "two things happen at once: moving forward and falling.",
+        "which force pulls down the whole time?"
+      ],
+      "explanation": "gravity pulls the ball down the whole time, so its forward path bends toward the ground.",
+      "source_note": "5-PS2-1"
+    }
+  ]
+}

@@ -1,0 +1,551 @@
+{
+ "subject": "science",
+ "units": [
+  {
+   "id": "matter",
+   "name": "matter"
+  },
+  {
+   "id": "space",
+   "name": "space"
+  }
+ ],
+ "items": [
+  {
+   "id": "sci.matter.001",
+   "unit": "matter",
+   "level": 0,
+   "kind": "choice",
+   "prompt": "what is ice?",
+   "answer": "a solid",
+   "wrong": [
+    {
+     "text": "a gas",
+     "why": "a gas spreads out."
+    },
+    {
+     "text": "a liquid",
+     "why": "a liquid flows."
+    },
+    {
+     "text": "light",
+     "why": "light is energy."
+    }
+   ],
+   "hints": [
+    "it keeps its shape.",
+    "think of a cube from the freezer."
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1"
+  },
+  {
+   "id": "sci.matter.002",
+   "unit": "matter",
+   "level": 0,
+   "kind": "choice",
+   "prompt": "what is ice?",
+   "answer": "a solid",
+   "wrong": [
+    {
+     "text": "a gas",
+     "why": "a gas spreads out."
+    },
+    {
+     "text": "a liquid",
+     "why": "a liquid flows."
+    },
+    {
+     "text": "light",
+     "why": "light is energy."
+    }
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1"
+  },
+  {
+   "id": "sci.matter.003",
+   "unit": "matter",
+   "level": 7,
+   "kind": "choice",
+   "prompt": "what is ice?",
+   "answer": "a solid",
+   "wrong": [
+    {
+     "text": "a gas",
+     "why": "a gas spreads out."
+    },
+    {
+     "text": "a liquid",
+     "why": "a liquid flows."
+    },
+    {
+     "text": "light",
+     "why": "light is energy."
+    }
+   ],
+   "hints": [
+    "it keeps its shape.",
+    "think of a cube from the freezer."
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1"
+  },
+  {
+   "id": "sci.matter.004",
+   "unit": "matter",
+   "level": 0,
+   "kind": "quiz",
+   "prompt": "what is ice?",
+   "answer": "a solid",
+   "wrong": [
+    {
+     "text": "a gas",
+     "why": "a gas spreads out."
+    },
+    {
+     "text": "a liquid",
+     "why": "a liquid flows."
+    },
+    {
+     "text": "light",
+     "why": "light is energy."
+    }
+   ],
+   "hints": [
+    "it keeps its shape.",
+    "think of a cube from the freezer."
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1"
+  },
+  {
+   "id": "sci.matter.005",
+   "unit": "matter",
+   "level": 0,
+   "kind": "fill_in",
+   "prompt": "ice is a ___.",
+   "answer": [
+    "Solid"
+   ],
+   "hints": [
+    "it keeps its shape.",
+    "think of a cube from the freezer."
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1"
+  },
+  {
+   "id": "sci.matter.006",
+   "unit": "matter",
+   "level": 0,
+   "kind": "order",
+   "prompt": "what is ice?",
+   "answer": [
+    "a",
+    "b"
+   ],
+   "hints": [
+    "it keeps its shape.",
+    "think of a cube from the freezer."
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1",
+   "mistake": "m."
+  },
+  {
+   "id": "sci.matter.007",
+   "unit": "matter",
+   "level": 0,
+   "kind": "match",
+   "prompt": "what is ice?",
+   "answer": [
+    {
+     "left": "a",
+     "right": "x"
+    },
+    {
+     "left": "b",
+     "right": "x"
+    },
+    {
+     "left": "c",
+     "right": "z"
+    }
+   ],
+   "hints": [
+    "it keeps its shape.",
+    "think of a cube from the freezer."
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1",
+   "mistake": "m."
+  },
+  {
+   "id": "sci.matter.008",
+   "unit": "matter",
+   "level": 0,
+   "kind": "choice",
+   "prompt": "what is ice?",
+   "answer": "a solid",
+   "wrong": [
+    {
+     "text": "a gas",
+     "why": "w."
+    },
+    {
+     "text": "light",
+     "why": "w."
+    }
+   ],
+   "hints": [
+    "it keeps its shape.",
+    "think of a cube from the freezer."
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1"
+  },
+  {
+   "id": "sci.matter.009",
+   "unit": "matter",
+   "level": 0,
+   "kind": "choice",
+   "prompt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "answer": "a solid",
+   "wrong": [
+    {
+     "text": "a gas",
+     "why": "a gas spreads out."
+    },
+    {
+     "text": "a liquid",
+     "why": "a liquid flows."
+    },
+    {
+     "text": "light",
+     "why": "light is energy."
+    }
+   ],
+   "hints": [
+    "it keeps its shape.",
+    "think of a cube from the freezer."
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1"
+  },
+  {
+   "id": "sci.matter.001",
+   "unit": "matter",
+   "level": 0,
+   "kind": "choice",
+   "prompt": "what is ice?",
+   "answer": "a solid",
+   "wrong": [
+    {
+     "text": "a gas",
+     "why": "a gas spreads out."
+    },
+    {
+     "text": "a liquid",
+     "why": "a liquid flows."
+    },
+    {
+     "text": "light",
+     "why": "light is energy."
+    }
+   ],
+   "hints": [
+    "it keeps its shape.",
+    "think of a cube from the freezer."
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1"
+  },
+  "not an item",
+  {
+   "id": "sci.matter.010",
+   "unit": "matter",
+   "level": 0,
+   "kind": "choice",
+   "prompt": "what is ice?",
+   "answer": "a solid",
+   "wrong": [
+    {
+     "text": "a gas",
+     "why": "a gas spreads out."
+    },
+    {
+     "text": "a liquid",
+     "why": "a liquid flows."
+    },
+    {
+     "text": "light",
+     "why": "light is energy."
+    }
+   ],
+   "hints": [
+    "it keeps its shape.",
+    "think of a cube from the freezer."
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1",
+   "colour": "red"
+  },
+  {
+   "id": "sci.matter.011",
+   "unit": "matter",
+   "level": 0,
+   "kind": "choice",
+   "prompt": "what is ice?",
+   "answer": "a solid",
+   "wrong": [
+    {
+     "text": "a gas",
+     "why": "a gas spreads out."
+    },
+    {
+     "text": "a liquid",
+     "why": "a liquid flows."
+    },
+    {
+     "text": "light",
+     "why": "light is energy."
+    }
+   ],
+   "hints": [
+    "it keeps its shape.",
+    "think of a cube from the freezer."
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1",
+   "mistake": "no."
+  },
+  {
+   "id": "sci.matter.012",
+   "unit": "oceans",
+   "level": 0,
+   "kind": "choice",
+   "prompt": "what is ice?",
+   "answer": "a solid",
+   "wrong": [
+    {
+     "text": "a gas",
+     "why": "a gas spreads out."
+    },
+    {
+     "text": "a liquid",
+     "why": "a liquid flows."
+    },
+    {
+     "text": "light",
+     "why": "light is energy."
+    }
+   ],
+   "hints": [
+    "it keeps its shape.",
+    "think of a cube from the freezer."
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1"
+  },
+  {
+   "id": "sci.matter.013",
+   "unit": "matter",
+   "level": 0,
+   "kind": "choice",
+   "prompt": "what is ice?",
+   "answer": "a solid",
+   "wrong": [
+    {
+     "text": "a gas",
+     "why": "a gas spreads out."
+    },
+    {
+     "text": "a liquid",
+     "why": "a liquid flows."
+    },
+    {
+     "text": "light",
+     "why": "light is energy."
+    }
+   ],
+   "hints": [
+    "it keeps its shape.",
+    "think of a cube from the freezer."
+   ],
+   "explanation": "",
+   "source_note": "5-PS1"
+  },
+  {
+   "id": "sci.matter.014",
+   "unit": "matter",
+   "level": 0,
+   "kind": "choice",
+   "prompt": "what is ice?",
+   "answer": "a solid",
+   "wrong": [
+    {
+     "text": "a gas",
+     "why": "a gas spreads out."
+    },
+    {
+     "text": "a liquid",
+     "why": "a liquid flows."
+    },
+    {
+     "text": "light",
+     "why": "light is energy."
+    }
+   ],
+   "hints": [
+    "same.",
+    "same."
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1"
+  },
+  {
+   "id": "sci.matter.015",
+   "unit": "matter",
+   "level": 0,
+   "kind": "choice",
+   "prompt": "what is ___?",
+   "answer": "a solid",
+   "wrong": [
+    {
+     "text": "a gas",
+     "why": "a gas spreads out."
+    },
+    {
+     "text": "a liquid",
+     "why": "a liquid flows."
+    },
+    {
+     "text": "light",
+     "why": "light is energy."
+    }
+   ],
+   "hints": [
+    "it keeps its shape.",
+    "think of a cube from the freezer."
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1"
+  },
+  {
+   "id": "sci.matter.016",
+   "unit": "matter",
+   "level": 0,
+   "kind": "true_false_reason",
+   "prompt": "what is ice?",
+   "answer": {
+    "value": "yes",
+    "reason": "r."
+   },
+   "wrong": [
+    {
+     "text": "a gas",
+     "why": "a gas spreads out."
+    },
+    {
+     "text": "a liquid",
+     "why": "a liquid flows."
+    },
+    {
+     "text": "light",
+     "why": "light is energy."
+    }
+   ],
+   "hints": [
+    "it keeps its shape.",
+    "think of a cube from the freezer."
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1"
+  },
+  {
+   "id": "Sci Matter 17",
+   "unit": "matter",
+   "level": 0,
+   "kind": "choice",
+   "prompt": "what is ice?",
+   "answer": "a solid",
+   "wrong": [
+    {
+     "text": "a gas",
+     "why": "a gas spreads out."
+    },
+    {
+     "text": "a liquid",
+     "why": "a liquid flows."
+    },
+    {
+     "text": "light",
+     "why": "light is energy."
+    }
+   ],
+   "hints": [
+    "it keeps its shape.",
+    "think of a cube from the freezer."
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1"
+  },
+  {
+   "id": "sci.matter.018",
+   "unit": "matter",
+   "level": 1.5,
+   "kind": "choice",
+   "prompt": "what is ice?",
+   "answer": "a solid",
+   "wrong": [
+    {
+     "text": "a gas",
+     "why": "a gas spreads out."
+    },
+    {
+     "text": "a liquid",
+     "why": "a liquid flows."
+    },
+    {
+     "text": "light",
+     "why": "light is energy."
+    }
+   ],
+   "hints": [
+    "it keeps its shape.",
+    "think of a cube from the freezer."
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1"
+  },
+  {
+   "id": "sci.matter.019",
+   "unit": "matter",
+   "level": 0,
+   "kind": "choice",
+   "prompt": "what is ice?",
+   "answer": "a solid",
+   "wrong": [
+    {
+     "text": "a solid",
+     "why": "w."
+    },
+    {
+     "text": "light",
+     "why": "w."
+    },
+    {
+     "text": "x",
+     "why": "w."
+    }
+   ],
+   "hints": [
+    "it keeps its shape.",
+    "think of a cube from the freezer."
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1"
+  }
+ ]
+}

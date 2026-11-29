@@ -11,6 +11,7 @@ using WorldTour.Core.Maths;
 using WorldTour.Core.Meta;
 using WorldTour.Core.Progress;
 using WorldTour.Core.Shows;
+using WorldTour.Core.Subjects;
 using WorldTour.Game.Audio;
 using WorldTour.Game.Data;
 using WorldTour.Game.Modes;
@@ -203,7 +204,13 @@ namespace WorldTour.Game.Show
             bool isMath = info != null && info.Kind == ModeInfo.Math;
             string skill = isMath ? info.Skill : null;
             List<ShowItem> items = request.Items;
-            int songs = request.Length ?? Scoring.ShowLength;
+            bool fresh = items == null;
+            // phase 11B: "science" or "social_studies" is a round of subject questions (the lab, the library)
+            string subject = SubjectPlay.SubjectOf(request.ModeId);
+            int songs = request.Length ?? (subject != null ? SubjectRules.RoundLength : Scoring.ShowLength);
+            SubjectDeck deck = subject != null ? SubjectPlay.Deck(subject, Save, _random) : null;
+            if (items == null && subject != null)
+                items = deck != null ? SubjectPlay.Round(deck, songs, _random) : new List<ShowItem>();
             if (items == null && isMath)
                 items = ShowPicker.PickProblems(skill, ProgressRules.ReviewItems(Save, skill), _random, songs);
             if (items == null)
@@ -216,10 +223,19 @@ namespace WorldTour.Game.Show
                     w => ProgressRules.WordAttempts(Save, w), _random, songs).Cast<ShowItem>().ToList();
             }
 
+            // phase 11B: some songs of a fresh show or gig become science and social studies questions (subjects_config.json SHOW_MIX)
+            if (fresh && subject == null)
+            {
+                int mixed = SubjectPlay.Mix(items, Save, _random);
+                if (mixed > 0) Debug.Log("WT_SHOW_MIX subjects=" + mixed + " of " + items.Count);
+            }
+
             // phase 7.1: the level rules for this skill (math_config.json, and the office's gentle switch); a skill nobody
             // has played starts at the policy's start level
-            string skillId = isMath ? skill : "spell:" + request.ModeId;
-            LevelPolicy policy = ProgressRules.PolicyFor(Save, skillId, config);
+            string skillId = isMath ? skill : subject != null ? SubjectFiles.PrefixFor(subject) : "spell:" + request.ModeId;
+            if (subject != null) skill = skillId;   // the round's own record: each question moves its unit's record ("sci:matter"), never this one
+            LevelPolicy policy = subject != null ? SubjectRules.Policy(DataLoader.Subjects != null ? DataLoader.Subjects.Config : null, subject)
+                : ProgressRules.PolicyFor(Save, skillId, config);
             Engine = new ShowEngine(new ShowSetup
             {
                 IsMath = isMath, ModeId = request.ModeId, Skill = skill, VenueId = request.VenueId, Items = items, Encore = request.Encore, Gig = request.Gig,
@@ -323,7 +339,7 @@ namespace WorldTour.Game.Show
             RectTransform area = ShowUi.Rect("Song " + (e.Index + 1), _play);
             ShowUi.Stretch(area);
             _song = new SongContext(this, e.Index, Engine, e.Slot, area, _random, buttonPrefab);
-            ISongMode mode = ModeFor(Request.ModeId, area.gameObject);
+            ISongMode mode = e.Slot.Item is SubjectItem ? area.gameObject.AddComponent<SubjectMode>() : ModeFor(Request.ModeId, area.gameObject);   // phase 11B
             mode.Render(_song);
             if (_fit != null) _fit.Restart();
         }
@@ -474,7 +490,8 @@ namespace WorldTour.Game.Show
             string star = " " + (char)0x2736 + " ";
             RectTransform eyebrowBox = ShowUi.Rect("Eyebrow", where);
             eyebrowBox.anchorMin = new Vector2(0, .5f); eyebrowBox.anchorMax = new Vector2(1, 1); eyebrowBox.offsetMin = eyebrowBox.offsetMax = Vector2.zero;
-            ShowUi.Label(eyebrowBox, "Text", (m != null ? m.Name : Request.ModeId) + (Request.Encore ? star + "encore" : "") + star + v.Short,
+            string modeName = m != null ? m.Name : SubjectPlay.SubjectOf(Request.ModeId) != null ? SubjectRules.SubjectName(Request.ModeId) : Request.ModeId;
+            ShowUi.Label(eyebrowBox, "Text", modeName + (Request.Encore ? star + "encore" : "") + (SubjectPlay.SubjectOf(Request.ModeId) != null ? "" : star + v.Short),   // a lab or library round is on the hub, not at a venue
                 Tokens.Fs0, FontRole.BodyBold, ColorRole.Ink, TextAlignmentOptions.Left);
             RectTransform songBox = ShowUi.Rect("SongNo", where);
             songBox.anchorMin = new Vector2(0, 0); songBox.anchorMax = new Vector2(1, .55f); songBox.offsetMin = songBox.offsetMax = Vector2.zero;

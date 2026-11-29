@@ -1,0 +1,138 @@
+{
+ "subject": "science",
+ "units": [
+  {
+   "id": "matter",
+   "name": "matter"
+  },
+  {
+   "id": "space",
+   "name": "space"
+  }
+ ],
+ "items": [
+  {
+   "id": "sci.matter.001",
+   "unit": "matter",
+   "level": 0,
+   "kind": "choice",
+   "prompt": "what is ice?",
+   "answer": "a solid",
+   "wrong": [
+    {
+     "text": "a gas",
+     "why": "a gas spreads out."
+    },
+    {
+     "text": "a liquid",
+     "why": "a liquid flows."
+    },
+    {
+     "text": "light",
+     "why": "light is energy."
+    }
+   ],
+   "hints": [
+    "it keeps its shape.",
+    "think of a cube from the freezer."
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1"
+  },
+  {
+   "id": "sci.space.001",
+   "unit": "space",
+   "level": 0,
+   "kind": "fill_in",
+   "prompt": "the sun is a ___.",
+   "answer": [
+    "star",
+    "a star"
+   ],
+   "hints": [
+    "it keeps its shape.",
+    "think of a cube from the freezer."
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1"
+  },
+  {
+   "id": "sci.matter.002",
+   "unit": "matter",
+   "level": 0,
+   "kind": "order",
+   "prompt": "put the states in order of heating ice.",
+   "answer": [
+    "solid",
+    "liquid",
+    "gas"
+   ],
+   "hints": [
+    "it keeps its shape.",
+    "think of a cube from the freezer."
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1",
+   "mistake": "heat melts first, then boils."
+  },
+  {
+   "id": "sci.matter.003",
+   "unit": "matter",
+   "level": 0,
+   "kind": "match",
+   "prompt": "match each to its state.",
+   "answer": [
+    {
+     "left": "ice",
+     "right": "solid"
+    },
+    {
+     "left": "steam",
+     "right": "gas"
+    },
+    {
+     "left": "juice",
+     "right": "liquid"
+    }
+   ],
+   "hints": [
+    "it keeps its shape.",
+    "think of a cube from the freezer."
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1",
+   "mistake": "steam is a gas."
+  },
+  {
+   "id": "sci.matter.004",
+   "unit": "matter",
+   "level": 0,
+   "kind": "true_false_reason",
+   "prompt": "true or false: air is matter.",
+   "answer": {
+    "value": true,
+    "reason": "air has mass."
+   },
+   "wrong": [
+    {
+     "text": "a gas",
+     "why": "a gas spreads out."
+    },
+    {
+     "text": "a liquid",
+     "why": "a liquid flows."
+    },
+    {
+     "text": "light",
+     "why": "light is energy."
+    }
+   ],
+   "hints": [
+    "it keeps its shape.",
+    "think of a cube from the freezer."
+   ],
+   "explanation": "ice is water as a solid.",
+   "source_note": "5-PS1"
+  }
+ ]
+}

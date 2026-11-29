@@ -1,0 +1,35 @@
+{
+  "ENABLED_UNITS": {
+    "science": {
+      "matter": true,
+      "ecosystems": true,
+      "earth_systems": true,
+      "space": true,
+      "gravity": true
+    },
+    "social_studies": {
+      "constitution": true,
+      "growing_nation": true,
+      "geography": true,
+      "economics": true
+    }
+  },
+  "SHOW_MIX": {
+    "math": 45,
+    "words": 35,
+    "science": 10,
+    "social_studies": 10
+  },
+  "LEVEL_UP_AFTER": 4,
+  "LEVEL_DOWN_AFTER": 2,
+  "LEVELS": {
+    "science": {
+      "MAX_LEVEL": 3,
+      "START_LEVEL": 0
+    },
+    "social_studies": {
+      "MAX_LEVEL": 3,
+      "START_LEVEL": 0
+    }
+  }
+}

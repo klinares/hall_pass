@@ -1,0 +1,2000 @@
+{
+  "subject": "social_studies",
+  "units": [
+    {
+      "id": "constitution",
+      "name": "the Constitution and the new government"
+    },
+    {
+      "id": "growing_nation",
+      "name": "a new and growing nation"
+    },
+    {
+      "id": "geography",
+      "name": "maps and geography"
+    },
+    {
+      "id": "economics",
+      "name": "wants, needs and trade"
+    }
+  ],
+  "items": [
+    {
+      "id": "ss.constitution.001",
+      "unit": "constitution",
+      "level": 0,
+      "kind": "match",
+      "prompt": "match each branch of government to its job.",
+      "answer": [
+        {
+          "left": "legislative branch",
+          "right": "makes the laws"
+        },
+        {
+          "left": "executive branch",
+          "right": "carries out the laws"
+        },
+        {
+          "left": "judicial branch",
+          "right": "decides what laws mean"
+        }
+      ],
+      "mistake": "the executive branch, led by the president, carries out laws; Congress makes them.",
+      "hints": [
+        "to legislate means to make laws.",
+        "judges work in the judicial branch."
+      ],
+      "explanation": "three branches share the work: one makes laws, one carries them out, and one judges them.",
+      "source_note": "the Constitution and the new government, 1787-1800: three branches"
+    },
+    {
+      "id": "ss.constitution.002",
+      "unit": "constitution",
+      "level": 0,
+      "kind": "choice",
+      "prompt": "who leads the executive branch?",
+      "answer": "the president",
+      "wrong": [
+        {
+          "text": "the Chief Justice",
+          "why": "the Chief Justice leads the Supreme Court."
+        },
+        {
+          "text": "the Speaker of the House",
+          "why": "the Speaker leads the House of Representatives."
+        },
+        {
+          "text": "a state governor",
+          "why": "a governor leads one state, not the nation."
+        }
+      ],
+      "hints": [
+        "the executive branch carries out the laws.",
+        "this person lives in the White House."
+      ],
+      "explanation": "the president leads the executive branch of the national government.",
+      "source_note": "the Constitution and the new government, 1787-1800: three branches"
+    },
+    {
+      "id": "ss.constitution.003",
+      "unit": "constitution",
+      "level": 0,
+      "kind": "choice",
+      "prompt": "which group makes the nation's laws?",
+      "answer": "Congress",
+      "wrong": [
+        {
+          "text": "the Supreme Court",
+          "why": "the Supreme Court decides what laws mean."
+        },
+        {
+          "text": "the president",
+          "why": "the president signs or vetoes laws but does not write them."
+        },
+        {
+          "text": "the army",
+          "why": "the army defends the country; it does not make laws."
+        }
+      ],
+      "hints": [
+        "it is the legislative branch.",
+        "it has two parts, the Senate and the House."
+      ],
+      "explanation": "Congress, the legislative branch, makes the nation's laws.",
+      "source_note": "the Constitution and the new government, 1787-1800: three branches"
+    },
+    {
+      "id": "ss.constitution.004",
+      "unit": "constitution",
+      "level": 0,
+      "kind": "fill_in",
+      "prompt": "the first ten amendments to the Constitution are called the Bill of ___.",
+      "answer": [
+        "rights"
+      ],
+      "hints": [
+        "they list freedoms the government must protect.",
+        "freedom of speech is one of them."
+      ],
+      "explanation": "the Bill of Rights is the first ten amendments to the Constitution.",
+      "source_note": "the Constitution and the new government, 1787-1800: Bill of Rights"
+    },
+    {
+      "id": "ss.constitution.005",
+      "unit": "constitution",
+      "level": 0,
+      "kind": "choice",
+      "prompt": "who was the first president of the United States?",
+      "answer": "George Washington",
+      "wrong": [
+        {
+          "text": "Abraham Lincoln",
+          "why": "Lincoln was president during the Civil War, much later."
+        },
+        {
+          "text": "Thomas Jefferson",
+          "why": "Jefferson was the third president."
+        },
+        {
+          "text": "Benjamin Franklin",
+          "why": "Franklin helped found the nation but was never president."
+        }
+      ],
+      "hints": [
+        "he led the army in the American Revolution.",
+        "the nation's capital is named for him."
+      ],
+      "explanation": "George Washington became the first president in 1789.",
+      "source_note": "the Constitution and the new government, 1787-1800: the first president"
+    },
+    {
+      "id": "ss.constitution.006",
+      "unit": "constitution",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "the Constitution replaced which plan of government?",
+      "answer": "the Articles of Confederation",
+      "wrong": [
+        {
+          "text": "the Declaration of Independence",
+          "why": "it declared independence in 1776; it was not a plan of government."
+        },
+        {
+          "text": "the Bill of Rights",
+          "why": "the Bill of Rights was added to the Constitution later."
+        },
+        {
+          "text": "the Mayflower Compact",
+          "why": "that was an agreement among Pilgrims in 1620."
+        }
+      ],
+      "hints": [
+        "it made a national government that was too weak.",
+        "it was written during the Revolution, before the Constitution."
+      ],
+      "explanation": "the Constitution replaced the Articles of Confederation, which made a weak national government.",
+      "source_note": "the Constitution and the new government, 1787-1800: writing the Constitution"
+    },
+    {
+      "id": "ss.constitution.007",
+      "unit": "constitution",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "in what city was the Constitution written in 1787?",
+      "answer": "Philadelphia",
+      "wrong": [
+        {
+          "text": "Washington, D.C.",
+          "why": "that city was not built yet."
+        },
+        {
+          "text": "Boston",
+          "why": "the convention did not meet in Boston."
+        },
+        {
+          "text": "New York City",
+          "why": "it became the first capital in 1789, but the convention met elsewhere."
+        }
+      ],
+      "hints": [
+        "the Declaration of Independence was signed in the same city.",
+        "it is in Pennsylvania."
+      ],
+      "explanation": "delegates met in Philadelphia in 1787 to write the Constitution.",
+      "source_note": "the Constitution and the new government, 1787-1800: writing the Constitution"
+    },
+    {
+      "id": "ss.constitution.008",
+      "unit": "constitution",
+      "level": 1,
+      "kind": "true_false_reason",
+      "prompt": "true or false: the president can make any law alone.",
+      "answer": {
+        "value": false,
+        "reason": "Congress makes laws; the president signs or vetoes them."
+      },
+      "wrong": [
+        {
+          "text": "the Supreme Court makes all the laws.",
+          "why": "courts decide what laws mean; they do not make them."
+        },
+        {
+          "text": "state governors make the nation's laws.",
+          "why": "governors lead states, not the nation."
+        },
+        {
+          "text": "the people vote on every national law.",
+          "why": "the people elect members of Congress to make laws."
+        }
+      ],
+      "hints": [
+        "think about the three branches.",
+        "which branch is the legislative branch?"
+      ],
+      "explanation": "only Congress can make national laws, and the president can sign or veto them.",
+      "source_note": "the Constitution and the new government, 1787-1800: checks and balances"
+    },
+    {
+      "id": "ss.constitution.009",
+      "unit": "constitution",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "why did the writers split power into three branches?",
+      "answer": "so no one branch gets too much power",
+      "wrong": [
+        {
+          "text": "so laws could be made faster",
+          "why": "sharing power makes lawmaking slower and more careful."
+        },
+        {
+          "text": "so the president could rule alone",
+          "why": "the writers wanted to avoid one ruler with all the power."
+        },
+        {
+          "text": "so each state could have its own army",
+          "why": "the branches are about sharing national power, not armies."
+        }
+      ],
+      "hints": [
+        "the colonists had just fought a king.",
+        "think of the words checks and balances."
+      ],
+      "explanation": "dividing power among three branches keeps any one branch from becoming too strong.",
+      "source_note": "the Constitution and the new government, 1787-1800: checks and balances"
+    },
+    {
+      "id": "ss.constitution.010",
+      "unit": "constitution",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "which freedom does the First Amendment protect?",
+      "answer": "freedom of speech",
+      "wrong": [
+        {
+          "text": "freedom from paying any taxes",
+          "why": "the First Amendment does not end taxes."
+        },
+        {
+          "text": "the right to be president at any age",
+          "why": "the Constitution says a president must be at least 35."
+        },
+        {
+          "text": "the right to a free house",
+          "why": "no amendment promises a free house."
+        }
+      ],
+      "hints": [
+        "it is part of the Bill of Rights.",
+        "it protects what people may say and write."
+      ],
+      "explanation": "the First Amendment protects freedom of speech, religion, the press, assembly and petition.",
+      "source_note": "the Constitution and the new government, 1787-1800: Bill of Rights"
+    },
+    {
+      "id": "ss.constitution.011",
+      "unit": "constitution",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "how many senators does each state have?",
+      "answer": "two",
+      "wrong": [
+        {
+          "text": "one",
+          "why": "every state has more than one senator."
+        },
+        {
+          "text": "it depends on how many people live there",
+          "why": "that is how seats in the House are set."
+        },
+        {
+          "text": "ten",
+          "why": "each state has fewer senators than that."
+        }
+      ],
+      "hints": [
+        "in the Senate, every state is equal.",
+        "big and small states have the same number."
+      ],
+      "explanation": "every state has two senators, no matter how many people live there.",
+      "source_note": "the Constitution and the new government, 1787-1800: Congress"
+    },
+    {
+      "id": "ss.constitution.012",
+      "unit": "constitution",
+      "level": 1,
+      "kind": "fill_in",
+      "prompt": "the Constitution begins with the words \"We the ___.\"",
+      "answer": [
+        "people"
+      ],
+      "hints": [
+        "it says who the government belongs to.",
+        "it means all the citizens together."
+      ],
+      "explanation": "the Constitution starts with \"We the People,\" showing that power comes from the people.",
+      "source_note": "the Constitution and the new government, 1787-1800: the Preamble"
+    },
+    {
+      "id": "ss.constitution.013",
+      "unit": "constitution",
+      "level": 2,
+      "kind": "match",
+      "prompt": "match each branch to one way it checks another branch.",
+      "answer": [
+        {
+          "left": "the president",
+          "right": "can veto a bill passed by Congress"
+        },
+        {
+          "left": "Congress",
+          "right": "can override a veto with a two-thirds vote"
+        },
+        {
+          "left": "the Supreme Court",
+          "right": "can decide a law goes against the Constitution"
+        }
+      ],
+      "mistake": "a veto is the president's check; Congress answers it with an override.",
+      "hints": [
+        "a veto means saying no to a bill.",
+        "courts decide what the Constitution allows."
+      ],
+      "explanation": "each branch can check the others, so power stays balanced.",
+      "source_note": "the Constitution and the new government, 1787-1800: checks and balances"
+    },
+    {
+      "id": "ss.constitution.014",
+      "unit": "constitution",
+      "level": 2,
+      "kind": "order",
+      "prompt": "put the steps in order for how a bill becomes a law.",
+      "answer": [
+        "a member of Congress introduces a bill",
+        "the House and the Senate both vote to pass it",
+        "the bill goes to the president",
+        "the president signs it, and it becomes a law"
+      ],
+      "mistake": "both parts of Congress must pass the bill before the president can sign it.",
+      "hints": [
+        "laws start in the legislative branch.",
+        "the president acts last."
+      ],
+      "explanation": "a bill must pass both the House and the Senate, then be signed by the president.",
+      "source_note": "the Constitution and the new government, 1787-1800: how laws are made"
+    },
+    {
+      "id": "ss.constitution.015",
+      "unit": "constitution",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "why was the Bill of Rights added to the Constitution?",
+      "answer": "to protect people's rights from a too-powerful government",
+      "wrong": [
+        {
+          "text": "to give a king more power",
+          "why": "the new nation had no king."
+        },
+        {
+          "text": "to set up the three branches",
+          "why": "the main part of the Constitution already did that."
+        },
+        {
+          "text": "to end the Revolutionary War",
+          "why": "the war had already ended."
+        }
+      ],
+      "hints": [
+        "many people worried the new government could become too strong.",
+        "it lists freedoms like speech and religion."
+      ],
+      "explanation": "the Bill of Rights was added to protect people's freedoms from the government.",
+      "source_note": "the Constitution and the new government, 1787-1800: Bill of Rights"
+    },
+    {
+      "id": "ss.constitution.016",
+      "unit": "constitution",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "in 1800, the national government moved to which new capital city?",
+      "answer": "Washington, D.C.",
+      "wrong": [
+        {
+          "text": "Philadelphia",
+          "why": "Philadelphia was the capital just before 1800."
+        },
+        {
+          "text": "New York City",
+          "why": "New York was the first capital, in 1789."
+        },
+        {
+          "text": "Boston",
+          "why": "Boston was never the nation's capital."
+        }
+      ],
+      "hints": [
+        "the city was built to be the capital.",
+        "it is named for the first president."
+      ],
+      "explanation": "the government moved to the new capital, Washington, D.C., in 1800.",
+      "source_note": "the Constitution and the new government, 1787-1800: the new government"
+    },
+    {
+      "id": "ss.constitution.017",
+      "unit": "constitution",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "how did the Great Compromise decide how states are represented in Congress?",
+      "answer": "equal seats in the Senate, seats by population in the House",
+      "wrong": [
+        {
+          "text": "seats by population in both parts",
+          "why": "small states feared big states would outvote them."
+        },
+        {
+          "text": "equal seats in both parts",
+          "why": "big states wanted more say for more people."
+        },
+        {
+          "text": "no seats for small states",
+          "why": "every state has seats in both parts."
+        }
+      ],
+      "hints": [
+        "big states and small states each wanted something.",
+        "the answer gives each side one part of Congress."
+      ],
+      "explanation": "the Great Compromise gave each state two senators and set House seats by population.",
+      "source_note": "the Constitution and the new government, 1787-1800: the Great Compromise"
+    },
+    {
+      "id": "ss.constitution.018",
+      "unit": "constitution",
+      "level": 3,
+      "kind": "true_false_reason",
+      "prompt": "true or false: the Constitution of 1787 treated enslaved people as free and equal citizens.",
+      "answer": {
+        "value": false,
+        "reason": "slavery stayed legal, and each enslaved person was counted as three-fifths of a person when seats in Congress were set."
+      },
+      "wrong": [
+        {
+          "text": "the Constitution ended slavery in 1787.",
+          "why": "slavery did not end until the 13th Amendment in 1865."
+        },
+        {
+          "text": "enslaved people voted for the delegates.",
+          "why": "enslaved people were not allowed to vote."
+        },
+        {
+          "text": "the Bill of Rights freed all enslaved people.",
+          "why": "it did not; slavery continued until 1865."
+        }
+      ],
+      "hints": [
+        "slavery was still legal in many states in 1787.",
+        "think of the Three-Fifths Compromise."
+      ],
+      "explanation": "the Constitution allowed slavery to continue and did not treat enslaved people as equal citizens.",
+      "source_note": "the Constitution and the new government, 1787-1800: the Constitution and slavery"
+    },
+    {
+      "id": "ss.constitution.019",
+      "unit": "constitution",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "who is often called the \"Father of the Constitution\"?",
+      "answer": "James Madison",
+      "wrong": [
+        {
+          "text": "George Washington",
+          "why": "he led the convention, but Madison planned much of the Constitution."
+        },
+        {
+          "text": "Abraham Lincoln",
+          "why": "Lincoln lived much later."
+        },
+        {
+          "text": "John Adams",
+          "why": "Adams was the second president, not the Constitution's main planner."
+        }
+      ],
+      "hints": [
+        "he took careful notes at the convention.",
+        "he later became the fourth president."
+      ],
+      "explanation": "James Madison planned much of the Constitution and helped write the Bill of Rights.",
+      "source_note": "the Constitution and the new government, 1787-1800: writing the Constitution"
+    },
+    {
+      "id": "ss.constitution.020",
+      "unit": "constitution",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "the president chooses a new Supreme Court justice. who must approve the choice?",
+      "answer": "the Senate",
+      "wrong": [
+        {
+          "text": "the House of Representatives",
+          "why": "the House does not vote on justices."
+        },
+        {
+          "text": "the other justices",
+          "why": "the justices do not pick or approve each other."
+        },
+        {
+          "text": "the state governors",
+          "why": "governors have no part in choosing justices."
+        }
+      ],
+      "hints": [
+        "this is a check by the legislative branch.",
+        "it is the part of Congress with two members per state."
+      ],
+      "explanation": "the Senate must approve the president's choice, which is a check on the president.",
+      "source_note": "the Constitution and the new government, 1787-1800: checks and balances"
+    },
+    {
+      "id": "ss.growing_nation.001",
+      "unit": "growing_nation",
+      "level": 0,
+      "kind": "choice",
+      "prompt": "in 1803, the United States bought a huge area of land from France. what was it called?",
+      "answer": "the Louisiana Purchase",
+      "wrong": [
+        {
+          "text": "the Oregon Trail",
+          "why": "that was a route west, not land that was bought."
+        },
+        {
+          "text": "the Erie Canal",
+          "why": "that was a canal dug in New York."
+        },
+        {
+          "text": "the Gold Rush",
+          "why": "that was the rush to find gold in California."
+        }
+      ],
+      "hints": [
+        "it was named after a French king.",
+        "the word purchase means buying."
+      ],
+      "explanation": "in 1803, the United States bought the Louisiana Territory from France.",
+      "source_note": "a new and growing nation, 1800-1865: Louisiana Purchase"
+    },
+    {
+      "id": "ss.growing_nation.002",
+      "unit": "growing_nation",
+      "level": 0,
+      "kind": "fill_in",
+      "prompt": "Meriwether Lewis and William ___ led a trip to explore the Louisiana Purchase.",
+      "answer": [
+        "clark",
+        "clarke"
+      ],
+      "hints": [
+        "their group was called the Corps of Discovery.",
+        "the trip is known by both leaders' last names."
+      ],
+      "explanation": "Lewis and Clark explored the new land and reached the Pacific Ocean.",
+      "source_note": "a new and growing nation, 1800-1865: Lewis and Clark"
+    },
+    {
+      "id": "ss.growing_nation.003",
+      "unit": "growing_nation",
+      "level": 0,
+      "kind": "choice",
+      "prompt": "what was the Underground Railroad?",
+      "answer": "a secret network that helped enslaved people escape to freedom",
+      "wrong": [
+        {
+          "text": "a train that ran in tunnels",
+          "why": "it was not a real railroad; the words were a code."
+        },
+        {
+          "text": "a road for wagons going west",
+          "why": "that describes trails like the Oregon Trail."
+        },
+        {
+          "text": "a company that sold land",
+          "why": "it was people helping others escape slavery."
+        }
+      ],
+      "hints": [
+        "people hid in safe houses along the way.",
+        "it helped people escape to the North and Canada."
+      ],
+      "explanation": "the Underground Railroad was a secret network of people and safe houses that helped enslaved people escape.",
+      "source_note": "a new and growing nation, 1800-1865: slavery and abolition"
+    },
+    {
+      "id": "ss.growing_nation.004",
+      "unit": "growing_nation",
+      "level": 0,
+      "kind": "choice",
+      "prompt": "what did abolitionists want?",
+      "answer": "to end slavery",
+      "wrong": [
+        {
+          "text": "to close public schools",
+          "why": "many reformers worked to open more schools."
+        },
+        {
+          "text": "to leave the United States",
+          "why": "they worked to change the country, not leave it."
+        },
+        {
+          "text": "to buy more land",
+          "why": "their goal was freedom for enslaved people."
+        }
+      ],
+      "hints": [
+        "to abolish means to end something.",
+        "Frederick Douglass was one of them."
+      ],
+      "explanation": "abolitionists worked to end slavery in the United States.",
+      "source_note": "a new and growing nation, 1800-1865: slavery and abolition"
+    },
+    {
+      "id": "ss.growing_nation.005",
+      "unit": "growing_nation",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "which president made the Louisiana Purchase?",
+      "answer": "Thomas Jefferson",
+      "wrong": [
+        {
+          "text": "George Washington",
+          "why": "Washington had left office before 1803."
+        },
+        {
+          "text": "Abraham Lincoln",
+          "why": "Lincoln was president during the Civil War."
+        },
+        {
+          "text": "Andrew Jackson",
+          "why": "Jackson was president later, starting in 1829."
+        }
+      ],
+      "hints": [
+        "he also wrote the Declaration of Independence.",
+        "he was the third president."
+      ],
+      "explanation": "President Thomas Jefferson bought the Louisiana Territory from France in 1803.",
+      "source_note": "a new and growing nation, 1800-1865: Louisiana Purchase"
+    },
+    {
+      "id": "ss.growing_nation.006",
+      "unit": "growing_nation",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "how did the Louisiana Purchase change the United States?",
+      "answer": "it about doubled the size of the country",
+      "wrong": [
+        {
+          "text": "it made the country smaller",
+          "why": "the country gained land; it did not lose any."
+        },
+        {
+          "text": "it added only one small town",
+          "why": "it added a huge area west of the Mississippi River."
+        },
+        {
+          "text": "it ended slavery",
+          "why": "slavery did not end until 1865."
+        }
+      ],
+      "hints": [
+        "it was a very large piece of land.",
+        "look at a map of the land west of the Mississippi."
+      ],
+      "explanation": "the Louisiana Purchase about doubled the size of the United States.",
+      "source_note": "a new and growing nation, 1800-1865: Louisiana Purchase"
+    },
+    {
+      "id": "ss.growing_nation.007",
+      "unit": "growing_nation",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "a Shoshone woman traveled with Lewis and Clark and helped them talk with Native nations. who was she?",
+      "answer": "Sacagawea",
+      "wrong": [
+        {
+          "text": "Harriet Tubman",
+          "why": "Tubman later led people on the Underground Railroad."
+        },
+        {
+          "text": "Pocahontas",
+          "why": "Pocahontas lived in Virginia about two hundred years earlier."
+        },
+        {
+          "text": "Sojourner Truth",
+          "why": "Truth later spoke out against slavery and for women's rights."
+        }
+      ],
+      "hints": [
+        "she carried her baby on the journey.",
+        "she is shown on a U.S. dollar coin."
+      ],
+      "explanation": "Sacagawea, a Shoshone woman, helped the expedition as an interpreter.",
+      "source_note": "a new and growing nation, 1800-1865: Lewis and Clark"
+    },
+    {
+      "id": "ss.growing_nation.008",
+      "unit": "growing_nation",
+      "level": 1,
+      "kind": "fill_in",
+      "prompt": "the forced removal of the Cherokee people from their homeland is called the Trail of ___.",
+      "answer": [
+        "tears"
+      ],
+      "hints": [
+        "the name describes how much the people suffered.",
+        "the name shows deep sadness and grief."
+      ],
+      "explanation": "in 1838 and 1839, the U.S. Army forced the Cherokee to move west, and thousands died.",
+      "source_note": "a new and growing nation, 1800-1865: removal of Native nations"
+    },
+    {
+      "id": "ss.growing_nation.009",
+      "unit": "growing_nation",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "why did many families travel west on the Oregon Trail?",
+      "answer": "to find farmland and new opportunities",
+      "wrong": [
+        {
+          "text": "to escape the Civil War",
+          "why": "most went in the 1840s and 1850s, before the war."
+        },
+        {
+          "text": "to reach the Atlantic Ocean",
+          "why": "Oregon is near the Pacific Ocean."
+        },
+        {
+          "text": "because the law made everyone move",
+          "why": "most families chose to go."
+        }
+      ],
+      "hints": [
+        "many settlers were farmers.",
+        "they hoped for a better life."
+      ],
+      "explanation": "settlers went west on the Oregon Trail hoping for good land and a better life.",
+      "source_note": "a new and growing nation, 1800-1865: westward movement"
+    },
+    {
+      "id": "ss.growing_nation.010",
+      "unit": "growing_nation",
+      "level": 1,
+      "kind": "true_false_reason",
+      "prompt": "true or false: the land in the West was empty when settlers moved there.",
+      "answer": {
+        "value": false,
+        "reason": "many Native nations already lived there."
+      },
+      "wrong": [
+        {
+          "text": "the land was too dry for anyone to live on.",
+          "why": "Native nations lived in dry lands and wet lands across the West."
+        },
+        {
+          "text": "Lewis and Clark were the first people to see it.",
+          "why": "Native people had lived there for thousands of years."
+        },
+        {
+          "text": "France owned it, so no one lived there.",
+          "why": "France claimed it, but Native nations lived on the land."
+        }
+      ],
+      "hints": [
+        "who helped Lewis and Clark along the way?",
+        "think about the Native nations of the Plains."
+      ],
+      "explanation": "many Native nations lived in the West long before settlers came, and they lost much of their land.",
+      "source_note": "a new and growing nation, 1800-1865: westward movement and Native nations"
+    },
+    {
+      "id": "ss.growing_nation.011",
+      "unit": "growing_nation",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "what did the Indian Removal Act of 1830 do?",
+      "answer": "it let the government move Southeast Native nations off their land",
+      "wrong": [
+        {
+          "text": "it gave Native nations more land in the East",
+          "why": "it took land away; it gave none back."
+        },
+        {
+          "text": "it made Native people U.S. citizens",
+          "why": "it did not; that came much later."
+        },
+        {
+          "text": "it let Native nations stay where they lived",
+          "why": "it pushed them west of the Mississippi River."
+        }
+      ],
+      "hints": [
+        "the word removal is a clue.",
+        "Native nations were moved west of the Mississippi."
+      ],
+      "explanation": "the Indian Removal Act led to Native nations being forced off their homelands and moved west.",
+      "source_note": "a new and growing nation, 1800-1865: removal of Native nations"
+    },
+    {
+      "id": "ss.growing_nation.012",
+      "unit": "growing_nation",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "why is the Cherokee removal called the Trail of Tears?",
+      "answer": "thousands of Cherokee people died on the forced journey",
+      "wrong": [
+        {
+          "text": "the Cherokee chose to move for better land",
+          "why": "they were forced to go; many fought it in court."
+        },
+        {
+          "text": "it rained the whole way",
+          "why": "the name is about suffering and death, not weather."
+        },
+        {
+          "text": "it was a short, easy walk",
+          "why": "it was hundreds of miles in harsh weather."
+        }
+      ],
+      "hints": [
+        "the move was not their choice.",
+        "many people became sick on the way."
+      ],
+      "explanation": "the Cherokee were forced to walk west, and thousands died from cold, hunger and sickness.",
+      "source_note": "a new and growing nation, 1800-1865: removal of Native nations"
+    },
+    {
+      "id": "ss.growing_nation.013",
+      "unit": "growing_nation",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "in 1848, gold was found in California. what happened next?",
+      "answer": "thousands of people rushed there to look for gold",
+      "wrong": [
+        {
+          "text": "everyone left California",
+          "why": "people poured in, not out."
+        },
+        {
+          "text": "people stopped moving west",
+          "why": "even more people moved west."
+        },
+        {
+          "text": "the gold was kept secret forever",
+          "why": "the news spread quickly around the world."
+        }
+      ],
+      "hints": [
+        "it is called the Gold Rush.",
+        "people hoped to get rich."
+      ],
+      "explanation": "news of gold brought thousands of people to California in the Gold Rush.",
+      "source_note": "a new and growing nation, 1800-1865: westward movement"
+    },
+    {
+      "id": "ss.growing_nation.014",
+      "unit": "growing_nation",
+      "level": 2,
+      "kind": "match",
+      "prompt": "match each reformer to the work they did.",
+      "answer": [
+        {
+          "left": "Frederick Douglass",
+          "right": "wrote books and ran an antislavery newspaper"
+        },
+        {
+          "left": "Harriet Tubman",
+          "right": "guided people to freedom on the Underground Railroad"
+        },
+        {
+          "left": "Elizabeth Cady Stanton",
+          "right": "worked for women's rights, including voting"
+        },
+        {
+          "left": "Horace Mann",
+          "right": "worked for free public schools"
+        }
+      ],
+      "mistake": "Tubman led people north herself; Douglass fought slavery with his speeches and writing.",
+      "hints": [
+        "two of them fought slavery in different ways.",
+        "one worked for schools and one for women's rights."
+      ],
+      "explanation": "reformers worked to end slavery, win rights for women and open public schools.",
+      "source_note": "a new and growing nation, 1800-1865: reform movements"
+    },
+    {
+      "id": "ss.growing_nation.015",
+      "unit": "growing_nation",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "the belief that the United States should spread west to the Pacific Ocean was called...",
+      "answer": "Manifest Destiny",
+      "wrong": [
+        {
+          "text": "the Bill of Rights",
+          "why": "that protects people's freedoms."
+        },
+        {
+          "text": "the Great Compromise",
+          "why": "that decided how states are represented in Congress."
+        },
+        {
+          "text": "the Emancipation Proclamation",
+          "why": "that declared enslaved people in the Confederacy free."
+        }
+      ],
+      "hints": [
+        "destiny means something meant to happen.",
+        "it was used to explain moving west."
+      ],
+      "explanation": "Manifest Destiny was the belief that the nation should stretch from the Atlantic to the Pacific.",
+      "source_note": "a new and growing nation, 1800-1865: westward movement"
+    },
+    {
+      "id": "ss.growing_nation.016",
+      "unit": "growing_nation",
+      "level": 2,
+      "kind": "true_false_reason",
+      "prompt": "true or false: before the Civil War, the North and the South had the same kind of economy.",
+      "answer": {
+        "value": false,
+        "reason": "the North had more factories; the South depended on farms worked by enslaved people."
+      },
+      "wrong": [
+        {
+          "text": "both depended only on factories.",
+          "why": "the South had few factories and many large farms."
+        },
+        {
+          "text": "both depended only on fishing.",
+          "why": "fishing was only a small part of either economy."
+        },
+        {
+          "text": "the South had more factories than the North.",
+          "why": "the North had far more factories."
+        }
+      ],
+      "hints": [
+        "think of cotton plantations.",
+        "where were most factories built?"
+      ],
+      "explanation": "the North had more factories and cities, while the South relied on plantations and slavery.",
+      "source_note": "a new and growing nation, 1800-1865: causes of the Civil War"
+    },
+    {
+      "id": "ss.growing_nation.017",
+      "unit": "growing_nation",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "in 1848, a meeting at Seneca Falls, New York, called for...",
+      "answer": "equal rights for women, including the right to vote",
+      "wrong": [
+        {
+          "text": "ending the Erie Canal",
+          "why": "the meeting was about rights, not canals."
+        },
+        {
+          "text": "a war with Britain",
+          "why": "the U.S. was not at war with Britain in 1848."
+        },
+        {
+          "text": "moving the capital",
+          "why": "the capital was not part of the meeting."
+        }
+      ],
+      "hints": [
+        "Elizabeth Cady Stanton helped lead it.",
+        "it was the start of a reform movement."
+      ],
+      "explanation": "the Seneca Falls Convention called for equal rights for women, including voting.",
+      "source_note": "a new and growing nation, 1800-1865: reform movements"
+    },
+    {
+      "id": "ss.growing_nation.018",
+      "unit": "growing_nation",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "what was the main disagreement that led to the Civil War?",
+      "answer": "whether slavery should continue and spread into new states",
+      "wrong": [
+        {
+          "text": "whether to buy Alaska",
+          "why": "Alaska was bought in 1867, after the war."
+        },
+        {
+          "text": "which city should be the capital",
+          "why": "that was settled long before the war."
+        },
+        {
+          "text": "whether to fight Britain again",
+          "why": "that was the War of 1812."
+        }
+      ],
+      "hints": [
+        "new territories in the West caused arguments.",
+        "it was about slavery."
+      ],
+      "explanation": "the fight over slavery, and whether it could spread west, divided the North and South.",
+      "source_note": "a new and growing nation, 1800-1865: causes of the Civil War"
+    },
+    {
+      "id": "ss.growing_nation.019",
+      "unit": "growing_nation",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "after Abraham Lincoln was elected in 1860, what did several Southern states do?",
+      "answer": "left the Union and formed the Confederacy",
+      "wrong": [
+        {
+          "text": "asked to join Canada",
+          "why": "they formed their own government instead."
+        },
+        {
+          "text": "freed all enslaved people",
+          "why": "they left to protect slavery."
+        },
+        {
+          "text": "moved the capital to Texas",
+          "why": "the nation's capital stayed in Washington, D.C."
+        }
+      ],
+      "hints": [
+        "to secede means to leave.",
+        "they made a new government."
+      ],
+      "explanation": "Southern states seceded and formed the Confederate States of America.",
+      "source_note": "a new and growing nation, 1800-1865: causes of the Civil War"
+    },
+    {
+      "id": "ss.growing_nation.020",
+      "unit": "growing_nation",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "what did the Emancipation Proclamation of 1863 declare?",
+      "answer": "enslaved people in the Confederate states were free",
+      "wrong": [
+        {
+          "text": "the Civil War was over",
+          "why": "the war lasted until 1865."
+        },
+        {
+          "text": "all Native nations could return home",
+          "why": "it was about enslaved people."
+        },
+        {
+          "text": "women could vote",
+          "why": "women won the right to vote in 1920."
+        }
+      ],
+      "hints": [
+        "President Lincoln issued it during the war.",
+        "emancipation means setting free."
+      ],
+      "explanation": "Lincoln's Emancipation Proclamation declared enslaved people in the Confederate states free.",
+      "source_note": "a new and growing nation, 1800-1865: slavery and the Civil War"
+    },
+    {
+      "id": "ss.growing_nation.021",
+      "unit": "growing_nation",
+      "level": 3,
+      "kind": "fill_in",
+      "prompt": "the ___ Amendment ended slavery in the United States in 1865.",
+      "answer": [
+        "13th",
+        "thirteenth",
+        "13"
+      ],
+      "hints": [
+        "it came after the Bill of Rights and a few more amendments.",
+        "it was approved the same year the Civil War ended."
+      ],
+      "explanation": "the 13th Amendment ended slavery in the United States in 1865.",
+      "source_note": "a new and growing nation, 1800-1865: slavery and abolition"
+    },
+    {
+      "id": "ss.growing_nation.022",
+      "unit": "growing_nation",
+      "level": 3,
+      "kind": "order",
+      "prompt": "put these events in order, earliest first.",
+      "answer": [
+        "the Constitution is written",
+        "the Louisiana Purchase",
+        "the Trail of Tears",
+        "the Civil War begins",
+        "the 13th Amendment ends slavery"
+      ],
+      "mistake": "the Louisiana Purchase (1803) came long before the Civil War (1861).",
+      "hints": [
+        "the Constitution came first, in 1787.",
+        "slavery ended when the Civil War did."
+      ],
+      "explanation": "the order is 1787, 1803, 1838, 1861 and 1865.",
+      "source_note": "a new and growing nation, 1800-1865: timeline 1787-1865"
+    },
+    {
+      "id": "ss.geography.001",
+      "unit": "geography",
+      "level": 0,
+      "kind": "choice",
+      "prompt": "which part of a map explains what its symbols mean?",
+      "answer": "the map key",
+      "wrong": [
+        {
+          "text": "the compass rose",
+          "why": "the compass rose shows directions."
+        },
+        {
+          "text": "the scale",
+          "why": "the scale helps you measure distance."
+        },
+        {
+          "text": "the title",
+          "why": "the title tells what the map is about."
+        }
+      ],
+      "hints": [
+        "it is often in a box in a corner.",
+        "it is also called a legend."
+      ],
+      "explanation": "a map key, or legend, explains the symbols on a map.",
+      "source_note": "map and geography skills"
+    },
+    {
+      "id": "ss.geography.002",
+      "unit": "geography",
+      "level": 0,
+      "kind": "fill_in",
+      "prompt": "the four cardinal directions are north, south, east and ___.",
+      "answer": [
+        "west"
+      ],
+      "hints": [
+        "the sun sets in this direction.",
+        "it is the opposite of east."
+      ],
+      "explanation": "the four cardinal directions are north, south, east and west.",
+      "source_note": "map and geography skills"
+    },
+    {
+      "id": "ss.geography.003",
+      "unit": "geography",
+      "level": 0,
+      "kind": "choice",
+      "prompt": "on most maps, which direction is at the top?",
+      "answer": "north",
+      "wrong": [
+        {
+          "text": "south",
+          "why": "south is usually at the bottom."
+        },
+        {
+          "text": "east",
+          "why": "east is usually on the right."
+        },
+        {
+          "text": "west",
+          "why": "west is usually on the left."
+        }
+      ],
+      "hints": [
+        "look at the compass rose.",
+        "it is the way a compass needle points."
+      ],
+      "explanation": "most maps show north at the top.",
+      "source_note": "map and geography skills"
+    },
+    {
+      "id": "ss.geography.004",
+      "unit": "geography",
+      "level": 0,
+      "kind": "order",
+      "prompt": "put these places in order from largest to smallest.",
+      "answer": [
+        "North America",
+        "the United States",
+        "Maryland",
+        "Annapolis"
+      ],
+      "mistake": "a state is inside a country, and a country is inside a continent.",
+      "hints": [
+        "find the continent first.",
+        "a city is the smallest."
+      ],
+      "explanation": "Annapolis is a city in Maryland, a state in the United States, a country in North America.",
+      "source_note": "map and geography skills: places"
+    },
+    {
+      "id": "ss.geography.005",
+      "unit": "geography",
+      "level": 1,
+      "kind": "match",
+      "prompt": "match each map part to what it does.",
+      "answer": [
+        {
+          "left": "compass rose",
+          "right": "shows directions"
+        },
+        {
+          "left": "map scale",
+          "right": "helps measure distance"
+        },
+        {
+          "left": "map key",
+          "right": "explains the symbols"
+        },
+        {
+          "left": "title",
+          "right": "tells what the map shows"
+        }
+      ],
+      "mistake": "the scale measures distance; the compass rose shows directions.",
+      "hints": [
+        "a compass points the way.",
+        "scale is about how far."
+      ],
+      "explanation": "each part of a map helps you read it in a different way.",
+      "source_note": "map and geography skills"
+    },
+    {
+      "id": "ss.geography.006",
+      "unit": "geography",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "what is the equator?",
+      "answer": "an imaginary line around Earth halfway between the poles",
+      "wrong": [
+        {
+          "text": "a line from the North Pole to the South Pole",
+          "why": "that describes lines of longitude."
+        },
+        {
+          "text": "a road around the United States",
+          "why": "the equator does not cross the United States."
+        },
+        {
+          "text": "the edge of the Atlantic Ocean",
+          "why": "the equator circles the whole Earth."
+        }
+      ],
+      "hints": [
+        "it divides Earth into northern and southern halves.",
+        "places near it are warm all year."
+      ],
+      "explanation": "the equator circles Earth halfway between the North and South Poles.",
+      "source_note": "map and geography skills: latitude and longitude"
+    },
+    {
+      "id": "ss.geography.007",
+      "unit": "geography",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "what is the largest ocean on Earth?",
+      "answer": "the Pacific Ocean",
+      "wrong": [
+        {
+          "text": "the Atlantic Ocean",
+          "why": "the Atlantic is the second largest."
+        },
+        {
+          "text": "the Indian Ocean",
+          "why": "the Indian Ocean is smaller than the Pacific."
+        },
+        {
+          "text": "the Arctic Ocean",
+          "why": "the Arctic is the smallest ocean."
+        }
+      ],
+      "hints": [
+        "it is west of the United States.",
+        "California is on its coast."
+      ],
+      "explanation": "the Pacific is Earth's largest ocean.",
+      "source_note": "map and geography skills: oceans"
+    },
+    {
+      "id": "ss.geography.008",
+      "unit": "geography",
+      "level": 1,
+      "kind": "fill_in",
+      "prompt": "the capital of Maryland is ___.",
+      "answer": [
+        "annapolis",
+        "anapolis",
+        "annapolis, maryland"
+      ],
+      "hints": [
+        "it sits on the Chesapeake Bay.",
+        "the U.S. Naval Academy is there."
+      ],
+      "explanation": "Annapolis is the capital of Maryland.",
+      "source_note": "map and geography skills: Maryland"
+    },
+    {
+      "id": "ss.geography.009",
+      "unit": "geography",
+      "level": 1,
+      "kind": "true_false_reason",
+      "prompt": "true or false: Washington, D.C. is a state.",
+      "answer": {
+        "value": false,
+        "reason": "it is a special district that is the nation's capital, not a state."
+      },
+      "wrong": [
+        {
+          "text": "it is part of Maryland.",
+          "why": "D.C. sits next to Maryland but is not part of it."
+        },
+        {
+          "text": "it is a state because the White House is there.",
+          "why": "having the White House does not make it a state."
+        },
+        {
+          "text": "it is a state in Canada.",
+          "why": "D.C. is in the United States."
+        }
+      ],
+      "hints": [
+        "D.C. stands for District of Columbia.",
+        "count the 50 states: is it one of them?"
+      ],
+      "explanation": "Washington, D.C. is a district set aside as the capital, not one of the 50 states.",
+      "source_note": "map and geography skills: the nation's capital"
+    },
+    {
+      "id": "ss.geography.010",
+      "unit": "geography",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "which large bay is in Maryland?",
+      "answer": "the Chesapeake Bay",
+      "wrong": [
+        {
+          "text": "Hudson Bay",
+          "why": "Hudson Bay is in Canada."
+        },
+        {
+          "text": "San Francisco Bay",
+          "why": "San Francisco Bay is in California."
+        },
+        {
+          "text": "the Bay of Bengal",
+          "why": "the Bay of Bengal is in Asia."
+        }
+      ],
+      "hints": [
+        "it is famous for blue crabs.",
+        "it reaches into Maryland and Virginia."
+      ],
+      "explanation": "the Chesapeake Bay is a large bay in Maryland and Virginia.",
+      "source_note": "map and geography skills: Maryland"
+    },
+    {
+      "id": "ss.geography.011",
+      "unit": "geography",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "you travel from Maryland to California. which direction do you mostly go?",
+      "answer": "west",
+      "wrong": [
+        {
+          "text": "east",
+          "why": "east of Maryland is the Atlantic Ocean."
+        },
+        {
+          "text": "north",
+          "why": "Canada is to the north."
+        },
+        {
+          "text": "south",
+          "why": "Florida is to the south."
+        }
+      ],
+      "hints": [
+        "California is on the Pacific coast.",
+        "Maryland is on the Atlantic side."
+      ],
+      "explanation": "California is far to the west of Maryland.",
+      "source_note": "map and geography skills: directions"
+    },
+    {
+      "id": "ss.geography.012",
+      "unit": "geography",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "a map scale says 1 inch = 10 miles. two towns are 3 inches apart. how far apart are they?",
+      "answer": "30 miles",
+      "wrong": [
+        {
+          "text": "13 miles",
+          "why": "that adds 3 and 10; you need to multiply."
+        },
+        {
+          "text": "3 miles",
+          "why": "that forgets to use the scale."
+        },
+        {
+          "text": "10 miles",
+          "why": "that is only 1 inch on the map."
+        }
+      ],
+      "hints": [
+        "each inch stands for 10 miles.",
+        "count 10 miles three times."
+      ],
+      "explanation": "3 inches times 10 miles per inch is 30 miles.",
+      "source_note": "map and geography skills: map scale"
+    },
+    {
+      "id": "ss.geography.013",
+      "unit": "geography",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "lines of latitude run...",
+      "answer": "east and west, parallel to the equator",
+      "wrong": [
+        {
+          "text": "north and south, from pole to pole",
+          "why": "those are lines of longitude."
+        },
+        {
+          "text": "only across oceans",
+          "why": "they circle the whole Earth, over land and sea."
+        },
+        {
+          "text": "in small circles around cities",
+          "why": "they circle the whole Earth."
+        }
+      ],
+      "hints": [
+        "the equator is a line of latitude.",
+        "they are like the rungs of a ladder."
+      ],
+      "explanation": "lines of latitude run east and west and measure distance north or south of the equator.",
+      "source_note": "map and geography skills: latitude and longitude"
+    },
+    {
+      "id": "ss.geography.014",
+      "unit": "geography",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "on a compass rose, NE is between which two directions?",
+      "answer": "north and east",
+      "wrong": [
+        {
+          "text": "north and west",
+          "why": "that would be NW."
+        },
+        {
+          "text": "south and east",
+          "why": "that would be SE."
+        },
+        {
+          "text": "east and west",
+          "why": "east and west are opposite directions."
+        }
+      ],
+      "hints": [
+        "read the two letters.",
+        "N stands for north."
+      ],
+      "explanation": "NE means northeast, the direction halfway between north and east.",
+      "source_note": "map and geography skills: directions"
+    },
+    {
+      "id": "ss.geography.015",
+      "unit": "geography",
+      "level": 2,
+      "kind": "match",
+      "prompt": "match each landform to what it is.",
+      "answer": [
+        {
+          "left": "island",
+          "right": "land with water all around it"
+        },
+        {
+          "left": "peninsula",
+          "right": "land with water on three sides"
+        },
+        {
+          "left": "mountain",
+          "right": "very high land with steep sides"
+        },
+        {
+          "left": "plain",
+          "right": "wide, flat land"
+        }
+      ],
+      "mistake": "a peninsula is joined to the mainland on one side; an island is not.",
+      "hints": [
+        "Florida is a peninsula.",
+        "Hawaii is made of islands."
+      ],
+      "explanation": "landforms are natural shapes of the land, like islands, peninsulas, mountains and plains.",
+      "source_note": "map and geography skills: landforms"
+    },
+    {
+      "id": "ss.geography.016",
+      "unit": "geography",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "the line of longitude marked 0° is called...",
+      "answer": "the prime meridian",
+      "wrong": [
+        {
+          "text": "the equator",
+          "why": "the equator is 0° latitude."
+        },
+        {
+          "text": "the Tropic of Cancer",
+          "why": "that is a line of latitude north of the equator."
+        },
+        {
+          "text": "the Mississippi River",
+          "why": "that is a river, not a line on a globe."
+        }
+      ],
+      "hints": [
+        "it runs from the North Pole to the South Pole.",
+        "it passes through Greenwich, England."
+      ],
+      "explanation": "the prime meridian is the 0° line of longitude.",
+      "source_note": "map and geography skills: latitude and longitude"
+    },
+    {
+      "id": "ss.geography.017",
+      "unit": "geography",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "which kind of map best shows how high or low the land is?",
+      "answer": "a physical map",
+      "wrong": [
+        {
+          "text": "a political map",
+          "why": "a political map shows borders and cities."
+        },
+        {
+          "text": "a road map",
+          "why": "a road map shows roads and highways."
+        },
+        {
+          "text": "a population map",
+          "why": "a population map shows where people live."
+        }
+      ],
+      "hints": [
+        "look for mountains and valleys.",
+        "it shows the land's natural features."
+      ],
+      "explanation": "a physical map shows landforms and how high or low the land is.",
+      "source_note": "map and geography skills: kinds of maps"
+    },
+    {
+      "id": "ss.geography.018",
+      "unit": "geography",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "a place is at 0° latitude. where is it?",
+      "answer": "on the equator",
+      "wrong": [
+        {
+          "text": "at the North Pole",
+          "why": "the North Pole is at 90° north."
+        },
+        {
+          "text": "on the prime meridian",
+          "why": "the prime meridian is 0° longitude, not latitude."
+        },
+        {
+          "text": "at the South Pole",
+          "why": "the South Pole is at 90° south."
+        }
+      ],
+      "hints": [
+        "latitude measures how far north or south a place is.",
+        "where does north end and south begin?"
+      ],
+      "explanation": "the equator is the line of 0° latitude.",
+      "source_note": "map and geography skills: latitude and longitude"
+    },
+    {
+      "id": "ss.economics.001",
+      "unit": "economics",
+      "level": 0,
+      "kind": "choice",
+      "prompt": "which of these is a need?",
+      "answer": "clean water",
+      "wrong": [
+        {
+          "text": "a video game",
+          "why": "a video game is fun, but it is a want."
+        },
+        {
+          "text": "a new skateboard",
+          "why": "a skateboard is a want."
+        },
+        {
+          "text": "concert tickets",
+          "why": "concert tickets are a want."
+        }
+      ],
+      "hints": [
+        "a need is something you must have to live.",
+        "what would your body need every day?"
+      ],
+      "explanation": "needs, like water, food and shelter, are things people must have to live.",
+      "source_note": "economics: wants and needs"
+    },
+    {
+      "id": "ss.economics.002",
+      "unit": "economics",
+      "level": 0,
+      "kind": "fill_in",
+      "prompt": "things people must have to live, like food and shelter, are called ___.",
+      "answer": [
+        "needs",
+        "need"
+      ],
+      "hints": [
+        "it is the opposite of wants.",
+        "you cannot live without them."
+      ],
+      "explanation": "needs are things people must have to live.",
+      "source_note": "economics: wants and needs"
+    },
+    {
+      "id": "ss.economics.003",
+      "unit": "economics",
+      "level": 1,
+      "kind": "match",
+      "prompt": "match each word to what it means.",
+      "answer": [
+        {
+          "left": "goods",
+          "right": "things you can buy and touch, like apples"
+        },
+        {
+          "left": "services",
+          "right": "work done for others, like a haircut"
+        },
+        {
+          "left": "producer",
+          "right": "a person who makes goods or gives services"
+        },
+        {
+          "left": "consumer",
+          "right": "a person who buys and uses goods and services"
+        }
+      ],
+      "mistake": "a haircut is a service, not a good, because it is work someone does.",
+      "hints": [
+        "you can hold a good in your hand.",
+        "a consumer is a buyer."
+      ],
+      "explanation": "producers make goods and services, and consumers buy and use them.",
+      "source_note": "economics: goods and services"
+    },
+    {
+      "id": "ss.economics.004",
+      "unit": "economics",
+      "level": 1,
+      "kind": "order",
+      "prompt": "put the steps in order for how bread gets to your table.",
+      "answer": [
+        "a farmer grows wheat",
+        "a mill grinds the wheat into flour",
+        "a bakery bakes the flour into bread",
+        "a shopper buys the bread"
+      ],
+      "mistake": "the wheat must be ground into flour before anyone can bake bread.",
+      "hints": [
+        "start with the crop.",
+        "the consumer comes last."
+      ],
+      "explanation": "many producers work in steps to make goods that consumers buy.",
+      "source_note": "economics: producers and consumers"
+    },
+    {
+      "id": "ss.economics.005",
+      "unit": "economics",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "why do people and countries trade?",
+      "answer": "to get things they cannot easily make themselves",
+      "wrong": [
+        {
+          "text": "to have fewer things",
+          "why": "trade helps people get more of what they need."
+        },
+        {
+          "text": "because trade is against the law",
+          "why": "trade is legal and happens every day."
+        },
+        {
+          "text": "to stop all work",
+          "why": "trading does not stop people from working."
+        }
+      ],
+      "hints": [
+        "no one can make everything.",
+        "each side gives something to get something."
+      ],
+      "explanation": "people trade to get goods and services they cannot easily make.",
+      "source_note": "economics: trade"
+    },
+    {
+      "id": "ss.economics.006",
+      "unit": "economics",
+      "level": 1,
+      "kind": "true_false_reason",
+      "prompt": "true or false: saving money now can help you buy something bigger later.",
+      "answer": {
+        "value": true,
+        "reason": "money you save adds up over time."
+      },
+      "wrong": [
+        {
+          "text": "saved money disappears after a week.",
+          "why": "saved money stays until you spend it."
+        },
+        {
+          "text": "money only grows if you spend it.",
+          "why": "spending money uses it up; saving keeps it."
+        },
+        {
+          "text": "saving gets you everything you want right now.",
+          "why": "the point of saving is to wait."
+        }
+      ],
+      "hints": [
+        "think of a piggy bank.",
+        "small amounts add up."
+      ],
+      "explanation": "saving lets money add up so you can buy something that costs more.",
+      "source_note": "economics: saving and spending"
+    },
+    {
+      "id": "ss.economics.007",
+      "unit": "economics",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "what is opportunity cost?",
+      "answer": "the next-best thing you give up when you choose",
+      "wrong": [
+        {
+          "text": "the price tag on an item",
+          "why": "the price is money, not the choice you give up."
+        },
+        {
+          "text": "money you save",
+          "why": "saving is keeping money for later."
+        },
+        {
+          "text": "a sale at a store",
+          "why": "a sale lowers a price; it is not a choice given up."
+        }
+      ],
+      "hints": [
+        "every choice means saying no to something.",
+        "think of what you did not pick."
+      ],
+      "explanation": "opportunity cost is the next-best choice you give up when you decide.",
+      "source_note": "economics: opportunity cost"
+    },
+    {
+      "id": "ss.economics.008",
+      "unit": "economics",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "Maya has $10. she buys a book instead of a movie ticket. what is her opportunity cost?",
+      "answer": "the movie ticket",
+      "wrong": [
+        {
+          "text": "the book",
+          "why": "the book is what she chose, not what she gave up."
+        },
+        {
+          "text": "the $10",
+          "why": "the $10 is the price; opportunity cost is the choice given up."
+        },
+        {
+          "text": "nothing",
+          "why": "she gave up the movie ticket to get the book."
+        }
+      ],
+      "hints": [
+        "what did she not get?",
+        "opportunity cost is the choice you give up."
+      ],
+      "explanation": "Maya's opportunity cost is the movie ticket she gave up.",
+      "source_note": "economics: opportunity cost"
+    },
+    {
+      "id": "ss.economics.009",
+      "unit": "economics",
+      "level": 2,
+      "kind": "true_false_reason",
+      "prompt": "true or false: people can have everything they want because resources never run out.",
+      "answer": {
+        "value": false,
+        "reason": "resources are limited, so people must make choices."
+      },
+      "wrong": [
+        {
+          "text": "everything in stores is free.",
+          "why": "stores charge money for goods."
+        },
+        {
+          "text": "every family has unlimited money.",
+          "why": "families have a limited amount of money."
+        },
+        {
+          "text": "people never want new things.",
+          "why": "people's wants keep growing."
+        }
+      ],
+      "hints": [
+        "this idea is called scarcity.",
+        "think of choosing how to spend your allowance."
+      ],
+      "explanation": "scarcity means resources are limited, so people must choose what to have.",
+      "source_note": "economics: scarcity"
+    },
+    {
+      "id": "ss.economics.010",
+      "unit": "economics",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "trading goods without using money is called...",
+      "answer": "barter",
+      "wrong": [
+        {
+          "text": "saving",
+          "why": "saving is keeping money for later."
+        },
+        {
+          "text": "a tax",
+          "why": "a tax is money paid to the government."
+        },
+        {
+          "text": "profit",
+          "why": "profit is money left over after costs."
+        }
+      ],
+      "hints": [
+        "trading your apple for a friend's orange is an example.",
+        "it is an old way to trade, before coins."
+      ],
+      "explanation": "barter means trading goods or services directly, without money.",
+      "source_note": "economics: trade"
+    },
+    {
+      "id": "ss.economics.011",
+      "unit": "economics",
+      "level": 2,
+      "kind": "fill_in",
+      "prompt": "money people pay to the government for things like schools and roads is called a ___.",
+      "answer": [
+        "tax",
+        "taxes"
+      ],
+      "hints": [
+        "the government collects it.",
+        "it is part of many prices at stores."
+      ],
+      "explanation": "taxes pay for public services like schools, roads and fire departments.",
+      "source_note": "economics: taxes"
+    },
+    {
+      "id": "ss.economics.012",
+      "unit": "economics",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "many people want a new toy, but stores have only a few. what usually happens to its price?",
+      "answer": "it goes up",
+      "wrong": [
+        {
+          "text": "it goes down",
+          "why": "prices usually fall when there are too many, not too few."
+        },
+        {
+          "text": "it becomes free",
+          "why": "stores do not give away things many people want."
+        },
+        {
+          "text": "it can never change",
+          "why": "prices change with how much people want things."
+        }
+      ],
+      "hints": [
+        "many buyers want the same few toys.",
+        "sellers know people will pay more."
+      ],
+      "explanation": "when demand is high and supply is low, prices usually go up.",
+      "source_note": "economics: supply and demand"
+    },
+    {
+      "id": "ss.economics.013",
+      "unit": "economics",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "one town has rich soil but no trees. a nearby town has forests but poor soil. what makes sense?",
+      "answer": "trade crops for wood",
+      "wrong": [
+        {
+          "text": "both towns stop farming",
+          "why": "one town grows crops well, so it should keep farming."
+        },
+        {
+          "text": "each town makes everything alone",
+          "why": "each would go without what it cannot make well."
+        },
+        {
+          "text": "the forest town plants crops in poor soil",
+          "why": "it is easier to trade wood for crops."
+        }
+      ],
+      "hints": [
+        "each town is good at something different.",
+        "what can each give the other?"
+      ],
+      "explanation": "towns trade what they make well for what they cannot easily make.",
+      "source_note": "economics: trade and specialization"
+    },
+    {
+      "id": "ss.economics.014",
+      "unit": "economics",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "a store pays 50 cents for each snack and sells each one for $1. what is its profit on 3 snacks?",
+      "answer": "$1.50",
+      "wrong": [
+        {
+          "text": "$3.00",
+          "why": "that is all the money taken in, before paying for the snacks."
+        },
+        {
+          "text": "50 cents",
+          "why": "that is the profit on just one snack."
+        },
+        {
+          "text": "$1.00",
+          "why": "that is the price of one snack."
+        }
+      ],
+      "hints": [
+        "profit is what is left after paying costs.",
+        "find the profit on one snack, then on three."
+      ],
+      "explanation": "the store makes 50 cents on each snack, so 3 snacks bring a $1.50 profit.",
+      "source_note": "economics: profit"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+ "note": "written by Tools/validate_subjects.mjs --parity-subjects; the C# loader must skip the same items",
+ "samples": {
+  "subj_all_bad.json": {
+   "refused": true,
+   "skipped": [
+    "sci.matter.001",
+    "sci.matter.002"
+   ]
+  },
+  "subj_bad_items.json": {
+   "refused": false,
+   "skipped": [
+    "sci.matter.002",
+    "sci.matter.003",
+    "sci.matter.004",
+    "sci.matter.005",
+    "sci.matter.006",
+    "sci.matter.007",
+    "sci.matter.008",
+    "sci.matter.009",
+    "sci.matter.001",
+    "#11",
+    "sci.matter.010",
+    "sci.matter.011",
+    "sci.matter.012",
+    "sci.matter.013",
+    "sci.matter.014",
+    "sci.matter.015",
+    "sci.matter.016",
+    "sci.matter.018",
+    "sci.matter.019"
+   ]
+  },
+  "subj_good.json": {
+   "refused": false,
+   "skipped": []
+  },
+  "subj_social_bad.json": {
+   "refused": false,
+   "skipped": [
+    "ss.economics.002",
+    "ss.economics.003"
+   ]
+  },
+  "subj_syntax.json": {
+   "refused": true,
+   "skipped": []
+  },
+  "subj_top_broken.json": {
+   "refused": true,
+   "skipped": []
+  }
+ }
+}

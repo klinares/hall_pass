@@ -181,9 +181,9 @@
     }
 
     var config = {
-      dataUrl: "Build/8ecf51d3575bb198af4949f28b1d56ed.data.unityweb",
-      frameworkUrl: "Build/4eac1f438c15c20b4d9b2f5f37d33799.framework.js.unityweb",
-      codeUrl: "Build/2702ff512a61ae1cf5052130758e64ac.wasm.unityweb",
+      dataUrl: "Build/b858179a527cc8781cd061fa85d52a24.data.unityweb",
+      frameworkUrl: "Build/86618f5a43ebd10d699be1648fbae33e.framework.js.unityweb",
+      codeUrl: "Build/3cefdeef761b656f939edee5bde991cf.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
       // 10B perf: never draw more than 1.5 device pixels per CSS pixel (a 2x or 3x laptop screen otherwise draws 4 to 9 times the pixels of the heavy places for no visible gain)
       devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
@@ -208,7 +208,7 @@
     };
 
     var script = document.createElement("script");
-    script.src = "Build/a8a43ce58ec79d6fe2e681c50f2084cb.loader.js";
+    script.src = "Build/401db2225289edb95b634b1840878c3d.loader.js";
     script.onload = function () {
       createUnityInstance(canvas, config, function (progress) {
         fill.style.width = Math.round(100 * progress) + "%";

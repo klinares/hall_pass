@@ -116,8 +116,10 @@ namespace WorldTour.Core.Meta
             // bags (7 and none)
             I(Bag, "none", "no bag", 0), I(Bag, "backpack", "backpack", 0),
             I(Bag, "tote", "tote", 30), I(Bag, "beltbag", "belt bag", 40), I(Bag, "satchel", "satchel", 60), I(Bag, "heartbag", "heart bag", 70), I(Bag, "bigpack", "trail pack", 120), I(Bag, "starbag", "star bag", 200),
-            // the guitar she plays (5)
+            // the guitar she plays (9)
             I(Guitar, "acoustic", "acoustic", 0), I(Guitar, "electric", "electric", 0), I(Guitar, "ukulele", "ukulele", 40), I(Guitar, "bass", "bass", 90), I(Guitar, "starguitar", "star guitar", 250),
+            // phase 11A: from the music shop (shapes of our own, no real maker's)
+            I(Guitar, "banjo", "banjo", 60), I(Guitar, "cloud", "cloud guitar", 90), I(Guitar, "heart", "heart guitar", 120), I(Guitar, "bolt", "bolt guitar", 200),
             // riff: collars, bandanas and more (bandana, beanie, shades, phones and collar are the old backstage ids, so what she bought there stays hers)
             I(Dog, "none", "just riff", 0), I(Dog, "bowtie", "bow tie", 0),
             I(Dog, "bandana", "bandana", 25), I(Dog, "beanie", "beanie", 30), I(Dog, "shades", "shades", 30), I(Dog, "scarf", "scarf", 40), I(Dog, "partyhat", "party hat", 35),

@@ -45,6 +45,13 @@ public static partial class BuildWeb
             if (File.Exists(InteriorBoutiqueBuilder.ScenePath)) list.Add(InteriorBoutiqueBuilder.ScenePath);
             // phase 10B.2: her home (four rooms in one scene), reached from the coffee street and the tour map
             if (File.Exists(InteriorHomeBuilder.ScenePath)) list.Add(InteriorHomeBuilder.ScenePath);
+            // phase 11A: the neighborhood hub (PlaceHubBuilder) and the walk-in shops off it (builder SHOP's InteriorShopBuilder); each only if it exists
+            if (File.Exists(PlaceHubBuilder.ScenePath)) list.Add(PlaceHubBuilder.ScenePath);
+            foreach (var shop in WorldTour.Core.Tour.HubRules.Shops)
+            {
+                string path = "Assets/World/Scenes/" + shop.Scene + ".unity";
+                if (File.Exists(path) && !list.Contains(path)) list.Add(path);
+            }
             return list.ToArray();
         }
     }
@@ -115,6 +122,8 @@ public static partial class BuildWeb
             S("graphicsAPIs", string.Join(",", PlayerSettings.GetGraphicsAPIs(BuildTarget.WebGL)));
             S("managedStrippingLevel", PlayerSettings.GetManagedStrippingLevel(web));
             S("stripEngineCode", PlayerSettings.stripEngineCode);
+            // 11A: emissive Lit materials keep their _EMISSION keyword (URP's validation drops it in batch runs when no emissive GI flag is set)
+            S("emissionGuardFixed", EmissionGuard.Run());
 
             var pipe = AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>(WorldSpikeBuilder.PipelinePath);
             if (pipe == null) throw new Exception("missing " + WorldSpikeBuilder.PipelinePath + " (run WorldSpikeBuilder.CreateAll)");

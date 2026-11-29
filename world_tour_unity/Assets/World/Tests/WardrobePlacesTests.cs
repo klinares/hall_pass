@@ -78,6 +78,19 @@ namespace WorldTour.World.Tests
                     Assert.Less(Vector3.Distance(new Vector3(spot.x, 0, spot.z), new Vector3(spawn.x, 0, spawn.z)), 11f, v.Id + ": near the spawn");
                     foreach (Vector3 c in crew) Assert.Greater(Vector3.Distance(new Vector3(spot.x, 0, spot.z), new Vector3(c.x, 0, c.z)), 3.3f, v.Id + ": clear of the crew");
                     Assert.IsTrue(WorldShop.SeenWell(spot, spawn, crew), v.Id + ": from the spawn camera the trunk, rack, label or ring hides a crew member or runs off the edge");
+                    if (v.Id == "records")
+                    {
+                        // 11A: at (-5.5, -7.5) the trunk and the sidewalk Block at (-4.2, -9.6) closed the way between them into a pocket she got stuck in (tester focus 1).
+                        // The lane between the trunk (r 0.75 x Scale) and every blocker, less her walk margin on both sides, must be at least 0.3 m.
+                        Assert.Less(Vector3.Distance(spot, new Vector3(-5.5f, 0f, -7.0f)), 0.01f, "records: the trunk is at the 11A spot (-5.5, -7.0)");
+                        foreach (GameObject root in scene.GetRootGameObjects())
+                            foreach (Obstacle o in root.GetComponentsInChildren<Obstacle>(false))
+                            {
+                                Vector3 p = o.transform.position;
+                                float lane = new Vector2(p.x - spot.x, p.z - spot.z).magnitude - 0.75f * Wardrobe.WardrobeTrunk.Scale - o.radius - 2f * PlayerController.WalkMargin;
+                                Assert.GreaterOrEqual(lane, 0.3f, "records: the lane between the trunk and the blocker " + o.name + " at (" + p.x + ", " + p.z + ") is " + lane.ToString("0.00") + " m");
+                            }
+                    }
                     Debug.Log("WT_TRUNK_SPOT " + v.Id + " " + spot.x.ToString("0.0") + " " + spot.z.ToString("0.0"));
                     found++;
                 }

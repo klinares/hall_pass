@@ -52,6 +52,12 @@ namespace WorldTour.Game.Meta
         readonly List<KeyValuePair<string, RectTransform>> _hitList = new List<KeyValuePair<string, RectTransform>>();
         TextMeshProUGUI _colorName;
         string _pickedName = "";
+        // 11A: a pick restyles the buttons in place (nothing is destroyed under the pointer, so quick clicks are never lost); a rebuild, when one is needed, waits for
+        // the end of the frame and happens at most once a frame however many clicks came in
+        readonly List<KeyValuePair<StickerButton, Func<bool>>> _styled = new List<KeyValuePair<StickerButton, Func<bool>>>();
+        sealed class Swatch { public RectTransform Fill; public GameObject Mark; public Func<bool> On; public string Name; }
+        readonly List<Swatch> _swatches = new List<Swatch>();
+        bool _rebuild;
         Coroutine _hitLog;
 
         public AvatarLook Look { get { return _look; } }
@@ -171,6 +177,11 @@ namespace WorldTour.Game.Meta
             if (LookChanged != null) LookChanged(null, null);
         }
 
+        void LateUpdate()
+        {
+            if (_rebuild) { _rebuild = false; Build(); }
+        }
+
         void Update()
         {
             if (_builtW > 0f && (Mathf.Abs(Rect.rect.width - _builtW) > 1f || Mathf.Abs(Rect.rect.height - _builtH) > 1f)) Build();
@@ -219,43 +230,77 @@ namespace WorldTour.Game.Meta
 
         // ------------------------------------------------------------------ changes
 
-        void Commit(string slot, string focus)
+        void Commit(string slot, string focus, bool rebuild = true)
         {
             SaveBlob s = Blob;
             AvatarRules.Wear(s, _look);
             _look = AvatarRules.Look(s);
             Boot.Persist();
-            _focusName = focus;
             AvatarPick p = slot != null ? _look.Get(slot) : null;
             Debug.Log(PickLog + " slot=" + slot + (p != null ? " id=" + p.Id + " color=" + p.Color + " pattern=" + p.Pattern : "") + " skin=" + _look.Skin + " hair=" + _look.HairColor);
-            Build();
-            if (LookChanged != null) LookChanged(_look, slot);
+            if (rebuild) { _focusName = focus; _rebuild = true; }   // once, at the end of the frame
+            else Restyle();
+            if (LookChanged != null) LookChanged(_look, slot);   // the world applies it at most once a frame (WardrobeRig)
         }
+
+        /// <summary>Paints which item, color and pattern are picked on the buttons already there, without building anything.</summary>
+        void Restyle()
+        {
+            foreach (KeyValuePair<StickerButton, Func<bool>> kv in _styled)
+            {
+                if (kv.Key == null) continue;
+                bool on = kv.Value();
+                StickerButton.Style want = on ? StickerButton.Style.Ink : StickerButton.Style.Ghost;
+                if (kv.Key.ButtonStyle != want) kv.Key.ButtonStyle = want;
+                if (on) Picked(kv.Key);
+            }
+            foreach (Swatch w in _swatches)
+            {
+                if (w.Fill == null) continue;
+                bool on = w.On();
+                UiKit.Stretch(w.Fill, on ? 7f : 3f);
+                if (w.Mark != null && w.Mark.activeSelf != on) w.Mark.SetActive(on);
+                if (on) { _pickedName = w.Name; Picked(w.Fill.parent.GetComponent<Selectable>()); }
+            }
+            ThemeSkin.Dirty();
+            LogHitsSoon();   // 11A sweep: a restyle builds nothing, but the browser tests read the buttons from the latest WT_HITS line after every pick
+        }
+
+        /// <summary>Tab lands on the picked one of its group (the group is found by the button, so a removed empty group cannot shift it).</summary>
+        void Picked(Selectable sel)
+        {
+            if (sel == null) return;
+            for (int g = 0; g < _groups.Count; g++) if (_groups[g].Contains(sel)) { _groupPicked[g] = sel.name; return; }
+        }
+
+        static bool ShowsColor(string slot, AvatarPick p) { return AvatarCatalogue.TakesColor(slot) && slot != AvatarCatalogue.Hair && p != null && !p.Id.EndsWith(":none"); }
 
         void PickItem(string slot, AvatarItem it)
         {
             AvatarPick old = _look.Get(slot);
-            _look.Set(slot, new AvatarPick(it.Id, old != null ? old.Color : 0, old != null ? old.Pattern : 0));
-            Commit(slot, "Item_" + it.Id);
+            AvatarPick now = new AvatarPick(it.Id, old != null ? old.Color : 0, old != null ? old.Pattern : 0);
+            bool same = ShowsColor(slot, old) == ShowsColor(slot, now) && (old != null) == (now != null);
+            _look.Set(slot, now);
+            Commit(slot, "Item_" + it.Id, !same);
         }
 
         void PickColor(string slot, int index)
         {
             if (slot == AvatarCatalogue.Hair || slot == HairColorTab) { _look.HairColor = index; _look.Hair.Color = index; }
             else _look.Get(slot).Color = index;
-            Commit(slot == HairColorTab ? AvatarCatalogue.Hair : slot, "Color_" + index);
+            Commit(slot == HairColorTab ? AvatarCatalogue.Hair : slot, "Color_" + index, false);
         }
 
         void PickPattern(string slot, int index)
         {
             _look.Get(slot).Pattern = index;
-            Commit(slot, "Pattern_" + index);
+            Commit(slot, "Pattern_" + index, false);
         }
 
         void PickSkin(int index)
         {
             _look.Skin = index;
-            Commit(AvatarCatalogue.Hair, "Skin_" + index);
+            Commit(AvatarCatalogue.Hair, "Skin_" + index, false);
         }
 
         void SelectTab(string tab)
@@ -276,7 +321,9 @@ namespace WorldTour.Game.Meta
                 GameObject cur = EventSystem.current.currentSelectedGameObject;
                 if (cur != null && cur.transform.IsChildOf(_root)) _focusName = cur.name;   // a rebuild (resize) keeps the focus where it was
             }
+            _rebuild = false;
             _groups.Clear(); _groupCols.Clear(); _groupPicked.Clear(); _colorName = null; _pickedName = "";
+            _styled.Clear(); _swatches.Clear();
             if (_root != null) { _root.gameObject.SetActive(false); if (Application.isPlaying) Destroy(_root.gameObject); else DestroyImmediate(_root.gameObject); }
             _hits.Clear();
             _root = UiKit.Stretch(UiKit.Rect("Root", transform));
@@ -303,6 +350,7 @@ namespace WorldTour.Game.Meta
                     Tokens.FontButtonSm * 0.9f, new Vector2(gut + col * (tw + gap), ty + row * 54f), 46f, tw);
                 if (b == null) continue;
                 string tab = Tabs[i];
+                _styled.Add(new KeyValuePair<StickerButton, Func<bool>>(b, () => _tab == tab));
                 Reg(tabGroup, b, on);
                 b.PlaySound = false;
                 b.OnClick.AddListener(() => SelectTab(tab));
@@ -310,8 +358,8 @@ namespace WorldTour.Game.Meta
 
             float y = ty + 2 * 54f + 14f;
             if (_tab == OutfitsTab) BuildOutfits(gut, y, pw);
-            else if (_tab == HairColorTab) { Heading("hair color", gut, y); Swatches(gut, y + 38f, pw, AvatarCatalogue.PaletteHex, _look.HairColor, i => PickColor(HairColorTab, i), AvatarCatalogue.PaletteNames); }
-            else if (_tab == SkinTab) { Heading("skin", gut, y); Swatches(gut, y + 38f, pw, AvatarCatalogue.SkinHex, _look.Skin, PickSkin, AvatarCatalogue.SkinNames, 8); }
+            else if (_tab == HairColorTab) { Heading("hair color", gut, y); Swatches(gut, y + 38f, pw, AvatarCatalogue.PaletteHex, _look.HairColor, i => PickColor(HairColorTab, i), AvatarCatalogue.PaletteNames, 12, i => _look.HairColor == i); }
+            else if (_tab == SkinTab) { Heading("skin", gut, y); Swatches(gut, y + 38f, pw, AvatarCatalogue.SkinHex, _look.Skin, PickSkin, AvatarCatalogue.SkinNames, 8, i => _look.Skin == i); }
             else BuildItems(_tab, gut, y, pw);
 
             if (_focusName != null && EventSystem.current != null)
@@ -367,6 +415,7 @@ namespace WorldTour.Game.Meta
                     Tokens.FontButtonSm * 0.9f, new Vector2(gut + (i % cols) * (cw + gap), y + (i / cols) * (ih + gap)), ih, cw);
                 if (b == null) continue;
                 AvatarItem item = it;
+                _styled.Add(new KeyValuePair<StickerButton, Func<bool>>(b, () => { AvatarPick c = _look.Get(slot); return c != null && c.Id == item.Id; }));
                 Reg(itemGroup, b, on);
                 b.PlaySound = false;
                 b.OnClick.AddListener(() => PickItem(slot, item));
@@ -375,7 +424,7 @@ namespace WorldTour.Game.Meta
             if (AvatarCatalogue.TakesColor(slot) && slot != AvatarCatalogue.Hair && cur != null && !cur.Id.EndsWith(":none"))
             {
                 Heading("color", gut, y);
-                y += Swatches(gut, y + 38f, pw, AvatarCatalogue.PaletteHex, cur.Color, i => PickColor(slot, i), AvatarCatalogue.PaletteNames) + 38f + 6f;
+                y += Swatches(gut, y + 38f, pw, AvatarCatalogue.PaletteHex, cur.Color, i => PickColor(slot, i), AvatarCatalogue.PaletteNames, 12, i => { AvatarPick c = _look.Get(slot); return c != null && c.Color == i; }) + 38f + 6f;
             }
             if (AvatarCatalogue.TakesPattern(slot) && cur != null)
             {
@@ -389,6 +438,7 @@ namespace WorldTour.Game.Meta
                         Tokens.FontButtonSm * 0.9f, new Vector2(gut + i * (pwid + gap), y + 40f), 46f, pwid);
                     if (b == null) continue;
                     int idx = i;
+                    _styled.Add(new KeyValuePair<StickerButton, Func<bool>>(b, () => { AvatarPick c = _look.Get(slot); return c != null && c.Pattern == idx; }));
                     Reg(patGroup, b, on);
                     b.PlaySound = false;
                     b.OnClick.AddListener(() => PickPattern(slot, idx));
@@ -397,7 +447,7 @@ namespace WorldTour.Game.Meta
         }
 
         /// <summary>A grid of colour swatches, each a keyboard-focusable button with an ink ring (thicker when it is the one worn).</summary>
-        float Swatches(float x, float y, float pw, IReadOnlyList<string> hex, int selected, Action<int> pick, IReadOnlyList<string> names, int perRow = 12)
+        float Swatches(float x, float y, float pw, IReadOnlyList<string> hex, int selected, Action<int> pick, IReadOnlyList<string> names, int perRow = 12, Func<int, bool> isOn = null)
         {
             const float gap = 6f;
             int group = NewGroup(perRow);
@@ -416,13 +466,11 @@ namespace WorldTour.Game.Meta
                 Color c; ColorUtility.TryParseHtmlString(hex[i], out c);
                 fill.color = c;
                 fill.raycastTarget = false;
-                if (on)
-                {
-                    Image dot = UiKit.Box(rt, "Mark", ColorRole.Card);
-                    UiKit.Place(dot.rectTransform, new Vector2(size * 0.5f, size * 0.5f), new Vector2(size * 0.16f, size * 0.16f), UiKit.Center);
-                    dot.color = AvatarContrast(c);
-                    dot.raycastTarget = false;
-                }
+                Image dot = UiKit.Box(rt, "Mark", ColorRole.Card);   // the picked swatch's dot (11A: always made, shown only on the picked one, so a pick needs no rebuild)
+                UiKit.Place(dot.rectTransform, new Vector2(size * 0.5f, size * 0.5f), new Vector2(size * 0.16f, size * 0.16f), UiKit.Center);
+                dot.color = AvatarContrast(c);
+                dot.raycastTarget = false;
+                dot.gameObject.SetActive(on);
                 Button b = rt.gameObject.AddComponent<Button>();
                 b.targetGraphic = ring;
                 b.transition = Selectable.Transition.None;
@@ -431,6 +479,7 @@ namespace WorldTour.Game.Meta
                 label.Text = i < names.Count ? names[i] : "";
                 Reg(group, b, on);
                 if (on) _pickedName = label.Text;
+                if (isOn != null) _swatches.Add(new Swatch { Fill = fill.rectTransform, Mark = dot.gameObject, On = () => isOn(idx), Name = label.Text });
             }
             int rows = (hex.Count + perRow - 1) / perRow;
             float below = rows * (size + gap);

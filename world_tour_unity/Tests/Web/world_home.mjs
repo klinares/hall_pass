@@ -111,14 +111,15 @@ if (only === '' || only === 'keyboard') {
   await s.key('ArrowRight');
   st = s.state();
   check(st.held === 'furn:bed_single' && st.x === bed0[1] + 1, 'an arrow lifts the selected piece and moves it one cell: x ' + st.x);
-  await s.key('ArrowUp'); await s.key('ArrowUp');
+  // two cells toward the camera (11A fix: two cells back put the bed over the floor lamp at 6,21, so the drop was rightly refused)
+  await s.key('ArrowDown'); await s.key('ArrowDown');
   await s.shot('moving_ghost');
   mark = s.lines.length;
   await s.key('Enter');
   check((await s.wait(/^WT_HOME_DROP result=Ok id=furn:bed_single/, 4000, mark)) >= 0, 'Enter drops it where the ghost is');
   await sleep(300);
   let bed1 = find(await s.layout(), 'furn:bed_single');
-  check(bed1[1] === bed0[1] + 1 && bed1[2] === bed0[2] + 2, 'the bed is saved two cells back and one right: ' + JSON.stringify(bed1));
+  check(bed1[1] === bed0[1] + 1 && bed1[2] === bed0[2] - 2, 'the bed is saved two cells forward and one right: ' + JSON.stringify(bed1));
 
   // R turns it
   await s.key('r');
@@ -247,13 +248,14 @@ if (only === '' || only === 'mouse') {
   // a red spot: pick it up again and click on the bed
   const bedI = put(await s.layout()).findIndex(p => p[0] === 'furn:bed_single');
   it = s.item(bedI);
+  await sleep(900);   // 11A fix: the targets are logged every 0.4 s; wait for a line that has riff's bed where it now stands
   mark = s.lines.length;
   await s.click(s.item(put(await s.layout()).findIndex(p => p[0] === 'furn:riff_bed')));
   await s.wait(/^WT_HOME_DECO lift id=furn:riff_bed/, 4000, mark);
   const onBed = await s.cell(4, 18);
   await s.page.mouse.move(onBed.x, onBed.y, { steps: 6 });
   await sleep(400);
-  check(s.state().check === 'Overlap', 'over the bed the ghost is red');
+  check(s.state().check === 'Overlap', 'over the bed the ghost is red: ' + JSON.stringify(s.state()) + ' at ' + JSON.stringify(onBed));
   await s.shot('ghost_red');
   mark = s.lines.length;
   await s.click(onBed);
@@ -270,6 +272,7 @@ if (only === '' || only === 'mouse') {
   await s.click(free);
   check((await s.wait(/^WT_HOME_DROP result=Ok id=furn:riff_bed/, 4000, mark)) >= 0, 'a click on a free cell drops it, turned');
   check(find(await s.layout(), 'furn:riff_bed')[3] === 1, 'the turn is saved');
+  await sleep(900);
   mark = s.lines.length;
   await s.click(s.item(put(await s.layout()).findIndex(p => p[0] === 'furn:riff_bed')));
   await s.wait(/^WT_HOME_DECO lift id=furn:riff_bed/, 4000, mark);
@@ -390,10 +393,16 @@ if (only === '' || only === 'rooms') {
   const s = await open('rooms', 'wt_goto=home&wt_coins=300');
   await inside(s);
   let mark = s.lines.length;
-  // walk east to the den's door (it is locked: 200 coins)
+  // the den's door (locked: 200 coins) is on the east wall at the room's middle (x 5.9, z 0), three metres north of the spawn (0, -3).
+  // 11A fix: walking straight east from the spawn slid along the wall below it. Walk north first, then east (the door asks when she reaches it).
+  await s.page.keyboard.down('ArrowUp'); await sleep(650); await s.page.keyboard.up('ArrowUp');
   await s.page.keyboard.down('ArrowRight');
-  const ask = await s.wait(/^WT_HOME_DOOR ask=buy room=1 price=200/, 15000, mark);
+  let ask = await s.wait(/^WT_HOME_DOOR ask=buy room=1 price=200/, 8000, mark);
   await s.page.keyboard.up('ArrowRight');
+  if (ask < 0) {   // her walking speed differs a little by frame rate: a click on the door walks her there
+    const d = s.target('door_e');
+    if (d) { await s.click(d); ask = await s.wait(/^WT_HOME_DOOR ask=buy room=1 price=200/, 15000, mark); }
+  }
   check(ask >= 0, 'the east door is locked and asks 200 coins for the den');
   await sleep(900);
   await s.shot('den_door_card');

@@ -43,6 +43,8 @@ namespace WorldTour.World.Gameplay
             public Transform T;
             public Vector3 Stand, Return;
             public float Range = SpotRange, PinLift = 2.4f, ClickLift = 1.0f;
+            /// <summary>11A look review: the street door has a painted HOME sign, so no blue tag (the card on approach stays).</summary>
+            public bool NoTag;
             public bool Auto, Armed = true;
             public Action Act;
         }
@@ -124,18 +126,20 @@ namespace WorldTour.World.Gameplay
                 if (b != null && HomeRules.EnsureStarters(b) && Boot.Store != null) Boot.Store.Save();
                 _room = 0;
                 ShowRoom(_room);
+                BuildUi();   // 11A: the decorate button is there the first time she walks in, not only after decorating once
             }
-            else
+            else if (interior == null || interior.Length == 0)
             {
-                Transform door = FindOutside("HomeDoor");
-                if (placeId == "coffee" && door != null)
+                // 11A: "HomeDoor" on the coffee street, and "ShopDoor_home" on any street or the hub (see ShopDoors)
+                List<Transform> doors = ShopDoors.Find("home", "HomeDoor", placeId);
+                for (int i = 0; i < doors.Count; i++)
                 {
-                    Transform stand = door.Find("Stand");
+                    Transform door = doors[i];
+                    Vector3 back = ShopDoors.ReturnSpot(door, new Vector3(-0.4f, 0f, -1.6f));
                     _spots.Add(new Spot
                     {
-                        Key = "home_door", Label = HomeRules.DoorOutside, Verb = "go in", T = door, Stand = door.position,
-                        Return = stand != null ? stand.position : door.position + new Vector3(-0.4f, 0f, -1.6f),
-                        Range = DoorRadius, Auto = true, PinLift = 3.3f, ClickLift = 1.2f, Act = AskEnter,
+                        Key = i == 0 ? "home_door" : "home_door" + i, Label = HomeRules.DoorOutside, Verb = "go in", T = door, Stand = door.position,
+                        Return = back, Range = DoorRadius, Auto = true, PinLift = 3.3f, ClickLift = 1.2f, NoTag = true, Act = () => AskEnter(back),
                     });
                 }
             }
@@ -176,7 +180,7 @@ namespace WorldTour.World.Gameplay
                 Transform t = sp.transform;
                 Transform outDoor = t.Find("DoorOut");
                 if (outDoor != null)
-                    _spots.Add(new Spot { Key = "door_out", Label = "exit", Verb = "go out", T = outDoor, Stand = outDoor.position, Range = 1.3f, Auto = true, PinLift = 3.0f, ClickLift = 0.2f, Act = AskLeave });
+                    _spots.Add(new Spot { Key = "door_out", Label = "exit", Verb = "go out", T = outDoor, Stand = outDoor.position, Range = 1.3f, Auto = true, PinLift = 0.45f, ClickLift = 0.2f, Act = AskLeave });   // 11A: the tag sits on the mat
                 Transform box = t.Find("PutAwayBox");
                 if (box != null)
                     _spots.Add(new Spot { Key = "box", Label = HomeRules.BoxName, Verb = "decorate", T = box, Stand = box.position + new Vector3(-1.2f, 0f, 0.4f), PinLift = 1.9f, ClickLift = 0.5f, Act = EnterDecorate });
@@ -305,7 +309,7 @@ namespace WorldTour.World.Gameplay
                     string label = LabelOf(s);
                     string text = near ? label + " - e " + s.Verb : label;
                     float w = Mathf.Clamp(40f + 14.5f * text.Length, 150f, 360f);
-                    bool show = sp.z > 0f && sp.x > w * 0.5f + 20f && sp.x < Screen.width - w * 0.5f - 20f && sp.y > 60f && sp.y < Screen.height - 110f;
+                    bool show = !s.NoTag && sp.z > 0f && sp.x > w * 0.5f + 20f && sp.x < Screen.width - w * 0.5f - 20f && sp.y > 60f && sp.y < Screen.height - 110f;
                     _ui.SetPin("h_" + s.Key, text, sp, show);
                 }
                 if (s.Auto)
@@ -355,14 +359,13 @@ namespace WorldTour.World.Gameplay
 
         // ---------- the doors ----------
 
-        void AskEnter()
+        void AskEnter(Vector3 back)
         {
             _game.BeginCard();
             Debug.Log("WT_HOME_DOOR ask=enter");
-            Spot door = _spots.Find(s => s.Key == "home_door");
             var buttons = new List<DialogButton>
             {
-                new DialogButton { Label = HomeRules.DoorGoIn, OnClick = () => _game.GoThroughDoor(WorldGame.HomeScene, door != null ? door.Return : (Vector3?)null) },
+                new DialogButton { Label = HomeRules.DoorGoIn, OnClick = () => _game.GoThroughDoor(WorldGame.HomeScene, back) },
                 new DialogButton { Label = HomeRules.DoorStay, Ghost = true, OnClick = _game.EndCard },
             };
             _ui.OpenDialog(HomeRules.DoorOutside, HomeRules.DoorLine, null, buttons, null);
@@ -374,7 +377,7 @@ namespace WorldTour.World.Gameplay
             Debug.Log("WT_HOME_DOOR ask=leave");
             var buttons = new List<DialogButton>
             {
-                new DialogButton { Label = HomeRules.LeaveGo, OnClick = () => _game.LeaveInterior() },
+                new DialogButton { Label = HomeRules.LeaveGo, OnClick = () => ShopDoors.Leave(_game) },
                 new DialogButton { Label = HomeRules.LeaveStay, Ghost = true, OnClick = _game.EndCard },
             };
             _ui.OpenDialog("the street", HomeRules.LeaveLine, null, buttons, null);
@@ -925,7 +928,7 @@ namespace WorldTour.World.Gameplay
 
             StickerButton prefab = _ui.Assets != null ? _ui.Assets.buttonPrefab : null;
             int nc = HomeCatalogue.Categories.Count;
-            float cw = 118f, gap = 6f;
+            float cw = 108f, gap = 6f;   // 11A: eleven groups (stage lights) fit the panel
             for (int i = 0; i < nc; i++)
             {
                 int ci = i;
@@ -938,6 +941,7 @@ namespace WorldTour.World.Gameplay
                 ShowButton sb = ShowUi.Button(prefab, box, "Cat" + i, HomeCatalogue.CategoryNames[i] + (have > 0 ? " " + have : ""), i != _cat, () => { _cat = ci; _boxPick = 0; RebuildBox(true); });
                 ShowUi.Stretch(sb.Rect);
                 NoNav(sb);
+                FitLabel(sb);
                 Track("cat_" + HomeCatalogue.Categories[i], box);
             }
             RectTransform info = ShowUi.Rect("Info", _boxRt);
@@ -1115,7 +1119,7 @@ namespace WorldTour.World.Gameplay
             RectTransform root = _ui.CanvasRect;
             // the "decorate" button for the mouse, beside the way she walks
             _decorBtn = ShowUi.Rect("DecorateButton", root);
-            ShowUi.Place(_decorBtn, new Vector2(0.5f, 0f), new Vector2(210f, 60f), new Vector2(0f, 34f));
+            ShowUi.Place(_decorBtn, new Vector2(0f, 0f), new Vector2(210f, 60f), new Vector2(150f, 80f));   // 11A: bottom left, wholly on screen and clear of the exit tag
             ShowButton db = ShowUi.Button(_ui.Assets != null ? _ui.Assets.buttonPrefab : null, _decorBtn, "Decorate", HomeRules.Decorate, false, () => { EnterDecorate(); SelectNone(); });
             ShowUi.Stretch(db.Rect);
             NoNav(db);
@@ -1136,17 +1140,21 @@ namespace WorldTour.World.Gameplay
 
             // what to press
             _hintRt = ShowUi.Rect("DecorHint", root);
-            ShowUi.Place(_hintRt, new Vector2(0.5f, 1f), new Vector2(820f, 50f), new Vector2(0f, -150f));
+            ShowUi.Place(_hintRt, new Vector2(0.5f, 1f), new Vector2(1120f, 50f), new Vector2(0f, -150f));
             ShowUi.Panel(_hintRt, ColorRole.Card, 0.92f);
             _hint = ShowUi.Label(_hintRt, "Text", HomeRules.KeysLine, 24f, FontRole.BodyBold, ColorRole.Ink);
+            // 11A: one line, never wrapped: a long hint shrinks to fit instead
+            _hint.textWrappingMode = TextWrappingModes.NoWrap;
+            _hint.enableAutoSizing = true; _hint.fontSizeMin = 16f; _hint.fontSizeMax = 24f;
+            _hint.margin = new Vector4(16f, 0f, 16f, 0f);
 
             _boxRt = ShowUi.Rect("DecorBox", root);
-            ShowUi.Place(_boxRt, new Vector2(0.5f, 0f), new Vector2(1300f, 196f), new Vector2(0f, 154f));   // bottom edge stays at 56
+            ShowUi.Place(_boxRt, new Vector2(0.5f, 0f), new Vector2(1300f, 196f), new Vector2(0f, 192f));   // 11A: bottom edge at 94, above the tool bar's top (84)
             ShowUi.Panel(_boxRt, ColorRole.Card, 0.96f).raycastTarget = true;
             _boxRt.gameObject.SetActive(false);
 
             _colorRt = ShowUi.Rect("DecorColors", root);
-            ShowUi.Place(_colorRt, new Vector2(0.5f, 0f), new Vector2(1300f, 170f), new Vector2(0f, 136f));
+            ShowUi.Place(_colorRt, new Vector2(0.5f, 0f), new Vector2(1300f, 170f), new Vector2(0f, 179f));   // 11A: above the tool bar
             ShowUi.Panel(_colorRt, ColorRole.Card, 0.96f).raycastTarget = true;
             _colorRt.gameObject.SetActive(false);
             _bar.gameObject.SetActive(false);

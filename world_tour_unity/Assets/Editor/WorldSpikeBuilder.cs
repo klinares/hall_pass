@@ -180,7 +180,7 @@ public static class WorldSpikeBuilder
         {
             m.EnableKeyword("_EMISSION");
             m.SetColor("_EmissionColor", emission.Value);
-            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;   // not None: URP 17 drops _EMISSION when no emissive GI flag is set (EmissionGuard)
         }
         AssetDatabase.CreateAsset(m, path);
         Mats[name] = m;

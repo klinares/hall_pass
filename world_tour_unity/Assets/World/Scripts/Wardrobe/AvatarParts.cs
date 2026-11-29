@@ -200,6 +200,15 @@ namespace WorldTour.World.Wardrobe
             Material m = c.F(c.C), d = c.M(c.Ds), l = c.M(c.Ls), p = c.M(c.Pc);
             switch (key)
             {
+                // 11A sweep: jeans and leggings were only the painted legs, so they looked the same and a pick between them seemed to do nothing
+                case "jeans":
+                    foreach (float s in new[] { -1f, 1f }) { string f = s < 0 ? "legL" : "legR"; c.Cube(f, "Seam", l, V(0.285f * s, 0.4f, 0), V(0.014f, 0.24f, 0.05f)); c.Ring(f, "Hem", d, V(0.17f * s, 0.3f, 0), 0.15f, 0.145f, 0.045f); }
+                    c.Ring("hips", "Waist", d, V(0, 0.47f, 0), TX - 0.01f, RZ - 0.02f, 0.07f);
+                    c.Ball("hips", "Button", c.Metal(AvatarColors.Hex("#d9dbe8")), V(0, 0.47f, RZ - 0.01f), 0.05f);
+                    break;
+                case "leggings":
+                    foreach (float s in new[] { -1f, 1f }) c.Ring(s < 0 ? "legL" : "legR", "Cuff", l, V(0.17f * s, 0.3f, 0), 0.145f, 0.14f, 0.035f);
+                    break;
                 case "shorts":
                     foreach (float s in new[] { -1f, 1f }) c.Cyl(s < 0 ? "legL" : "legR", "Short", m, V(0.17f * s, 0.46f, 0), 0.33f, 0.17f);
                     c.Ring("hips", "Waist", d, V(0, 0.47f, 0), TX - 0.01f, RZ - 0.02f, 0.08f);
@@ -308,14 +317,30 @@ namespace WorldTour.World.Wardrobe
 
         // ====================================================================== hair
 
-        /// <summary>A hat that sits on the crown of her head. Hair that stands up there (buns, pom poms, puffs, spikes, curls, bangs) would poke through it, so under one of these hats it
-        /// is tucked: the volume drops to the back or the sides, or goes. A headband sits low enough to leave the hair as it is.</summary>
-        public static bool CrownHat(string hat) { return hat != null && hat != "none" && hat != "headband"; }
+        /// <summary>A hat that covers the crown of her head (beanie, cap, bucket hat, beret, sun hat, top hat). Hair that stands up there (buns, pom poms, puffs, spikes, curls, bangs) would
+        /// poke through it, so under one of these hats it is tucked: the volume drops to the back or the sides. 11A sweep: before, every hat but the headband counted, so a bow, a flower crown,
+        /// cat ears, headphones, a party hat or a crown made her buns, pom poms and spikes vanish (the owner's "hair that does not load correctly").</summary>
+        public static bool CrownHat(string hat)
+        {
+            switch (hat) { case "beanie": case "cap": case "bucket": case "beret": case "sunhat": case "tophat": return true; }
+            return false;
+        }
+
+        /// <summary>A hat that only sits on the very top of her head (party hat, crown): hair that stands up in the middle there (a top bun, a big puff, a mohawk, top curls, the centre spike)
+        /// is tucked; side buns, pom poms and bangs stay.</summary>
+        public static bool TopHat(string hat) { return CrownHat(hat) || hat == "partyhat" || hat == "crown"; }
+
+        /// <summary>A hat that rings her head at the hairline (headband, flower crown, cat ears band, headphones, crown): big curls up there would hide it.</summary>
+        public static bool RingHat(string hat) { return hat == "headband" || hat == "flowers" || hat == "catears" || hat == "headphones" || hat == "crown"; }
+
+        /// <summary>11A sweep: the colour hair parts are drawn in. The head's own hair is a painted palette cell (a gradient from a shade to a tint of the colour), so the parts take its middle
+        /// tone; before, they wore the pure palette colour and looked like a brighter, separate piece stuck on her head.</summary>
+        public static Color HairTone(Color hair) { return Color.Lerp(AvatarColors.Shade(hair, 0.3f), AvatarColors.Tint(hair, 0.22f), 0.6f); }
 
         public static void Hair(AvatarCtx c, string key)
         {
-            Material h = c.M(c.Hair, 0.2f), tie = c.M(AvatarColors.Contrast(c.Hair), 0.3f);
-            bool hat = CrownHat(c.HatKey);
+            Material h = c.M(HairTone(c.Hair), 0.12f), tie = c.M(AvatarColors.Contrast(c.Hair), 0.3f);
+            bool hat = CrownHat(c.HatKey), top = TopHat(c.HatKey);
             switch (key)
             {
                 case "ponytail":
@@ -335,7 +360,7 @@ namespace WorldTour.World.Wardrobe
                     }
                     break;
                 case "bun":
-                    if (hat) c.Ball("head", "BunLow", h, V(0, 1.66f, -0.62f), 0.42f);          // the bun slips down behind the hat
+                    if (top) c.Ball("head", "BunLow", h, V(0, 1.66f, -0.62f), 0.42f);          // the bun slips down behind the hat
                     else { c.Ball("head", "Bun", h, V(0, 2.26f, -0.12f), 0.48f); c.Ring("head", "Tie", tie, V(0, 2.1f, -0.12f), 0.22f, 0.22f, 0.06f); }
                     break;
                 case "braid":
@@ -352,7 +377,7 @@ namespace WorldTour.World.Wardrobe
                 case "spacebuns":
                     foreach (float s in new[] { -1f, 1f })
                     {
-                        if (hat) { c.Ball("head", "BunLow", h, V(0.62f * s, 1.66f, -0.22f), 0.36f); continue; }
+                        if (hat || c.HatKey == "catears") { c.Ball("head", "BunLow", h, V(0.62f * s, 1.66f, -0.22f), 0.36f); continue; }   // the cat ears stand where the buns do
                         c.Ball("head", "Bun", h, V(0.38f * s, 2.12f, 0f), 0.46f);
                     }
                     break;
@@ -365,7 +390,7 @@ namespace WorldTour.World.Wardrobe
                 case "pompoms":
                     foreach (float s in new[] { -1f, 1f })
                     {
-                        if (hat) { c.Ball("head", "PomLow", h, V(0.64f * s, 1.62f, -0.22f), 0.38f); continue; }
+                        if (hat || c.HatKey == "catears") { c.Ball("head", "PomLow", h, V(0.64f * s, 1.62f, -0.22f), 0.38f); continue; }
                         c.Ball("head", "Pom", h, V(0.4f * s, 2.14f, 0f), 0.5f);
                     }
                     break;
@@ -374,25 +399,36 @@ namespace WorldTour.World.Wardrobe
                     {
                         float a = i / 12f * Mathf.PI * 2f, x = Mathf.Sin(a) * 0.58f, z = Mathf.Cos(a) * 0.58f;
                         if (z > 0.2f && Mathf.Abs(x) < 0.4f) continue;
-                        if (!hat) c.Ball("head", "Curl", h, V(x, 1.9f + (i % 3) * 0.1f, z - 0.05f), 0.34f);
+                        // 11A sweep: the upper ring of curls hid a flower crown, cat ears, headphones or a crown that ring her head; the side curls hid the headphone cups
+                        if (!hat && !RingHat(c.HatKey)) c.Ball("head", "Curl", h, V(x, 1.9f + (i % 3) * 0.1f, z - 0.05f), 0.34f);
+                        if (c.HatKey == "headphones" && Mathf.Abs(x) > 0.4f && z > -0.35f) continue;
                         c.Ball("head", "Curl", h, V(x * 1.05f, 1.55f + (i % 2) * 0.05f, z * 0.9f - 0.05f), 0.28f);
                     }
-                    if (!hat) for (int i = 0; i < 5; i++) { float a = i / 5f * Mathf.PI * 2f; c.Ball("head", "CurlTop", h, V(Mathf.Sin(a) * 0.22f, 2.22f, Mathf.Cos(a) * 0.22f - 0.05f), 0.32f); }
+                    if (!top) for (int i = 0; i < 5; i++) { float a = i / 5f * Mathf.PI * 2f; c.Ball("head", "CurlTop", h, V(Mathf.Sin(a) * 0.22f, 2.22f, Mathf.Cos(a) * 0.22f - 0.05f), 0.32f); }
                     break;
                 case "afro":
-                    if (hat)
+                    if (top || c.HatKey != "none")   // 11A sweep: the big puff swallowed a headband, bow, flower crown, cat ears or headphones whole, so with any hat it drops to the sides and back
                     {
-                        foreach (float s in new[] { -1f, 1f }) c.Ball("head", "PuffSide", h, V(0.66f * s, 1.72f, -0.12f), V(0.5f, 0.6f, 0.7f));
+                        if (c.HatKey != "headphones") foreach (float s in new[] { -1f, 1f }) c.Ball("head", "PuffSide", h, V(0.66f * s, 1.72f, -0.12f), V(0.5f, 0.6f, 0.7f));   // the cups sit there
                         c.Ball("head", "PuffBack", h, V(0, 1.7f, -0.62f), V(0.9f, 0.66f, 0.46f));
                     }
                     else c.Ball("head", "Puff", h, V(0, 2.0f, -0.22f), V(1.5f, 1.4f, 1.4f));
                     break;
                 case "mohawk":
-                    if (!hat) for (int i = 0; i < 8; i++) c.Cone("head", "Spike", h, V(0, 2.12f + 0.02f * Mathf.Sin(i), -0.42f + i * 0.1f), 0.1f, 0.34f, V(-10f + i * 3f, 0, 0));
+                    if (!top) for (int i = 0; i < 8; i++) c.Cone("head", "Spike", h, V(0, 2.12f + 0.02f * Mathf.Sin(i), -0.42f + i * 0.1f), 0.1f, 0.34f, V(-10f + i * 3f, 0, 0));
                     else for (int i = 0; i < 3; i++) c.Cone("head", "SpikeLow", h, V(0, 1.78f - i * 0.12f, -0.6f - i * 0.04f), 0.1f, 0.28f, V(-110f, 0, 0));
                     break;
                 case "spikes":
-                    if (hat) break;
+                    if (top)
+                    {
+                        // 11A sweep: under a hat the spikes used to vanish; a few short ones stick out under the brim at the back and the sides, pointing out and a little down
+                        foreach (float a in new[] { 110f, 145f, 180f, 215f, 250f })
+                        {
+                            float ar = a * Mathf.Deg2Rad;
+                            c.Cone("head", "SpikeLow", h, V(Mathf.Sin(ar) * 0.5f, 1.72f, Mathf.Cos(ar) * 0.5f - 0.04f), 0.1f, 0.26f, V(100f, a, 0));
+                        }
+                        break;
+                    }
                     c.Cone("head", "Spike", h, V(0, 2.18f, -0.02f), 0.13f, 0.38f);
                     for (int i = 0; i < 8; i++)
                     {
@@ -501,9 +537,10 @@ namespace WorldTour.World.Wardrobe
                     }
                     break;
                 case "tophat":
-                    c.Cyl("head", "Crown", m, V(0, 2.34f, -0.02f), 0.68f, 0.62f);
-                    c.Cyl("head", "Brim", m, V(0, 2.03f, -0.02f), 1.05f, 0.05f);
-                    c.Cyl("head", "Band", l, V(0, 2.12f, -0.02f), 0.7f, 0.12f);
+                    // 11A sweep: the crown is as wide as the top of her head (it was 0.68, and her own hair showed in a ring between the brim and the crown)
+                    c.Cyl("head", "Crown", m, V(0, 2.34f, -0.02f), 0.94f, 0.62f);
+                    c.Cyl("head", "Brim", m, V(0, 2.03f, -0.02f), 1.3f, 0.05f);
+                    c.Cyl("head", "Band", l, V(0, 2.12f, -0.02f), 0.96f, 0.12f);
                     break;
                 case "crown":
                     {

@@ -27,11 +27,16 @@ namespace WorldTour.World.Gameplay
     public sealed class WorldShop : MonoBehaviour
     {
         public const float OpenRange = 2.7f;
+        /// <summary>11A look review: the trunk's tag shows only within a few steps.</summary>
+        public const float TagRange = 4.5f;
         // the stage camera of the show (WorldGame.ComputeStageCamera, copied) for trying on stage lights
         const float StageBack = 7f, StageUp = 6.5f, StageAimUp = 3.0f, StageAimToward = 2.5f, StageFov = 57f;
         const float CloseDistance = 4.8f, CloseHeight = 1.5f, CloseFov = 38f;
 
         public static WorldShop Instance { get; private set; }
+
+        /// <summary>Phase 11A: the music shop's guitar rack is open, so the guitar she is trying is in her hands (as in a stage show).</summary>
+        public static bool HoldGuitar;
 
         WorldGame _game;
         WorldUi _ui;
@@ -76,7 +81,7 @@ namespace WorldTour.World.Gameplay
         void OnDestroy() { if (Instance == this) Instance = null; AvatarEditorScreen.LookChanged -= OnAvatar; BackstageScreen.TryOnChanged -= OnTryOn; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Instance = null; }
+        static void ResetStatics() { Instance = null; HoldGuitar = false; }
 
         // ---------- a place loaded ----------
 
@@ -202,7 +207,7 @@ namespace WorldTour.World.Gameplay
         static readonly Dictionary<string, Vector3> ChosenSpots = new Dictionary<string, Vector3>
         {
             // round 8.4 fix round 2: west of the spawn in each of these, where the rack and its label hide no crew member from the spawn camera and the ring is wholly in frame (WorldShop.SeenWell, pinned by WardrobePlacesTests)
-            { "records", new Vector3(-5.5f, 0f, -7.5f) },
+            { "records", new Vector3(-5.5f, 0f, -7.0f) },  // 11A: was -7.5, which closed the sidewalk between the trunk and the Block at (-4.2, -9.6) into a dead-end pocket; -7.0 leaves her a 0.41 m lane (WardrobePlacesTests)
             { "rec", new Vector3(-6.0f, 0f, -8.0f) },      // west of the spawn, on open paving at the court's edge
             { "theater", new Vector3(-5.5f, 0f, -12.0f) }, // west of the spawn on the kerb side of the foyer (WalkableAreaTests: the old east spot at 4.5 closed the way to the exit)
             { "festival", new Vector3(3.0f, 0f, -11.0f) }, // beside the boardwalk, in front of the crew on the east
@@ -222,7 +227,7 @@ namespace WorldTour.World.Gameplay
             // the guitar is in her hands for a stage show
             if (!_open && _rig != null)
             {
-                bool on = _game.StageShowOn;
+                bool on = _game.StageShowOn || HoldGuitar;
                 _rig.ShowGuitar(on);
                 if (on != _guitarLogged) { _guitarLogged = on; Debug.Log("WT_WARDROBE_GUITAR on=" + (on ? "true" : "false")); }
             }
@@ -243,7 +248,7 @@ namespace WorldTour.World.Gameplay
             {
                 Vector3 sp = cam.WorldToScreenPoint(_spot + new Vector3(0f, 2.65f, 0.3f));
                 bool onScreen = sp.z > 0f && sp.x > 60f && sp.x < Screen.width - 60f && sp.y > 60f && sp.y < Screen.height - 60f;
-                _ui.SetPin("wardrobe", near ? "wardrobe - e open" : "wardrobe", sp, onScreen);
+                _ui.SetPin("wardrobe", near ? "wardrobe - e open" : "wardrobe", sp, onScreen && d <= TagRange);   // 11A look review: only within a few steps
             }
             Keyboard k = Keyboard.current;
             bool eKey = k != null && k.eKey.wasPressedThisFrame;

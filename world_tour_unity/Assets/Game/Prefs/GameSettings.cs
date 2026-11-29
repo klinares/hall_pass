@@ -42,6 +42,69 @@ namespace WorldTour.Game.Prefs
         }
     }
 
+    /// <summary>Phase 11A: the graphics setting. Auto picks from the first seconds of frame time; Pretty and Fast are her choice.</summary>
+    public enum GraphicsMode { Auto, Pretty, Fast }
+
+    /// <summary>
+    /// Phase 11A: the graphics quality choice. It belongs to the device, not to her progress (a laptop and a tablet differ), so it is
+    /// kept in PlayerPrefs ("wt.graphics" = "auto" | "pretty" | "fast"), never in the save; old saves are untouched. The graphics code
+    /// (WorldTour.World.Graphics.GfxQuality) reads <see cref="Choice"/>, decides the level in effect and reports it back through
+    /// <see cref="Report"/> so the settings card can show it. Storage blocked: the choice lasts for the session.
+    /// </summary>
+    public static class GraphicsPrefs
+    {
+        public const string Key = "wt.graphics";
+        static GraphicsMode? s_Choice;
+        static bool s_Fast;
+
+        /// <summary>Raised when the choice or the level in effect changes.</summary>
+        public static event Action Changed;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { s_Choice = null; s_Fast = false; Changed = null; }
+
+        public static GraphicsMode Parse(string s)
+        {
+            if (s == "pretty") return GraphicsMode.Pretty;
+            if (s == "fast") return GraphicsMode.Fast;
+            return GraphicsMode.Auto;
+        }
+
+        public static string ToText(GraphicsMode m) { return m == GraphicsMode.Pretty ? "pretty" : (m == GraphicsMode.Fast ? "fast" : "auto"); }
+
+        /// <summary>What she chose (Auto until she picks).</summary>
+        public static GraphicsMode Choice
+        {
+            get
+            {
+                if (s_Choice == null)
+                {
+                    try { s_Choice = Parse(PlayerPrefs.GetString(Key, "auto")); }
+                    catch (Exception) { s_Choice = GraphicsMode.Auto; }
+                }
+                return s_Choice.Value;
+            }
+            set
+            {
+                s_Choice = value;
+                try { PlayerPrefs.SetString(Key, ToText(value)); PlayerPrefs.Save(); }
+                catch (Exception) { Debug.LogWarning("[prefs] graphics setting could not be written"); }
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>The level in effect right now (true = fast), as the graphics code last reported it.</summary>
+        public static bool Fast { get { return s_Fast; } }
+
+        /// <summary>Called by the graphics code when the level in effect changes.</summary>
+        public static void Report(bool fast)
+        {
+            if (s_Fast == fast) return;
+            s_Fast = fast;
+            Changed?.Invoke();
+        }
+    }
+
     /// <summary>
     /// Sound, reduce motion and theme, backed by the save's settings (SaveBlob.Settings) through SaveStore.
     /// Changing one writes the save at once (these are single clicks, so no throttle is needed) and applies it to

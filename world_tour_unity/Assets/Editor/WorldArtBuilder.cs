@@ -85,7 +85,7 @@ public static class WorldArtBuilder
         {
             m.EnableKeyword("_EMISSION");
             m.SetColor("_EmissionColor", emission.Value);
-            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;   // not None: URP 17 drops _EMISSION when no emissive GI flag is set (EmissionGuard)
         }
         else
         {
@@ -621,8 +621,8 @@ public static class WorldArtBuilder
         return g;
     }
 
-    // Dog model space (before the 0.2 scale): nose toward -x, tail toward +x, back at y ~ 3. The model already faces +z in the prefab.
-    const float DogScale = 0.2f;
+    // Dog model space (before the model scale, RiffArtBuilder.ModelScale): nose toward -x, tail toward +x, back at y ~ 3. The model already faces +z in the prefab.
+    const float DogScale = RiffArtBuilder.ModelScale;
 
     static void MakeRiff()
     {
@@ -648,57 +648,7 @@ public static class WorldArtBuilder
             r.receiveShadows = true;
         }
 
-        // Dark ears, a dark nose and a blue collar are painted on the mesh: a copy of it gets UVs into a 4-swatch palette
-        // (fur, ear, nose, collar) chosen from each vertex's rest position (dog model units: the nose is toward -x, the tail toward +x, up +y).
-        var smr0 = model.GetComponentInChildren<SkinnedMeshRenderer>();
-        var baked = new Mesh();
-        smr0.BakeMesh(baked, true);
-        var bv = baked.vertices;
-        var srcMesh = smr0.sharedMesh;
-        var sv = srcMesh.vertices; var sn = srcMesh.normals; var sw = srcMesh.boneWeights; var st = srcMesh.triangles;
-        var ov = new System.Collections.Generic.List<Vector3>(); var on = new System.Collections.Generic.List<Vector3>();
-        var ow = new System.Collections.Generic.List<BoneWeight>(); var ou = new System.Collections.Generic.List<Vector2>();
-        var ot = new System.Collections.Generic.List<int>();
-        int nEar = 0, nNose = 0, nCollar = 0;
-        // one colour per triangle (its centroid decides), so the palette never smears across a face
-        for (int t = 0; t < st.Length; t += 3)
-        {
-            Vector3 c = Vector3.zero;
-            for (int k = 0; k < 3; k++) c += model.transform.InverseTransformPoint(smr0.transform.TransformPoint(bv[st[t + k]]));
-            c /= 3f;
-            int cell = 0;
-            if (c.x < -2.3f && c.x > -3.05f && Mathf.Abs(c.z + 0.33f) > 0.5f) { cell = 1; nEar++; }
-            else if (c.x < -3.6f && c.y > 3.45f) { cell = 2; nNose++; }
-            else if (c.y > 2.4f && c.x > -2.45f && c.x < -2.2f) { cell = 3; nCollar++; }
-            for (int k = 0; k < 3; k++)
-            {
-                int vi = st[t + k];
-                ot.Add(ov.Count);
-                ov.Add(sv[vi]); on.Add(sn[vi]); ow.Add(sw[vi]); ou.Add(new Vector2((cell + 0.5f) / 4f, 0.5f));
-            }
-        }
-        Debug.Log("WT_DOGPAINT ear tris=" + nEar + " nose tris=" + nNose + " collar tris=" + nCollar + " of " + st.Length / 3);
-        var painted = new Mesh { name = "RiffMesh" };
-        painted.SetVertices(ov); painted.SetNormals(on); painted.SetUVs(0, ou);
-        painted.boneWeights = ow.ToArray(); painted.bindposes = srcMesh.bindposes;
-        painted.SetTriangles(ot, 0);
-        painted.RecalculateBounds();
-        string meshPath = MeshDir + "/RiffMesh.asset";
-        AssetDatabase.DeleteAsset(meshPath);
-        AssetDatabase.CreateAsset(painted, meshPath);
-        smr0.sharedMesh = painted;
-        var pal = new Texture2D(4, 1, TextureFormat.RGBA32, false);
-        pal.SetPixels(new[] { C("#fffaf0"), C("#5a3a2c"), C("#1d1620"), C("#2f2fc1") });
-        string palPath = TexDir + "/riff_palette.png";
-        File.WriteAllBytes(palPath, pal.EncodeToPNG());
-        Object.DestroyImmediate(pal);
-        AssetDatabase.ImportAsset(palPath);
-        var pimp = (TextureImporter)AssetImporter.GetAtPath(palPath);
-        pimp.filterMode = FilterMode.Point; pimp.mipmapEnabled = false; pimp.wrapMode = TextureWrapMode.Clamp; pimp.maxTextureSize = 32;
-        pimp.SaveAndReimport();
-        var furMat = Lit("dog_fur", Color.white, 0.1f, AssetDatabase.LoadAssetAtPath<Texture2D>(palPath));
-        smr0.sharedMaterial = furMat;
-
+        // 11A builder RIFF: the mesh, paint and materials (a black shepherd with eyes) are made by RiffArtBuilder.Paint, after the follower is on (it sets its sit drop).
         // Dummy joints the spike's DogFollower writes its procedural trot into; the real animation is the Animator's.
         var tail = Dummy("Tail", root.transform);
         var fl = Dummy("LegFL", root.transform);
@@ -708,6 +658,7 @@ public static class WorldArtBuilder
         var f = root.AddComponent<DogFollower>();
         f.rig = rig.transform; f.tail = tail.transform; f.legFL = fl.transform; f.legFR = fr.transform; f.legBL = bl.transform; f.legBR = br.transform;
         f.animator = animator;
+        RiffArtBuilder.Paint(root);
         PrefabUtility.SaveAsPrefabAsset(root, RiffPrefab);
         Object.DestroyImmediate(root);
     }

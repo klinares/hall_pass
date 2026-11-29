@@ -11,16 +11,21 @@ namespace WorldTour.Game.Ui
     /// Phase 10A: what the sound button opens. A small card with two sliders, "music + ambience" (the birds and the guitar) and "effects" (footsteps, taps, applause), each from off
     /// to full in ten steps. They are saved with her progress (<see cref="GameSettings.Ambience"/>, <see cref="GameSettings.Effects"/>); music + ambience starts at 40 percent.
     /// The button toggles the card; a press anywhere else, or Escape, closes it. Built entirely in code by <see cref="Create"/>. Logs "WT_SOUND_SLIDER ambience=40 effects=100".
+    /// Phase 11A: a third row, "graphics", with three buttons auto / pretty / fast (<see cref="GraphicsPrefs"/>, kept on the device, not in the save);
+    /// with auto the value says the level in effect ("now pretty"). Logs "WT_GFX_CHOICE auto|pretty|fast".
     /// </summary>
     public sealed class SoundPanel : MonoBehaviour
     {
         public const string SliderLog = "WT_SOUND_SLIDER";
-        public const string AmbienceLabel = "music + ambience", EffectsLabel = "effects";
+        public const string AmbienceLabel = "music + ambience", EffectsLabel = "effects", GraphicsLabel = "graphics";
+        public const string GfxLog = "WT_GFX_CHOICE";
+        static readonly GraphicsMode[] GfxModes = { GraphicsMode.Auto, GraphicsMode.Pretty, GraphicsMode.Fast };
         const float Width = 280f, Pad = 14f, RowH = 64f, Gap = 4f, TrackH = 10f, Knob = 26f;
 
         RectTransform _rt, _button;
         Slider _ambience, _effects;
-        TMP_Text _ambienceValue, _effectsValue;
+        TMP_Text _ambienceValue, _effectsValue, _gfxValue;
+        readonly ThemeColor[] _gfxFace = new ThemeColor[3];
         bool _painting;
 
         public bool IsOpen { get { return gameObject.activeSelf; } }
@@ -45,7 +50,7 @@ namespace WorldTour.Game.Ui
         public void Place(bool buttonAtBottomLeft)
         {
             if (_rt == null) return;
-            float h = 2 * Pad + 2 * RowH + Gap;
+            float h = 2 * Pad + 3 * RowH + 2 * Gap;
             _rt.sizeDelta = new Vector2(Width, h);
             if (buttonAtBottomLeft)
             {
@@ -85,7 +90,60 @@ namespace WorldTour.Game.Ui
             _effects = Row("Effects", EffectsLabel, 1, out _effectsValue);
             _ambience.onValueChanged.AddListener(v => Changed(true, v));
             _effects.onValueChanged.AddListener(v => Changed(false, v));
+            GraphicsRow(2);
+            GraphicsPrefs.Changed += Refresh;
             Place(false);
+        }
+
+        void OnDestroy() { GraphicsPrefs.Changed -= Refresh; }
+
+        /// <summary>Phase 11A: "graphics" with three buttons (auto, pretty, fast) where the other rows have a slider.</summary>
+        void GraphicsRow(int index)
+        {
+            RectTransform row = Child(_rt, "Graphics");
+            row.anchorMin = new Vector2(0f, 1f); row.anchorMax = new Vector2(1f, 1f); row.pivot = new Vector2(.5f, 1f);
+            row.offsetMin = new Vector2(Pad, 0f); row.offsetMax = new Vector2(-Pad, 0f);
+            row.sizeDelta = new Vector2(-2 * Pad, RowH);
+            row.anchoredPosition = new Vector2(0f, -(Pad + index * (RowH + Gap)));
+
+            TMP_Text text = Text(row, "Label", GraphicsLabel, 16f, TextAlignmentOptions.TopLeft);
+            RectTransform lt = text.rectTransform;
+            lt.anchorMin = new Vector2(0f, 1f); lt.anchorMax = new Vector2(1f, 1f); lt.pivot = new Vector2(0f, 1f);
+            lt.sizeDelta = new Vector2(0f, 22f); lt.anchoredPosition = Vector2.zero;
+            _gfxValue = Text(row, "Value", "", 16f, TextAlignmentOptions.TopRight);
+            RectTransform vt = _gfxValue.rectTransform;
+            vt.anchorMin = new Vector2(0f, 1f); vt.anchorMax = new Vector2(1f, 1f); vt.pivot = new Vector2(1f, 1f);
+            vt.sizeDelta = new Vector2(0f, 22f); vt.anchoredPosition = Vector2.zero;
+
+            const float bh = 30f, gap = 6f;
+            for (int i = 0; i < GfxModes.Length; i++)
+            {
+                GraphicsMode mode = GfxModes[i];
+                RectTransform b = Child(row, "Gfx_" + GraphicsPrefs.ToText(mode));
+                b.anchorMin = new Vector2(i / 3f, 0f); b.anchorMax = new Vector2((i + 1) / 3f, 0f); b.pivot = new Vector2(.5f, 0f);
+                b.offsetMin = new Vector2(i == 0 ? 0f : gap / 2f, 0f); b.offsetMax = new Vector2(i == 2 ? 0f : -gap / 2f, bh);
+                var ring = b.gameObject.AddComponent<Image>();
+                ring.raycastTarget = true;
+                ThemeColor.Add(b.gameObject, ColorRole.Ink);
+                RectTransform face = Child(b, "Face");
+                Stretch(face, 2f);
+                var fi = face.gameObject.AddComponent<Image>();
+                fi.raycastTarget = false;
+                _gfxFace[i] = ThemeColor.Add(face.gameObject, ColorRole.PaperDeep);
+                TMP_Text label = Text(face, "Label", GraphicsPrefs.ToText(mode), 15f, TextAlignmentOptions.Center);
+                Stretch(label.rectTransform, 0f);
+                var button = b.gameObject.AddComponent<Button>();
+                button.targetGraphic = ring;
+                button.transition = Selectable.Transition.None;
+                button.onClick.AddListener(() => ChooseGraphics(mode));
+            }
+        }
+
+        void ChooseGraphics(GraphicsMode mode)
+        {
+            Debug.Log(GfxLog + " " + GraphicsPrefs.ToText(mode));
+            GraphicsPrefs.Choice = mode;      // the graphics code applies it and reports the level back; Refresh runs on Changed
+            Sfx.Play(SfxId.Tap);
         }
 
         Slider Row(string name, string label, int index, out TMP_Text value)
@@ -200,6 +258,17 @@ namespace WorldTour.Game.Ui
             _painting = false;
             _ambienceValue.SetLower(Words(_ambience.value));
             _effectsValue.SetLower(Words(_effects.value));
+            if (_gfxValue != null)
+            {
+                GraphicsMode choice = GraphicsPrefs.Choice;
+                _gfxValue.SetLower(choice == GraphicsMode.Auto ? "now " + (GraphicsPrefs.Fast ? "fast" : "pretty") : "");
+                for (int i = 0; i < GfxModes.Length; i++)
+                {
+                    if (_gfxFace[i] == null) continue;
+                    _gfxFace[i].role = GfxModes[i] == choice ? ColorRole.Accent : ColorRole.PaperDeep;
+                    _gfxFace[i].Paint();
+                }
+            }
         }
 
         static string Words(float step) { return step <= 0f ? "off" : (step * 10f).ToString("0") + "%"; }

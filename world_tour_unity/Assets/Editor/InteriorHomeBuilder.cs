@@ -47,7 +47,7 @@ public static class InteriorHomeBuilder
 
     // ---------- the scene ----------
 
-    static void MakeScene()
+    internal static void MakeScene()
     {
         var scene = NewScene();
         InitKits("", null, false);
@@ -557,6 +557,59 @@ public static class InteriorHomeBuilder
                 Prim(PrimitiveType.Sphere, "FishB", t, V(0.3f, 0.85f, -0.1f), V(0.12f, 0.08f, 0.05f), M("fish2", "#ffd34e", 0.3f), null, false);
                 Prim(PrimitiveType.Cube, "Lid", t, V(0, 1.2f, 0), V(W * 0.95f, 0.04f, D * 0.88f), steel);
                 break;
+            // ---- stage lights (phase 11A, from the music shop): lamps glow, nothing lights the room for real (no extra real-time lights)
+            case "furn:spot_light":
+                foreach (float a in new[] { 0f, 120f, 240f }) Prim(PrimitiveType.Cube, "Leg", t, V(0.16f * Mathf.Sin(a * Mathf.Deg2Rad), 0.4f, 0.16f * Mathf.Cos(a * Mathf.Deg2Rad)), V(0.04f, 0.85f, 0.04f), ink, V(Mathf.Cos(a * Mathf.Deg2Rad) * -12f, 0, Mathf.Sin(a * Mathf.Deg2Rad) * 12f));
+                Prim(PrimitiveType.Cylinder, "Pole", t, V(0, 1.1f, 0), V(0.05f, 0.35f, 0.05f), steel);
+                Prim(PrimitiveType.Cylinder, "Can", t, V(0, 1.5f, -0.05f), V(0.3f, 0.2f, 0.3f), ink, V(70f, 0, 0));
+                Prim(PrimitiveType.Cylinder, "Lens", t, V(0, 1.44f, -0.24f), V(0.24f, 0.01f, 0.24f), M("stage_pink", "#ff8cc0", 0.3f, new Color(2.6f, 0.9f, 1.6f)), V(70f, 0, 0), false);
+                break;
+            case "furn:light_bar":
+                foreach (float x in new[] { -W / 2f + 0.1f, W / 2f - 0.1f })
+                {
+                    Prim(PrimitiveType.Cylinder, "Post", t, V(x, 1.0f, 0), V(0.06f, 1.0f, 0.06f), steel);
+                    Prim(PrimitiveType.Cylinder, "Foot", t, V(x, 0.02f, 0), V(0.36f, 0.02f, 0.36f), ink);
+                }
+                Prim(PrimitiveType.Cube, "Bar", t, V(0, 1.95f, 0), V(W - 0.1f, 0.06f, 0.06f), steel);
+                {
+                    string[] cols = { "#ff8cc0", "#6cc8f0", "#ffd34e", "#b5e05a" };
+                    Color[] glows = { new Color(2.6f, 0.9f, 1.6f), new Color(0.7f, 1.8f, 2.6f), new Color(2.6f, 2.0f, 0.5f), new Color(1.3f, 2.4f, 0.6f) };
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float x = -W * 0.36f + i * W * 0.24f;
+                        Prim(PrimitiveType.Cylinder, "Can", t, V(x, 1.8f, -0.05f), V(0.22f, 0.14f, 0.22f), ink, V(60f, 0, 0));
+                        Prim(PrimitiveType.Cylinder, "Lens", t, V(x, 1.75f, -0.18f), V(0.18f, 0.01f, 0.18f), M("stage_l" + i, cols[i], 0.3f, glows[i]), V(60f, 0, 0), false);
+                    }
+                }
+                break;
+            case "furn:mirror_ball":
+                Prim(PrimitiveType.Cylinder, "Foot", t, V(0, 0.02f, 0), V(0.4f, 0.02f, 0.4f), ink);
+                Prim(PrimitiveType.Cylinder, "Pole", t, V(0, 0.85f, 0), V(0.05f, 0.85f, 0.05f), steel);
+                Prim(PrimitiveType.Cube, "Arm", t, V(0, 1.72f, -0.15f), V(0.04f, 0.04f, 0.34f), steel);
+                Prim(PrimitiveType.Cylinder, "String", t, V(0, 1.62f, -0.3f), V(0.01f, 0.1f, 0.01f), steel, null, false);
+                Prim(PrimitiveType.Sphere, "Ball", t, V(0, 1.38f, -0.3f), V(0.42f, 0.42f, 0.42f), M("mirror_ball", "#e9eef8", 0.95f, new Color(0.5f, 0.55f, 0.7f)));
+                foreach (float a in new[] { 0f, 72f, 144f, 216f, 288f })
+                    Prim(PrimitiveType.Cube, "Glint", t, V(0.2f * Mathf.Sin(a * Mathf.Deg2Rad), 1.38f + 0.1f * Mathf.Cos(a * 2f * Mathf.Deg2Rad), -0.3f + 0.2f * Mathf.Cos(a * Mathf.Deg2Rad)), V(0.05f, 0.05f, 0.05f), glow, V(0, a, 45f), false);
+                break;
+            case "furn:light_tree":
+                Prim(PrimitiveType.Cylinder, "Foot", t, V(0, 0.03f, 0), V(0.7f, 0.03f, 0.7f), ink);
+                Prim(PrimitiveType.Cylinder, "Pole", t, V(0, 1.15f, 0), V(0.07f, 1.15f, 0.07f), steel);
+                {
+                    string[] cols = { "#ff8cc0", "#6cc8f0", "#ffd34e", "#b3a2ff", "#8fe3c4", "#ff9a52" };
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float a = i * 60f, y = 1.4f + (i % 3) * 0.3f;
+                        Vector3 arm = V(0.36f * Mathf.Sin(a * Mathf.Deg2Rad), y, 0.36f * Mathf.Cos(a * Mathf.Deg2Rad));
+                        Prim(PrimitiveType.Cube, "Arm", t, arm * 0.5f + V(0, y * 0.5f, 0), V(0.03f, 0.03f, 0.36f), steel, V(0, a, 0), false);
+                        Color c = C(cols[i]);
+                        Prim(PrimitiveType.Sphere, "Globe", t, arm, V(0.2f, 0.2f, 0.2f), M("tree_l" + i, cols[i], 0.3f, new Color(c.r * 2.2f, c.g * 2.2f, c.b * 2.2f)), null, false);
+                    }
+                }
+                break;
+            case "furn:neon_star":
+                Prim(PrimitiveType.Cube, "Board", t, V(0, 1.7f, 0.2f), V(Mathf.Min(1.4f, W * 0.9f), 1.2f, 0.05f), ink);
+                StarSign("Star", t, V(0, 1.7f, 0.15f), 0.85f, M("neon_star", "#ffe48a", 0.2f, new Color(2.8f, 2.2f, 0.7f)), 180f, 0.08f);
+                break;
             default:
                 Prim(PrimitiveType.Cube, "Block", t, V(0, 0.25f, 0), V(W * 0.9f, 0.5f, D * 0.9f), pink);
                 Debug.LogWarning("home piece " + p.Id + " has no model yet");
@@ -622,7 +675,7 @@ public static class InteriorHomeBuilder
         var rose = Lit("hm_sign", C("#f98bb0"), 0.2f);
         var ink = Lit("hm_sign_ink", C("#2b2350"), 0.2f);
         var panel = Prim(PrimitiveType.Cube, "HomeSign", t, V(-11f, 5.85f, 7.95f), V(3.5f, 1.5f, 0.25f), rose);
-        PixelText(panel.transform, "HOME", V(0, 0.1f, -0.62f), 0.07f, ink, "hm_text_home_door", 0.4f);
+        ShopSign.Text(t, "HOME", V(-11f, 5.95f, 7.95f - 0.125f - 0.03f), new Vector2(3.1f, 0.9f), ink.color);   // 11A: fitted TMP text (the pixel letters ran off the panel)
         Prim(PrimitiveType.Cube, "Hanger", panel.transform, V(0, -0.35f, -0.62f), V(0.4f, 0.05f, 0.1f), ink);
         Prim(PrimitiveType.Cube, "HangerHook", panel.transform, V(0, -0.22f, -0.62f), V(0.05f, 0.2f, 0.1f), ink);
         var door = new GameObject("HomeDoor");

@@ -152,6 +152,8 @@ namespace WorldTour.World.Gameplay
             _boutique.Init(this, _ui);
             _home = gameObject.AddComponent<HomeGame>();   // phase 10B.2: her home, the street door and the decorating
             _home.Init(this, _ui);
+            _hubLife = gameObject.AddComponent<HubGame>();   // phase 11A: the neighborhood hub's townspeople
+            _hubLife.Init(this, _ui);
 
             // 10B perf: the first frames of a session build shaders, the UI layout and the cue clips (one 140 to 200 ms frame the moment she could move). They now happen
             // behind a solid card while the mode is still Boot; she can move only after it fades out.
@@ -173,6 +175,11 @@ namespace WorldTour.World.Gameplay
                 Debug.Log("WT_WORLD_GOTO place=home");
                 StartCoroutine(PassDoor(HomeScene, null));
             }
+            else if (go == HubRules.Id && HubBuilt && _placeId != HubRules.Id)
+            {
+                Debug.Log("WT_WORLD_GOTO place=hub");
+                StartCoroutine(GoToHub(false));
+            }
             else if (go == "boutique" && Application.CanStreamedLevelBeLoaded(BoutiqueScene))
             {
                 Debug.Log("WT_WORLD_GOTO place=boutique");
@@ -186,6 +193,12 @@ namespace WorldTour.World.Gameplay
             else if (!string.IsNullOrEmpty(go) && go == _placeId)
             {
                 _world.Place = _placeId; _world.HasPosition = false;   // the hook asked for the place the game opens in: nothing to travel to
+            }
+            else if (string.IsNullOrEmpty(go) && HubRules.ResumePlace(_world, _placeId, id => Application.CanStreamedLevelBeLoaded(WorldPlace.SceneName(id)), HubBuilt) == HubRules.Id)
+            {
+                // phase 11A: the save says she was on the neighborhood hub (or in a shop off it): back there, at the saved spot
+                Debug.Log("WT_WORLD_RESUME place=hub pos=" + _world.HasPosition);
+                StartCoroutine(GoToHub(true));
             }
             else if (string.IsNullOrEmpty(go) && _world.Place != null && _world.Place != _placeId && Venues.Exists(_world.Place)
                      && Application.CanStreamedLevelBeLoaded(WorldPlace.SceneName(_world.Place)))
@@ -300,10 +313,12 @@ namespace WorldTour.World.Gameplay
             }
             _stageArmed = _stage == null || FlatDist(_player.transform.position, _stage.position) > StageRadius + 0.6f;
             _exitArmed = _exit == null || FlatDist(_player.transform.position, _exit.position) > ExitRadius + 0.6f;
-            if (_audio != null) { _audio.Bind(_interior.Length > 0 ? _interior : _placeId, _player, _crowdArea); _audio.CrowdFill = _crowd != null ? _crowd.Fill : 0f; }
+            // phase 11A: the hub sounds like the morning street (paving, birds in the park)
+            if (_audio != null) { _audio.Bind(_interior.Length > 0 ? _interior : HubRules.IsHub(_placeId) ? Venues.First : _placeId, _player, _crowdArea); _audio.CrowdFill = _crowd != null ? _crowd.Fill : 0f; }
             if (_shop != null) _shop.PlaceLoaded(_placeId);
             if (_boutique != null) _boutique.PlaceLoaded(_placeId, _interior);
             if (_home != null) _home.PlaceLoaded(_placeId, _interior);
+            if (_hubLife != null) _hubLife.PlaceLoaded(_interior.Length == 0 && HubRules.IsHub(_placeId));
         }
 
         // ---------- wardrobe (phase 8.3): the few things WorldShop asks of this class ----------
@@ -467,7 +482,8 @@ namespace WorldTour.World.Gameplay
             Transform anchor = _stage != null ? _stage.Find("PinAnchor") : null;
             if (anchor != null) PinOver("stage", "the stage", anchor, Vector3.zero, p);
             else PinOver("stage", "the stage", _stage, new Vector3(0f, 3.0f, 0f), p);
-            PinOver("exit", "next stop", _exit, new Vector3(1.7f, 3.55f, 0.3f), p);
+            if (OnHub) _ui.SetPin("exit", HubRules.BusTitle, Vector2.zero, false);   // 11A look review: the bus stop's painted sign says it; no blue tag
+            else PinOver("exit", "next stop", _exit, new Vector3(1.7f, 3.55f, 0.3f), p);
 
             if (_hintOn)
             {
@@ -928,6 +944,7 @@ namespace WorldTour.World.Gameplay
             _talking = null;
             _player.StopWalking();
             _ui.HideTag();
+            if (OnHub) { OfferBus(); return; }
             SaveBlob blob = Boot.Store != null ? Boot.Store.Blob : SaveBlob.Defaults(LocalClock.TodayIso());
             ExitOffer offer = Journey.Offer(_placeId, blob.Fans.Lifetime, id => ProgressRules.Unlocked(blob, id),
                 id => Application.CanStreamedLevelBeLoaded(WorldPlace.SceneName(id)));
@@ -954,8 +971,9 @@ namespace WorldTour.World.Gameplay
                     });
             }
             if (Application.CanStreamedLevelBeLoaded(HomeScene)) buttons.Add(new DialogButton { Label = "go home", Ghost = true, OnClick = GoHomeFromMap });   // 10B.2: home is always open
+            if (HubBuilt) buttons.Add(new DialogButton { Label = HubRules.MapLabel, Ghost = true, OnClick = () => StartCoroutine(GoToHub(false)) });   // 11A: the neighborhood is always open
             buttons.Add(new DialogButton { Label = "stay here", Ghost = buttons.Count > 0, OnClick = () => SetMode(Mode.Free) });
-            _ui.OpenDialog("tour map", offer.Line, string.IsNullOrEmpty(offer.Detail) ? null : offer.Detail, buttons, null);
+            _ui.OpenDialog("tour map", offer.Line, string.IsNullOrEmpty(offer.Detail) ? null : offer.Detail, buttons, null, false, buttons.Count >= 5 ? 860f : 0f);
         }
 
         /// <summary>Longest the bus takes to cross, seconds (the whole moment, with the fade back in, is under 2 s plus a load that runs behind it).</summary>
@@ -967,18 +985,33 @@ namespace WorldTour.World.Gameplay
         /// </summary>
         IEnumerator Travel(Venue dest, bool forward, bool resume = false)
         {
+            return TravelTo(dest.Id, forward ? Journey.NextStopLine(dest) : Journey.BackLine(dest), dest.Name, forward, resume);
+        }
+
+        /// <summary>Phase 11A: the tour map's "neighborhood" (and a reload on the hub): the same bus ride as a travel, to the hub's scene.</summary>
+        IEnumerator GoToHub(bool resume)
+        {
+            return TravelTo(HubRules.Id, "next stop: " + HubRules.TravelName, HubRules.TravelName, true, resume);
+        }
+
+        /// <summary>True when the neighborhood hub's scene is in the build.</summary>
+        public static bool HubBuilt { get { return Application.CanStreamedLevelBeLoaded(HubRules.Scene); } }
+        /// <summary>She is on the neighborhood hub (not in a shop off it).</summary>
+        public bool OnHub { get { return _interior.Length == 0 && HubRules.IsHub(_placeId); } }
+
+        IEnumerator TravelTo(string placeId, string line, string name, bool forward, bool resume)
+        {
             _exitArmed = false;
             SetMode(Mode.Travel);
             _ui.HideTag();
-            string scene = WorldPlace.SceneName(dest.Id);
-            string line = forward ? Journey.NextStopLine(dest) : Journey.BackLine(dest);
-            Debug.Log("WT_WORLD_TRAVEL next=" + dest.Id + " forward=" + forward + " built=" + Application.CanStreamedLevelBeLoaded(scene));
+            string scene = WorldPlace.SceneName(placeId);
+            Debug.Log("WT_WORLD_TRAVEL next=" + placeId + " forward=" + forward + " built=" + Application.CanStreamedLevelBeLoaded(scene));
 
             float seconds = GameSettings.ReducedMotion ? 1.0f : BusSeconds;
             _ui.FadeTo(0.82f, 0.25f);
-            _ui.ShowTravel("on the road", line, dest.Name);
+            _ui.ShowTravel("on the road", line, name);
             WorldAudio.Play(Cue.Whoosh);
-            _world.Place = dest.Id; if (!resume) _world.HasPosition = false;   // a resume keeps the saved spot; Bind reads it on arrival
+            _world.Place = placeId; if (!resume) _world.HasPosition = false;   // a resume keeps the saved spot; Bind reads it on arrival
             if (Boot.Store != null) { WorldSave.Write(Boot.Store.Blob, _world); Boot.Store.Save(); }
             _travelLoading = true;
             AsyncOperation op = SceneManager.LoadSceneAsync(scene, LoadSceneMode.Single);
@@ -997,7 +1030,7 @@ namespace WorldTour.World.Gameplay
             GC.Collect();
             _travelLoading = false;
             Bind();
-            Debug.Log("WT_WORLD_ARRIVED place=" + _placeId + " crew=" + string.Join(",", _crew.Select(c => c.Mode)) + " crowd=" + (_crowd != null ? _crowd.Count : 0));
+            Debug.Log("WT_WORLD_ARRIVED place=" + _placeId + " crew=" + string.Join(",", _crew.Select(c => c.Mode)) + " crowd=" + (_crowd != null ? _crowd.Count : 0) + " pos=" + PosText());
             _ui.CloseDialog();
             _ui.HideTravel();
             for (int i = 0; i < 4; i++) yield return null;   // 10B perf: the new place draws its first frames still under the card
@@ -1010,6 +1043,61 @@ namespace WorldTour.World.Gameplay
 
         BoutiqueGame _boutique;
         HomeGame _home;
+        HubGame _hubLife;
+        int _busIndex;
+
+        /// <summary>
+        /// Phase 11A: the bus stop on the hub (the hub's ExitSpot). The same tour map card, with the stops she has opened: "go: coffee shop", "other stop"
+        /// steps through them, "stay here". It rides the same bus as a travel.
+        /// </summary>
+        void OfferBus()
+        {
+            SaveBlob blob = Boot.Store != null ? Boot.Store.Blob : SaveBlob.Defaults(LocalClock.TodayIso());
+            List<Venue> stops = HubRules.BusStops(id => ProgressRules.Unlocked(blob, id), id => Application.CanStreamedLevelBeLoaded(WorldPlace.SceneName(id)));
+            Debug.Log("WT_WORLD_MAP place=hub stops=" + string.Join(",", stops.Select(v => v.Id)));
+            ShowBusCard(stops);
+        }
+
+        void ShowBusCard(List<Venue> stops)
+        {
+            var buttons = new List<DialogButton>();
+            Venue pick = stops.Count > 0 ? stops[_busIndex % stops.Count] : null;
+            if (pick != null) buttons.Add(new DialogButton { Label = "go: " + pick.Short, OnClick = () => StartCoroutine(Travel(pick, true)) });
+            if (stops.Count > 1)
+                buttons.Add(new DialogButton
+                {
+                    Label = "other stop", Ghost = true, Closes = false,
+                    OnClick = () => { _busIndex = (_busIndex + 1) % stops.Count; ShowBusCard(stops); }
+                });
+            buttons.Add(new DialogButton { Label = "stay here", Ghost = buttons.Count > 0, OnClick = () => SetMode(Mode.Free) });
+            _ui.OpenDialog(HubRules.BusTitle, HubRules.BusLine(pick), HubRules.BusDetail, buttons, null);
+        }
+
+        string PosText()
+        {
+            if (_player == null) return "none";
+            Vector3 p = _player.transform.position;
+            return p.x.ToString("0.0", CultureInfo.InvariantCulture) + ":" + p.z.ToString("0.0", CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>
+        /// Test hook (only with ?wt_test), for world_hub.mjs: "go" is the tour map's "neighborhood" (from any street), "walk:x:z" walks her there by the path finder
+        /// as a click on the ground does, "where" logs WT_HUB_WHERE place, interior and spot.
+        /// </summary>
+        public void TestHub(string cmd)
+        {
+            if (!TestMode || _player == null) return;
+            if (cmd == "where") { Debug.Log("WT_HUB_WHERE place=" + _placeId + " interior=" + (_interior.Length > 0 ? _interior : "none") + " pos=" + PosText() + " mode=" + _mode); return; }
+            if (_mode != Mode.Free) return;
+            if (cmd == "go" && HubBuilt && !OnHub && _interior.Length == 0) StartCoroutine(GoToHub(false));
+            else if (cmd.StartsWith("walk:", StringComparison.Ordinal))
+            {
+                string[] a = cmd.Split(':');
+                float x, z;
+                if (a.Length == 3 && float.TryParse(a[1], NumberStyles.Float, CultureInfo.InvariantCulture, out x) && float.TryParse(a[2], NumberStyles.Float, CultureInfo.InvariantCulture, out z))
+                    _player.WalkTo(new Vector3(x, 0f, z));
+            }
+        }
         /// <summary>Her home's scene (Assets/World/Scenes/Home.unity), reached from the coffee street door and from the tour map.</summary>
         public const string HomeScene = "Home";
         /// <summary>The boutique's scene (Assets/World/Scenes/Interior_Boutique.unity). Only one scene is loaded at a time, as for a travel.</summary>
@@ -1043,14 +1131,17 @@ namespace WorldTour.World.Gameplay
         /// <summary>The tour map's "go home": the save keeps her on the coffee street (no spot), so a reload or the way out puts her there.</summary>
         void GoHomeFromMap()
         {
-            _world.Place = Venues.First; _world.HasPosition = false;
+            _world.Place = OnHub ? HubRules.Id : Venues.First; _world.HasPosition = false;   // 11A: from the bus stop on the hub, the way out of home is the hub
             if (Boot.Store != null) { WorldSave.Write(Boot.Store.Blob, _world); Boot.Store.Save(); }
             Debug.Log("WT_WORLD_GOHOME from=" + _placeId);
             StartCoroutine(PassDoor(HomeScene, null));
         }
 
-        /// <summary>Back out of an interior to the street it opens off.</summary>
-        public void LeaveInterior() { GoThroughDoor(WorldPlace.SceneName(_placeId), null); }
+        /// <summary>
+        /// Back out of an interior to the street it opens off, or (phase 11A) to the neighborhood hub when she went in from there: the save then names the hub
+        /// with her spot at that door, so she comes out at the hub door.
+        /// </summary>
+        public void LeaveInterior() { GoThroughDoor(WorldPlace.SceneName(HubRules.ReturnPlace(_world, _placeId, HubBuilt)), null); }
 
         IEnumerator PassDoor(string scene, Vector3? streetSpot)
         {
@@ -1076,7 +1167,7 @@ namespace WorldTour.World.Gameplay
             GC.Collect();
             _travelLoading = false;
             Bind();
-            Debug.Log("WT_WORLD_ARRIVED place=" + _placeId + " interior=" + (_interior.Length > 0 ? _interior : "none") + " crew=" + string.Join(",", _crew.Select(c => c.Mode)));
+            Debug.Log("WT_WORLD_ARRIVED place=" + _placeId + " interior=" + (_interior.Length > 0 ? _interior : "none") + " crew=" + string.Join(",", _crew.Select(c => c.Mode)) + " pos=" + PosText());
             _ui.FadeTo(0f, 0.3f);
             yield return new WaitForSecondsRealtime(0.3f);
             SetMode(Mode.Free);

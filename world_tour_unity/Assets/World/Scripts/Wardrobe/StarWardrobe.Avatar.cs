@@ -333,6 +333,34 @@ namespace WorldTour.World.Wardrobe
                     Part(a.sphere, "Hole", dark, new Vector3(0f, 0.05f, 0.05f), new Vector3(0.09f, 0.09f, 0.03f));
                     neckY = 0.02f + 0.3f + neckLen * 0.5f;
                     break;
+                // phase 11A: the music shop's guitars, shapes of our own
+                case "banjo":   // a round drum with a pale head
+                    Part(a.cylinder, "Drum", _guitarBody, new Vector3(0f, 0.04f, 0f), new Vector3(0.3f, 0.035f, 0.3f), Quaternion.Euler(90f, 0f, 0f));
+                    Part(a.cylinder, "Head", metal, new Vector3(0f, 0.04f, 0.036f), new Vector3(0.25f, 0.004f, 0.25f), Quaternion.Euler(90f, 0f, 0f));
+                    Part(a.cube, "Bridge", wood, new Vector3(0f, -0.02f, 0.045f), new Vector3(0.08f, 0.02f, 0.015f));
+                    neckY = 0.19f + neckLen * 0.5f;
+                    break;
+                case "cloud":   // three puffs
+                    Part(a.sphere, "PuffL", _guitarBody, new Vector3(-0.08f, -0.02f, 0f), new Vector3(0.2f, 0.19f, 0.06f));
+                    Part(a.sphere, "PuffR", _guitarBody, new Vector3(0.08f, -0.02f, 0f), new Vector3(0.2f, 0.19f, 0.06f));
+                    Part(a.sphere, "PuffTop", _guitarBody, new Vector3(0f, 0.09f, 0f), new Vector3(0.22f, 0.2f, 0.06f));
+                    Part(a.sphere, "SoundHole", dark, new Vector3(0f, 0.02f, 0.03f), new Vector3(0.07f, 0.07f, 0.03f));
+                    neckY = 0.19f + neckLen * 0.5f;
+                    break;
+                case "heart":   // two round tops and a point
+                    Part(a.sphere, "LobeL", _guitarBody, new Vector3(-0.075f, 0.07f, 0f), new Vector3(0.18f, 0.18f, 0.06f));
+                    Part(a.sphere, "LobeR", _guitarBody, new Vector3(0.075f, 0.07f, 0f), new Vector3(0.18f, 0.18f, 0.06f));
+                    Part(a.cube, "Point", _guitarBody, new Vector3(0f, -0.02f, 0f), new Vector3(0.17f, 0.17f, 0.058f), Quaternion.Euler(0f, 0f, 45f));
+                    Part(a.cube, "Bridge", metal, new Vector3(0f, 0.0f, 0.032f), new Vector3(0.1f, 0.02f, 0.012f));
+                    neckY = 0.15f + neckLen * 0.5f;
+                    break;
+                case "bolt":   // a zigzag body
+                    Part(a.cube, "ZigA", _guitarBody, new Vector3(-0.05f, 0.12f, 0f), new Vector3(0.1f, 0.16f, 0.05f), Quaternion.Euler(0f, 0f, -30f));
+                    Part(a.cube, "ZigB", _guitarBody, new Vector3(0.03f, 0.02f, 0f), new Vector3(0.22f, 0.08f, 0.05f), Quaternion.Euler(0f, 0f, 15f));
+                    Part(a.cube, "ZigC", _guitarBody, new Vector3(-0.02f, -0.1f, 0f), new Vector3(0.1f, 0.18f, 0.05f), Quaternion.Euler(0f, 0f, -30f));
+                    Part(a.cube, "Pickup", dark, new Vector3(0f, 0.02f, 0.03f), new Vector3(0.1f, 0.03f, 0.014f));
+                    neckY = 0.2f + neckLen * 0.5f;
+                    break;
                 default:   // acoustic and ukulele: two round bouts with a waist, a sound hole and a pickguard
                     Part(a.sphere, "LowerBout", _guitarBody, new Vector3(0f, -0.02f, 0f), new Vector3(0.28f, 0.22f, 0.07f));
                     Part(a.sphere, "UpperBout", _guitarBody, new Vector3(0f, 0.17f, 0f), new Vector3(0.19f, 0.15f, 0.065f));
@@ -345,7 +373,7 @@ namespace WorldTour.World.Wardrobe
             Part(a.cube, "Neck", wood, new Vector3(0f, neckY, 0f), new Vector3(0.06f, neckLen, 0.04f));
             Part(a.cube, "Fretboard", dark, new Vector3(0f, neckY, 0.02f), new Vector3(0.048f, neckLen - 0.02f, 0.012f));
             float headY = neckY + neckLen * 0.5f + 0.07f;
-            Part(a.cube, "Headstock", kind == "electric" || kind == "bass" || kind == "starguitar" ? _guitarBody : wood, new Vector3(0f, headY, -0.005f), new Vector3(0.095f, 0.17f, 0.035f));
+            Part(a.cube, "Headstock", kind == "electric" || kind == "bass" || kind == "starguitar" || kind == "bolt" || kind == "heart" ? _guitarBody : wood, new Vector3(0f, headY, -0.005f), new Vector3(0.095f, 0.17f, 0.035f));
             int pegs = kind == "bass" ? 2 : (kind == "ukulele" ? 2 : 3);
             for (int i = 0; i < pegs; i++)
             {

@@ -58,6 +58,7 @@ public static class FadeBankBuilder
             var twin = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (twin == null) { twin = new Material(src); AssetDatabase.CreateAsset(twin, path); }
             else twin.CopyPropertiesFromMaterial(src);
+            twin.globalIlluminationFlags = src.globalIlluminationFlags;   // URP 17 keeps _EMISSION only with an emissive GI flag (EmissionGuard)
             twin.name = Path.GetFileNameWithoutExtension(path);
             MakeTransparent(twin);
             EditorUtility.SetDirty(twin);

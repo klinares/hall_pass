@@ -220,7 +220,7 @@ public static partial class PlaceKit
         m.EnableKeyword("_EMISSION");
         m.SetTexture("_EmissionMap", AssetDatabase.LoadAssetAtPath<Texture2D>(e));
         m.SetColor("_EmissionColor", Color.white * emissionBoost);
-        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;   // not None: URP 17 drops _EMISSION when no emissive GI flag is set (EmissionGuard)
         EditorUtility.SetDirty(m);
         return m;
     }

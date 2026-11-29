@@ -49,7 +49,7 @@ public static class InteriorBoutiqueBuilder
 
     // ---------- the scene ----------
 
-    static void MakeScene()
+    internal static void MakeScene()
     {
         var scene = NewScene();
         InitKits("", null, false);
@@ -73,7 +73,7 @@ public static class InteriorBoutiqueBuilder
         SaveScene(scene, ScenePath);
     }
 
-    static GameObject Empty(string name, Transform parent, Vector3 pos)
+    internal static GameObject Empty(string name, Transform parent, Vector3 pos)
     {
         var g = Group(name, parent);
         g.transform.position = pos;
@@ -108,7 +108,7 @@ public static class InteriorBoutiqueBuilder
         Prim(PrimitiveType.Cube, "FrontKerb", t, V(0, 0.07f, -6.55f), V(13.6f, 0.14f, 0.3f), trim);
     }
 
-    static void MakeDoorMat(Transform t)
+    internal static void MakeDoorMat(Transform t)
     {
         var mat = Lit("bq_doormat", C("#a8a9fc"), 0.1f, new Color(0.35f, 0.35f, 0.9f));
         var white = Lit("bq_mat_text", C("#ffffff"), 0.1f, new Color(0.9f, 0.9f, 1f));
@@ -134,7 +134,7 @@ public static class InteriorBoutiqueBuilder
 
         // the sign over the mirror
         var panel = Prim(PrimitiveType.Cube, "SignPanel", racks, V(0.2f, 3.55f, 6.2f), V(4.2f, 0.9f, 0.18f), sign);
-        BoutiqueSignFix.SignText(panel.transform.parent, "BOUTIQUE", V(0.2f, 3.55f, 6.2f - 0.09f - 0.03f), new Vector2(3.9f, 0.7f), ink.color);   // 10B: TextMeshPro, was pixel letters
+        ShopSign.Text(panel.transform.parent, "BOUTIQUE", V(0.2f, 3.55f, 6.2f - 0.09f - 0.03f), new Vector2(3.7f, 0.66f), ink.color);   // 11A: a fixed size that fits the panel (the auto-size ran off the wall)
 
         // the mirror: a gold frame round a pale glass, with a stand mark on the rug in front of it
         var mirror = Empty("Mirror", racks, V(0.2f, 0, 6.3f));
@@ -274,7 +274,12 @@ public static class InteriorBoutiqueBuilder
             }
         BlockLine(blocks, new Vector2(6.0f, 1.8f), new Vector2(6.0f, 4.6f), 0.35f);
 
-        // the counter along the wall, a till and the shopkeeper behind it
+        Counter(props, blocks, 1);
+    }
+
+    /// <summary>The counter along the right wall at the front, a till, and the shopkeeper behind it (one of the crew looks), with a talk marker. Shared by every shop.</summary>
+    internal static void Counter(Transform props, Transform blocks, int crewLook)
+    {
         var steel = Lit("bq_steel", C("#c9ccdf"), 0.6f);
         for (int i = 0; i < 2; i++) Fbx(Resto + "kitchencounter_straight_A.fbx", props, V(4.9f, 0, -1.5f - i * 2f), 90f, 1f, restoMat, "Counter");
         Prim(PrimitiveType.Cube, "Till", props, V(4.9f, 1.15f, -2.0f), V(0.5f, 0.28f, 0.5f), steel);
@@ -283,7 +288,7 @@ public static class InteriorBoutiqueBuilder
 
         var keeper = Group("Shopkeeper", props).transform;
         keeper.position = V(6.0f, 0, -2.6f);
-        var crew = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(WorldArtBuilder.CrewPrefabs[1]), keeper);
+        var crew = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(WorldArtBuilder.CrewPrefabs[crewLook % WorldArtBuilder.CrewPrefabs.Length]), keeper);
         crew.transform.localPosition = Vector3.zero;
         crew.transform.localRotation = Quaternion.Euler(0, 270f, 0);   // facing west, into the shop
         var mk = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(WorldArtBuilder.MarkerPrefab), keeper);
@@ -310,12 +315,13 @@ public static class InteriorBoutiqueBuilder
 
     // ---------- the player, riff and the camera ----------
 
-    static void Populate(PlaceKit.Look look, VolumeProfile profile, Transform blocks, Transform props)
+    /// <summary>The spawn, the place marker (placeId coffee, the interior's name), the camera, the Star, riff and the follow camera. Shared by every shop.</summary>
+    internal static void Populate(PlaceKit.Look look, VolumeProfile profile, Transform blocks, Transform props, string interior = "boutique")
     {
         var spawn = Empty("PlayerSpawn", null, V(0, 0, -3.0f));
         var info = Group("PlaceInfo").AddComponent<WorldPlace>();
         info.placeId = "coffee";
-        info.interior = "boutique";
+        info.interior = interior;
 
         var cam = MakeCamera(profile, look);
         cam.clearFlags = CameraClearFlags.SolidColor;
@@ -374,7 +380,7 @@ public static class InteriorBoutiqueBuilder
         var mint = Lit("bq_sign", C("#8fe3c4"), 0.2f);
         var ink = Lit("bq_ink", C("#2b2350"), 0.2f);
         var panel = Prim(PrimitiveType.Cube, "BoutiqueSign", t, V(1f, 5.85f, 7.95f), V(3.5f, 1.5f, 0.25f), mint);
-        BoutiqueSignFix.SignText(t, "BOUTIQUE", V(1f, 5.95f, 7.95f - 0.125f - 0.03f), new Vector2(3.2f, 0.95f), ink.color);   // 10B: TextMeshPro, was pixel letters
+        ShopSign.Text(t, "BOUTIQUE", V(1f, 5.95f, 7.95f - 0.125f - 0.03f), new Vector2(3.1f, 0.9f), ink.color);   // 11A: fixed size, fits the panel
         Prim(PrimitiveType.Cube, "Hanger", panel.transform, V(0, -0.35f, -0.62f), V(0.4f, 0.05f, 0.1f), ink);
         Prim(PrimitiveType.Cube, "HangerHook", panel.transform, V(0, -0.22f, -0.62f), V(0.05f, 0.2f, 0.1f), ink);
         // the empty the gameplay finds: on the threshold, with the spot she stands on when she comes back out

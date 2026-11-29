@@ -421,7 +421,7 @@ async function visit(browser, server, id, size, mode) {
     step(mapLine);
     await evMark('travel start');
     const mt = mark();
-    await pressFirst(mt, 'go');
+    await pressFirst(mt, 'go:');   // 11A tester: "go: <stop>", not "go home" (10B.2), which matched 'go' on the last stop's card
     const travel = await waitLine(/^WT_WORLD_TRAVEL next=/, 6000, mt);
     if (!travel) { gfail('the card button did not start the travel'); return; }
     const tStart = Date.now();

@@ -20,6 +20,22 @@ namespace WorldTour.World.Wardrobe
 
         public string Shown { get { return _shown; } }
 
+        /// <summary>Phase 11A builder RIFF: the looks are laid out for the dog at model scale 0.2 (the numbers below, metres) and grow with him: his model scale over 0.2
+        /// (the shepherd is 0.24, so 1.2).</summary>
+        public const float LayoutScale = 0.2f;
+
+        /// <summary>How much bigger than the layout riff is: his model's scale (the Animator's transform, relative to the root) over <see cref="LayoutScale"/>; 1 when not found.</summary>
+        public float Fit
+        {
+            get
+            {
+                var an = GetComponentInChildren<Animator>(true);
+                if (an == null) return 1f;
+                float root = Mathf.Max(1e-5f, transform.lossyScale.x);
+                return an.transform.lossyScale.x / root / LayoutScale;
+            }
+        }
+
         /// <summary>The way riff's nose points in the world (the head anchor's +z). In the Riff prefab as it is his nose is at the root's -z.</summary>
         public Vector3 NoseDirection { get { Find(); return _head != null ? _head.forward : -transform.forward; } }
 
@@ -62,6 +78,8 @@ namespace WorldTour.World.Wardrobe
             GameObject g;
             if (!_items.TryGetValue(key, out g) || g == null) { g = Build(_shown, main); _items[key] = g; }
             if (g != null) g.SetActive(true);
+            // phase 11A builder RIFF: the browser test reads which look he has on and how many parts it has
+            Debug.Log("WT_RIFF_WEAR id=" + _shown + " parts=" + (g != null ? g.GetComponentsInChildren<MeshRenderer>(true).Length : 0) + " fit=" + Fit.ToString("F2", System.Globalization.CultureInfo.InvariantCulture));
         }
 
         static bool AtNeck(string id) { return id == "dog:bandana" || id == "dog:collar" || id == "dog:bowtie" || id == "dog:scarf" || id == "dog:flowers"; }
@@ -74,6 +92,7 @@ namespace WorldTour.World.Wardrobe
             if (at == null) { Debug.LogWarning("[wardrobe] riff has no " + (AtNeck(id) ? NeckAnchor : HeadAnchor) + " anchor"); return null; }
             var root = new GameObject("Wear_" + id.Substring(4));
             root.transform.SetParent(at, false);
+            root.transform.localScale = Vector3.one * Fit;   // 11A: the shepherd is bigger than the dog these were made for
             switch (id)
             {
                 case "dog:beanie": Beanie(root.transform, a, main); break;
@@ -105,36 +124,42 @@ namespace WorldTour.World.Wardrobe
             return g;
         }
 
-        // riff head in the head anchor frame (x across, y up, z toward the nose, metres, measured by WardrobeDump): the skull is about 0.17 wide, top at y 0.12, bottom at -0.08,
-        // from the back of the skull (z -0.01) to the nose (0.195); the ears hang out to +-0.16.
+        // riff's head in the head anchor frame (x across, y up, z toward the nose; metres at the 0.2 layout scale, the root grows them by Fit).
+        // 11A shepherd (RiffArtBuilder): the skull is about 0.2 wide, its top at y 0.136, the stop (where the muzzle starts) at z 0.045, the nose at z 0.285;
+        // the eyes sit at x +-0.065, y 0.071, z 0.036 to 0.045 (front); the ears stand from x +-0.06, y 0.12, z -0.05 up to y 0.29 (tips at x +-0.106, z -0.09).
+        // Hats sit behind the eyes and between or around the ears (the ears come up through the beanie).
         void Beanie(Transform t, WardrobeAssets a, Color? main)
         {
             Material wool = a.Make("beanie_wool", main ?? C("#2f2fc1"), 0.2f), cuff = a.Make("beanie_cuff", C("#f98bb0"), 0.2f), pom = a.Make("beanie_pom", C("#fdb1cb"), 0.15f);
-            Part(t, "Cap", MeshKit.Dome(0.5f, 0.9f, 18, 7), wool, new Vector3(0f, 0.062f, 0.045f), new Vector3(0.215f, 0.2f, 0.235f));
-            Part(t, "Cuff", MeshKit.Tube(0.1f, 0.04f, 0.018f, 22), cuff, new Vector3(0f, 0.065f, 0.045f), new Vector3(1.05f, 1f, 1.15f));
-            Part(t, "Pompom", a.sphere, pom, new Vector3(0f, 0.176f, 0.045f), Vector3.one * 0.075f);
+            var cap = new GameObject("Tilt").transform; cap.SetParent(t, false);
+            cap.localPosition = new Vector3(0f, 0.094f, -0.055f); cap.localRotation = Quaternion.Euler(-14f, 0f, 0f);   // back on the skull, its front edge riding up over the brow
+            Part(cap, "Cap", MeshKit.Dome(0.5f, 0.9f, 18, 7), wool, Vector3.zero, new Vector3(0.225f, 0.19f, 0.215f));
+            Part(cap, "Cuff", MeshKit.Tube(0.1f, 0.04f, 0.018f, 22), cuff, new Vector3(0f, 0.003f, 0f), new Vector3(1.1f, 1f, 1.05f));
+            Part(cap, "Pompom", a.sphere, pom, new Vector3(0f, 0.105f, 0f), Vector3.one * 0.07f);
         }
 
         void Shades(Transform t, WardrobeAssets a, Color? main)
         {
             Material black = a.Make("shades_lens", C("#14121c"), 0.8f), frame = a.Make("shades_frame", main ?? C("#fdb1cb"), 0.3f);
+            // 11A: the lenses sit over his eyes, the arms run back along the skull to the ears
             foreach (float s in new[] { -1f, 1f })
             {
-                Part(t, "Lens", a.sphere, black, new Vector3(0.05f * s, 0.06f, 0.125f), new Vector3(0.062f, 0.048f, 0.03f));
-                Part(t, "Arm", a.cube, frame, new Vector3(0.088f * s, 0.062f, 0.06f), new Vector3(0.012f, 0.014f, 0.135f));
+                Part(t, "Lens", a.sphere, black, new Vector3(0.066f * s, 0.072f, 0.065f), new Vector3(0.058f, 0.05f, 0.022f));
+                Part(t, "Arm", a.cube, frame, new Vector3(0.104f * s, 0.076f, -0.002f), new Vector3(0.012f, 0.012f, 0.13f));
             }
-            Part(t, "Bridge", a.cube, frame, new Vector3(0f, 0.066f, 0.128f), new Vector3(0.03f, 0.012f, 0.012f));
+            Part(t, "Bridge", a.cube, frame, new Vector3(0f, 0.079f, 0.068f), new Vector3(0.078f, 0.012f, 0.012f));
         }
 
         void Phones(Transform t, WardrobeAssets a, Color? main)
         {
             Material band = a.Make("phones_band", main ?? C("#f98bb0"), 0.4f), cup = a.Make("phones_cup", C("#26274f"), 0.4f), pad = a.Make("phones_pad", C("#fdb1cb"), 0.2f);
             // the band arcs over the head in the XY plane: a torus turned so its axis is z, 190 degrees, from the right ear over the top to the left
-            Part(t, "Band", MeshKit.Torus(0.5f, 0.05f, 28, 8, 190f), band, new Vector3(0f, 0.02f, 0.03f), new Vector3(0.25f, 0.25f, 0.25f), new Vector3(-90f, 0f, 0f));
+            // 11A: between the eyes (in front) and the ears (behind)
+            Part(t, "Band", MeshKit.Torus(0.5f, 0.05f, 28, 8, 190f), band, new Vector3(0f, 0.03f, -0.012f), new Vector3(0.25f, 0.25f, 0.25f), new Vector3(-90f, 0f, 0f));
             foreach (float s in new[] { -1f, 1f })
             {
-                Part(t, "Cup", a.cylinder, cup, new Vector3(0.118f * s, 0.02f, 0.03f), new Vector3(0.085f, 0.018f, 0.085f), new Vector3(0f, 0f, 90f));
-                Part(t, "Pad", a.cylinder, pad, new Vector3(0.1f * s, 0.02f, 0.03f), new Vector3(0.065f, 0.012f, 0.065f), new Vector3(0f, 0f, 90f));
+                Part(t, "Cup", a.cylinder, cup, new Vector3(0.122f * s, 0.03f, -0.012f), new Vector3(0.085f, 0.018f, 0.085f), new Vector3(0f, 0f, 90f));
+                Part(t, "Pad", a.cylinder, pad, new Vector3(0.104f * s, 0.03f, -0.012f), new Vector3(0.065f, 0.012f, 0.065f), new Vector3(0f, 0f, 90f));
             }
         }
 
@@ -186,8 +211,11 @@ namespace WorldTour.World.Wardrobe
         void PartyHat(Transform t, WardrobeAssets a, Color col)
         {
             Material m = a.Make("party_m", col, 0.2f), p = a.Make("party_p", AvatarColors.Tint(col, 0.5f), 0.2f);
-            Part(t, "Cone", MeshKit.Cone(0.5f, 1f, 12), m, new Vector3(0f, 0.1f, 0.045f), new Vector3(0.12f, 0.15f, 0.12f));
-            Part(t, "Pom", a.sphere, p, new Vector3(0f, 0.255f, 0.045f), Vector3.one * 0.04f);
+            // 11A: on the crown of the head between the ears, tipped a little forward
+            var hat = new GameObject("Tilt").transform; hat.SetParent(t, false);
+            hat.localPosition = new Vector3(0f, 0.122f, -0.012f); hat.localRotation = Quaternion.Euler(12f, 0f, 0f);
+            Part(hat, "Cone", MeshKit.Cone(0.5f, 1f, 12), m, Vector3.zero, new Vector3(0.1f, 0.15f, 0.1f));
+            Part(hat, "Pom", a.sphere, p, new Vector3(0f, 0.155f, 0f), Vector3.one * 0.04f);
         }
 
         void Flowers(Transform t, WardrobeAssets a, Color col)
@@ -205,11 +233,12 @@ namespace WorldTour.World.Wardrobe
         void Crown(Transform t, WardrobeAssets a, Color col)
         {
             Material m = a.Make("crown_m", col, 0.7f);
-            Part(t, "Band", MeshKit.Tube(0.1f, 0.04f, 0.012f, 20), m, new Vector3(0f, 0.115f, 0.045f), new Vector3(1f, 1f, 1.1f));
+            // 11A: around the ears, behind the eyes
+            Part(t, "Band", MeshKit.Tube(0.1f, 0.04f, 0.012f, 20), m, new Vector3(0f, 0.128f, -0.04f), new Vector3(1.05f, 1f, 1.0f));
             for (int i = 0; i < 6; i++)
             {
                 float ang = i / 6f * Mathf.PI * 2f;
-                Part(t, "Point", MeshKit.Cone(0.5f, 1f, 6), m, new Vector3(Mathf.Sin(ang) * 0.1f, 0.135f, 0.045f + Mathf.Cos(ang) * 0.11f), new Vector3(0.035f, 0.06f, 0.035f));
+                Part(t, "Point", MeshKit.Cone(0.5f, 1f, 6), m, new Vector3(Mathf.Sin(ang) * 0.105f, 0.148f, -0.04f + Mathf.Cos(ang) * 0.1f), new Vector3(0.035f, 0.06f, 0.035f));
             }
         }
     }

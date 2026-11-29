@@ -26,6 +26,9 @@ namespace WorldTour.World.Audio
                 case "arena": return Surface.Hard;       // the arena floor
                 case "home": return Surface.Carpet;      // phase 10B.2: her home, soft floors, no birds
                 case "boutique": return Surface.Carpet;  // phase 10B.1: the boutique's soft rug floor, no birds indoors
+                case "furniture": return Surface.Wood;   // phase 11A: the shops on the hub, indoors, no birds
+                case "music": return Surface.Wood;
+                case "pets": return Surface.Carpet;
                 default: return Surface.Stone;
             }
         }

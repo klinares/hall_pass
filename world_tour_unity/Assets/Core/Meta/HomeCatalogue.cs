@@ -28,10 +28,10 @@ namespace WorldTour.Core.Meta
     public static class HomeCatalogue
     {
         public const string Seating = "seating", Tables = "tables", Beds = "beds", Lamps = "lamps", Plants = "plants", Rugs = "rugs",
-            Posters = "posters", Shelves = "shelves", Riff = "riff", Decor = "decor";
+            Posters = "posters", Shelves = "shelves", Riff = "riff", Decor = "decor", Stage = "stage";
 
-        public static readonly IReadOnlyList<string> Categories = new[] { Seating, Tables, Beds, Lamps, Plants, Rugs, Posters, Shelves, Riff, Decor };
-        public static readonly IReadOnlyList<string> CategoryNames = new[] { "seating", "tables", "beds", "lamps", "plants", "rugs", "posters", "shelves", "riff's bed", "decor" };
+        public static readonly IReadOnlyList<string> Categories = new[] { Seating, Tables, Beds, Lamps, Plants, Rugs, Posters, Shelves, Riff, Decor, Stage };
+        public static readonly IReadOnlyList<string> CategoryNames = new[] { "seating", "tables", "beds", "lamps", "plants", "rugs", "posters", "shelves", "riff's bed", "decor", "stage" };
 
         public static string CategoryName(string cat)
         {
@@ -112,6 +112,13 @@ namespace WorldTour.Core.Meta
             P("keys", "keyboard", Decor, 120, 3, 1, 1.0f),
             P("drums", "drum set", Decor, 200, 3, 3, 1.2f),
             P("tank", "fish tank", Decor, 220, 3, 1, 1.2f),
+
+            // phase 11A: stage lights from the music shop (also sold in the box)
+            P("spot_light", "spot light", Stage, 40, 1, 1, 1.7f),
+            P("light_bar", "light bar", Stage, 80, 3, 1, 2.1f),
+            P("mirror_ball", "mirror ball", Stage, 90, 1, 1, 2.2f),
+            P("light_tree", "light tree", Stage, 120, 2, 2, 2.4f),
+            P("neon_star", "neon star", Stage, 60, 3, 1, 2f, HomeLayer.Wall, false),
         };
 
         static Dictionary<string, HomePiece> _byId;

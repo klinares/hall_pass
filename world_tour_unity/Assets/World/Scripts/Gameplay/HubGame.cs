@@ -1,0 +1,163 @@
+using System.Collections.Generic;
+using System.Globalization;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace WorldTour.World.Gameplay
+{
+    /// <summary>
+    /// Phase 11A: life on the neighborhood hub. The townspeople (<see cref="Townsperson"/>) walk their loops; when she is near one, a tag shows their name
+    /// ("gardener - e talk"), and E (or a click on them, from anywhere: she walks up first) stops them, they face her and say their one friendly line on a
+    /// card with "bye" (Enter, Space, Escape or a click closes it). The hub's doors (her home, the boutique and the shops) are the shop code's (BoutiqueGame,
+    /// HomeGame: empties ShopDoor_*), and the bus stop is the hub's ExitSpot (WorldGame). Log lines: WT_HUB_TALK; test only: WT_HUB_TARGETS.
+    /// </summary>
+    public sealed class HubGame : MonoBehaviour
+    {
+        public const float TalkRange = 2.3f;
+        const int MaxTags = 3;
+
+        WorldGame _game;
+        WorldUi _ui;
+        readonly List<Townsperson> _folk = new List<Townsperson>();
+        readonly List<Vector3> _shown = new List<Vector3>();
+        readonly List<Townsperson> _order = new List<Townsperson>();
+        Townsperson _pending, _talking;
+        float _nextTargets;
+        bool _on;
+
+        public void Init(WorldGame game, WorldUi ui)
+        {
+            _game = game; _ui = ui;
+            var prev = WorldInput.ClickUsed;
+            WorldInput.ClickUsed = p => OnClick(p) || (prev != null && prev(p));
+        }
+
+        /// <summary>After every scene loads (WorldGame.Bind): the townspeople of this scene, if it is the hub.</summary>
+        public void PlaceLoaded(bool onHub)
+        {
+            for (int i = 0; i < _folk.Count; i++) if (_folk[i] != null) _ui.SetPin("t_" + i, "", Vector2.zero, false);
+            _folk.Clear();
+            _pending = null; _talking = null;
+            _on = onHub;
+            if (!onHub) return;
+            _folk.AddRange(Object.FindObjectsByType<Townsperson>(FindObjectsSortMode.None));
+            _folk.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+            Debug.Log("WT_HUB_FOLK count=" + _folk.Count);
+        }
+
+        static float Flat(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }
+
+        void Update()
+        {
+            if (!_on || _game == null || _folk.Count == 0) return;
+            Camera cam = _game.Cam;
+            if (WorldGame.TestMode && cam != null && Time.unscaledTime >= _nextTargets) { _nextTargets = Time.unscaledTime + 0.4f; LogTargets(cam); }
+            if (!_game.IsFree || _game.Player == null)
+            {
+                if (_talking == null) for (int i = 0; i < _folk.Count; i++) _ui.SetPin("t_" + i, "", Vector2.zero, false);
+                return;
+            }
+            Vector3 p = _game.Player.transform.position;
+            Keyboard k = Keyboard.current;
+            Townsperson nearest = null; float best = float.MaxValue;
+            _order.Clear(); _order.AddRange(_folk);
+            _order.Sort((a, b) => Flat(p, a.transform.position).CompareTo(Flat(p, b.transform.position)));
+            _shown.Clear();
+            foreach (Townsperson t in _order)
+            {
+                float d = Flat(p, t.transform.position);
+                if (d <= TalkRange && d < best) { best = d; nearest = t; }
+                int i = _folk.IndexOf(t);
+                bool show = false;
+                Vector3 sp = Vector3.zero;
+                string text = d <= TalkRange ? t.displayName + " - e talk" : t.displayName;
+                if (cam != null && d < Townsperson.TagRange)   // 11A look review: only within a few steps
+                {
+                    // the nearest few tags only, never two that touch, never cut off at the edge (as the shop tags)
+                    sp = cam.WorldToScreenPoint(t.transform.position + Vector3.up * 2.35f);
+                    float w = Mathf.Clamp(40f + 14.5f * text.Length, 150f, 360f);
+                    show = sp.z > 0f && sp.x > w * 0.5f + 20f && sp.x < Screen.width - w * 0.5f - 20f && sp.y > 60f && sp.y < Screen.height - 110f && _shown.Count < MaxTags;
+                    if (show) foreach (Vector3 o in _shown) if (Mathf.Abs(o.x - sp.x) < (o.z + w) * 0.5f + 12f && Mathf.Abs(o.y - sp.y) < 64f) { show = false; break; }
+                    if (show) _shown.Add(new Vector3(sp.x, sp.y, w));
+                }
+                _ui.SetPin("t_" + i, text, sp, show);
+            }
+            if (k != null && k.eKey.wasPressedThisFrame && nearest != null) { _pending = null; Talk(nearest); return; }
+            if (_pending != null)
+            {
+                float dp = Flat(p, _pending.transform.position);
+                if (dp <= TalkRange - 0.2f) { Townsperson t = _pending; _pending = null; Talk(t); }
+                else if (!_game.Player.HasTarget)
+                {
+                    Townsperson t = _pending; _pending = null;
+                    if (dp <= TalkRange + 1.5f) Talk(t);
+                    else _game.Player.WalkTo(t.transform.position);   // they walked on: follow once more
+                }
+            }
+        }
+
+        bool OnClick(Vector2 screen)
+        {
+            if (!_on || _folk.Count == 0 || _game == null || !_game.IsFree || _game.Cam == null) return false;
+            Camera cam = _game.Cam;
+            Townsperson hit = null; float best = Screen.height * 0.07f;
+            foreach (Townsperson t in _folk)
+            {
+                Vector3 a = cam.WorldToScreenPoint(t.transform.position + Vector3.up * 0.9f), b = cam.WorldToScreenPoint(t.transform.position + Vector3.up * 1.7f);
+                if (a.z <= 0f) continue;
+                float d = Mathf.Min(Vector2.Distance(screen, a), Vector2.Distance(screen, b));
+                if (d < best) { best = d; hit = t; }
+            }
+            if (hit == null) return false;
+            if (Flat(_game.Player.transform.position, hit.transform.position) <= TalkRange - 0.2f) { Talk(hit); return true; }
+            _pending = hit;
+            _game.Player.WalkTo(hit.transform.position);
+            return true;
+        }
+
+        void Talk(Townsperson t)
+        {
+            _talking = t;
+            for (int i = 0; i < _folk.Count; i++) _ui.SetPin("t_" + i, "", Vector2.zero, false);
+            _game.BeginCard();
+            t.Hold(_game.Player.transform);
+            _game.Player.Face(t.transform.position);
+            Debug.Log("WT_HUB_TALK who=" + t.displayName);
+            var buttons = new List<DialogButton> { new DialogButton { Label = "bye", OnClick = EndTalk, OnEscape = EndTalk } };
+            Vector2? head = null;
+            if (_game.Cam != null) { Vector3 s = _game.Cam.WorldToScreenPoint(t.transform.position + Vector3.up * 2.2f); if (s.z > 0f) head = new Vector2(s.x, s.y); }
+            _ui.OpenDialog(t.displayName, t.line, null, buttons, head);
+        }
+
+        void EndTalk()
+        {
+            if (_talking != null) _talking.Hold(null);
+            _talking = null;
+            _game.EndCard();
+        }
+
+        void LogTargets(Camera cam)
+        {
+            var sb = new System.Text.StringBuilder("WT_HUB_TARGETS");
+            for (int i = 0; i < _folk.Count; i++)
+            {
+                Vector3 w = _folk[i].transform.position;
+                Vector3 s = cam.WorldToScreenPoint(w + Vector3.up * 1.2f);
+                sb.Append(' ').Append("folk").Append(i).Append('=')
+                  .Append(Mathf.RoundToInt(s.x).ToString(CultureInfo.InvariantCulture)).Append(':').Append(Mathf.RoundToInt(Screen.height - s.y).ToString(CultureInfo.InvariantCulture))
+                  .Append(':').Append(w.x.ToString("0.0", CultureInfo.InvariantCulture)).Append(':').Append(w.z.ToString("0.0", CultureInfo.InvariantCulture))
+                  .Append(':').Append(s.z > 0f ? "on" : "off");
+            }
+            foreach (string n in new[] { "ShopDoor_home", "ShopDoor_boutique", "ShopDoor_furniture", "ShopDoor_music", "ShopDoor_pets", "ExitSpot" })
+            {
+                GameObject g = GameObject.Find(n);
+                if (g == null) continue;
+                Transform stand = g.transform.Find("Stand");
+                Vector3 w = stand != null ? stand.position : g.transform.position;
+                sb.Append(' ').Append(n).Append('=').Append(g.transform.position.x.ToString("0.0", CultureInfo.InvariantCulture)).Append(':').Append(g.transform.position.z.ToString("0.0", CultureInfo.InvariantCulture))
+                  .Append(':').Append(w.x.ToString("0.0", CultureInfo.InvariantCulture)).Append(':').Append(w.z.ToString("0.0", CultureInfo.InvariantCulture));
+            }
+            Debug.Log(sb.ToString());
+        }
+    }
+}

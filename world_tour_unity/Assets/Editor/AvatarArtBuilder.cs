@@ -42,6 +42,13 @@ public static class AvatarArtBuilder
         if (Application.isBatchMode) EditorApplication.Exit(exit);
     }
 
+    /// <summary>11A: redraws only the face textures (same files, so the Star's and the crew's decals pick them up); nothing else is rebuilt.</summary>
+    public static void WriteFaces()
+    {
+        foreach (string key in FaceKeys) WriteFace(key, Dir + "/Faces/face_" + key + ".png");
+        AssetDatabase.SaveAssets();
+    }
+
     /// <summary>Pushes a point of the buckle or pouch back onto the waist (an ellipse of the torso's size).</summary>
     static Vector3 Flatten(Vector3 p)
     {
@@ -337,7 +344,11 @@ public static class AvatarArtBuilder
         m.SetFloat("_Surface", 1f);
         m.SetFloat("_Blend", 0f);
         m.SetFloat("_AlphaClip", 0f);
-        m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        // 11A FACE: URP's own setup for Alpha with preserve specular (what its material validation writes): the shader premultiplies (_ALPHAPREMULTIPLY_ON) and the
+        // blend adds One. SrcAlpha here applied the alpha twice (features fainter) and the validation flipped it back and forth between runs.
+        m.SetFloat("_BlendModePreserveSpecular", 1f);
+        m.EnableKeyword("_ALPHAPREMULTIPLY_ON");
+        m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.One);
         m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
         m.SetFloat("_SrcBlendAlpha", (float)UnityEngine.Rendering.BlendMode.One);
         m.SetFloat("_DstBlendAlpha", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
@@ -413,10 +424,10 @@ public static class AvatarArtBuilder
         return d - Mathf.Lerp(inner, outer, t);
     }
 
-    static readonly Color Ink = new Color(0.17f, 0.11f, 0.2f), BrowC = new Color(0.3f, 0.2f, 0.16f), LipC = new Color(0.62f, 0.2f, 0.27f), MouthC = new Color(0.36f, 0.09f, 0.16f),
+    static readonly Color Ink = new Color(0.17f, 0.11f, 0.2f), BrowC = new Color(0.42f, 0.29f, 0.22f, 0.9f), LipC = new Color(0.62f, 0.2f, 0.27f), MouthC = new Color(0.36f, 0.09f, 0.16f),
         TongueC = new Color(1f, 0.5f, 0.6f), CheekC = new Color(1f, 0.5f, 0.58f, 0.32f), FreckleC = new Color(0.62f, 0.34f, 0.2f, 0.8f), ShineC = Color.white, Gold = new Color(1f, 0.82f, 0.2f);
 
-    const float EyeX = 0.165f, EyeY = 0.36f, BrowY = 0.5f, MouthY = 0.17f;
+    const float EyeX = 0.165f, EyeY = 0.36f, BrowY = 0.515f, MouthY = 0.17f;
 
     static void Brows(Face f, bool wink = false)
     {
@@ -425,7 +436,8 @@ public static class AvatarArtBuilder
         {
             float cx = EyeX * s;
             float lift = (wink && s == 1) ? 0.03f : 0f;
-            f.Over(Stroke(t => new Vector2(cx + (t - 0.5f) * 0.15f, BrowY + lift + 0.016f * Mathf.Sin(t * Mathf.PI) + (s * (t - 0.5f) * 0.01f)), 0.0075f, 14), BrowC);
+            // 11A: softer: thinner, lighter, a rounder arch, and the inner ends a touch HIGHER than the outer ends (they used to dip toward the nose, which read as a frown)
+            f.Over(Stroke(t => new Vector2(cx + (t - 0.5f) * 0.14f, BrowY + lift + 0.022f * Mathf.Sin(t * Mathf.PI) - (s * (t - 0.5f) * 0.012f)), 0.0062f, 14), BrowC);
         }
     }
 

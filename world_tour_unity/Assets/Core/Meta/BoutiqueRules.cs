@@ -54,6 +54,7 @@ namespace WorldTour.Core.Meta
         {
             AvatarLook l = AvatarRules.Look(s);
             l.Set(item.Slot, new AvatarPick(item.Id, AvatarCatalogue.TakesColor(item.Slot) ? color : 0, AvatarCatalogue.TakesPattern(item.Slot) ? pattern : 0));
+            if (item.Slot == AvatarCatalogue.Hair) l.HairColor = System.Math.Max(0, System.Math.Min(color, AvatarCatalogue.PaletteHex.Count - 1));   // 11A sweep: hair is drawn in the look's hair colour, so the rack's "color" must set it (it did nothing before)
             return l;
         }
 

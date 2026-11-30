@@ -1,0 +1,244 @@
+using System;
+using UnityEngine;
+
+namespace WorldTour.World
+{
+    /// <summary>
+    /// Phase 12.2 (HUB12): where she can walk in the new neighborhood (scene Hub12, the town in the new look), as a raster instead of circles and boxes.
+    /// Hub12Wiring (Editor) measures the town's own geometry into a grid of <see cref="cell"/> metres: for each cell the distance to the nearest thing at
+    /// body height (walls, doors, railings, hedges, stalls, benches, lamp posts, tree trunks, the pond water, people standing still, and every bit of ground
+    /// that cannot be reached from the bus stop), and the height of the ground there (the sidewalks are 0.15 m above the road). <see cref="data"/> holds
+    /// both: width x height bytes of distance in centimetres (capped at 2.55 m), then width x height bytes of ground height ((y + 0.5) x 100).
+    /// While this scene is open the grid is <see cref="Obstacle"/>'s walk mask, so IsBlocked and PushOut (and the path grid through them) use it.
+    /// It also keeps the walkers on the ground: the Player, Bellatrix and the townspeople walk on the flat y = 0 plane, and their roots in
+    /// <see cref="grounded"/> are lifted to the ground height after they move (onto the sidewalk's 0.15 m).
+    /// 12.2 (HUB12b): Bellatrix follows her through gates. DogFollower runs straight at the Star and slides along whatever is in the way, so a fence between them
+    /// (the dog run's, the park railings) would stop the dog outside. Here her walk leaves a trail (a point every 0.4 m); while the straight line from the dog to
+    /// her crosses something blocked, the dog is led to the newest trail point he can see (a lead point, with a short follow distance), so he goes the way she went,
+    /// through the gate; as soon as he can see her again he follows her as before. Logs WT_HUB12_DOG lead=on|off.
+    /// </summary>
+    public sealed class Hub12Walk : MonoBehaviour
+    {
+        public TextAsset data;
+        public float x0, z0, cell = 0.25f;
+        public int width, height;
+        public Transform[] grounded = new Transform[0];
+        [Tooltip("12.2 (HUB12b): the Star and Bellatrix, for the dog's way through gates.")]
+        public Transform player;
+        public DogFollower dog;
+
+        byte[] _b;
+        float[] _y;
+        Func<Vector3, float, bool> _blocked;
+        Func<Vector3, float, Vector3> _push;
+
+        public bool Loaded { get { return _b != null; } }
+
+        // the dog's way through gates
+        const int TrailMax = 48;
+        const float TrailStep = 0.4f;
+        readonly Vector3[] _trail = new Vector3[TrailMax];
+        int _trailN, _trailHead;
+        Vector3 _lastP;
+        bool _trailOn;
+        Transform _lead;
+        float _dogFollow = -1f, _nextDog;
+        bool _leading;
+        float _nextDogLog;
+        static bool s_Test;
+        /// <summary>True while Bellatrix is led along the Star's trail (the straight way to her is blocked).</summary>
+        public bool DogLed { get { return _leading; } }
+
+        void OnEnable()
+        {
+            _b = data != null ? data.bytes : null;
+            if (_b == null || width <= 0 || height <= 0 || _b.Length < width * height * 2)
+            {
+                Debug.LogWarning("[hub12] walk mask missing or short: " + (_b != null ? _b.Length : -1) + " bytes for " + width + "x" + height);
+                _b = null;
+                return;
+            }
+            s_Test = Application.absoluteURL != null && Application.absoluteURL.Contains("wt_test");
+            _blocked = Blocked;
+            _push = PushOut;
+            Obstacle.MaskBlocked = _blocked;
+            Obstacle.MaskPushOut = _push;
+            _y = new float[grounded.Length];
+            for (int i = 0; i < grounded.Length; i++) if (grounded[i] != null) _y[i] = Ground(grounded[i].position);
+            Debug.Log("WT_HUB12_WALK grid=" + width + "x" + height + " cell=" + cell + " grounded=" + grounded.Length);
+        }
+
+        void OnDisable()
+        {
+            ReleaseDog();
+            if (_blocked != null && Obstacle.MaskBlocked == _blocked) Obstacle.MaskBlocked = null;
+            if (_push != null && Obstacle.MaskPushOut == _push) Obstacle.MaskPushOut = null;
+        }
+
+        // ---------- the grid ----------
+
+        float Dist(int i, int j)
+        {
+            if (i < 0 || j < 0 || i >= width || j >= height) return 0f;
+            return _b[i + j * width] * 0.01f;
+        }
+
+        float Height(int i, int j)
+        {
+            i = Mathf.Clamp(i, 0, width - 1); j = Mathf.Clamp(j, 0, height - 1);
+            return _b[width * height + i + j * width] * 0.01f - 0.5f;
+        }
+
+        /// <summary>Metres from a ground point to the nearest thing she cannot walk through (0 inside one, and outside the grid).</summary>
+        public float Distance(Vector3 p)
+        {
+            if (_b == null) return 99f;
+            float fx = (p.x - x0) / cell - 0.5f, fz = (p.z - z0) / cell - 0.5f;
+            int i = Mathf.FloorToInt(fx), j = Mathf.FloorToInt(fz);
+            float tx = fx - i, tz = fz - j;
+            float a = Mathf.Lerp(Dist(i, j), Dist(i + 1, j), tx), b = Mathf.Lerp(Dist(i, j + 1), Dist(i + 1, j + 1), tx);
+            return Mathf.Lerp(a, b, tz);
+        }
+
+        /// <summary>The ground height at a point (the sidewalks 0.15 m, the road and the plaza 0).</summary>
+        public float Ground(Vector3 p)
+        {
+            if (_b == null) return 0f;
+            float fx = (p.x - x0) / cell - 0.5f, fz = (p.z - z0) / cell - 0.5f;
+            int i = Mathf.FloorToInt(fx), j = Mathf.FloorToInt(fz);
+            float tx = fx - i, tz = fz - j;
+            float a = Mathf.Lerp(Height(i, j), Height(i + 1, j), tx), b = Mathf.Lerp(Height(i, j + 1), Height(i + 1, j + 1), tx);
+            return Mathf.Lerp(a, b, tz);
+        }
+
+        public bool Blocked(Vector3 p, float margin) { return Distance(p) < margin; }
+
+        /// <summary>Moves a ground point out along the distance field until it is margin metres clear (deep inside a blocked area: to the nearest clear cell).</summary>
+        public Vector3 PushOut(Vector3 p, float margin)
+        {
+            for (int k = 0; k < 5; k++)
+            {
+                float d = Distance(p);
+                if (d >= margin) return p;
+                float h = cell * 0.5f;
+                Vector2 g = new Vector2(Distance(p + new Vector3(h, 0, 0)) - Distance(p - new Vector3(h, 0, 0)), Distance(p + new Vector3(0, 0, h)) - Distance(p - new Vector3(0, 0, h)));
+                if (g.sqrMagnitude < 1e-6f) return Nearest(p, margin);
+                g.Normalize();
+                float step = margin - d + 0.02f;
+                p.x += g.x * step; p.z += g.y * step;
+            }
+            return Distance(p) >= margin ? p : Nearest(p, margin);
+        }
+
+        Vector3 Nearest(Vector3 p, float margin)
+        {
+            int ci = Mathf.FloorToInt((p.x - x0) / cell), cj = Mathf.FloorToInt((p.z - z0) / cell);
+            int best = -1; float bestD = float.MaxValue;
+            int r = Mathf.CeilToInt(3f / cell);
+            for (int j = cj - r; j <= cj + r; j++)
+                for (int i = ci - r; i <= ci + r; i++)
+                {
+                    if (Dist(i, j) < margin + 0.05f) continue;
+                    float dx = i - ci, dz = j - cj, d = dx * dx + dz * dz;
+                    if (d < bestD) { bestD = d; best = i + j * width; }
+                }
+            if (best < 0) return p;
+            return new Vector3(x0 + (best % width + 0.5f) * cell, p.y, z0 + (best / width + 0.5f) * cell);
+        }
+
+        // ---------- Bellatrix through gates ----------
+
+        void Update()
+        {
+            if (_b == null || dog == null || player == null) return;
+            Vector3 p = player.position; p.y = 0f;
+            if (!_trailOn || (p - _lastP).sqrMagnitude > 16f) { _trailN = 0; _trailOn = true; _lastP = p; Trail(p); }   // a jump (a door, a reset): a new trail
+            else if ((p - _lastP).sqrMagnitude > TrailStep * TrailStep) { _lastP = p; Trail(p); }
+            if (Time.unscaledTime < _nextDog) return;
+            _nextDog = Time.unscaledTime + 0.1f;
+            if (s_Test && Time.unscaledTime >= _nextDogLog)
+            {
+                // test only (?wt_test): where she and Bellatrix are, once a second
+                _nextDogLog = Time.unscaledTime + 1f;
+                Vector3 dp = dog.transform.position;
+                Debug.Log("WT_HUB12_DOGPOS star=" + p.x.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + ":" + p.z.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)
+                    + " dog=" + dp.x.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + ":" + dp.z.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " led=" + (_leading ? 1 : 0));
+            }
+            if (!dog.enabled) return;
+            if (dog.target != player && !(_leading && dog.target == _lead))
+            {
+                // someone else has him (a pose, a shot): hands off, and his own follow distance back
+                if (_leading) { _leading = false; if (_dogFollow > 0f) dog.followDistance = _dogFollow; }
+                return;
+            }
+            Vector3 d = dog.transform.position; d.y = 0f;
+            if (Clear(d, p)) { ReleaseDog(); return; }
+            for (int k = 0; k < _trailN; k++)
+            {
+                Vector3 q = _trail[(_trailHead - 1 - k + TrailMax) % TrailMax];   // newest first
+                if ((q - d).sqrMagnitude < 0.04f || !Clear(d, q)) continue;
+                LeadDog(q);
+                return;
+            }
+            ReleaseDog();
+        }
+
+        void Trail(Vector3 p)
+        {
+            _trail[_trailHead] = p;
+            _trailHead = (_trailHead + 1) % TrailMax;
+            if (_trailN < TrailMax) _trailN++;
+        }
+
+        /// <summary>Whether the straight way from a to b keeps clear of everything blocked (sampled every 0.2 m).</summary>
+        bool Clear(Vector3 a, Vector3 b)
+        {
+            Vector3 ab = b - a; ab.y = 0f;
+            float len = ab.magnitude;
+            int n = Mathf.CeilToInt(len / 0.2f);
+            for (int i = 1; i < n; i++) if (Distance(a + ab * (i / (float)n)) < 0.18f) return false;
+            return true;
+        }
+
+        void LeadDog(Vector3 q)
+        {
+            if (_lead == null) { _lead = new GameObject("Hub12DogLead").transform; _lead.SetParent(transform, false); }
+            _lead.position = q;
+            if (_leading) return;
+            _leading = true;
+            _dogFollow = dog.followDistance;
+            dog.followDistance = 0.25f;
+            dog.target = _lead;
+            Debug.Log("WT_HUB12_DOG lead=on at=" + q.x.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + ":" + q.z.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));
+        }
+
+        void ReleaseDog()
+        {
+            if (!_leading) return;
+            _leading = false;
+            if (dog != null)
+            {
+                if (_lead != null && dog.target == _lead) dog.target = player;
+                if (_dogFollow > 0f) dog.followDistance = _dogFollow;
+            }
+            Debug.Log("WT_HUB12_DOG lead=off");
+        }
+
+        // ---------- on the ground ----------
+
+        void LateUpdate()
+        {
+            if (_b == null) return;
+            float k = 1f - Mathf.Exp(-20f * Time.deltaTime);
+            for (int i = 0; i < grounded.Length; i++)
+            {
+                Transform t = grounded[i];
+                if (t == null) continue;
+                Vector3 p = t.position;
+                _y[i] = Mathf.Lerp(_y[i], Ground(p), k);
+                p.y = _y[i];
+                t.position = p;
+            }
+        }
+    }
+}

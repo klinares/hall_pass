@@ -1,0 +1,28 @@
+{
+    "name": "WorldTour.World.Characters12.Tests",
+    "rootNamespace": "WorldTour.World.Characters12.Tests",
+    "references": [
+        "WorldTour.World.Characters12",
+        "WorldTour.World.Characters12.Editor",
+        "WorldTour.World",
+        "WorldTour.World.Wardrobe",
+        "WorldTour.Core",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

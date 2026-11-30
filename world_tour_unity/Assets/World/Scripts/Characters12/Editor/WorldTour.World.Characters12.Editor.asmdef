@@ -1,0 +1,23 @@
+{
+    "name": "WorldTour.World.Characters12.Editor",
+    "rootNamespace": "WorldTour.World.Characters12.EditorTools",
+    "references": [
+        "WorldTour.World.Characters12",
+        "WorldTour.Core",
+        "WorldTour.World",
+        "WorldTour.World.Wardrobe",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

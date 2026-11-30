@@ -1,12 +1,14 @@
 // Phase 11C: the songwriter's notebook, in the real browser.
-//   node Tests/Web/world_writing.mjs [--gpu d3d11] [--dir <build folder>] [--shots <dir>]
+//   node Tests/Web/world_writing.mjs [--gpu d3d11] [--dir <build folder>] [--shots <dir>] [--htmlbox on|off]
+// --htmlbox (11D): on or off forces the spell-check writing box (?wt_htmlbox=1 or 0); left out, the build's subjects_config.json decides.
 // Needs a build made after 11C (--dir points at another build folder, default <repo>/world). The page opens with ?wt_test&wt_goto=notebook
 // (the test entry until the home desk and the hub studio are in), on the real old save (no notebook key: an empty notebook).
 // By mouse and keyboard, as she would: pick a short prompt (kind tab, then the row), type planning notes, start writing and TYPE a piece
 // (with w, a, s and d in it: she must not walk), autosave fires, a reload keeps the text, the self-check boxes are clicked, finish pays the
 // prompt's coins once (save coins go up by exactly that); a second piece on the same prompt the same day pays nothing; a pasted repeat
 // of her first piece on another prompt pays nothing; the notebook pages page back and forth; a parent star with a typed note is saved;
-// "print or save as a page" opens a page holding her text; close gives the world back.
+// "print or save as a page" opens a page holding her text; close gives the world back. 11D: a piece typed past the old 2,400-character page cap
+// is saved whole and every word is back after a reload (advisor P1 17:50).
 // Shots (--shots, default Temp/writing-shots): 11C_notebook_pick.png, 11C_writing.png, 11C_selfcheck.png, 11C_notebook_pages.png, 11C_print.png.
 // Log lines it reads: WT_NOTE_DESK, WT_NOTE_OPEN, WT_NOTE_VIEW, WT_NOTE_BUTTONS, WT_NOTE_STATE, WT_NOTE_AUTOSAVE, WT_NOTE_FINISH, WT_NOTE_STAR,
 // WT_NOTE_PRINT, WT_NOTE_PRINT_OPENED, WT_NOTE_CLOSE, WT_HUB_WHERE (hook WorldGame.TestHub "where", any place).
@@ -25,6 +27,8 @@ const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 && i + 1 < argv
 const gpu = opt('--gpu', 'swiftshader') === 'd3d11';
 const dir = path.resolve(opt('--dir', path.join(repo, 'world')));
 const shots = path.resolve(opt('--shots', path.join(project, 'Temp', 'writing-shots')));
+const hbOpt = opt('--htmlbox', '');
+const HB = hbOpt === 'on' ? '&wt_htmlbox=1' : hbOpt === 'off' ? '&wt_htmlbox=0' : '';
 fs.mkdirSync(shots, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const world = await startServer(dir);
@@ -116,7 +120,7 @@ async function tickAndFinish() {
 }
 
 // ---------------------------------------------------------------- open, pick, plan
-await page.goto(world.url + '?wt_test=1&wt_goto=notebook', { waitUntil: 'load' });
+await page.goto(world.url + '?wt_test=1&wt_goto=notebook' + HB, { waitUntil: 'load' });
 check((await wait(/^WT_WORLD_GAME_READY/, 150000)) >= 0, 'the game is ready');
 check((await wait(/^WT_NOTE_DESK goto=notebook/, 20000)) >= 0, 'the notebook desk is up with the test entry');
 check((await wait(/^WT_NOTE_PROMPTS count=(3\d|[4-9]\d) skipped=0 refused=false/, 30000)) >= 0, `writing.json loads from StreamingAssets (${last(/^WT_NOTE_PROMPTS/)})`);
@@ -261,7 +265,7 @@ async function walkTo(x, z, ms = 40000) {
 if (!argv.includes('--no-places')) {
   console.log('the desk at home');
   mark = lines.length;
-  await page.goto(world.url + '?wt_test=1&wt_goto=home', { waitUntil: 'load' });
+  await page.goto(world.url + '?wt_test=1&wt_goto=home' + HB, { waitUntil: 'load' });
   check((await wait(/^WT_WORLD_GAME_READY/, 150000, mark)) >= 0, 'the game is ready (home)');
   check((await wait(/^WT_WORLD_ARRIVED place=coffee interior=home|^WT_WORLD_ARRIVED .*home/, 60000, mark)) >= 0, 'wt_goto=home takes her home');
   await page.evaluate(() => { const c = document.getElementById('unity-canvas'); if (c) c.focus(); });
@@ -280,7 +284,7 @@ if (!argv.includes('--no-places')) {
   // ---------------------------------------------------------------- the writing studio on the hub
   console.log('the writing studio on the hub');
   mark = lines.length;
-  await page.goto(world.url + '?wt_test=1&wt_goto=hub', { waitUntil: 'load' });
+  await page.goto(world.url + '?wt_test=1&wt_goto=hub' + HB, { waitUntil: 'load' });
   check((await wait(/^WT_WORLD_GAME_READY/, 150000, mark)) >= 0, 'the game is ready (hub)');
   check((await wait(/^WT_WORLD_ARRIVED place=hub /, 60000, mark)) >= 0, 'wt_goto=hub takes her to the hub');
   const si = await wait(/^WT_NOTE_STUDIO at=/, 20000, mark);
@@ -303,6 +307,45 @@ if (!argv.includes('--no-places')) {
     await press('Close', /^WT_NOTE_CLOSE/);
     void at;
   }
+}
+
+// ---------------------------------------------------------------- 11D (advisor P1 17:50): past the old 2,400-character cap, nothing is lost
+{
+  console.log('past the old page cap: every word survives a reload');
+  mark = lines.length;
+  await page.goto(world.url + '?wt_test=1&wt_goto=notebook' + HB, { waitUntil: 'load' });
+  check((await wait(/^WT_NOTE_OPEN .*pages=3/, 150000, mark)) >= 0, 'the notebook opens again (3 pages)');
+  await page.evaluate(() => { const c = document.getElementById('unity-canvas'); if (c) c.focus(); });
+  await sleep(1500);
+  const topics = ['music', 'recess', 'library', 'science', 'friends', 'summer', 'drums', 'stars', 'rivers', 'maps'];
+  let big = 'I think every school should have a music room.\n';
+  for (let i = 0; big.length < 2350; i++) big += `Reason ${i + 1}: ${topics[i % topics.length]} helps us learn, and day ${i + 2} proves it again. `;
+  const tail = 'Then the crowd sang along with every word of the last song, and Riff howled the high note right on time.';
+  const longText = big + tail;
+  await openPrompt('opinion', 'wr.opinion.001');
+  m0 = lines.length;
+  await send('NotebookDesk', 'TestNotebook', 'paste:' + big);
+  await sleep(600);
+  await page.keyboard.press('Control+End');
+  await page.keyboard.type(tail, { delay: 8 });
+  check(longText.length > 2400, `she has written past the old cap: ${longText.length} characters, ${words(longText)} words`);
+  check((await wait(new RegExp(`^WT_NOTE_AUTOSAVE why=auto .*words=${words(longText)} `), 10000, m0)) >= 0, `it autosaves all of it (${last(/^WT_NOTE_AUTOSAVE/)})`);
+  check(!lines.slice(m0).some(l => /^WT_NOTE_FULL/.test(l)), 'nothing was refused');
+  nb = notebook(await saved());
+  let lp = nb && nb.p ? nb.p.find(x => x.task === 'wr.opinion.001') : null;
+  check(lp && lp.text === longText, `the save holds every character (${lp && lp.text.length} of ${longText.length})`);
+  mark = lines.length;
+  await page.reload({ waitUntil: 'load' });
+  check((await wait(/^WT_NOTE_OPEN .*pages=4/, 150000, mark)) >= 0, 'after a reload the notebook has the long page');
+  await page.evaluate(() => { const c = document.getElementById('unity-canvas'); if (c) c.focus(); });
+  await sleep(1500);
+  await openPrompt('opinion', 'wr.opinion.001');
+  st = await state();
+  check(st.view === 'write' && +st.words === words(longText), `every word is back in the box after the reload (${st.words} of ${words(longText)})`);
+  nb = notebook(await saved());
+  lp = nb && nb.p ? nb.p.find(x => x.task === 'wr.opinion.001') : null;
+  check(lp && lp.text === longText, 'and in the save, character for character');
+  await press('Close', /^WT_NOTE_CLOSE/);
 }
 
 const bad = errs.filter(e => !/favicon|404/.test(e));

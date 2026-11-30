@@ -103,6 +103,8 @@ namespace WorldTour.Core.Subjects
         public int LevelUpAfter = DefaultUpAfter;
         public int LevelDownAfter = DefaultDownAfter;
         public Dictionary<string, SubjectLevels> Levels = new Dictionary<string, SubjectLevels>();
+        /// <summary>11D, WRITING_HTML_BOX: the notebook's writing box is a browser text box laid over the game, so the browser's spell check works (default off).</summary>
+        public bool WritingHtmlBox;
 
         public static Dictionary<string, int> DefaultMix()
         {

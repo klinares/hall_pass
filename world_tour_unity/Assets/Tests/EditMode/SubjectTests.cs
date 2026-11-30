@@ -144,6 +144,20 @@ namespace WorldTour.Core.Tests
             Assert.IsFalse(new SubjectDeck(banks["science"], c, null, Rng(1)).Available, "every unit off: nothing to play");
         }
 
+        [Test]
+        public void Config_WritingHtmlBox_IsABoolAndOffByDefault()
+        {
+            var banks = new Dictionary<string, SubjectBank> { { "science", SubjectFiles.LoadSubject(File1(GoodItem), "science").Bank } };
+            var f = new List<Finding>();
+            Assert.IsFalse(SubjectsConfig.Defaults().WritingHtmlBox, "off by default");
+            Assert.IsFalse(SubjectFiles.LoadConfig("{\"LEVEL_UP_AFTER\":3}", banks, f).WritingHtmlBox, "left out: off");
+            Assert.IsTrue(SubjectFiles.LoadConfig("{\"WRITING_HTML_BOX\":true}", banks, f = new List<Finding>()).WritingHtmlBox);
+            Assert.IsEmpty(f.Where(x => x.IsError));
+            Assert.IsFalse(SubjectFiles.LoadConfig("{\"WRITING_HTML_BOX\":false}", banks, f).WritingHtmlBox);
+            Assert.IsNull(SubjectFiles.LoadConfig("{\"WRITING_HTML_BOX\":\"yes\"}", banks, f = new List<Finding>()), "not a bool: an error, the defaults play");
+            Assert.IsTrue(f.Any(x => x.IsError && x.ToString().Contains("WRITING_HTML_BOX")));
+        }
+
         // ---------- scoring per kind ----------
 
         static SubjectQuestion Q(SubjectKind k)

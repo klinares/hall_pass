@@ -381,15 +381,17 @@ public static class PlaceTheaterBuilder
         Prim(PrimitiveType.Cube, "CrestPlinth", t, V(0, 9.9f, z - 0.2f), V(2.2f, 0.8f, 0.8f), gold, null, false);
 
         // marquee: a lit board with a big star and no words ("tonight: you!" is for the 8.4 pass), a bulb frame, and a canopy with bulbs
+        // 11D (advisor 31): the board and the star glow at a quarter and three tenths of their 8.2 emission, so with the restored glow the board stays cream,
+        // the dark red title keeps its colour and the star reads pink (at 8.2 values the board bloomed near-white and washed both out); the bulbs keep theirs
         Prim(PrimitiveType.Cube, "MarqueeFrame", t, V(0, 5.9f, z - 0.78f), V(9.8f, 2.2f, 0.28f), gold, null, false);
-        Prim(PrimitiveType.Cube, "MarqueeBoard", t, V(0, 5.9f, z - 0.95f), V(9.2f, 1.75f, 0.06f), Lit(P + "marquee_board", C("#fff2d4"), 0.3f, new Color(1.6f, 1.25f, 0.8f)), null, false);
+        Prim(PrimitiveType.Cube, "MarqueeBoard", t, V(0, 5.9f, z - 0.95f), V(9.2f, 1.75f, 0.06f), Lit(P + "marquee_board", C("#fff2d4"), 0.3f, new Color(0.4f, 0.3125f, 0.2f)), null, false);
         var ms = new GameObject("MarqueeStar");
         ms.transform.SetParent(t, false);
         ms.transform.localPosition = V(0, 5.9f, z - 1.03f);
         ms.transform.localRotation = Quaternion.Euler(0, 180f, 0);
         ms.transform.localScale = V(1.7f, 1.7f, 0.06f);
         ms.AddComponent<MeshFilter>().sharedMesh = starMesh;
-        var msr = ms.AddComponent<MeshRenderer>(); msr.sharedMaterial = Lit(P + "marquee_star", C("#f98bb0"), 0.3f, new Color(2.0f, 0.6f, 1.0f)); msr.shadowCastingMode = ShadowCastingMode.Off;
+        var msr = ms.AddComponent<MeshRenderer>(); msr.sharedMaterial = Lit(P + "marquee_star", C("#f98bb0"), 0.3f, new Color(0.6f, 0.18f, 0.3f)); msr.shadowCastingMode = ShadowCastingMode.Off;
         // the show title, in the dark red of the walls, either side of the star: "moonlight revue", tonight, one night only (a made-up show)
         var titleMat = Lit(P + "marquee_title", C("#7d1230"), 0.3f);
         PlaceKit.PixelText(t, "MOONLIGHT", V(-2.75f, 6.2f, z - 1.0f), 0.062f, titleMat, "th_title_a", 0.5f);

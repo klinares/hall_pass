@@ -374,8 +374,11 @@ namespace WorldTour.Core.Subjects
             JsonValue root;
             if (!StrictJson.TryParse(text, out root, out StrictJsonException perr)) { f.Add(new Finding(Severity.Error, file, perr.Line, perr.Column, perr.Reason)); return Refuse(f); }
             if (root.Kind != JsonKind.Object) { f.Add(Err(file, root.Line, "the file should be a { } block holding \"ENABLED_UNITS\" and \"SHOW_MIX\"")); return Refuse(f); }
-            Unknown(f, file, root, "the top level", new[] { "ENABLED_UNITS", "SHOW_MIX", "LEVEL_UP_AFTER", "LEVEL_DOWN_AFTER", "LEVELS" });
+            Unknown(f, file, root, "the top level", new[] { "ENABLED_UNITS", "SHOW_MIX", "LEVEL_UP_AFTER", "LEVEL_DOWN_AFTER", "LEVELS", "WRITING_HTML_BOX" });
             var c = new SubjectsConfig();
+            // 11D: the notebook's writing box as a browser text box with spell check (true) or the game's own box (false, the default)
+            JsonValue hb = root["WRITING_HTML_BOX"];
+            if (hb != null && Expect(f, file, "the top level", "WRITING_HTML_BOX", hb, JsonKind.Bool)) c.WritingHtmlBox = hb.BoolValue;
 
             JsonValue eu = root["ENABLED_UNITS"];
             if (eu != null && Expect(f, file, "the top level", "ENABLED_UNITS", eu, JsonKind.Object))

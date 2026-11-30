@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -9,6 +10,7 @@ using UnityEngine.UI;
 using WorldTour.Core.Progress;
 using WorldTour.Core.Writing;
 using WorldTour.Game;
+using WorldTour.Game.Data;
 using WorldTour.Game.Save;
 using WorldTour.Game.Show;
 using WorldTour.Game.Audio;
@@ -66,6 +68,16 @@ namespace WorldTour.World.Gameplay
         int _othersStored;
         TMP_InputField[] _planInputs;
         TMP_InputField _noteInput;
+
+        // 11D: the browser's text box over the writing box (subjects_config.json WRITING_HTML_BOX), see NotebookTextBox
+        bool _html;
+        int _htmlVer = -1;
+        string _htmlKnown = "";
+        bool _htmlFocused;
+        Image _textRing;
+
+        /// <summary>True while the writing box is the browser's text box (spell check) instead of the game's own.</summary>
+        public bool HtmlBox { get { return _html; } }
 
         // ---------- making it ----------
 
@@ -139,6 +151,7 @@ namespace WorldTour.World.Gameplay
         public void Close()
         {
             if (!Open) return;
+            HtmlBoxOff();
             SaveNow("close");
             ClearSelection();
             _canvas.gameObject.SetActive(false);
@@ -155,6 +168,7 @@ namespace WorldTour.World.Gameplay
 
         public void Go(View v)
         {
+            HtmlBoxOff();
             if (Current == View.Write && v != View.Write) SaveNow("leave");
             Current = v;
             for (int i = _body.childCount - 1; i >= 0; i--) Destroy(_body.GetChild(i).gameObject);
@@ -268,10 +282,10 @@ namespace WorldTour.World.Gameplay
 
             int stored = NotebookJson.StoredChars(_nb);
             _othersStored = stored - NotebookJson.StoredChars(_piece);
-            // no character limit on the box: she can always keep typing (the max is a guide); text that cannot be saved stays in the box with a reason
-            string shown;
-            if (!_unsaved.TryGetValue(_piece.Id, out shown)) shown = _piece.Text;
-            _text = Field(_body, "Text", new Vector2(0, -64f), new Vector2(820f, 440f), true, 24f, 0, "start writing here...", shown);
+            // 11D (advisor P1 17:50): the box always holds exactly what is saved. The prompt's max is a guide; the hard cap (MaxPieceChars, about
+            // 1,700 words) is where the box stops taking characters, and an edit that cannot be saved is not taken (OnTextChanged)
+            string shown = _piece.Text;
+            _text = Field(_body, "Text", new Vector2(0, -64f), new Vector2(820f, 440f), true, 24f, WritingRules.MaxPieceChars, "start writing here...", shown);
             _lastText = shown;
             _text.onValueChanged.AddListener(OnTextChanged);
 
@@ -295,24 +309,115 @@ namespace WorldTour.World.Gameplay
             _roomLine.textWrappingMode = TextWrappingModes.Normal;
             if (WritingRules.Cap(_nb, stored) == CapState.Warn) _roomLine.SetLower("your notebook is almost full.");
 
-            Button(_body, "CheckWork", "check my work", new Vector2(0, -526f), new Vector2(260f, 54f), false, () =>
-            {
-                // a piece that cannot be saved is not checked or finished: she shortens it first (nothing is cut for her)
-                if (_unsaved.ContainsKey(_piece.Id)) { if (_roomLine != null) _roomLine.SetLower(WritingRules.StoreLine(_overCheck, _lastText.Length)); return; }
-                Go(View.Check);
-            });
+            Button(_body, "CheckWork", "check my work", new Vector2(0, -526f), new Vector2(260f, 54f), false, () => Go(View.Check));
             Button(_body, "Pages", "my notebook", new Vector2(280f, -526f), new Vector2(220f, 54f), true, () => { _page = _nb.Pieces.IndexOf(_piece); Go(View.Pages); });
             Button(_body, "Back", "other prompts", new Vector2(520f, -526f), new Vector2(230f, 54f), true, () => Go(View.Pick));
             UpdateCount();
             _saved.SetLower(_piece.Text.Length > 0 ? "saved" : "");
-            if (_unsaved.ContainsKey(_piece.Id)) ShowStore(WritingRules.CanStore(_nb, _piece, shown, _othersStored + NotebookJson.StoredChars(_piece)), shown);
+            StoreCheck sc = WritingRules.CanStore(_nb, _piece, shown, _othersStored + NotebookJson.StoredChars(_piece));
+            if (sc != StoreCheck.Ok) ShowStore(sc, shown);
+            if (HtmlBoxWanted()) HtmlBoxOn(shown);
             FocusText();
         }
 
         void FocusText()
         {
             if (_text == null) return;
+            if (_html) { StartCoroutine(FocusHtmlLater()); return; }
             StartCoroutine(FocusLater(_text));
+        }
+
+        // ---------- 11D: the browser's text box (spell check) ----------
+
+        /// <summary>subjects_config.json WRITING_HTML_BOX (default off); with ?wt_test, wt_htmlbox=1 or 0 in the address overrides it.</summary>
+        static bool HtmlBoxWanted()
+        {
+            if (!NotebookTextBox.Available) return false;
+            if (WorldGame.TestMode)
+            {
+                string url = Application.absoluteURL ?? "";
+                if (url.IndexOf("wt_htmlbox=1", StringComparison.OrdinalIgnoreCase) >= 0) return true;
+                if (url.IndexOf("wt_htmlbox=0", StringComparison.OrdinalIgnoreCase) >= 0) return false;
+            }
+            return DataLoader.Subjects != null && DataLoader.Subjects.Config != null && DataLoader.Subjects.Config.WritingHtmlBox;
+        }
+
+        /// <summary>The game's box stays as the record (and in the tab order) but is hidden and takes no input; the browser's box is laid over it.</summary>
+        void HtmlBoxOn(string shown)
+        {
+            if (_text == null) return;
+            _text.interactable = false;
+            var hide = _text.textViewport.gameObject.AddComponent<CanvasGroup>();
+            hide.alpha = 0f;
+            hide.blocksRaycasts = false;
+            _textRing = _text.transform.parent != null ? _text.transform.parent.GetComponent<Image>() : null;
+            _html = NotebookTextBox.Show(shown, "start writing here...", "#" + ColorUtility.ToHtmlStringRGB(Theme.Color(ColorRole.Ink)), WritingRules.MaxPieceChars);
+            if (!_html) { _text.interactable = true; hide.alpha = 1f; hide.blocksRaycasts = true; return; }
+            _htmlKnown = shown;
+            _htmlVer = NotebookTextBox.Version();
+            _htmlFocused = false;
+            PlaceHtmlBox();
+            Debug.Log("WT_NOTE_HTMLBOX on piece=" + _piece.Id);
+        }
+
+        /// <summary>Takes in what she typed last, hides the browser's box and gives the keys back to the game (focus on the canvas).</summary>
+        void HtmlBoxOff()
+        {
+            if (!_html) return;
+            SyncHtmlBox();
+            _html = false;
+            NotebookTextBox.Hide();
+            NotebookTextBox.ResetKeys();
+            Debug.Log("WT_NOTE_HTMLBOX off");
+        }
+
+        System.Collections.IEnumerator FocusHtmlLater()
+        {
+            yield return null;
+            if (_html) NotebookTextBox.Focus(true);
+        }
+
+        /// <summary>Text both ways: her typing into the game's box (which counts, autosaves and checks the caps as before), and any change the game makes back into hers.</summary>
+        void SyncHtmlBox()
+        {
+            if (!_html || _text == null) return;
+            int v = NotebookTextBox.Version();
+            if (v != _htmlVer)
+            {
+                _htmlVer = v;
+                string s = NotebookTextBox.Text();
+                _htmlKnown = s;
+                if (s != _text.text) _text.text = s;   // runs OnTextChanged
+            }
+            if (_text.text != _htmlKnown) { NotebookTextBox.Set(_text.text); _htmlKnown = _text.text; }
+        }
+
+        /// <summary>Lays the browser's box over the game's box face (inside the ink ring), with the game box's text insets as padding.</summary>
+        void PlaceHtmlBox()
+        {
+            if (!_html || _text == null) return;
+            var face = (RectTransform)_text.transform;
+            var c = new Vector3[4];
+            face.GetWorldCorners(c);   // an overlay canvas: corners are in screen pixels, from the bottom left
+            float s = _canvas != null ? _canvas.scaleFactor : 1f;
+            NotebookTextBox.Place(c[0].x, Screen.height - c[2].y, c[2].x - c[0].x, c[2].y - c[0].y, 14f * s, 10f * s, 24f * s);
+        }
+
+        void LateUpdate()
+        {
+            if (!_html) return;
+            if (_text == null || !Open) { HtmlBoxOff(); return; }
+            SyncHtmlBox();
+            PlaceHtmlBox();
+            bool f = NotebookTextBox.Focused();
+            if (f != _htmlFocused)
+            {
+                _htmlFocused = f;
+                if (_textRing != null) _textRing.color = Theme.Color(f ? ColorRole.Accent : ColorRole.Ink);
+                if (f) ClearSelection();
+            }
+            int tab = NotebookTextBox.TakeTab();
+            if (tab != 0) TabMove(tab);
         }
 
         System.Collections.IEnumerator FocusLater(TMP_InputField f)
@@ -337,34 +442,28 @@ namespace WorldTour.World.Gameplay
             StoreCheck c = WritingRules.CanStore(_nb, _piece, tidy, _othersStored + NotebookJson.StoredChars(_piece));
             if (c == StoreCheck.PieceTooLong || c == StoreCheck.NotebookFull)
             {
-                // her text stays in the box exactly as typed; the page keeps its last saved version until it fits again
-                bool first = !_unsaved.ContainsKey(_piece.Id);
-                _unsaved[_piece.Id] = tidy;
-                _overCheck = c;
-                if (first) Debug.Log("WT_NOTE_FULL why=" + c + " length=" + tidy.Length);
+                // 11D (advisor P1 17:50): an edit that cannot be saved is not taken, so the box never holds text the save does not: it goes back
+                // to the last saved text (everything she had typed before this edit), and the line says why
+                string keep = _piece.Text;
+                _text.SetTextWithoutNotify(keep);
+                _lastText = keep;
+                Debug.Log("WT_NOTE_FULL why=" + c + " length=" + tidy.Length + " kept=" + keep.Length);
+                ShowStore(c, keep);
+                UpdateCount();
+                return;
             }
-            else
-            {
-                _unsaved.Remove(_piece.Id);
-                _piece.Text = tidy;
-                _piece.Updated = NowMs();
-                _dirty = true;
-                if (_saved != null) _saved.SetLower("not saved yet");
-            }
+            _piece.Text = tidy;
+            _piece.Updated = NowMs();
+            _dirty = true;
+            if (_saved != null) _saved.SetLower("not saved yet");
             ShowStore(c, tidy);
             UpdateCount();
         }
 
-        StoreCheck _overCheck;
-        /// <summary>Text in the box that could not be saved (too long), per page, kept while the game runs so leaving the view never loses it.</summary>
-        readonly Dictionary<int, string> _unsaved = new Dictionary<int, string>();
-
         void ShowStore(StoreCheck c, string text)
         {
             if (_roomLine == null) return;
-            string line = WritingRules.StoreLine(c, text.Length);
-            if (c == StoreCheck.PieceTooLong || c == StoreCheck.NotebookFull) { if (_saved != null) _saved.SetLower("not saved: too long"); }
-            _roomLine.SetLower(line);
+            _roomLine.SetLower(WritingRules.StoreLine(c, text.Length));
         }
 
         void UpdateCount()
@@ -405,12 +504,18 @@ namespace WorldTour.World.Gameplay
 
         void TabMove(int dir)
         {
-            _tabOrder.RemoveAll(s => s == null || !s.isActiveAndEnabled || !s.interactable);
+            // with the browser's box on, the hidden game box keeps its place in the order and stands for it
+            _tabOrder.RemoveAll(s => s == null || !s.isActiveAndEnabled || (!s.interactable && !(_html && s == _text)));
             if (_tabOrder.Count == 0) return;
             GameObject cur = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
-            int i = _tabOrder.FindIndex(s => s.gameObject == cur);
+            int i = _html && NotebookTextBox.Focused() ? _tabOrder.IndexOf(_text) : _tabOrder.FindIndex(s => s.gameObject == cur);
             int next = i < 0 ? (dir > 0 ? 0 : _tabOrder.Count - 1) : (i + dir + _tabOrder.Count) % _tabOrder.Count;
             Selectable s2 = _tabOrder[next];
+            if (_html)
+            {
+                if (s2 == _text) { ClearSelection(); NotebookTextBox.Focus(false); return; }
+                NotebookTextBox.Blur();
+            }
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(s2.gameObject);
             var f = s2 as TMP_InputField;
             if (f != null) f.ActivateInputField();
@@ -426,7 +531,9 @@ namespace WorldTour.World.Gameplay
             NotebookJson.ToSave(Store.Blob, _nb);
             bool kept = Store.Save();
             SaveCount++;
-            if (_saved != null) _saved.SetLower(kept ? "saved" : "saved for now (this browser won't keep it)");
+            // 11C tester P2 and advisor P1 (17:50): "saved" only when all of her text is in the save the browser kept
+            bool all = _text == null || _piece == null || WritingRules.Tidy(_text.text) == _piece.Text;
+            if (_saved != null) _saved.SetLower(!all ? "not saved yet" : kept ? "saved" : "not saved: this browser won't keep it");
             Debug.Log("WT_NOTE_AUTOSAVE why=" + why + " piece=" + (_piece != null ? _piece.Id : 0) + " words=" + (_piece != null ? WritingRules.WordCount(_piece.Text) : 0)
                 + " chars=" + NotebookJson.StoredChars(_nb) + " kept=" + (kept ? "true" : "false"));
         }
@@ -818,5 +925,83 @@ namespace WorldTour.World.Gameplay
         public void TestFinish() { if (Current == View.Check || Current == View.Write) DoFinish(); }
         public void TestPrint() { PrintAll(); }
         public void TestPage(int i) { _page = i; Go(View.Pages); }
+    }
+    /// <summary>
+    /// 11D (advisor answer 32, option 2): the notebook's writing box as the browser's own &lt;textarea spellcheck&gt; over the canvas (Plugins/WebGL/writingbox.jslib),
+    /// on only when subjects_config.json has "WRITING_HTML_BOX": true. While that box has focus the game stops capturing the page's keyboard
+    /// (WebGLInput.captureAllKeyboardInput, switched by a callback the moment focus moves), so her keys go to the box and never walk her; when it
+    /// loses focus or hides, the game captures the keyboard again and its keyboard state is reset (no key is left held down).
+    /// Outside a WebGL player it is not available and the game's own box is used.
+    /// </summary>
+    public static class NotebookTextBox
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        public delegate void FocusCallback(int focused);
+        [DllImport("__Internal")] static extern int WT_TextBoxInit(FocusCallback cb);
+        [DllImport("__Internal")] static extern int WT_TextBoxShow(string text, string placeholder, string ink, int maxChars);
+        [DllImport("__Internal")] static extern void WT_TextBoxPlace(float x, float y, float w, float h, float padX, float padY, float fontPx);
+        [DllImport("__Internal")] static extern int WT_TextBoxVersion();
+        [DllImport("__Internal")] static extern string WT_TextBoxText();
+        [DllImport("__Internal")] static extern void WT_TextBoxSet(string text);
+        [DllImport("__Internal")] static extern int WT_TextBoxTakeTab();
+        [DllImport("__Internal")] static extern int WT_TextBoxFocused();
+        [DllImport("__Internal")] static extern int WT_TextBoxFocus(int caretToEnd);
+        [DllImport("__Internal")] static extern void WT_TextBoxBlur();
+        [DllImport("__Internal")] static extern void WT_TextBoxHide();
+
+        static int s_Init;   // 0 not tried, 1 ready, -1 not available
+
+        [AOT.MonoPInvokeCallback(typeof(FocusCallback))]
+        static void OnFocus(int focused)
+        {
+            // the box has the page's focus: the game must not take the keys (it would stop them reaching the box)
+            WebGLInput.captureAllKeyboardInput = focused == 0;
+            ResetKeys();
+            Debug.Log("WT_NOTE_HTMLBOX focus=" + (focused != 0 ? "box" : "game"));
+        }
+
+        public static bool Available
+        {
+            get
+            {
+                if (s_Init == 0)
+                {
+                    try { s_Init = WT_TextBoxInit(OnFocus) == 1 ? 1 : -1; }
+                    catch (Exception e) { Debug.LogWarning("[notebook] text box: " + e.Message); s_Init = -1; }
+                }
+                return s_Init == 1;
+            }
+        }
+
+        public static bool Show(string text, string placeholder, string ink, int maxChars) { return Available && WT_TextBoxShow(text ?? "", placeholder ?? "", ink ?? "", maxChars) == 1; }
+        public static void Place(float x, float y, float w, float h, float padX, float padY, float fontPx) { WT_TextBoxPlace(x, y, w, h, padX, padY, fontPx); }
+        public static int Version() { return WT_TextBoxVersion(); }
+        public static string Text() { return WT_TextBoxText() ?? ""; }
+        public static void Set(string text) { WT_TextBoxSet(text ?? ""); }
+        public static int TakeTab() { return WT_TextBoxTakeTab(); }
+        public static bool Focused() { return WT_TextBoxFocused() == 1; }
+        public static bool Focus(bool caretToEnd) { return WT_TextBoxFocus(caretToEnd ? 1 : 0) == 1; }
+        public static void Blur() { WT_TextBoxBlur(); }
+        public static void Hide() { WT_TextBoxHide(); WebGLInput.captureAllKeyboardInput = true; }
+#else
+        public static bool Available { get { return false; } }
+        public static bool Show(string text, string placeholder, string ink, int maxChars) { return false; }
+        public static void Place(float x, float y, float w, float h, float padX, float padY, float fontPx) { }
+        public static int Version() { return 0; }
+        public static string Text() { return ""; }
+        public static void Set(string text) { }
+        public static int TakeTab() { return 0; }
+        public static bool Focused() { return false; }
+        public static bool Focus(bool caretToEnd) { return false; }
+        public static void Blur() { }
+        public static void Hide() { }
+#endif
+
+        /// <summary>Forgets every key the game thinks is down (a key pressed in one place and let go in the other would otherwise stay held).</summary>
+        public static void ResetKeys()
+        {
+            Keyboard k = Keyboard.current;
+            if (k != null) InputSystem.ResetDevice(k);
+        }
     }
 }

@@ -25,35 +25,48 @@ namespace WorldTour.Core.Writing
     /// <summary>Where the notebook stands against its size caps.</summary>
     public enum CapState { Ok, Warn, Full }
 
-    /// <summary>Whether the text in her box can be saved as it is (it is never cut: a refused text stays in the box and she is told why).</summary>
+    /// <summary>
+    /// Whether the text in her box can be saved as it is. 11D (advisor P1 17:50, "her writing must never be lost"): everything she has typed is
+    /// always saved; at the hard cap the box takes no more characters (PageFull), and an edit that cannot be saved (PieceTooLong, NotebookFull)
+    /// is not taken: the box goes back to the last saved text, so the box and the save never differ.
+    /// </summary>
     public enum StoreCheck
     {
         Ok,
         /// <summary>Saved, but the piece is close to its character cap.</summary>
         Near,
-        /// <summary>Not saved: longer than <see cref="WritingRules.MaxPieceChars"/>.</summary>
+        /// <summary>Not taken: longer than <see cref="WritingRules.MaxPieceChars"/>.</summary>
         PieceTooLong,
-        /// <summary>Not saved: the whole notebook would pass <see cref="WritingRules.MaxTotalChars"/>.</summary>
+        /// <summary>Not taken: the whole notebook would pass <see cref="WritingRules.MaxTotalChars"/>.</summary>
         NotebookFull,
+        /// <summary>Saved, and the piece is at its hard cap: the box takes no more characters.</summary>
+        PageFull,
     }
 
     /// <summary>
     /// Phase 11C: the notebook's rules, plain C#. Writing is never graded: words are counted, coins are paid for reaching the target length with every
     /// self-check box ticked, a fixed amount per prompt per day (short 10, long 25), and never for a repeat of what she wrote before or for filler.
     /// Caps keep the whole save well inside the browser's 5 MB local storage (the save may be kept up to three times: the save, its backup and a
-    /// rescue copy) and inside the export file limit (SaveTransfer.MaxChars, 1,000,000).
+    /// rescue copy; 3 x 400,000 characters of UTF-16 is 2.4 MB at worst) and inside the export file limit (SaveTransfer.MaxChars, 1,000,000).
     /// </summary>
     public static class WritingRules
     {
         public const int ShortCoins = 10, LongCoins = 25;
         /// <summary>Most pages the notebook keeps.</summary>
         public const int MaxPieces = 150;
-        /// <summary>Most characters in one piece (a 200-word piece is about 1,100).</summary>
-        public const int MaxPieceChars = 2400;
+        /// <summary>
+        /// Most characters in one piece, the hard cap: the box takes no more (a 200-word piece is about 1,100; 10,000 is about 1,700 words).
+        /// 11D (advisor P1 17:50): was 2,400, past which her text was not saved; now everything up to here is saved.
+        /// </summary>
+        public const int MaxPieceChars = 10000;
+        /// <summary>The 11C cap (2,400): pieces in older saves are at most this long.</summary>
+        public const int OldPieceChars = 2400;
+        /// <summary>What a typical full page takes in the save, for "pages left" (a piece of the old cap plus its fields).</summary>
+        public const int TypicalPageChars = 2800;
         /// <summary>Most characters in one planning note and in a parent's note.</summary>
         public const int MaxPlanChars = 120, MaxNoteChars = 140;
-        /// <summary>Most characters the whole notebook may take in the stored save.</summary>
-        public const int MaxTotalChars = 250000;
+        /// <summary>Most characters the whole notebook may take in the stored save (11D: was 250,000; raised with the piece cap).</summary>
+        public const int MaxTotalChars = 400000;
         /// <summary>The warning starts at this share of either cap.</summary>
         public const double WarnShare = 0.9;
         /// <summary>Room kept free for the piece she is writing: a whole piece even if every character is stored as a six-character escape.</summary>
@@ -212,7 +225,8 @@ namespace WorldTour.Core.Writing
         public static CapState Cap(NotebookData nb, int storedChars)
         {
             if (nb.Pieces.Count >= MaxPieces || storedChars > MaxTotalChars - Reserve) return CapState.Full;
-            if (nb.Pieces.Count >= MaxPieces * WarnShare || storedChars >= MaxTotalChars * WarnShare) return CapState.Warn;
+            // the warning comes at 90 percent of the room new pages can use (the total less the reserve kept for the page she is writing)
+            if (nb.Pieces.Count >= MaxPieces * WarnShare || storedChars >= (MaxTotalChars - Reserve) * WarnShare) return CapState.Warn;
             return CapState.Ok;
         }
 
@@ -220,7 +234,7 @@ namespace WorldTour.Core.Writing
         public static int PagesLeft(NotebookData nb, int storedChars)
         {
             int byCount = MaxPieces - nb.Pieces.Count;
-            int byChars = storedChars > MaxTotalChars - Reserve ? 0 : 1 + (MaxTotalChars - Reserve - storedChars) / (MaxPieceChars + 400);
+            int byChars = storedChars > MaxTotalChars - Reserve ? 0 : 1 + (MaxTotalChars - Reserve - storedChars) / TypicalPageChars;
             return Math.Max(0, Math.Min(byCount, byChars));
         }
 
@@ -284,8 +298,12 @@ namespace WorldTour.Core.Writing
             string t = text ?? "";
             if (t.Length > MaxPieceChars) return StoreCheck.PieceTooLong;
             if (!Fits(nb, piece, t, storedChars)) return StoreCheck.NotebookFull;
+            if (t.Length >= MaxPieceChars) return StoreCheck.PageFull;
             return t.Length >= MaxPieceChars * NearShare ? StoreCheck.Near : StoreCheck.Ok;
         }
+
+        /// <summary>11D: the line at the hard cap (advisor P1 17:50).</summary>
+        public const string PageFullLine = "this page is full. finish it and start a new page.";
 
         /// <summary>The line under the box for a store check (lowercase, 12 words or fewer), or "" when there is nothing to say.</summary>
         public static string StoreLine(StoreCheck c, int length)
@@ -293,7 +311,8 @@ namespace WorldTour.Core.Writing
             switch (c)
             {
                 case StoreCheck.Near: return "almost at the page limit: " + Math.Max(0, MaxPieceChars - length) + " characters left.";
-                case StoreCheck.PieceTooLong: return "too long to save. take out " + (length - MaxPieceChars) + " characters.";
+                case StoreCheck.PieceTooLong:
+                case StoreCheck.PageFull: return PageFullLine;
                 case StoreCheck.NotebookFull: return "your notebook is full. print it, then tear out pages.";
                 default: return "";
             }

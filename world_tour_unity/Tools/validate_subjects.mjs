@@ -292,8 +292,11 @@ export function checkSubjectsConfig(textIn, subjects, file = 'subjects_config.js
   const root = parseOrReport(textIn, file, f);
   if (!root) return { findings: f };
   if (root.kind !== 'object') { f.push(err(file, root.line, 'the file should be a { } block holding "ENABLED_UNITS" and "SHOW_MIX"')); return { findings: f }; }
-  unknown(f, file, root, 'the top level', ['ENABLED_UNITS', 'SHOW_MIX', 'LEVEL_UP_AFTER', 'LEVEL_DOWN_AFTER', 'LEVELS']);
+  unknown(f, file, root, 'the top level', ['ENABLED_UNITS', 'SHOW_MIX', 'LEVEL_UP_AFTER', 'LEVEL_DOWN_AFTER', 'LEVELS', 'WRITING_HTML_BOX']);
   const names = SUBJECTS.map(s => s.subject);
+  /* 11D: the notebook's writing box as a browser text box with spell check (true) or the game's own box (false, the default) */
+  const hb = get(root, 'WRITING_HTML_BOX');
+  if (hb) expect(f, file, 'the top level', 'WRITING_HTML_BOX', hb, 'bool');
 
   const on = {};   /* subject -> Set of units switched on (a unit left out is on) */
   for (const s of names) on[s] = subjects[s] ? new Set(subjects[s].keys()) : null;

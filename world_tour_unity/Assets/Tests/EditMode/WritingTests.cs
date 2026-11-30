@@ -179,10 +179,87 @@ namespace WorldTour.Core.Tests
             StringAssert.StartsWith("almost at the page limit", WritingRules.StoreLine(StoreCheck.Near, near.Length));
             string over = new string('a', WritingRules.MaxPieceChars + 25);
             Assert.AreEqual(StoreCheck.PieceTooLong, WritingRules.CanStore(nb, piece, over, stored));
-            Assert.AreEqual("too long to save. take out 25 characters.", WritingRules.StoreLine(StoreCheck.PieceTooLong, over.Length));
+            Assert.AreEqual("this page is full. finish it and start a new page.", WritingRules.StoreLine(StoreCheck.PieceTooLong, over.Length));
+            string atCap = new string('a', WritingRules.MaxPieceChars);
+            Assert.AreEqual(StoreCheck.PageFull, WritingRules.CanStore(nb, piece, atCap, stored), "at the hard cap the text is saved and the box takes no more");
+            Assert.AreEqual(WritingRules.PageFullLine, WritingRules.StoreLine(StoreCheck.PageFull, atCap.Length));
             Assert.AreEqual("", piece.Text, "a refused text is not stored and nothing is cut");
-            foreach (StoreCheck c in new[] { StoreCheck.Near, StoreCheck.PieceTooLong, StoreCheck.NotebookFull })
+            foreach (StoreCheck c in new[] { StoreCheck.Near, StoreCheck.PieceTooLong, StoreCheck.NotebookFull, StoreCheck.PageFull })
                 Assert.LessOrEqual(WritingRules.StoreLine(c, 2500).Split(' ').Length, 12, c + ": 12 words or fewer");
+        }
+
+        /// <summary>11D (advisor P1 17:50): her writing is never lost. A piece far past the old 2,400-character cap is saved, and after a reload every word is there.</summary>
+        [Test]
+        public void PastTheOldCap_EverythingIsSavedAndEveryWordComesBack()
+        {
+            Assert.GreaterOrEqual(WritingRules.MaxPieceChars, 9000, "the hard cap holds at least 1,500 words of about six characters");
+            var sb = new System.Text.StringBuilder("Dear Sam,\n");
+            int n = 0;
+            while (sb.Length < WritingRules.OldPieceChars + 3600) { sb.Append("Word").Append(n).Append(n % 17 == 0 ? ".\n" : n % 5 == 0 ? ", " : " "); n++; }
+            sb.Append("The \"end\" é!");
+            string text = sb.ToString();
+            Assert.Greater(text.Length, WritingRules.OldPieceChars + 3000);
+
+            var blob = SaveBlob.Defaults(Day);
+            var nb = new NotebookData();
+            NotebookPiece piece = WritingRules.Start(nb, LongPrompt(), Day, Now);
+            int stored = NotebookJson.StoredChars(nb);
+            StoreCheck c = WritingRules.CanStore(nb, piece, text, stored);
+            Assert.IsTrue(c == StoreCheck.Ok || c == StoreCheck.Near, "past the old cap it is still saved (" + c + ")");
+            piece.Text = text;
+            NotebookJson.ToSave(blob, nb);
+            string saved = SaveJson.ToText(blob);
+
+            LoadResult r = SaveJson.Load(saved, Day);   // the reload
+            Assert.IsFalse(r.Unreadable);
+            NotebookPiece back = NotebookJson.FromSave(r.Blob).ById(piece.Id);
+            Assert.AreEqual(text, back.Text, "every character is there after the reload");
+            Assert.AreEqual(WritingRules.WordCount(text), WritingRules.WordCount(back.Text), "every word is there");
+            StringAssert.EndsWith("The \"end\" é!", back.Text);
+
+            // 1,500 words of typical length fit, and are saved whole
+            var words = new System.Text.StringBuilder();
+            for (int i = 0; i < 1500; i++) words.Append(i % 2 == 0 ? "music " : "songs ");
+            Assert.AreNotEqual(StoreCheck.PieceTooLong, WritingRules.CanStore(nb, piece, words.ToString(), NotebookJson.StoredChars(nb)), "1,500 words fit on one page");
+        }
+
+        /// <summary>11D: the warning comes before a new page is refused, and a notebook of full pages stays inside the browser's storage (three copies) and the export limit.</summary>
+        [Test]
+        public void Caps_StayInsideBrowserStorageAndWarnBeforeFull()
+        {
+            Assert.Less((double)WritingRules.MaxTotalChars * 2 * 3, 5.0 * 1024 * 1024 * 0.6, "three copies of the notebook in UTF-16 take well under 5 MB");
+            Assert.Less((WritingRules.MaxTotalChars - WritingRules.Reserve) * WritingRules.WarnShare, WritingRules.MaxTotalChars - WritingRules.Reserve, "warn before full");
+            var nb = new NotebookData();
+            WritingPrompt p = LongPrompt();
+            string page = new string('y', WritingRules.MaxPieceChars);
+            bool warned = false;
+            while (true)
+            {
+                CapState cs = WritingRules.Cap(nb);
+                if (cs == CapState.Warn) warned = true;
+                NotebookPiece piece = WritingRules.Start(nb, p, Day, Now);
+                if (piece == null) break;
+                Assert.AreNotEqual(StoreCheck.NotebookFull, WritingRules.CanStore(nb, piece, page, NotebookJson.StoredChars(nb)), "a page that could start can be filled to the hard cap");
+                piece.Text = page;
+            }
+            Assert.IsTrue(warned, "the notebook warned before it was full");
+            Assert.LessOrEqual(NotebookJson.StoredChars(nb), WritingRules.MaxTotalChars);
+        }
+
+        /// <summary>11D: a save from 11C (pieces up to the old cap) loads exactly as it was and saves back unchanged.</summary>
+        [Test]
+        public void OldCapSave_LoadsUnchanged()
+        {
+            var blob = SaveBlob.Defaults(Day);
+            var nb = new NotebookData();
+            NotebookPiece a = WritingRules.Start(nb, ShortPrompt(), Day, Now);
+            a.Text = new string('z', WritingRules.OldPieceChars - 1) + "!";
+            NotebookJson.ToSave(blob, nb);
+            string text = SaveJson.ToText(blob);
+            LoadResult r = SaveJson.Load(text, Day);
+            Assert.AreEqual(a.Text, NotebookJson.FromSave(r.Blob).ById(a.Id).Text);
+            NotebookJson.ToSave(r.Blob, NotebookJson.FromSave(r.Blob));
+            Assert.AreEqual(text, SaveJson.ToText(r.Blob), "loading and saving again changes nothing");
         }
 
         [Test]
@@ -402,7 +479,7 @@ namespace WorldTour.Core.Tests
         [Test]
         public void Save_DamagedNotebookLoadsWhatItCan()
         {
-            JsonValue v = StrictJson.Parse("{\"n\":\"x\",\"paid\":[1],\"p\":[1,{\"id\":0,\"task\":\"a\"},{\"id\":2},{\"id\":3,\"task\":\"wr.short.001\",\"chk\":999,\"text\":\"" + new string('a', 3000) + "\"},{\"id\":3,\"task\":\"dup\"}],\"later\":true}");
+            JsonValue v = StrictJson.Parse("{\"n\":\"x\",\"paid\":[1],\"p\":[1,{\"id\":0,\"task\":\"a\"},{\"id\":2},{\"id\":3,\"task\":\"wr.short.001\",\"chk\":999,\"text\":\"" + new string('a', WritingRules.MaxPieceChars + 600) + "\"},{\"id\":3,\"task\":\"dup\"}],\"later\":true}");
             NotebookData nb = NotebookJson.Read(v);
             Assert.AreEqual(1, nb.Pieces.Count);
             Assert.AreEqual(4, nb.Next);

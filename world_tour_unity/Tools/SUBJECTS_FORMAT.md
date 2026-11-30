@@ -79,7 +79,8 @@ Prompt 170 characters, choice texts, order steps and match sides 70, `why`, hint
   "LEVELS": {
     "science": { "MAX_LEVEL": 3, "START_LEVEL": 0 },
     "social_studies": { "MAX_LEVEL": 3, "START_LEVEL": 0 }
-  }
+  },
+  "WRITING_HTML_BOX": true
 }
 ```
 
@@ -87,7 +88,8 @@ Prompt 170 characters, choice texts, order steps and match sides 70, `why`, hint
 - `SHOW_MIX`: how a venue show shares its questions, as weights from 0 to 100 (they need not add up to 100; each share is its weight divided by the total). The default keeps shows mostly math and words: 45 math, 35 words, 10 science, 10 social studies. 0 leaves a subject out of shows (the lab and library still play it). All four at 0 is an error; science plus social studies above math plus words is a warning. A key left out uses the default above.
 - `LEVEL_UP_AFTER` (1 to 20, default 4): right answers in a row to go up a level in that subject. `LEVEL_DOWN_AFTER` (1 to 20, default 2): misses in a row to go down.
 - `LEVELS.<subject>.MAX_LEVEL` and `START_LEVEL`: 0 to 3, as in math_config.json. A start above the cap is played at the cap (warning). The validator also warns when a unit that is on has no items at some level up to the cap.
-- Every key is optional. If the file has an error, the game uses these defaults (all units on, the mix above).
+- `WRITING_HTML_BOX` (`true` or `false`, default `false`; phase 11D): the songwriter's notebook writes in the browser's own text box laid over the game, so the browser's spell check underlines misspellings and offers its fixes (its local dictionary; nothing goes over the network). `false` keeps the game's own box, which has no spell check. The shipped file has `true` (11D: typing, autosave, focus back to the game, the walking keys, paste, the on-screen keyboard and resizing all passed in Chrome and Firefox); set it to `false` if the browser's box ever misbehaves. Either way her text, the word count, the autosave and the caps work the same, and the switch can be flipped at any time (reload the page). It lives in this file because it is the one settings file the game already reads; see `Tools/WRITING_FORMAT.md`.
+- Every key is optional. If the file has an error, the game uses these defaults (all units on, the mix above, the game's own writing box).
 
 ## How the game uses a bad item
 

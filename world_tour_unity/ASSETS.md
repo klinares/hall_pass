@@ -46,3 +46,25 @@ Notes
   `Assets/World/Prefabs/Meshes/RiffMesh.asset`, `Assets/World/Textures/Art/riff_palette.png` and `riff_glow.png` (8 x 1 px each), `Materials/Art/dog_fur.mat`
   and `riff_rim.mat` (a small additive rim shader of our own, `Assets/World/Shaders/RiffRim.shader`). The 2D sticker riff (`Assets/Art/Sprites/dog*/`, ticket and show
   coach) is recoloured from the same sprites to the black coat with a charcoal muzzle; no new sprite art.
+
+## Phase 12.0 look slice (builder ENV12): CC0 textures and HDRI skies, downloaded 2026-11-29
+
+Licences checked 2026-11-29 on the sites' own licence pages: https://polyhaven.com/license ("Our assets are all licensed as CC0 ... You can use our assets for any purpose, including commercial work. You do not need to give credit or attribution") and https://ambientcg.com/license ("All ambientCG assets are provided under the Creative Commons CC0 1.0 Universal License"). Downloaded through each site's own file links (Poly Haven `api.polyhaven.com/files/<id>`, md5 checked; ambientCG `ambientcg.com/get?file=...`) into `D:/repos/scratchbuild/downloads/<asset>/`; only image and .hdr files were copied into the project, under `Assets/World/Art12/` (slice only, not in the live build). Per texture set the project keeps the albedo, the OpenGL normal map and one mask made from the set's AO/roughness/metal maps (R metal, G AO, A 1 - roughness); the awning stripes, the wet-street masks and the contact-shadow disc are generated from these (no outside service).
+
+| Asset | Source page | Licence | In the project (`Assets/World/Art12/`) |
+|---|---|---|---|
+| Brick Wall 001 (Poly Haven) | https://polyhaven.com/a/brick_wall_001 | CC0 (polyhaven.com/license) | `Textures/brick_red_albedo.jpg`, `brick_red_normal.png`, `brick_red_mask.png` (1K) |
+| Brick Wall 003 (Poly Haven) | https://polyhaven.com/a/brick_wall_003 | CC0 | `Textures/brick_tan_*` (1K; tinted to pastels in the materials) |
+| Beige Wall 001 (Poly Haven) | https://polyhaven.com/a/beige_wall_001 | CC0 | `Textures/plaster_*` (1K; plaster, kerbs, road paint, trims) |
+| Brown Planks 05 (Poly Haven) | https://polyhaven.com/a/brown_planks_05 | CC0 | `Textures/wood_*` (1K; floor, doors, benches, planters) |
+| Asphalt 01 (Poly Haven) | https://polyhaven.com/a/asphalt_01 | CC0 | `Textures/asphalt_*`, `asphalt_wet_mask.png` (1K) |
+| Herringbone Pavement (Poly Haven) | https://polyhaven.com/a/herringbone_pavement | CC0 | `Textures/paving_*`, `paving_wet_mask.png` (1K) |
+| Rough Linen (Poly Haven) | https://polyhaven.com/a/rough_linen | CC0 | `Textures/linen_*`, `awning_stripes_albedo.png` (1K; the awning canvas) |
+| Metal 032 (ambientCG) | https://ambientcg.com/view?id=Metal032 | CC0 (ambientcg.com/license) | `Textures/metal_*` (1K JPG set; lamp posts, frames, brass) |
+| Kloofendal 48d Partly Cloudy (Pure Sky) (Poly Haven HDRI) | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | CC0 | `HDRI/sky_morning.hdr` (2K .hdr, imported as a 512 cubemap) |
+| Qwantani Moonrise (Pure Sky) (Poly Haven HDRI) | https://polyhaven.com/a/qwantani_moonrise_puresky | CC0 | `HDRI/sky_night.hdr` (2K .hdr, imported as a 512 cubemap) |
+
+No models were downloaded: the slice's buildings, shop front, awning, lamp posts and benches are rounded meshes built in code (`Assets/Editor/Slice12Kit.cs`), and the KayKit pieces already listed above are reused with smoothed normals. Nothing from Quaternius, nothing paid, no AI-generated textures.
+
+### Phase 12.0 characters (CHAR12, 2026-11-29)
+No texture, model or other file was downloaded for the new-look characters. Their one texture, `Assets/World/Art12/Characters/Textures/char12_detail_n.png` (512 px, four tiling detail normal maps: fabric weave, knit, hair strands, fur), is generated in code by `Char12Builder.MakeDetailAtlas` (Assets/World/Scripts/Characters12/Editor). The meshes are built in code at run time (Characters12: Kit12, Human12, Face12, Hair12, Dog12) on the existing KayKit Rig_Medium and Quaternius dog rigs, which are already listed above. Nothing from Quaternius was added, and no AI-generated or paid asset was used.

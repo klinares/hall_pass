@@ -19,7 +19,7 @@ const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] :
 const stateFile = opt('--state', path.join(here, 'fixtures', 'old_save_v1.json'));
 const state = fs.readFileSync(stateFile, 'utf8');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const world = await startServer(path.join(repo, 'world'));
+const world = await startServer(path.resolve(opt('--dir', path.join(repo, 'world'))));   // 12 (LIVE12): --dir <build folder> as the other suites
 const gpu = (opt('--gpu', process.env.WT_GPU || 'swiftshader') === 'd3d11');
 const browser = await chromium.launch({ headless: true, args: (gpu ? ['--use-gl=angle', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--enable-webgl'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']) });
 const fails = [];

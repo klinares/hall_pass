@@ -63,8 +63,8 @@ namespace WorldTour.Core.Meta
             l.Top = new AvatarPick("top:sweatshirt", AvatarCatalogue.Navy);
             l.Bottom = new AvatarPick("bottom:denimshorts", AvatarCatalogue.Sky);
             l.Shoes = new AvatarPick("shoes:clogs", AvatarCatalogue.Lilac);
-            l.Hair = new AvatarPick("hair:straight", AvatarCatalogue.Brown);
-            l.HairColor = AvatarCatalogue.Brown;
+            l.Hair = new AvatarPick("hair:straight", AvatarCatalogue.Espresso);   // phase 12.1: very dark brown, nearly black (its own palette entry)
+            l.HairColor = AvatarCatalogue.Espresso;
             l.Bag = new AvatarPick("bag:waistbag", AvatarCatalogue.Lilac);
             l.Dog = new AvatarPick("dog:buckle", AvatarCatalogue.Purple);
             return l;

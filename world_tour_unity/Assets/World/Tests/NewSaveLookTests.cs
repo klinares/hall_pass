@@ -32,7 +32,7 @@ namespace WorldTour.World.Tests
             Assert.AreEqual("top:sweatshirt", l.Top.Id); Assert.AreEqual(AvatarCatalogue.Navy, l.Top.Color);
             Assert.AreEqual("bottom:denimshorts", l.Bottom.Id); Assert.AreEqual("sky", AvatarCatalogue.PaletteNames[l.Bottom.Color]);
             Assert.AreEqual("shoes:clogs", l.Shoes.Id); Assert.AreEqual("lilac", AvatarCatalogue.PaletteNames[l.Shoes.Color]);
-            Assert.AreEqual("hair:straight", l.Hair.Id); Assert.AreEqual("brown", AvatarCatalogue.PaletteNames[l.HairColor]); Assert.AreEqual(l.HairColor, l.Hair.Color);
+            Assert.AreEqual("hair:straight", l.Hair.Id); Assert.AreEqual("espresso", AvatarCatalogue.PaletteNames[l.HairColor]); Assert.AreEqual(l.HairColor, l.Hair.Color);   // phase 12.1: its own palette entry
             Assert.AreEqual("bag:waistbag", l.Bag.Id); Assert.AreEqual("lilac", AvatarCatalogue.PaletteNames[l.Bag.Color]);
             Assert.AreEqual("dog:buckle", l.Dog.Id); Assert.AreEqual("purple", AvatarCatalogue.PaletteNames[l.Dog.Color]);
             Assert.AreEqual("hat:none", l.Hat.Id); Assert.AreEqual("glasses:none", l.Glasses.Id);

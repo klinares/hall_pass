@@ -16,8 +16,9 @@ namespace WorldTour.World.Characters12
 
         // ---------------------------------------------------------------- the head's surface
 
-        public static float JawX(float uy) { float d = Mathf.Max(0f, -uy); return 1f - 0.16f * d * Mathf.Sqrt(d) + 0.035f * Mathf.Exp(-(uy + 0.28f) * (uy + 0.28f) / 0.03f); }
-        public static float JawZ(float uy) { float d = Mathf.Max(0f, -uy); return 1f - 0.07f * d; }
+        /// <summary>The head's half width at height uy (-1 chin .. 1 crown) over its widest: a narrower lower face and chin (12.1: the jaw is the body's, a film face is longer than the 12.0 round one), a soft cheek.</summary>
+        public static float JawX(Human12.Rig rig, float uy) { float d = Mathf.Max(0f, -uy); return 1f - rig.Jaw * d * Mathf.Sqrt(d) + 0.03f * Mathf.Exp(-(uy + 0.28f) * (uy + 0.28f) / 0.03f); }
+        public static float JawZ(Human12.Rig rig, float uy) { float d = Mathf.Max(0f, -uy); return 1f - 0.07f * d - 0.08f * rig.Jaw * d * d; }
 
         /// <summary>The point of the head's surface in front at model x, y (and its normal), <paramref name="lift"/> out along the normal.</summary>
         public static Vector3 Surf(Human12.Rig rig, float x, float y, float lift, out Vector3 n)
@@ -35,7 +36,7 @@ namespace WorldTour.World.Characters12
             Vector3 c = rig.HeadC, r = rig.HeadR;
             float uy = Mathf.Clamp((y - c.y) / r.y, -0.999f, 0.999f);
             float k = Mathf.Sqrt(1f - uy * uy);
-            float rs = r.x * k * JawX(uy), ru = r.z * k * JawZ(uy);
+            float rs = r.x * k * JawX(rig, uy), ru = r.z * k * JawZ(rig, uy);
             float u = Mathf.Clamp((x - c.x) / Mathf.Max(rs, 1e-4f), -0.999f, 0.999f);
             return new Vector3(x, y, c.z + ru * Mathf.Sqrt(1f - u * u));
         }
@@ -53,7 +54,7 @@ namespace WorldTour.World.Characters12
                 rings.Add(new Ring
                 {
                     C = rig.HeadC + Vector3.up * (rig.HeadR.y * uy * scale), S = Vector3.right, U = Vector3.forward,
-                    Rs = rig.HeadR.x * k * JawX(uy) * scale, Ru = rig.HeadR.z * k * JawZ(uy) * scale, E = 1f, T = t, M = m,
+                    Rs = rig.HeadR.x * k * JawX(rig, uy) * scale, Ru = rig.HeadR.z * k * JawZ(rig, uy) * scale, E = 1f, T = t, M = m,
                 });
             }
         }
@@ -63,11 +64,14 @@ namespace WorldTour.World.Characters12
         public static void Head(Build12 b, Human12.Rig rig, Color skin, Color hair, string face)
         {
             int head = rig.Head;
-            // the head, blush painted in
-            float blush = face == "blush" ? 0.62f : (face == "cheeky" || face == "happy" ? 0.4f : 0.3f);
-            float blushW = face == "blush" ? 0.105f : 0.085f;
+            // 12.1: every measure of the 12.0 face (made on a round 0.41 x 0.385 head) scales with this body's head; the eyes by its eye size too
+            float kx = rig.HeadR.x / 0.41f, ky = rig.HeadR.y / 0.385f, f = kx * rig.EyeScale;
+            float iry = 0.071f * f;
+            // the head, blush painted in (softer on adults)
+            float blush = (face == "blush" ? 0.62f : (face == "cheeky" || face == "happy" ? 0.4f : 0.3f)) * (rig.Adult ? 0.55f : 1f);
+            float blushW = (face == "blush" ? 0.105f : 0.085f) * kx;
             Color blushC = Color.Lerp(skin, Hex("#ff6b7d"), 0.85f);
-            float eyeY = rig.HeadC.y - 0.035f, eyeX = 0.148f;
+            float eyeY = rig.HeadC.y - 0.03f * ky, eyeX = 0.148f * kx + (rig.EyeScale - 1f) * 0.018f;
             s_R.Clear();
             float[] uy;
             HeadRings(s_R, rig, 1f, Mat12.Skin(skin), 36, out uy);
@@ -79,7 +83,7 @@ namespace WorldTour.World.Characters12
                 float w = 0f;
                 for (int s = -1; s <= 1; s += 2)
                 {
-                    float dx = (p.x - s * 0.235f) / blushW, dy = (p.y - (eyeY - 0.1f)) / (blushW * 0.62f);
+                    float dx = (p.x - s * 0.235f * kx) / blushW, dy = (p.y - (eyeY - 0.11f * ky)) / (blushW * 0.62f);
                     w = Mathf.Max(w, Mathf.Exp(-(dx * dx + dy * dy)));
                 }
                 if (w > 0.01f) b.SetColor(i, Color.Lerp(skin, blushC, w * blush));
@@ -88,15 +92,15 @@ namespace WorldTour.World.Characters12
             for (int s = -1; s <= 1; s += 2)
             {
                 s_R.Clear();
-                Kit12.Ellipsoid(s_R, rig.HeadC + new Vector3(s * (rig.HeadR.x - 0.02f), -0.035f, -0.03f), Vector3.up, Vector3.forward, 0.08f, 0.065f, 0.04f, Mat12.Skin(AvatarColors.Shade(skin, 0.03f)), 10);
-                // the ring's "up" points out to the side: flatten the ear against the head
+                Kit12.Ellipsoid(s_R, rig.HeadC + new Vector3(s * (rig.HeadR.x - 0.02f * kx), -0.05f * ky, -0.03f * kx), Vector3.up, Vector3.forward, 0.085f * ky, 0.06f * kx, 0.04f * kx, Mat12.Skin(AvatarColors.Shade(skin, 0.03f)), 10);
                 Kit12.Sweep(b, s_R, 14);
             }
-            // nose: a small soft bump
+            // nose: a small soft bump (a touch longer on adults)
             Vector3 nn;
-            Vector3 np = Surf(rig, 0f, eyeY - 0.088f, 0.004f, out nn);
+            float noseY = eyeY - (rig.Adult ? 0.125f : 0.105f) * ky;
+            Vector3 np = Surf(rig, 0f, noseY, 0.004f * kx, out nn);
             s_R.Clear();
-            Kit12.Ellipsoid(s_R, np, nn, Vector3.right, 0.028f, 0.034f, 0.026f, Mat12.Skin(Color.Lerp(AvatarColors.Shade(skin, 0.04f), blushC, 0.15f)), 9);
+            Kit12.Ellipsoid(s_R, np, nn, Vector3.right, 0.028f * kx, 0.032f * kx, (rig.Adult ? 0.034f : 0.026f) * kx, Mat12.Skin(Color.Lerp(AvatarColors.Shade(skin, 0.04f), blushC, 0.15f)), 9);
             Kit12.Sweep(b, s_R, 14);
 
             // eyes
@@ -105,24 +109,23 @@ namespace WorldTour.World.Characters12
             {
                 float ex = s * eyeX;
                 bool closed = happy || (face == "wink" && s > 0);
-                if (closed) ClosedEye(b, rig, ex, eyeY, happy);
-                else OpenEye(b, rig, ex, eyeY, face == "starry");
-                // brows: soft arcs, a touch higher on the cheeky face's raised side
-                float lift = face == "cheeky" && s > 0 ? 0.018f : 0f;
-                Brow(b, rig, ex, eyeY + 0.118f + lift, s, AvatarColors.Shade(hair, 0.28f));
+                if (closed) ClosedEye(b, rig, ex, eyeY, happy, f);
+                else OpenEye(b, rig, ex, eyeY, face == "starry", f, !rig.Male);
+                // brows: soft arcs, a touch higher on the cheeky face's raised side (thicker on men)
+                float lift = face == "cheeky" && s > 0 ? 0.018f * kx : 0f;
+                Brow(b, rig, ex, eyeY + iry * 1.04f + 0.046f * kx + lift, s, AvatarColors.Shade(hair, 0.28f), kx * (rig.Male ? 1.35f : 1f), kx * (0.9f + 0.1f * rig.EyeScale));
             }
             // mouth
-            float my = rig.HeadC.y - 0.2f;
-            Color lip = Hex("#7c3036");
-            if (face == "bigsmile" || face == "happy") OpenMouth(b, rig, my + 0.006f, happy ? 0.1f : 0.112f, happy ? 0.046f : 0.056f);
+            float my = rig.HeadC.y - 0.215f * ky;
+            Color lip = rig.Adult && !rig.Male ? Hex("#a3424f") : Hex("#7c3036");
+            if (face == "bigsmile" || face == "happy") OpenMouth(b, rig, my + 0.006f * ky, (happy ? 0.1f : 0.112f) * kx, (happy ? 0.046f : 0.056f) * kx);
             else
             {
-                float wdt = face == "blush" ? 0.044f : 0.052f;
-                Stroke(b, rig, new[] { new Vector2(-wdt, my + 0.014f), new Vector2(-wdt * 0.5f, my - 0.004f), new Vector2(0f, my - 0.01f), new Vector2(wdt * 0.5f, my - 0.004f), new Vector2(wdt, my + 0.014f) }, 0.0105f, 0.004f, Mat12.Skin(lip), 16);
+                float wdt = (face == "blush" ? 0.044f : 0.052f) * kx;
+                float c = 0.014f * kx, d = 0.004f * kx, e = 0.01f * kx;
+                Stroke(b, rig, new[] { new Vector2(-wdt, my + c), new Vector2(-wdt * 0.5f, my - d), new Vector2(0f, my - e), new Vector2(wdt * 0.5f, my - d), new Vector2(wdt, my + c) }, 0.0105f * kx * (rig.Adult && !rig.Male ? 1.3f : 1f), 0.004f * kx, Mat12.Skin(lip), 16);
                 if (face == "cheeky")
-                {
-                    Disc(b, rig, 0.018f, my - 0.016f, 0.017f, 0.02f, 0.0045f, 0.006f, Mat12.Gloss(Hex("#ec7a8c"), 0.5f), 4, 14, null);
-                }
+                    Disc(b, rig, 0.018f * kx, my - 0.016f * kx, 0.017f * kx, 0.02f * kx, 0.0045f * kx, 0.006f * kx, Mat12.Gloss(Hex("#ec7a8c"), 0.5f), 4, 14, null);
             }
             if (face == "freckles")
             {
@@ -130,7 +133,7 @@ namespace WorldTour.World.Characters12
                 float[] fx = { 0.2f, 0.235f, 0.27f, 0.215f, 0.255f, 0.19f };
                 float[] fy = { -0.085f, -0.07f, -0.09f, -0.11f, -0.118f, -0.1f };
                 for (int s = -1; s <= 1; s += 2)
-                    for (int k = 0; k < fx.Length; k++) Disc(b, rig, s * fx[k], eyeY + fy[k], 0.0075f, 0.0075f, 0.003f, 0f, Mat12.Skin(fc), 2, 8, null);
+                    for (int k = 0; k < fx.Length; k++) Disc(b, rig, s * fx[k] * kx, eyeY + fy[k] * ky, 0.0075f * kx, 0.0075f * kx, 0.003f * kx, 0f, Mat12.Skin(fc), 2, 8, null);
             }
             b.Rigid(from, head);
         }
@@ -213,14 +216,14 @@ namespace WorldTour.World.Characters12
             return 0.5f * ((2f * p1) + (-p0 + p2) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 + (-p0 + 3f * p1 - 3f * p2 + p3) * t3);
         }
 
-        const float IrisRx = 0.054f, IrisRy = 0.071f;
-
-        /// <summary>An open eye: dark iris with a warm lower crescent and a pupil, two catch-lights (up and to the same side on both eyes), an upper lash line. All of it writes a blink delta.</summary>
-        static void OpenEye(Build12 b, Human12.Rig rig, float ex, float ey, bool starry)
+        /// <summary>An open eye: dark iris with a warm lower crescent and a pupil, two catch-lights (up and to the same side on both eyes), an upper lash line. All of it writes a blink delta.
+        /// 12.1: <paramref name="f"/> scales the 12.0 eye (iris 0.054 x 0.071); <paramref name="flick"/> gives the lash line its outer flick.</summary>
+        static void OpenEye(Build12 b, Human12.Rig rig, float ex, float ey, bool starry, float f, bool flick)
         {
+            float IrisRx = 0.054f * f, IrisRy = 0.071f * f;
             Color iris = Hex("#2a1a12"), warm = Hex("#8c5a32"), pupil = Hex("#0a0706");
             int from = b.Count;
-            Disc(b, rig, ex, ey, IrisRx, IrisRy, 0.004f, 0.011f, Mat12.Gloss(iris, 0.9f), 7, 28, null, (lx, ly) =>
+            Disc(b, rig, ex, ey, IrisRx, IrisRy, 0.004f * f, 0.011f * f, Mat12.Gloss(iris, 0.9f), 7, 28, null, (lx, ly) =>
             {
                 float f = Mathf.Sqrt(lx * lx + ly * ly);
                 Color c = iris;
@@ -230,10 +233,10 @@ namespace WorldTour.World.Characters12
             });
             Mat12 white = Mat12.Glow(Color.white);
             if (starry)
-                Disc(b, rig, ex + 0.012f, ey + 0.018f, 0.032f, 0.032f, 0.0168f, 0f, white, 3, 40, a => 0.45f + 0.55f * Mathf.Pow(Mathf.Abs(Mathf.Cos(a * 2.5f)), 3f));
+                Disc(b, rig, ex + 0.012f * f, ey + 0.018f * f, 0.032f * f, 0.032f * f, 0.0168f * f, 0f, white, 3, 40, a => 0.45f + 0.55f * Mathf.Pow(Mathf.Abs(Mathf.Cos(a * 2.5f)), 3f));
             else
-                Disc(b, rig, ex + 0.019f, ey + 0.026f, 0.017f, 0.019f, 0.0165f, 0.001f, white, 3, 16, null);
-            Disc(b, rig, ex - 0.018f, ey - 0.03f, 0.0075f, 0.0075f, 0.0145f, 0.001f, white, 2, 10, null);
+                Disc(b, rig, ex + 0.019f * f, ey + 0.026f * f, 0.017f * f, 0.019f * f, 0.0165f * f, 0.001f * f, white, 3, 16, null);
+            Disc(b, rig, ex - 0.018f * f, ey - 0.03f * f, 0.0075f * f, 0.0075f * f, 0.0145f * f, 0.001f * f, white, 2, 10, null);
             // the upper lash line, a little thicker at the outer corner with a small flick
             float sgn = Mathf.Sign(ex);
             var lash = new Vector2[6];
@@ -242,8 +245,8 @@ namespace WorldTour.World.Characters12
                 float a = Mathf.Lerp(Mathf.PI * (sgn > 0 ? 0.93f : 0.07f), Mathf.PI * (sgn > 0 ? 0.12f : 0.88f), i / 4f);
                 lash[i] = new Vector2(ex + Mathf.Cos(a) * IrisRx * 1.08f, ey + Mathf.Sin(a) * IrisRy * 1.04f);
             }
-            lash[5] = lash[4] + new Vector2(sgn * 0.02f, 0.008f);
-            Stroke(b, rig, lash, 0.012f, 0.008f, Mat12.Gloss(Hex("#1b120e"), 0.5f), 18, 0.55f);
+            lash[5] = lash[4] + (flick ? new Vector2(sgn * 0.02f, 0.008f) * f : new Vector2(sgn * 0.006f, -0.002f) * f);
+            Stroke(b, rig, lash, 0.012f * f, 0.008f * f, Mat12.Gloss(Hex("#1b120e"), 0.5f), 18, 0.55f);
             // blink: everything of this eye closes onto a line a quarter of the way down
             float yc = ey - IrisRy * 0.25f;
             for (int i = from; i < b.Count; i++)
@@ -260,28 +263,29 @@ namespace WorldTour.World.Characters12
         }
 
         /// <summary>A closed eye: a soft arc (a happy upturned arc on the happy face, a gently curved line for the wink).</summary>
-        static void ClosedEye(Build12 b, Human12.Rig rig, float ex, float ey, bool happy)
+        static void ClosedEye(Build12 b, Human12.Rig rig, float ex, float ey, bool happy, float f)
         {
-            float w = 0.052f;
+            float w = 0.052f * f, k = f;
             Vector2[] pts = happy
-                ? new[] { new Vector2(ex - w, ey - 0.012f), new Vector2(ex - w * 0.5f, ey + 0.012f), new Vector2(ex, ey + 0.02f), new Vector2(ex + w * 0.5f, ey + 0.012f), new Vector2(ex + w, ey - 0.012f) }
-                : new[] { new Vector2(ex - w, ey + 0.002f), new Vector2(ex - w * 0.5f, ey - 0.012f), new Vector2(ex, ey - 0.016f), new Vector2(ex + w * 0.5f, ey - 0.012f), new Vector2(ex + w, ey + 0.002f) };
-            Stroke(b, rig, pts, 0.014f, 0.006f, Mat12.Gloss(Hex("#1b120e"), 0.5f), 18);
+                ? new[] { new Vector2(ex - w, ey - 0.012f * k), new Vector2(ex - w * 0.5f, ey + 0.012f * k), new Vector2(ex, ey + 0.02f * k), new Vector2(ex + w * 0.5f, ey + 0.012f * k), new Vector2(ex + w, ey - 0.012f * k) }
+                : new[] { new Vector2(ex - w, ey + 0.002f * k), new Vector2(ex - w * 0.5f, ey - 0.012f * k), new Vector2(ex, ey - 0.016f * k), new Vector2(ex + w * 0.5f, ey - 0.012f * k), new Vector2(ex + w, ey + 0.002f * k) };
+            Stroke(b, rig, pts, 0.014f * k, 0.006f * k, Mat12.Gloss(Hex("#1b120e"), 0.5f), 18);
         }
 
-        static void Brow(Build12 b, Human12.Rig rig, float ex, float y, int s, Color c)
+        /// <summary>A soft brow arc; <paramref name="th"/> scales its thickness and lift, <paramref name="len"/> its length (12.1).</summary>
+        static void Brow(Build12 b, Human12.Rig rig, float ex, float y, int s, Color c, float th, float len)
         {
-            float w = 0.05f;
+            float w = 0.05f * len, k = len;
             // inner end (toward the nose) a touch lower than the arch, outer end lower still
-            Vector2[] pts = { new Vector2(ex - s * w, y - 0.008f), new Vector2(ex - s * w * 0.3f, y + 0.008f), new Vector2(ex + s * w * 0.4f, y + 0.007f), new Vector2(ex + s * w, y - 0.012f) };
-            Stroke(b, rig, pts, 0.014f, 0.006f, Mat12.Hair(c), 14, 0.4f);
+            Vector2[] pts = { new Vector2(ex - s * w, y - 0.008f * k), new Vector2(ex - s * w * 0.3f, y + 0.008f * k), new Vector2(ex + s * w * 0.4f, y + 0.007f * k), new Vector2(ex + s * w, y - 0.012f * k) };
+            Stroke(b, rig, pts, 0.014f * th, 0.006f * th, Mat12.Hair(c), 14, 0.4f);
         }
 
         /// <summary>An open smile: a "D" of dark mouth with a pink tongue at the bottom and a soft upper lip line.</summary>
         static void OpenMouth(Build12 b, Human12.Rig rig, float y, float w, float h)
         {
             Color inside = Hex("#5a1f26"), tongue = Hex("#e77b8a");
-            Disc(b, rig, 0f, y, w * 0.5f, h, 0.003f, 0f, Mat12.Gloss(inside, 0.55f), 5, 30, null, (lx, ly) => ly < -0.45f && Mathf.Abs(lx) < 0.6f ? (Color32?)tongue : null);
+            Disc(b, rig, 0f, y, w * 0.5f, h, 0.003f * w / 0.11f, 0f, Mat12.Gloss(inside, 0.55f), 5, 30, null, (lx, ly) => ly < -0.45f && Mathf.Abs(lx) < 0.6f ? (Color32?)tongue : null);
             // flatten the top half into a straight lip: move the disc's upper vertices down
             int n = 6 * 31;
             int start = b.Count - n;
@@ -291,7 +295,7 @@ namespace WorldTour.World.Characters12
                 if (p.y > y)
                 {
                     Vector3 nn;
-                    Vector3 q = Surf(rig, p.x, y + (p.y - y) * 0.12f, 0.003f, out nn);
+                    Vector3 q = Surf(rig, p.x, y + (p.y - y) * 0.12f, 0.003f * w / 0.11f, out nn);
                     b.P[i] = q;
                 }
             }

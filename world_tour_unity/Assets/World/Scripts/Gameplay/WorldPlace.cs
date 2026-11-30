@@ -24,13 +24,37 @@ namespace WorldTour.World.Gameplay
             return marker != null && !string.IsNullOrEmpty(marker.interior) ? marker.interior : "";
         }
 
+        /// <summary>
+        /// Phase 12.2 (HUB12): the new neighborhood's scene (Assets/World/Scenes/Hub12.unity, the town in the new look, made by Hub12Wiring). A build holds the
+        /// old "Hub", the new "Hub12", or both (a scratch build). The hub place ("hub" in the save) opens Hub12 when it is the only one in the build, or when
+        /// the test hook ?wt_test&amp;wt_goto=hub12 asked for it (<see cref="UseHub12"/>); otherwise the old Hub, exactly as before.
+        /// </summary>
+        public const string Hub12Scene = "Hub12";
+        static bool s_Hub12;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { s_Hub12 = false; }
+
+        /// <summary>The test hook's choice: the hub place opens Hub12 for the rest of the session (when it is in the build).</summary>
+        public static void UseHub12() { s_Hub12 = true; }
+
+        /// <summary>The scene the hub place opens: "Hub", or "Hub12" (see <see cref="Hub12Scene"/>).</summary>
+        public static string HubScene
+        {
+            get
+            {
+                if (Application.CanStreamedLevelBeLoaded(Hub12Scene) && (s_Hub12 || !Application.CanStreamedLevelBeLoaded(HubRules.Scene))) return Hub12Scene;
+                return HubRules.Scene;
+            }
+        }
+
         /// <summary>The place id for the open scene: the WorldPlace in it, else the scene name, else the first venue.</summary>
         public static string Resolve(string sceneName)
         {
             var marker = Object.FindFirstObjectByType<WorldPlace>();
             if (marker != null && (Venues.Exists(marker.placeId) || HubRules.IsHub(marker.placeId))) return marker.placeId;
             string n = (sceneName ?? "").ToLowerInvariant();
-            if (n == HubRules.Scene.ToLowerInvariant()) return HubRules.Id;   // phase 11A: the neighborhood hub (not a venue)
+            if (n == HubRules.Scene.ToLowerInvariant() || n == Hub12Scene.ToLowerInvariant()) return HubRules.Id;   // phase 11A: the neighborhood hub (not a venue); 12.2: Hub12 too
             if (n.StartsWith("place_")) n = n.Substring("place_".Length);
             return Venues.Exists(n) ? n : Venues.First;
         }
@@ -39,7 +63,7 @@ namespace WorldTour.World.Gameplay
         public static string SceneName(string placeId)
         {
             if (string.IsNullOrEmpty(placeId)) return "Place_Coffee";
-            if (HubRules.IsHub(placeId)) return HubRules.Scene;   // phase 11A: "Hub"
+            if (HubRules.IsHub(placeId)) return HubScene;   // phase 11A: "Hub"; 12.2: "Hub12" when the build has only that one (or the test hook chose it)
             return "Place_" + char.ToUpperInvariant(placeId[0]) + placeId.Substring(1);
         }
     }

@@ -2,7 +2,7 @@
 // The mesh carries everything per vertex, so one material serves every look:
 //   color      albedo in sRGB (palette colour, skin, hair, coat)
 //   uv0.xy     cloth coordinates in model units (around, along): detail tiling and patterns
-//   uv1        x detail tile (0 weave, 1 knit, 2 strands, 3 fur), y detail strength, z smoothness, w pattern (0 plain, 1 stripes, 2 dots, 3 stars, 4 checks)
+//   uv1        x detail tile (0 weave, 1 knit, 2 strands, 3 fur; 12.1 r5: 4 a glittering weave), y detail strength, z smoothness, w pattern (0 plain, 1 stripes, 2 dots, 3 stars, 4 checks; 12.1: 5 glitter)
 //   uv2        x detail scale (repeats per model unit), y rim, z skin softness (wrap), w glow (eye catch-lights stay bright)
 // The detail normal is applied with a tangent frame from screen derivatives, so the mesh needs no tangents.
 Shader "WorldTour/Char12"
@@ -106,7 +106,7 @@ Shader "WorldTour/Char12"
                     float edge = lerp(0.27, 0.115, k);
                     m = 1 - AaStep(0, r - edge, w * 0.8);
                 }
-                else if (pat > 3.5)                // checks (gingham: the crossings are darkest)
+                else if (pat > 3.5 && pat < 4.5)   // checks (gingham: the crossings are darkest)
                 {
                     float sx = 1 - AaStep(0.25, abs(frac(q.x) - 0.5), w);
                     float sy = 1 - AaStep(0.25, abs(frac(q.y) - 0.5), w);
@@ -121,7 +121,9 @@ Shader "WorldTour/Char12"
                 float2 uvd = i.cloth * i.extra.x;
 
                 // detail normal from the 2x2 atlas, gradients of the unwrapped coordinate (no seams at the tile edge)
-                float tile = round(i.mat.x);
+                float tileRaw = round(i.mat.x);
+                float glit = step(3.5, tileRaw);          // 12.1 r5: tile 4 = a weave that glitters (the pattern channel stays the look's pattern)
+                float tile = tileRaw - 4.0 * glit;
                 float2 cell = float2(fmod(tile, 2.0), floor(tile * 0.5)) * 0.5;
                 float2 suv = cell + 0.008 + frac(uvd) * 0.484;
                 float2 gx = ddx(uvd) * 0.484, gy = ddy(uvd) * 0.484;
@@ -145,6 +147,19 @@ Shader "WorldTour/Char12"
                 float pw = max(max(fwidth(q.x), fwidth(q.y)), 1e-4);
                 float pm = PatternMask(pat, q, pw);
                 half3 alb = lerp(baseC, markC, pm);
+                // 12.1: glitter (sparkly clogs, sequins, glitter boots): a few cells per pattern unit catch the light, twinkling as the view moves
+                float spark = 0;
+                if (pat > 4.5 || glit > 0.5)
+                {
+                    float2 gq = q * 3.0;
+                    float2 gc = floor(gq);
+                    float hsh = frac(sin(dot(gc, float2(12.9898, 78.233))) * 43758.5453);
+                    float2 gp = frac(gq) - 0.5;
+                    float3 vd = GetWorldSpaceNormalizeViewDir(i.positionWS);
+                    float tw = 0.5 + 0.5 * sin(dot(vd, float3(31.0, 17.0, 23.0)) * (1.0 + hsh * 3.0) + hsh * 40.0);
+                    spark = step(0.55, hsh) * saturate(1.0 - length(gp) * 3.2) * tw;
+                    alb = lerp(alb, lerp(baseC, half3(1, 1, 1), 0.75), saturate(spark * 1.4));
+                }
                 #if !defined(UNITY_COLORSPACE_GAMMA)
                 alb = SRGBToLinear(alb);
                 #endif
@@ -178,6 +193,7 @@ Shader "WorldTour/Char12"
                 c.rgb += _RimColor.rgb * fres * i.extra.y;
                 // glow: catch-lights in the eyes stay bright whatever the light
                 c.rgb = lerp(c.rgb, alb * 1.15, saturate(i.extra.w));
+                c.rgb += alb * spark * 0.6;
                 c.rgb = MixFog(c.rgb, d.fogCoord);
                 return half4(c.rgb, 1);
             }

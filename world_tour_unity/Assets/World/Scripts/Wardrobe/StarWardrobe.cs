@@ -42,6 +42,7 @@ namespace WorldTour.World.Wardrobe
             _found = true;
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
+                if (r.name == NewBodyName) continue;   // phase 12 (LIVE12): the new body's renderer is not one of her old parts (painting it gave her the old fabric atlas)
                 if (r.name.Contains("_Leg")) _legs.Add(r);
                 else if (r.name.Contains("_Head")) _head = r;
                 else { _top.Add(r); if (r.name.Contains("_Arm")) _arms.Add(r); else _body.Add(r); }

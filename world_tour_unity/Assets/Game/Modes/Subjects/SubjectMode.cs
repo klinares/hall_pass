@@ -112,6 +112,7 @@ namespace WorldTour.Game.Modes
                 if (_over || n < 1 || n > _q.Hints.Length) return false;
                 string h = _q.Hints[n - 1];
                 Show(SubjectLines.HintLead(n) + h);
+                ctx.Later(LogPositions, .3f);   // 12.2 (HUB12b), test log: the hint line can move the buttons
                 ctx.Say(h, "think");
                 Debug.Log("WT_HINT mode=subject n=" + n + " counted=true");
                 return true;
@@ -378,7 +379,7 @@ namespace WorldTour.Game.Modes
             _optionButtons[i].Interactable = false;
             if (_undo != null) _undo.Interactable = true;
             PaintSlots();
-            if (_picked.Count < _options.Count) { _ctx.Later(FocusFirst, .05f); return; }
+            if (_picked.Count < _options.Count) { _ctx.Later(FocusFirst, .05f); _ctx.Later(LogPositions, .3f); return; }   // (test log, 12.2 HUB12b: a filled answer that wraps moves the options down)
             bool right = _q.Kind == SubjectKind.Order ? SubjectRules.OrderRight(_q, _picked) : SubjectRules.MatchRight(_q, Pairs());
             if (right) { Right(); return; }
             string line = _q.Mistake;
@@ -413,6 +414,7 @@ namespace WorldTour.Game.Modes
             if (_undo != null) _undo.Interactable = _picked.Count > 0;
             Debug.Log("WT_SUBJ_UNDO left=" + _picked.Count);
             PaintSlots();
+            _ctx.Later(LogPositions, .3f);
         }
 
         // ---------- match ----------

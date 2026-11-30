@@ -81,6 +81,12 @@ namespace WorldTour.World.Wardrobe
         public static List<Renderer> Renderers(StarWardrobe w, string slot)
         {
             var l = new List<Renderer>();
+            if (w.NewBody != null)   // phase 12 (LIVE12): one mesh draws every slot
+            {
+                AvatarPick p = w.AppliedAvatar != null ? w.AppliedAvatar.Get(slot) : null;
+                if (w.NewBody.BodyRenderer != null && (slot == AvatarCatalogue.Guitar ? w.GuitarShown : !DrawsNothing(p != null ? p.Id : null))) l.Add(w.NewBody.BodyRenderer);
+                return l;
+            }
             if (slot == AvatarCatalogue.Guitar)
             {
                 if (w.Guitar != null) l.AddRange(w.Guitar.GetComponentsInChildren<Renderer>(true));
@@ -110,6 +116,7 @@ namespace WorldTour.World.Wardrobe
         /// </summary>
         public static List<string> Check(StarWardrobe w, string slot, AvatarLook look, bool others = true)
         {
+            if (w.NewBody != null) return CheckNewBody(w, slot, look);
             var f = new List<string>();
             AvatarPick p = look != null ? look.Get(slot) : null;
             string id = p != null ? p.Id : null;
@@ -147,9 +154,41 @@ namespace WorldTour.World.Wardrobe
             return f;
         }
 
+        /// <summary>
+        /// Phase 12 (LIVE12): the faults of one slot when the new body draws her (<see cref="StarWardrobe.NewBody"/>): the body's one renderer must be on, have a mesh
+        /// and a good material, be built, and have been built with this slot's item, colour and pattern (and the hair colour). The old rig's parts are hidden then, so
+        /// the old checks (parts per slot, leftovers, hair under hats) do not apply; the new body's own edit-mode tests cover its shapes.
+        /// </summary>
+        public static List<string> CheckNewBody(StarWardrobe w, string slot, AvatarLook look)
+        {
+            var f = new List<string>();
+            IStarBody b = w.NewBody;
+            Renderer r = b.BodyRenderer;
+            if (r == null) { f.Add("no_parts"); return f; }
+            var smr = r as SkinnedMeshRenderer;
+            Mesh mesh = smr != null ? smr.sharedMesh : null;
+            if (mesh == null || mesh.vertexCount == 0) f.Add("no_mesh:" + r.name);
+            Material m = r.sharedMaterial;
+            if (m == null) f.Add("no_material:" + r.name);
+            else
+            {
+                if (BadShader(m.shader)) f.Add("error_shader:" + r.name + ":" + (m.shader != null ? m.shader.name : "null"));
+                if (Pink(m)) f.Add("pink:" + r.name);
+            }
+            if (!r.gameObject.activeInHierarchy || !r.enabled) f.Add("hidden:" + r.name);
+            if (!b.BodyBuilt) f.Add("not_built");
+            AvatarLook built = b.BodyLook;
+            AvatarPick want = look != null ? look.Get(slot) : null, got = built != null ? built.Get(slot) : null;
+            if (want != null && (got == null || got.Id != want.Id || (AvatarCatalogue.TakesColor(slot) && got.Color != want.Color) || (AvatarCatalogue.TakesPattern(slot) && got.Pattern != want.Pattern)))
+                f.Add("not_worn:" + (got != null ? got.Id : "none"));
+            if (slot == AvatarCatalogue.Hair && look != null && built != null && built.HairColor != look.HairColor) f.Add("hair_color:" + r.name);
+            return f;
+        }
+
         /// <summary>Renderers under her bone frames that no slot's list owns (an item that stayed on after a change).</summary>
         public static List<string> Leftovers(StarWardrobe w)
         {
+            if (w.NewBody != null) return new List<string>();   // phase 12 (LIVE12): the old parts are all hidden under the new body
             var owned = new HashSet<GameObject>();
             foreach (string s in PartSlots) foreach (GameObject g in w.PartsOf(s)) if (g != null) owned.Add(g);
             var f = new List<string>();
@@ -182,6 +221,7 @@ namespace WorldTour.World.Wardrobe
         public static List<string> HairUnderHat(StarWardrobe w, AvatarLook look, int partsWithoutHat)
         {
             var f = new List<string>();
+            if (w.NewBody != null) return f;   // phase 12 (LIVE12): the new body shapes hair under a hat itself (Hair12.Hat)
             string hat = AvatarCatalogue.Key(look.Hat.Id);
             if (hat == "none") return f;
             List<Renderer> hairs = Renderers(w, AvatarCatalogue.Hair);

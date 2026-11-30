@@ -1,5 +1,5 @@
 // Phase 11A: the walk-in shops (furniture store, music shop, pet shop) on the shop kit, by mouse, in the real browser.
-//   node Tests/Web/world_shops.mjs [--gpu d3d11] [--shots <dir>] [--only furniture|music|pets]
+//   node Tests/Web/world_shops.mjs [--gpu d3d11] [--dir <build folder>] [--shots <dir>] [--only furniture|music|pets]
 // Needs a build of world/ with the three shop scenes. Test hooks (page URL with wt_test): wt_goto=<shop id> opens the page inside that shop (until the hub has its
 // doors), wt_coins=N adds spending money. The game logs WT_BOUTIQUE_* lines, where each spot is on the screen (WT_BOUTIQUE_TARGETS key=x:y;d=m) and the open
 // card's buttons (WT_WORLD_BUTTONS label:x:y|...).
@@ -22,7 +22,7 @@ const gpu = opt('--gpu', 'swiftshader') === 'd3d11';
 const shots = path.resolve(opt('--shots', path.join(project, 'Temp', 'shops-shots')));
 fs.mkdirSync(shots, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const world = await startServer(path.join(repo, 'world'));
+const world = await startServer(path.resolve(opt('--dir', path.join(repo, 'world'))));   // 12.2 (HUB12): --dir <build folder> as the other suites
 const browser = await chromium.launch({ headless: true, args: gpu ? ['--use-gl=angle', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--enable-webgl'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const fails = [];
 const check = (ok, msg) => { if (!ok) fails.push(msg); console.log((ok ? '  ok   ' : '  FAIL ') + msg); };

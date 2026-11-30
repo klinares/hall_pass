@@ -28,6 +28,16 @@ namespace WorldTour.World
         public float clearRadius = 0.9f;
         [Tooltip("How much the lens rises (and 0.6 of it backs off) when it is inside something tall, metres.")]
         public float liftAmount = 2.6f;
+        [Tooltip("Phase 12.2 (HUB12): off in a place whose props are merged into big meshes (the new neighborhood): there a whole park or row would vanish, not one prop.")]
+        public bool fadeOccluders = true;
+        [Tooltip("Phase 12.2 (HUB12b): when not empty, ONLY renderers whose own name or parent's name starts with one of these words fade (an entry \"tag:X\" matches the tag X). Empty = every candidate (the live places).")]
+        public string[] fadeOnly = new string[0];
+        [Tooltip("Phase 12.2 (HUB12b): with fadeOnly, a renderer wider or deeper than this (metres) never fades, so a whole building, the hill or a merged group cannot vanish.")]
+        public float fadeMaxWidth = 12f;
+        [Tooltip("Phase 12.2 (HUB12b): with fadeOnly, a renderer taller than this (metres) never fades.")]
+        public float fadeMaxHeight = 16f;
+        [Tooltip("Phase 12.2 (HUB12b): this place's own bank of transparent twins (Hub12: the town's Fade12_ materials, kept out of Resources so no other build carries them). Null = the shared bank in Resources.")]
+        public FadeBank fadeBank;
 
         Vector3 vel, leadVel, leadNow;
         PlayerController _pc;
@@ -55,6 +65,7 @@ namespace WorldTour.World
         readonly List<Renderer> _drop = new List<Renderer>();
         float _nextScan = -1f;
         int _hiddenCount;
+        bool _resnap;   // after ResetFades: the next test snaps every fade straight to its state (no fade in or out)
         /// <summary>Seconds between looks at the scene for new or moved props. A scan walks every renderer, so it is not done often; the fades never depend on it.</summary>
         const float RescanSeconds = 3f;
         /// <summary>A prop that has just hidden (or come back) stays that way at least this long, so nothing at the edge of the test can flicker.</summary>
@@ -105,6 +116,7 @@ namespace WorldTour.World
             Vector3 off = CurrentOffset;
             transform.position = Vector3.SmoothDamp(transform.position, target.position + leadNow + off, ref vel, smoothTime);
             transform.rotation = RotationFor(off);
+            if (!fadeOccluders) return;
 
             bool first = _nextScan < 0f;   // the first look at a new place: what already stands in her way is simply not drawn, nothing fades in front of her on arrival
             if (Time.unscaledTime >= _nextScan) { Rescan(); _nextScan = Time.unscaledTime + RescanSeconds; }
@@ -113,6 +125,23 @@ namespace WorldTour.World
                 for (int i = 0; i < _items.Count; i++)
                     if (_items[i].Fade != null) _items[i].Fade.Snap(!(_items[i].Hidden || _mark[i]));
             if (first) WarmTwins();
+        }
+
+        /// <summary>
+        /// Phase 12.2 (HUB12b): the place is about to put other materials on its renderers (Hub12Clock, before the new town's time of day or quality tier swaps
+        /// them): every fade lets go now (its renderer gets back what it had), and the next frame's test takes the new materials and snaps each prop straight
+        /// back to hidden or shown, so nothing blinks and no old material comes back later. Nothing calls it in the other places.
+        /// </summary>
+        public void ResetFades()
+        {
+            for (int i = 0; i < _items.Count; i++)
+            {
+                Item it = _items[i];
+                if (it.Fade == null) continue;
+                if (it.R != null) it.Fade.Release();
+                it.Fade = null;
+            }
+            _resnap = true;
         }
 
         /// <summary>Forget the glide speed (after the camera was moved by hand) and bring every hidden prop back.</summary>
@@ -258,7 +287,7 @@ namespace WorldTour.World
         {
             float t0 = Time.realtimeSinceStartup;
             // Nothing is put back and re-hidden: the fade state stays with each renderer, and the scan only updates bounds and finds new and gone ones.
-            if (_bank == null) _bank = FadeBank.Load();
+            if (_bank == null) _bank = fadeBank != null ? fadeBank : FadeBank.Load();
             bool added = false;
             var seen = _seen; seen.Clear();
             var fresh = _fresh; fresh.Clear();
@@ -271,6 +300,7 @@ namespace WorldTour.World
                 // a tracked prop that has not moved stays exactly as it was (its size drifting across the candidate limit must not drop it and bring it back)
                 if (tracked && (b.center - it.B.center).sqrMagnitude < 0.75f * 0.75f) { seen.Add(r); fresh.Add(it); continue; }
                 if (!IsCandidate(b)) continue;
+                if (fadeOnly != null && fadeOnly.Length > 0 && !Listed(r, b)) continue;
                 string root = r.transform.root.name;
                 if (root == "Player" || root == "Riff" || r.name.StartsWith("String")) continue;   // the string lights are one thin mesh spanning the street: never worth hiding
                 if (!tracked)
@@ -298,6 +328,24 @@ namespace WorldTour.World
             _items.Clear();
             _items.AddRange(fresh);
             LastRescanMs = (Time.realtimeSinceStartup - t0) * 1000f;
+        }
+
+        /// <summary>
+        /// Phase 12.2 (HUB12b): with <see cref="fadeOnly"/> set, whether this renderer may fade: its own name or its parent's starts with a listed word (or it carries a
+        /// listed "tag:" tag), and it is no wider or deeper than <see cref="fadeMaxWidth"/> and no taller than <see cref="fadeMaxHeight"/>.
+        /// </summary>
+        bool Listed(Renderer r, Bounds b)
+        {
+            if (b.size.x > fadeMaxWidth || b.size.z > fadeMaxWidth || b.size.y > fadeMaxHeight) return false;
+            string own = r.name, up = r.transform.parent != null ? r.transform.parent.name : "";
+            for (int i = 0; i < fadeOnly.Length; i++)
+            {
+                string w = fadeOnly[i];
+                if (string.IsNullOrEmpty(w)) continue;
+                if (w.StartsWith("tag:", System.StringComparison.Ordinal)) { if (r.gameObject.tag == w.Substring(4)) return true; continue; }
+                if (own.StartsWith(w, System.StringComparison.Ordinal) || up.StartsWith(w, System.StringComparison.Ordinal)) return true;
+            }
+            return false;
         }
 
         static readonly int[] None = new int[0];
@@ -369,9 +417,10 @@ namespace WorldTour.World
                 if (it.R == null) continue;
                 bool gone = it.Hidden || _mark[i];
                 if (gone && it.Fade == null) it.Fade = new OccluderFade(it.R, _bank);
-                if (it.Fade != null) it.Fade.Set(!gone);
+                if (it.Fade != null) { if (_resnap) it.Fade.Snap(!gone); else it.Fade.Set(!gone); }
                 if (gone) hidden++;
             }
+            _resnap = false;
             _hiddenCount = hidden;
             // the lens is inside or hard against something tall (a wall, a tree): rise and back off a little until it has been clear for a moment
             if (lensInside) _liftHold = now + 1.2f;

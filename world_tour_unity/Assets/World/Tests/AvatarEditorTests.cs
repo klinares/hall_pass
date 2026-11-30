@@ -16,6 +16,21 @@ namespace WorldTour.World.Tests
         string _seenSlot;
         int _events;
 
+        [Test]
+        public void SwatchRows_AreEven_NoLonelySwatch()
+        {
+            // phase 12 (LIVE12): the 25-colour palette at 12 a row is 13 + 12, never 12 + 12 + 1; the old 24 stay 12 + 12; the 8 skins one row
+            Assert.AreEqual(13, AvatarEditorScreen.BalancedPerRow(AvatarCatalogue.PaletteHex.Count, 12));
+            Assert.AreEqual(12, AvatarEditorScreen.BalancedPerRow(24, 12));
+            Assert.AreEqual(8, AvatarEditorScreen.BalancedPerRow(AvatarCatalogue.SkinHex.Count, 8));
+            for (int n = 1; n <= 40; n++)
+            {
+                int per = AvatarEditorScreen.BalancedPerRow(n, 12), rows = (n + per - 1) / per, last = n - (rows - 1) * per;
+                Assert.LessOrEqual(per, 13, "n=" + n);
+                Assert.IsTrue(rows == 1 || last >= per - rows, "n=" + n + ": a short last row (" + last + " of " + per + ")");
+            }
+        }
+
         [SetUp]
         public void SetUp()
         {

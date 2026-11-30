@@ -97,6 +97,14 @@ namespace WorldTour.World.Gameplay
             _trunk = null;
             Transform spawn = _game.Spawn;
             if (spawn == null || _game.InInterior) return;   // 10B.1: no wardrobe trunk inside the boutique (its own mirror is the try-on)
+            // 12.2 (HUB12b): the new neighborhood has its own new-look wardrobe at a spot chosen with its walk mask (null in every other place)
+            Hub12Wardrobe own = Hub12Wardrobe.Current;
+            if (own != null)
+            {
+                _spot = own.Spot;
+                _trunk = own.Build();
+                if (_trunk != null) { Debug.Log("WT_WARDROBE_TRUNK place=" + placeId + " pos=" + _spot.x.ToString("0.0", CultureInfo.InvariantCulture) + ":" + _spot.z.ToString("0.0", CultureInfo.InvariantCulture) + " look=hub12"); return; }
+            }
             if (!PickSpot(placeId, spawn.position, out _spot)) { Debug.Log("WT_WARDROBE_TRUNK place=" + placeId + " none"); return; }
             _trunk = WardrobeTrunk.Build(_spot, WardrobeAssets.Load());
             if (_trunk != null)

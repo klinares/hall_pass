@@ -46,13 +46,62 @@ public static partial class BuildWeb
             // phase 10B.2: her home (four rooms in one scene), reached from the coffee street and the tour map
             if (File.Exists(InteriorHomeBuilder.ScenePath)) list.Add(InteriorHomeBuilder.ScenePath);
             // phase 11A: the neighborhood hub (PlaceHubBuilder) and the walk-in shops off it (builder SHOP's InteriorShopBuilder); each only if it exists
-            if (File.Exists(PlaceHubBuilder.ScenePath)) list.Add(PlaceHubBuilder.ScenePath);
+            // phase 12.2 (HUB12): the switch to the new neighborhood (Hub12Wiring's Hub12.unity); see Hub12Default. With "on" the old Hub stays out of the
+            // build, so the hub place (and every old save that names it) opens Hub12 (WorldPlace.HubScene); with "both" (scratch builds) the old one plays
+            // unless ?wt_test&wt_goto=hub12 asks for the new one. A missing Hub12.unity always means the old Hub.
+            bool hub12 = Hub12Mode != "off" && File.Exists(Hub12Wiring.ScenePath);
+            if (File.Exists(PlaceHubBuilder.ScenePath) && !(hub12 && Hub12Mode == "on")) list.Add(PlaceHubBuilder.ScenePath);
+            if (hub12) list.Add(Hub12Wiring.ScenePath);
             foreach (var shop in WorldTour.Core.Tour.HubRules.Shops)
             {
                 string path = "Assets/World/Scenes/" + shop.Scene + ".unity";
                 if (File.Exists(path) && !list.Contains(path)) list.Add(path);
             }
+            // phase 12.2 (INT12): the shop interiors in the new look (Interior12Builder's Interior12_*.unity); see Interior12Default. "on": each new
+            // interior replaces its live one (Interior12.SceneOf then opens it); "both" (scratch builds): both, the live ones play unless the session is on
+            // Hub12 or ?wt_test&wt_goto=boutique12|furniture12|music12|pets12 asked; "off": the live ones only. A missing Interior12_ scene keeps its live one.
+            string int12 = Interior12Mode;
+            if (int12 != "off")
+                foreach (var shop in WorldTour.Core.Tour.HubRules.Shops)
+                {
+                    if (!shop.Scene.StartsWith(WorldTour.World.Gameplay.Interior12.LivePrefix)) continue;
+                    string live = "Assets/World/Scenes/" + shop.Scene + ".unity";
+                    string twelve = "Assets/World/Scenes/" + WorldTour.World.Gameplay.Interior12.NewPrefix + shop.Scene.Substring(WorldTour.World.Gameplay.Interior12.LivePrefix.Length) + ".unity";
+                    if (!File.Exists(twelve)) continue;
+                    int at = list.IndexOf(live);
+                    if (int12 == "on" && at >= 0) list[at] = twelve; else if (!list.Contains(twelve)) list.Add(twelve);
+                }
             return list.ToArray();
+        }
+    }
+    /// <summary>
+    /// Phase 12.2 (HUB12): THE SWITCH between the old neighborhood (Hub.unity) and the new one (Hub12.unity). "off" = the old Hub only (the live game as it
+    /// was), "on" = Hub12 instead of Hub, "both" = both (scratch builds only). The lead flips this one word to "on" when 12.2 goes live; -hub12 off|on|both
+    /// overrides it for one build. Read only when the scene list is the default one (no -worldScenes).
+    /// </summary>
+    public const string Hub12Default = "off";
+    static string Hub12Mode
+    {
+        get
+        {
+            string a = Arg("-hub12");
+            a = string.IsNullOrEmpty(a) ? Hub12Default : a.Trim().ToLowerInvariant();
+            return a == "on" || a == "both" ? a : "off";
+        }
+    }
+    /// <summary>
+    /// Phase 12.2 (INT12): the switch for the new-look shop interiors. "hub" (the default) = the same word as the hub switch (<see cref="Hub12Mode"/>),
+    /// so the lead flips both with Hub12Default; "off" | "on" | "both" decide on their own; -int12 off|on|both|hub overrides it for one build.
+    /// </summary>
+    public const string Interior12Default = "hub";
+    static string Interior12Mode
+    {
+        get
+        {
+            string a = Arg("-int12");
+            a = string.IsNullOrEmpty(a) ? Interior12Default : a.Trim().ToLowerInvariant();
+            if (a == "hub") a = Hub12Mode;
+            return a == "on" || a == "both" ? a : "off";
         }
     }
     // 8.1 builder B: -worldScenes "a.unity;b.unity" overrides the list (the gameplay was tested on WorldSpike before Place_Coffee existed)

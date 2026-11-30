@@ -5,6 +5,7 @@
 //   "Riff"    -> Char12Dresser (dog)
 //   "Crew_1".."Crew_3" -> the crew figure under each gets a Char12Dresser with its slice look (mint, orange, yellow)
 // Needs the character assets (Char12Builder.BuildAll); without them it logs a warning and changes nothing. Marks the scene dirty; the caller saves it.
+// 12.1: the dresser reshapes each rig at run time (the Star to an 11-year-old, the crew to adults, Riff to Bellatrix's size) and the dog follows the saved dog look.
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -34,9 +35,13 @@ namespace WorldTour.World.Characters12.EditorTools
                 {
                     string nm = t.name;
                     if (nm == "Player") n += Dress(Rig(t), Char12Body.Kind.Human, human, mat, true, new Look12()) ? 1 : 0;
-                    else if (nm == "Riff") n += Dress(DogRoot(t), Char12Body.Kind.Dog, dog, mat, false, new Look12()) ? 1 : 0;
+                    else if (nm == "Riff") n += Dress(DogRoot(t), Char12Body.Kind.Dog, dog, mat, true, Char12Builder.StarDefault()) ? 1 : 0;
                     else if (nm == "Crew_1" || nm == "Crew_2" || nm == "Crew_3")
-                        n += Dress(Rig(t), Char12Body.Kind.Human, human, mat, false, CrewLooks[nm[5] - '1']) ? 1 : 0;
+                    {
+                        int k = nm[5] - '1';
+                        var cr = AssetDatabase.LoadAssetAtPath<Rest12>(Char12Builder.RestPath(Char12Builder.CrewBodies[k]));
+                        n += Dress(Rig(t), Char12Body.Kind.Human, cr != null ? cr : human, mat, false, CrewLooks[k]) ? 1 : 0;
+                    }
                 }
             EditorSceneManager.MarkSceneDirty(scene);
             Debug.Log("WT_C12_SLICE dressed=" + n + " scene=" + scene.path);

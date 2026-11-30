@@ -281,7 +281,7 @@ namespace WorldTour.Core.Tests
             SaveBlob s = Fresh();
             Assert.IsTrue(HomeRules.SetWall(s, 11));
             Assert.IsTrue(HomeRules.SetFloor(s, 21));
-            Assert.IsFalse(HomeRules.SetWall(s, 24));
+            Assert.IsFalse(HomeRules.SetWall(s, AvatarCatalogue.PaletteHex.Count));   // phase 12.1: 25 colours (espresso added at 24)
             Assert.IsFalse(HomeRules.SetFloor(s, -2));
             Assert.AreEqual(11, s.Home.Wall); Assert.AreEqual(21, s.Home.Floor);
         }

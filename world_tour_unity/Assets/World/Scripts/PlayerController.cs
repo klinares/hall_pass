@@ -11,6 +11,8 @@ namespace WorldTour.World
         public float speed = 5f;
         public float bounds = 13.5f;
         public Transform marker;
+        [Tooltip("Phase 12 (LIVE12): the click marker's width in metres (it pulses about 11% round it). 0.7 for the 1.72 m chibi Star; the build sets 0.55 for the 1.50 m Star when the new characters are on (BuildWeb.Char12Default).")]
+        public float markerSize = 0.7f;
         [Tooltip("Optional. Found on the figure when empty. Gets the float parameter \"Speed\" (0 idle, about 5 at a run).")]
         public Animator animator;
         public float planarSpeed { get; private set; }
@@ -173,7 +175,7 @@ namespace WorldTour.World
                 if (hasTarget)
                 {
                     marker.position = new Vector3(target.x, 0.03f, target.z);
-                    float s = 0.7f + 0.08f * Mathf.Sin(Time.time * 6f);
+                    float s = markerSize + 0.08f * (markerSize / 0.7f) * Mathf.Sin(Time.time * 6f);
                     marker.localScale = new Vector3(s, 0.02f, s);
                 }
             }

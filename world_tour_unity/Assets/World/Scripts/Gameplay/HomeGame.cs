@@ -1040,6 +1040,9 @@ namespace WorldTour.World.Gameplay
             for (int i = _colorRt.childCount - 1; i >= 0; i--) Destroy(_colorRt.GetChild(i).gameObject);
             StickerButton prefab = _ui.Assets != null ? _ui.Assets.buttonPrefab : null;
             int n = AvatarCatalogue.PaletteHex.Count;
+            // phase 12 (LIVE12): the row of swatches fits the 1300 wide card whatever the palette's size (24 at 46 ran 36 past its right edge, 25 would run 82);
+            // 25 colours: 40 wide, 42 apart, the last one ending at 1282
+            float swStep = Mathf.Min(46f, (1300f - 234f - 14f + 2f) / n), swW = swStep - 2f;
             for (int row = 0; row < 2; row++)
             {
                 bool wall = row == 0;
@@ -1061,8 +1064,8 @@ namespace WorldTour.World.Gameplay
                     int ci = c;
                     RectTransform sw = ShowUi.Rect("Sw" + c, _colorRt);
                     sw.anchorMin = sw.anchorMax = new Vector2(0f, 1f); sw.pivot = new Vector2(0f, 1f);
-                    sw.sizeDelta = new Vector2(44f, 62f);
-                    sw.anchoredPosition = new Vector2(234f + c * 46f, y);
+                    sw.sizeDelta = new Vector2(swW, 62f);
+                    sw.anchoredPosition = new Vector2(234f + c * swStep, y);
                     var img = sw.gameObject.AddComponent<Image>();
                     img.color = HexColor(AvatarCatalogue.PaletteHex[c]);
                     img.raycastTarget = true;

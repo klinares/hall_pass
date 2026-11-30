@@ -94,7 +94,7 @@ namespace WorldTour.Core.Meta
             var o = new AvatarLook
             {
                 Skin = Clamp(l.Skin, AvatarCatalogue.SkinHex.Count),
-                HairColor = Clamp(l.HairColor, AvatarCatalogue.PaletteHex.Count),
+                HairColor = AvatarCatalogue.ClampColor(l.HairColor),   // phase 12 (LIVE12): past the end is black, as before espresso
             };
             foreach (string slot in AvatarCatalogue.Slots)
             {
@@ -102,7 +102,7 @@ namespace WorldTour.Core.Meta
                 AvatarItem it = p == null ? null : AvatarCatalogue.ById(p.Id);
                 if (it == null || it.Slot != slot || !Owns(s, it.Id)) { o.Set(slot, d.Get(slot).Clone()); continue; }
                 o.Set(slot, new AvatarPick(it.Id,
-                    AvatarCatalogue.TakesColor(slot) ? Clamp(p.Color, AvatarCatalogue.PaletteHex.Count) : 0,
+                    AvatarCatalogue.TakesColor(slot) ? AvatarCatalogue.ClampColor(p.Color) : 0,
                     AvatarCatalogue.TakesPattern(slot) ? Clamp(p.Pattern, AvatarCatalogue.PatternNames.Count) : 0));
             }
             // hair colour is her own pick; the hair pick's colour follows it

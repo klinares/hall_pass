@@ -75,17 +75,28 @@ async function walk(x, z, ms = 30000) {
 async function positions(mark) {
   await sleep(600);
   await wait(/^WT_SUBJ_POS/, 3000, mark);
-  const l = last(/^WT_SUBJ_POS/);   // the latest: a wrong try's line or the reasons appearing can move the buttons
-  const p = {};
-  for (const m of (l || '').matchAll(/ (\w+)=(-?\d+:-?\d+)/g)) p[m[1]] = xy(m[2]);
-  return p;
+  return parsePos(last(/^WT_SUBJ_POS/));   // the latest: a wrong try's line or the reasons appearing can move the buttons
+}
+const parsePos = l => { const p = {}; for (const m of (l || '').matchAll(/ (\w+)=(-?\d+:-?\d+)/g)) p[m[1]] = xy(m[2]); return p; };
+
+// 12.2 (HUB12b): the buttons move while a song is answered (the hint line appears; a matched answer that wraps to two lines pushes the options down: 11D tester
+// P2 2), so the positions are read again before EVERY pick of an order or match, from a WT_SUBJ_POS logged after the previous pick or the hint. Builds from 12.2
+// log one 0.3 s after each pick and each hint; an older build (world/ before 12.2) logs none, which is noticed once and then the last known line is used, as before.
+let posAfterPick = null;   // null: not known yet; true: this build logs positions after each pick; false: it does not
+async function freshPositions(mark) {
+  if (posAfterPick !== false) {
+    const i = await wait(/^WT_SUBJ_POS/, posAfterPick ? 3000 : 2000, mark);
+    if (i >= 0) { posAfterPick = true; await sleep(60); return parsePos(last(/^WT_SUBJ_POS/)); }
+    if (posAfterPick === null) { posAfterPick = false; console.log('  (this build logs no positions after a pick: the last known ones are used)'); }
+  }
+  return parsePos(last(/^WT_SUBJ_POS/));
 }
 
 /** Answers the question in q (a WT_SUBJ_Q line) right or wrong, by keyboard or mouse. */
-async function answer(q, right, mouse, qi, attempt = 0) {
+async function answer(q, right, mouse, qi, attempt = 0, posMark = null) {
   const kind = /kind=(\w+)/.exec(q)[1];
   const get = k => { const m = new RegExp(` ${k}=(\\S+)`).exec(q); return m ? m[1] : null; };
-  const pos = mouse ? await positions(qi) : {};
+  const pos = mouse ? await positions(posMark != null ? posMark : qi) : {};
   const pick = async i => { if (mouse) { if (pos['o' + i]) await click(pos['o' + i]); else check(false, `no position for option ${i}`); } else await key(String(i + 1), 220); await sleep(120); };
   const wrongAt = () => +get('wrong').split(',')[attempt];   // each wrong try a different wrong option (a picked one is crossed out)
   if (kind === 'choice') await pick(right ? +get('right') : wrongAt());
@@ -99,7 +110,20 @@ async function answer(q, right, mouse, qi, attempt = 0) {
   } else if (kind === 'order' || kind === 'match') {
     let seq = get('seq').split(',').map(Number);
     if (!right) seq = kind === 'order' ? [...seq].reverse() : [...seq.slice(1), seq[0]];
-    for (const i of seq) await pick(i);
+    for (let n = 0; n < seq.length; n++) {
+      const m1 = lines.length;
+      await pick(seq[n]);
+      // a click that took logs WT_SUBJ_PICK; one that missed (the button had moved) is tried once more on the positions read again
+      let pi = mouse ? await wait(/^WT_SUBJ_PICK /, 1500, m1) : -1;
+      if (mouse && pi < 0) {
+        Object.assign(pos, parsePos(last(/^WT_SUBJ_POS/)));
+        console.log(`  (pick ${n + 1} of ${seq.length} did not take: clicked again)`);
+        await pick(seq[n]);
+        pi = await wait(/^WT_SUBJ_PICK /, 1500, m1);
+      }
+      // the next button may have moved: read the positions again, from a line logged after this pick
+      if (mouse && n + 1 < seq.length) Object.assign(pos, await freshPositions(pi >= 0 ? pi + 1 : m1));
+    }
   } else {
     const ans = right ? get('answer').replace(/_/g, ' ') : 'zzz';
     if (mouse && pos.field) await click(pos.field);
@@ -146,6 +170,7 @@ async function round(label, plan, mouse, shotKinds) {
     const kind = /kind=(\w+)/.exec(q)[1];
     if (shotKinds && !kinds.includes(kind)) await shot(`11B_question_${kind}.png`);
     kinds.push(kind);
+    let hintMark = null;
     if (step === 'hint') {
       if (mouse) {
         const hp = xy(last(/^WT_HINT_POS/));
@@ -157,8 +182,10 @@ async function round(label, plan, mouse, shotKinds) {
         check(on, `${label}: Tab reaches the hint button`);
         await key('Enter', 300);
       }
-      check((await wait(/^WT_HINT mode=subject n=1/, 3000, qi)) >= 0, `${label} song ${song + 1}: the hint shows step 1`);
+      const hi = await wait(/^WT_HINT mode=subject n=1/, 3000, qi);
+      check(hi >= 0, `${label} song ${song + 1}: the hint shows step 1`);
       await sleep(400);
+      if (mouse && hi >= 0) hintMark = hi;   // the hint line moves the buttons: the answer reads positions logged after it (when the build logs them)
     }
     const tries = step === 'reveal' ? (kind === 'fill_in' ? 3 : 2) : step === 'wrongright' ? 1 : 0;
     for (let t = 0; t < tries; t++) {
@@ -171,7 +198,7 @@ async function round(label, plan, mouse, shotKinds) {
         await sleep(400);
       }
     }
-    if (step !== 'reveal') await answer(q, true, mouse, qi);
+    if (step !== 'reveal') await answer(q, true, mouse, qi, 0, hintMark != null && posAfterPick !== false ? hintMark : null);
     const ri = await wait(/^WT_SONG_RESULT/, 8000, qi);
     const kindRes = ri >= 0 ? /kind=(\w+)/.exec(lines[ri])[1] : 'none';
     const want = step === 'right' ? 'clean' : step === 'hint' ? 'hinted' : step === 'reveal' ? 'revealed' : 'wrong';

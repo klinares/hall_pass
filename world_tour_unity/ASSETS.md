@@ -68,3 +68,36 @@ No models were downloaded: the slice's buildings, shop front, awning, lamp posts
 
 ### Phase 12.0 characters (CHAR12, 2026-11-29)
 No texture, model or other file was downloaded for the new-look characters. Their one texture, `Assets/World/Art12/Characters/Textures/char12_detail_n.png` (512 px, four tiling detail normal maps: fabric weave, knit, hair strands, fur), is generated in code by `Char12Builder.MakeDetailAtlas` (Assets/World/Scripts/Characters12/Editor). The meshes are built in code at run time (Characters12: Kit12, Human12, Face12, Hair12, Dog12) on the existing KayKit Rig_Medium and Quaternius dog rigs, which are already listed above. Nothing from Quaternius was added, and no AI-generated or paid asset was used.
+
+## Phase 12 town preview (builder TOWN12): CC0 textures and one HDRI sky, downloaded 2026-11-29
+
+Licences checked 2026-11-29 on the sites' own licence pages: https://polyhaven.com/license ("Our assets are all licensed as CC0") and https://ambientcg.com/license ("All ambientCG assets are provided under the Creative Commons CC0 1.0 Universal License"; no ambientCG asset was added this time). Downloaded with Poly Haven's own file API (`api.polyhaven.com/files/<id>`, every file md5 checked) into a new folder `D:/repos/scratchbuild/downloads/town12/<asset>/`; nothing there was executed; only image and .hdr files were copied into the project, under `Assets/World/Art12/` (town preview only, not in the live build). Per set the project keeps the albedo (re-levelled and partly desaturated where the material tints it per building), the OpenGL normal map and one mask (R metal, G AO, A 1 - roughness) made from the set's ARM map. The six striped awning albedos are generated from Rough Linen (already listed) with two colours each. Nothing from Quaternius, nothing paid, no AI-generated asset; the owner's reference picture (an AI concept image) is direction only and nothing in the project is cut or sampled from it.
+
+| Asset | Source page | Licence | In the project (`Assets/World/Art12/`) |
+|---|---|---|---|
+| Roof Slates 02 (Poly Haven) | https://polyhaven.com/a/roof_slates_02 | CC0 (polyhaven.com/license) | `Textures/shingle_*` (1K; every shingle roof, tinted red, brown, grey, tan, green) |
+| Concrete Pavement (Poly Haven) | https://polyhaven.com/a/concrete_pavement | CC0 | `Textures/ashlar_*` (1K; pale sidewalks, kerbs, the library's stone, gate posts, the fountain) |
+| Cobblestone Floor 08 (Poly Haven) | https://polyhaven.com/a/cobblestone_floor_08 | CC0 | `Textures/cobble_*` (1K; the street and the plaza) |
+| Square Brick Paving (Poly Haven) | https://polyhaven.com/a/square_brick_paving | CC0 | `Textures/brickpave_*` (1K; the curved brick bands, gutters, crossings) |
+| Red Brick 03 (Poly Haven) | https://polyhaven.com/a/red_brick_03 | CC0 | `Textures/brick_red3_*` (1K; boutique, writing studio) |
+| Brick Wall 005 (Poly Haven) | https://polyhaven.com/a/brick_wall_005 | CC0 | `Textures/brick_mix_*` (1K; music shop) |
+| Painted Plaster Wall (Poly Haven) | https://polyhaven.com/a/painted_plaster_wall | CC0 | `Textures/plaster2_*` (1K; pet shop, science lab, furniture, fillers; tinted) |
+| Weathered Plank Siding (Poly Haven) | https://polyhaven.com/a/weathered_plank_siding | CC0 | `Textures/siding_*` (1K; her home's pink clapboard) |
+| Playground Sand (Poly Haven) | https://polyhaven.com/a/playground_sand | CC0 | `Textures/sand_*` (1K; playground, dog run, pond rim) |
+| Forest Leaves 02 (Poly Haven) | https://polyhaven.com/a/forest_leaves_02 | CC0 | `Textures/leaves_*` (1K; the leafy normal map on tree crowns, hedges, beds; tinted green) |
+| Rosendal Park Sunset (Pure Sky) (Poly Haven HDRI) | https://polyhaven.com/a/rosendal_park_sunset_puresky | CC0 | `HDRI/sky_sunset.hdr` (2K .hdr, imported as a 256 cubemap) |
+
+No models were downloaded: every building, roof, awning, tree, railing, prop and the bus are meshes built in code (`Assets/Editor/Town12Builder.cs` with `Slice12Kit.cs`). The characters are CHAR12's existing prefabs, placed as stand-ins.
+
+### 12.2 shop interiors (builder INT12, 2026-11-30)
+No new downloads. The four new-look interiors (`Assets/World/Scenes/Interior12_*.unity`, made by `Assets/Editor/Interior12Builder.cs`) reuse the Art12 CC0 texture sets already listed above (Poly Haven wood, plaster, plaster2, brick_red, brick_tan, linen), tinted per use, plus two textures generated in code by the builder (no outside service, no AI): a checker tile floor (`Art12/Interiors/Textures/i12_tile_albedo/_normal/_mask.png`) and a striped wallpaper albedo (`i12_stripe_albedo.png`). Every rack, good, piece of furniture, guitar, amp, tank, bed and the sleeping cat statue is a mesh built in code (`Slice12Kit.RMB`); the shopkeepers are CHAR12's existing Crew12_/Folk12_ prefabs; the Star and the dog are the live prefabs. Nothing from Quaternius, nothing paid.
+
+### 12.2 town round 6 (builder TOWN12d, downloaded 2026-11-30)
+Licences checked 2026-11-30 on the sources' own pages: https://polyhaven.com/license ("Our assets are all licensed as CC0") and the font's own licence file (SIL Open Font License 1.1, https://openfontlicense.org; the file `OFL.txt` from the font's Google Fonts folder is kept beside the font in the project). Each file went into a new, empty folder under `D:/repos/scratchbuild/downloads/` (`kloppenheim_06_puresky_t12d/`, `lilitaone_t12d/`; candidate sky thumbnails in `thumbs_golden_t12d/`, not used); nothing was executed; the HDRI's md5 matches Poly Haven's file list. Town preview only, not in the live build.
+
+| Asset | Source page | Licence | In the project (`Assets/World/Art12/Town12/`) |
+|---|---|---|---|
+| Kloppenheim 06 (Pure Sky) (Poly Haven HDRI), downloaded 2026-11-30 | https://polyhaven.com/a/kloppenheim_06_puresky (file: https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloppenheim_06_puresky_2k.hdr, md5 590a829b3cf71216451655e601d542c6) | CC0 (polyhaven.com/license) | `HDRI/sky_golden.hdr` (2K .hdr, imported as a 256 cubemap): the golden-hour sky, replacing Rosendal Park Sunset in the town's golden set (`sky_sunset.hdr` is no longer used by the town) |
+| Lilita One (font by Juan Montoreano, Google Fonts), downloaded 2026-11-30 | https://fonts.google.com/specimen/Lilita+One (file: https://github.com/google/fonts/raw/main/ofl/lilitaone/LilitaOne-Regular.ttf) | SIL Open Font License 1.1 (`Fonts/OFL.txt`) | `Fonts/LilitaOne-Regular.ttf`, `Fonts/OFL.txt`, and the TextMeshPro SDF asset made from it, `Fonts/LilitaOne SDF.asset`: the shop sign lettering |
+
+Also new and made in code (no outside image, no AI): the leaf-card textures `Textures/t12_leafcard_albedo.png` and `_normal.png` (256 px, drawn by `Town12Builder.LeafTextures`), and the bikes, the stroller and the moving swing (meshes built in code).

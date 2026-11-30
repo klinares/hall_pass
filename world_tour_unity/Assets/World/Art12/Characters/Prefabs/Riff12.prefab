@@ -461,7 +461,7 @@ Transform:
   m_GameObject: {fileID: 2711931049133511326}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0.0046458906, z: 0}
+  m_LocalPosition: {x: -0.000098635894, y: 0.0034139052, z: -0.004985156}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -492,7 +492,7 @@ Transform:
   m_GameObject: {fileID: 3474618305952042790}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0.009758902, z: 0}
+  m_LocalPosition: {x: 0.0000000038768233, y: 0.013679076, z: -0.0019976432}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -587,7 +587,7 @@ Transform:
   m_GameObject: {fileID: 4375290503002177955}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0.0030971526, z: 0}
+  m_LocalPosition: {x: 0.0004898629, y: 0.0030957847, z: -0.004042668}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -618,7 +618,7 @@ Transform:
   m_GameObject: {fileID: 4759448687249643153}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0.0033198248, z: 0}
+  m_LocalPosition: {x: -0.0000000042253836, y: -0.0045081517, z: -0.0005355105}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -792,6 +792,7 @@ GameObject:
   - component: {fileID: 4869882709083328970}
   - component: {fileID: 6625435759349560881}
   - component: {fileID: 4551988132431989752}
+  - component: {fileID: 7208312083091613210}
   m_Layer: 0
   m_Name: Riff12
   m_TagString: Untagged
@@ -877,10 +878,44 @@ MonoBehaviour:
     hatColor: 0
     face: face:smile
     skin: 0
+    glasses: glasses:none
+    glassesColor: 0
+    bag: bag:none
+    bagColor: 0
+    guitar: guitar:acoustic
+    guitarColor: 8
+    dog: dog:buckle
+    dogColor: 16
   blink: 1
+  relaxArms: 1
+  guitar: 0
   bounds:
-    m_Center: {x: 0.07, y: 0.55, z: 0}
-    m_Extent: {x: 0.8, y: 0.8, z: 1.1}
+    m_Center: {x: 0.05, y: 0.5, z: 0}
+    m_Extent: {x: 0.7, y: 0.7, z: 1}
+  queued: 0
+  shareMesh: 0
+  calmWalk: 1
+  stepHeight: 0.42
+  stride: 0.78
+  armSwing: 0.55
+--- !u!114 &7208312083091613210
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5681076628414850960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f53d21213d0db59469226a9cbc71003d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: WorldTour.World.Characters12::WorldTour.World.Characters12.Bella12Pose
+  lookHeight: 1.32
+  forceSit: 0
+  lookAt: {x: 0, y: 0, z: 0}
+  sitPitch: 34
+  forceTrot: 0
+  trotPhase: -1
 --- !u!1 &5823046200159510357
 GameObject:
   m_ObjectHideFlags: 0
@@ -906,7 +941,7 @@ Transform:
   m_GameObject: {fileID: 5823046200159510357}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0.0030971526, z: 0}
+  m_LocalPosition: {x: -0.00022962852, y: 0.0030745915, z: -0.0040818085}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1286,7 +1321,7 @@ Transform:
   m_GameObject: {fileID: 7627885820066057111}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0.0050329394, z: 0}
+  m_LocalPosition: {x: 0.00012268504, y: 0.0034174498, z: -0.0049821856}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1478,7 +1513,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.24, y: 0.24, z: 0.24}
+  m_LocalScale: {x: 0.1584, y: 0.1584, z: 0.1584}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6254968050248773449}
@@ -1494,7 +1529,7 @@ Animator:
   m_GameObject: {fileID: 9220807819530081026}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: ed39b2d5c091b384398bcf6739a6b1ad, type: 2}
+  m_Controller: {fileID: 0}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0

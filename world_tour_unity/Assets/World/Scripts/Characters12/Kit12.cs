@@ -9,6 +9,8 @@ namespace WorldTour.World.Characters12
         public Vector3 C, S, U;
         public float Rs, Ru, E, T;
         public Mat12 M;
+        /// <summary>Phase 12.1: the ring faces inward (the inside of a skirt or a hem turned up inside), so an open garment has two sides.</summary>
+        public bool In;
     }
 
     /// <summary>
@@ -69,6 +71,7 @@ namespace WorldTour.World.Characters12
                         else if (Vector3.Dot(n, d) < 0f) n = -n;
                     }
                     else if (Vector3.Dot(n, o) < 0f) n = -n;
+                    if (g.In) n = -n;
                     b.N[start + r * cols + j] = n.sqrMagnitude > 1e-20f ? n.normalized : Vector3.up;
                 }
             }
@@ -174,7 +177,7 @@ namespace WorldTour.World.Characters12
         }
 
         /// <summary>Adds a rounded cap before (start) or after (end) ring <paramref name="at"/>.</summary>
-        static void Cap(List<Ring> rings, int at, bool start, int k)
+        public static void Cap(List<Ring> rings, int at, bool start, int k)
         {
             Ring g = rings[at];
             Ring nb = rings[start ? at + 1 : at - 1];

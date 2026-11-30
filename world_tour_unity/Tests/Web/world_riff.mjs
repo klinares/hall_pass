@@ -46,6 +46,10 @@ async function open(label, init) {
   s.spot = key => { const l = s.last(/^WT_BOUTIQUE_TARGETS/); const m = l && new RegExp(` ${key}=(-?\\d+):(-?\\d+);d=([\\d.]+)`).exec(l); return m ? { x: +m[1], y: +m[2], d: +m[3] } : null; };
   s.button = label2 => { const l = s.last(/^WT_WORLD_BUTTONS/); const m = l && new RegExp(`(?:^|[ |])${label2}:(-?\\d+):(-?\\d+)`).exec(l); return m ? { x: +m[1], y: +m[2] } : null; };
   s.click = async (p) => { await page.mouse.move(p.x, p.y); await sleep(120); await page.mouse.down(); await sleep(90); await page.mouse.up(); };
+  // phase 12 (LIVE12): with the new characters on (BuildWeb.Char12Default), Bellatrix is drawn by her new body (Char12Body on the live rig, the old shepherd
+  // mesh hidden under it); the build says so once she wears her saved look: WT_CHAR12_LIVE who=dog body=Body12 verts=.. shader=ok|bad
+  s.newDog = async (ms = 8000) => (await s.wait(/^WT_CHAR12_LIVE who=dog /, ms)) >= 0 ? s.last(/^WT_CHAR12_LIVE who=dog /) : null;
+  s.checkNewDog = (c12, where) => check(/ body=Body12 /.test(c12) && / verts=[1-9]/.test(c12) && / shader=ok/.test(c12), `${where}: Bellatrix is her new body with a working shader: ${c12}`);
   s.go = async (query) => {
     const from = s.lines.length;
     await page.goto(world.url + '?wt_test=1' + (query ? '&' + query : ''), { waitUntil: 'load' });
@@ -66,8 +70,12 @@ async function open(label, init) {
   check((await s.wait(/^WT_WORLD_ARRIVED place=\S+ interior=pets/, 60000)) >= 0, 'pets: she arrives inside');
   check((await s.wait(/^WT_RIFF_LOOK /, 20000)) >= 0, 'riff reports his look (WT_RIFF_LOOK)');
   const look = s.last(/^WT_RIFF_LOOK /) || '';
-  check(/mesh=RiffShepherd /.test(look) && /mat=dog_fur /.test(look) && /size=0\.2[0-9]/.test(look), 'riff is the black shepherd (reshaped mesh with eyes, his coat, model scale 0.24): ' + look);
-  check(/rim=WorldTour\/RiffRim:ok/.test(look), 'his rim shader made it into the build and runs here: ' + look);
+  const c12 = await s.newDog();
+  if (c12) s.checkNewDog(c12, 'pets');
+  else {
+    check(/mesh=RiffShepherd /.test(look) && /mat=dog_fur /.test(look) && /size=0\.2[0-9]/.test(look), 'riff is the black shepherd (reshaped mesh with eyes, his coat, model scale 0.24): ' + look);
+    check(/rim=WorldTour\/RiffRim:ok/.test(look), 'his rim shader made it into the build and runs here: ' + look);
+  }
   await sleep(2500);
   const rack = s.spot('rack_dog');
   check(!!rack, 'riff\'s looks rack is a target');
@@ -138,7 +146,9 @@ for (const place of (opt('--places', 'club,theater,arena,records')).split(',').f
   check(await s.go('wt_goto=' + place), `${place}: the game is ready`);
   check((await s.wait(new RegExp('^WT_WORLD_ARRIVED place=' + place + ' '), 90000)) >= 0, `${place}: she arrives`);
   const look = s.last(/^WT_RIFF_LOOK /) || '';
-  check(/mesh=RiffShepherd /.test(look) && /rim=WorldTour\/RiffRim:ok/.test(look), `${place}: riff is the shepherd with his rim: ${look}`);
+  const c12 = await s.newDog();
+  if (c12) s.checkNewDog(c12, place);
+  else check(/mesh=RiffShepherd /.test(look) && /rim=WorldTour\/RiffRim:ok/.test(look), `${place}: riff is the shepherd with his rim: ${look}`);
   await sleep(5000);
   await s.shot('place_' + place);
   await s.done();

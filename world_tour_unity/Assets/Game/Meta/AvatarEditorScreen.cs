@@ -450,6 +450,7 @@ namespace WorldTour.Game.Meta
         float Swatches(float x, float y, float pw, IReadOnlyList<string> hex, int selected, Action<int> pick, IReadOnlyList<string> names, int perRow = 12, Func<int, bool> isOn = null)
         {
             const float gap = 6f;
+            perRow = BalancedPerRow(hex.Count, perRow);   // phase 12 (LIVE12): 25 colours are 13 + 12, not 12 + 12 + a lonely one
             int group = NewGroup(perRow);
             float size = Mathf.Min(64f, (pw - gap * (perRow - 1)) / perRow);
             for (int i = 0; i < hex.Count; i++)
@@ -486,6 +487,18 @@ namespace WorldTour.Game.Meta
             _colorName = UiKit.Text(_root, "ColorName", _pickedName, FontRole.BodyBold, 20f, ColorRole.Ink, TextAlignmentOptions.TopLeft, false);
             UiKit.Place(_colorName.rectTransform, new Vector2(x, y + below), new Vector2(pw, 28f), UiKit.TopLeft);
             return below + 28f;
+        }
+
+        /// <summary>
+        /// Phase 12 (LIVE12): how many swatches a row holds so the rows come out even. Up to one more than <paramref name="perRow"/> is allowed when that saves a
+        /// row, then the swatches are spread evenly over the rows: 25 colours at 12 a row are 13 + 12 (two rows, not 12 + 12 + 1); 24 stay 12 + 12; 8 skins 8.
+        /// </summary>
+        public static int BalancedPerRow(int count, int perRow)
+        {
+            if (count <= 0 || perRow <= 0) return Mathf.Max(1, perRow);
+            int rows = (count + perRow) / (perRow + 1);   // ceil(count / (perRow + 1))
+            rows = Mathf.Max(1, rows);
+            return (count + rows - 1) / rows;
         }
 
         static Color AvatarContrast(Color c)

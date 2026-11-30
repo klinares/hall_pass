@@ -20,7 +20,7 @@ namespace WorldTour.World.Wardrobe
             return c;
         }
 
-        public static Color Palette(int i) { return Hex(AvatarCatalogue.PaletteHex[Mathf.Clamp(i, 0, AvatarCatalogue.PaletteHex.Count - 1)]); }
+        public static Color Palette(int i) { return Hex(AvatarCatalogue.PaletteHex[AvatarCatalogue.ClampColor(i)]); }   // phase 12 (LIVE12): past the end draws black, as before espresso
         public static Color Skin(int i) { return Hex(AvatarCatalogue.SkinHex[Mathf.Clamp(i, 0, AvatarCatalogue.SkinHex.Count - 1)]); }
         public static Color Shade(Color c, float t) { Color o = Color.Lerp(c, Color.black, t); o.a = 1f; return o; }
         public static Color Tint(Color c, float t) { Color o = Color.Lerp(c, Color.white, t); o.a = 1f; return o; }

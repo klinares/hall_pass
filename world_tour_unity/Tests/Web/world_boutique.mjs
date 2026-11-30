@@ -1,5 +1,5 @@
 // Phase 10B.1: the clothing boutique, by keyboard alone and by mouse alone, in the real browser.
-//   node Tests/Web/world_boutique.mjs [--gpu d3d11] [--shots <dir>]
+//   node Tests/Web/world_boutique.mjs [--gpu d3d11] [--dir <build folder>] [--shots <dir>]
 // Needs a build of world/ made after the boutique went in. Test hooks (page URL with wt_test): wt_goto=boutique opens the page inside the boutique, wt_coins=N adds spending
 // money (the save keeps her fans: a purchase must never touch them). The game logs WT_BOUTIQUE_* lines and, with wt_test, where each spot is on the screen
 // (WT_BOUTIQUE_TARGETS spot=x:y;d=metres) and the open card's buttons (WT_WORLD_BUTTONS label:x:y|...).
@@ -22,7 +22,7 @@ const gpu = opt('--gpu', 'swiftshader') === 'd3d11';
 const shots = path.resolve(opt('--shots', path.join(project, 'Temp', 'boutique-shots')));
 fs.mkdirSync(shots, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const world = await startServer(path.join(repo, 'world'));
+const world = await startServer(path.resolve(opt('--dir', path.join(repo, 'world'))));   // 12.2 (INT12): --dir <build folder> as world_shops
 const browser = await chromium.launch({ headless: true, args: gpu ? ['--use-gl=angle', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--enable-webgl'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const fails = [];
 const check = (ok, msg) => { if (!ok) fails.push(msg); console.log((ok ? '  ok   ' : '  FAIL ') + msg); };

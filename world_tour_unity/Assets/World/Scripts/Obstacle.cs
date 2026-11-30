@@ -12,6 +12,14 @@ namespace WorldTour.World
         void OnEnable() { All.Add(this); }
         void OnDisable() { All.Remove(this); }
 
+        /// <summary>
+        /// Phase 12.2 (HUB12): an optional walk mask for the open place (the new neighborhood measures its ground as a raster, Hub12Walk). Null in every
+        /// other place, so nothing below changes there. <see cref="MaskBlocked"/>(point, margin) and <see cref="MaskPushOut"/>(point, margin) are used
+        /// next to the circles and the keep-out boxes.
+        /// </summary>
+        public static System.Func<Vector3, float, bool> MaskBlocked;
+        public static System.Func<Vector3, float, Vector3> MaskPushOut;
+
         /// <summary>Moves a ground position out of every obstacle and keep-out box it overlaps, keeping margin metres clear.</summary>
         public static Vector3 PushOut(Vector3 p, float margin)
         {
@@ -29,6 +37,7 @@ namespace WorldTour.World
                 }
             }
             for (int i = 0; i < KeepOutZone.All.Count; i++) p = KeepOutZone.All[i].PushOut(p, margin);
+            if (MaskPushOut != null) p = MaskPushOut(p, margin);
             return p;
         }
 
@@ -52,6 +61,7 @@ namespace WorldTour.World
         /// <summary>True when a ground point is inside an obstacle circle or a keep-out box, each grown by margin metres (what <see cref="PushOut"/> would move it out of).</summary>
         public static bool IsBlocked(Vector3 p, float margin)
         {
+            if (MaskBlocked != null && MaskBlocked(p, margin)) return true;
             for (int i = 0; i < All.Count; i++)
             {
                 Vector3 c = All[i].transform.position;

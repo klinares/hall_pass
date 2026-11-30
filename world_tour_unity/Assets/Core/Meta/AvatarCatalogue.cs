@@ -42,12 +42,17 @@ namespace WorldTour.Core.Meta
 
         public static readonly IReadOnlyList<string> SlotLabels = new[] { "tops", "bottoms", "shoes", "hair", "hats", "glasses", "bags", "guitar", "bellatrix", "lights", "faces" };
 
-        /// <summary>The 24 colours. Index 1 is peach, index 2 is navy (the tour poster pair); 18 chestnut and 23 black are the old hair colours.</summary>
+        /// <summary>
+        /// The 25 colours. Index 1 is peach, index 2 is navy (the tour poster pair); 18 chestnut and 23 black are the old hair colours. Phase 12.1 (CHAR12e) added
+        /// 24 "espresso" (#2b1d17, a very dark brown, nearly black), the new-save hair colour, at the END, so every colour an old save stored keeps its index and
+        /// its colour. Old swatches are matched against the first <see cref="LegacyPaletteCount"/> only (<see cref="NearestColor"/>), so old saves carry over as before.
+        /// </summary>
         public static readonly IReadOnlyList<string> PaletteHex = new[]
         {
             "#ffc4da", "#ffbb9a", "#2c4190", "#e8648c", "#e8364f", "#8c2a44", "#ff9a52", "#ffd34e",
             "#e8c066", "#b5e05a", "#4fb870", "#8fe3c4", "#2aa6a0", "#6cc8f0", "#3f7ae0", "#b3a2ff",
             "#8a55d8", "#c040b0", "#b5651d", "#6e4528", "#fafafa", "#fff1d6", "#9a9eaa", "#1d1a28",
+            "#2b1d17",
         };
 
         public static readonly IReadOnlyList<string> PaletteNames = new[]
@@ -55,9 +60,19 @@ namespace WorldTour.Core.Meta
             "pink", "peach", "navy", "rose", "red", "wine", "orange", "yellow",
             "honey", "lime", "green", "mint", "teal", "sky", "blue", "lilac",
             "purple", "magenta", "chestnut", "brown", "white", "cream", "grey", "black",
+            "espresso",
         };
 
-        public const int Pink = 0, Peach = 1, Navy = 2, Honey = 8, Sky = 13, Lilac = 15, Purple = 16, Chestnut = 18, Brown = 19, Black = 23;
+        public const int Pink = 0, Peach = 1, Navy = 2, Honey = 8, Sky = 13, Lilac = 15, Purple = 16, Chestnut = 18, Brown = 19, Black = 23, Espresso = 24;
+
+        /// <summary>How many colours the palette had before phase 12.1 (the old swatches are matched against these only).</summary>
+        public const int LegacyPaletteCount = 24;
+
+        /// <summary>
+        /// Phase 12 (LIVE12): a stored colour index made safe. Below 0 is pink (0) and past the end is black (<see cref="Black"/>), as it was before the palette grew
+        /// to 25: a corrupt index never turns into the new espresso.
+        /// </summary>
+        public static int ClampColor(int i) { return i < 0 ? 0 : (i >= PaletteHex.Count ? Black : i); }
 
         /// <summary>Eight skin tones, light to deep.</summary>
         public static readonly IReadOnlyList<string> SkinHex = new[]
@@ -184,7 +199,7 @@ namespace WorldTour.Core.Meta
             int r, g, b;
             if (!Parse(hex, out r, out g, out b)) return Pink;
             int best = 0; long bd = long.MaxValue;
-            for (int i = 0; i < PaletteHex.Count; i++)
+            for (int i = 0; i < LegacyPaletteCount; i++)   // phase 12.1: not espresso, so an old save carries over exactly as before
             {
                 int pr, pg, pb;
                 Parse(PaletteHex[i], out pr, out pg, out pb);

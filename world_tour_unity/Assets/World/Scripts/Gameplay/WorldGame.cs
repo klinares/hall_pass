@@ -175,6 +175,13 @@ namespace WorldTour.World.Gameplay
                 Debug.Log("WT_WORLD_GOTO place=home");
                 StartCoroutine(PassDoor(HomeScene, null));
             }
+            else if (go == "hub12" && Application.CanStreamedLevelBeLoaded(WorldPlace.Hub12Scene) && _placeId != HubRules.Id)
+            {
+                // phase 12.2 (HUB12): the new neighborhood in a build that has it (a scratch build may hold both hubs); the hub place then opens Hub12 for the session
+                WorldPlace.UseHub12();
+                Debug.Log("WT_WORLD_GOTO place=hub12");
+                StartCoroutine(GoToHub(false));
+            }
             else if (go == HubRules.Id && HubBuilt && _placeId != HubRules.Id)
             {
                 Debug.Log("WT_WORLD_GOTO place=hub");
@@ -995,7 +1002,7 @@ namespace WorldTour.World.Gameplay
         }
 
         /// <summary>True when the neighborhood hub's scene is in the build.</summary>
-        public static bool HubBuilt { get { return Application.CanStreamedLevelBeLoaded(HubRules.Scene); } }
+        public static bool HubBuilt { get { return Application.CanStreamedLevelBeLoaded(WorldPlace.HubScene); } }   // 12.2: Hub or Hub12 (WorldPlace.HubScene)
         /// <summary>She is on the neighborhood hub (not in a shop off it).</summary>
         public bool OnHub { get { return _interior.Length == 0 && HubRules.IsHub(_placeId); } }
 
@@ -1101,7 +1108,7 @@ namespace WorldTour.World.Gameplay
         /// <summary>Her home's scene (Assets/World/Scenes/Home.unity), reached from the coffee street door and from the tour map.</summary>
         public const string HomeScene = "Home";
         /// <summary>The boutique's scene (Assets/World/Scenes/Interior_Boutique.unity). Only one scene is loaded at a time, as for a travel.</summary>
-        public const string BoutiqueScene = "Interior_Boutique";
+        public static string BoutiqueScene { get { return Interior12.SceneOf("Interior_Boutique"); } }   // 12.2 (INT12): Interior12_Boutique when the build has it and it is chosen (Interior12)
         public bool InInterior { get { return _interior.Length > 0; } }
         public string PlaceId { get { return _placeId; } }
 

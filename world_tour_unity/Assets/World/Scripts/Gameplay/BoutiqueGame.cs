@@ -283,9 +283,10 @@ namespace WorldTour.World.Gameplay
         {
             _game.BeginCard();
             Debug.Log("WT_BOUTIQUE_DOOR ask=enter shop=" + shop.Id);
-            bool open = Application.CanStreamedLevelBeLoaded(shop.Scene);
+            string scene = Interior12.SceneOf(shop.Scene);   // 12.2 (INT12): the new-look interior when the build has it (the live name otherwise)
+            bool open = Application.CanStreamedLevelBeLoaded(scene);
             var buttons = new List<DialogButton>();
-            if (open) buttons.Add(new DialogButton { Label = BoutiqueRules.DoorGoIn, OnClick = () => _game.GoThroughDoor(shop.Scene, back) });
+            if (open) buttons.Add(new DialogButton { Label = BoutiqueRules.DoorGoIn, OnClick = () => _game.GoThroughDoor(scene, back) });
             buttons.Add(new DialogButton { Label = BoutiqueRules.DoorStay, Ghost = true, OnClick = _game.EndCard });
             _ui.OpenDialog(shop.Name, open ? shop.DoorLine : "closed today. come back soon!", null, buttons, null);
         }
@@ -659,11 +660,14 @@ namespace WorldTour.World.Gameplay
         IEnumerator TestGoto()
         {
             string go = QueryParam("wt_goto");
+            string asked = go;
+            go = Interior12.TestGoto(go);   // 12.2 (INT12): boutique12|furniture12|music12|pets12 choose the new-look interiors for this session
+            bool twelve = asked != go;
             ShopInfo shop = go != null ? ShopRules.ById(go) : null;
-            if (shop == null || shop.Id == ShopRules.Boutique || !Application.CanStreamedLevelBeLoaded(shop.Scene)) yield break;
+            if (shop == null || (shop.Id == ShopRules.Boutique && !twelve) || !Application.CanStreamedLevelBeLoaded(Interior12.SceneOf(shop.Scene))) yield break;
             while (_game == null || !_game.IsFree) yield return null;
-            Debug.Log("WT_WORLD_GOTO place=" + shop.Id);
-            _game.GoThroughDoor(shop.Scene, null);
+            Debug.Log("WT_WORLD_GOTO place=" + shop.Id + (twelve ? " scene=" + Interior12.SceneOf(shop.Scene) : ""));
+            _game.GoThroughDoor(Interior12.SceneOf(shop.Scene), null);
         }
 
         /// <summary>Test only (SendMessage("WorldGame","TestShop", ..)): "&lt;id&gt;:in" goes into a shop, "out" leaves it, "rack:&lt;key&gt;" opens a rack.</summary>
@@ -673,7 +677,7 @@ namespace WorldTour.World.Gameplay
             if (cmd.EndsWith(":in"))
             {
                 ShopInfo shop = ShopRules.ById(cmd.Substring(0, cmd.Length - 3));
-                if (shop != null && _game.IsFree && Application.CanStreamedLevelBeLoaded(shop.Scene)) _game.GoThroughDoor(shop.Scene, null);
+                if (shop != null && _game.IsFree && Application.CanStreamedLevelBeLoaded(Interior12.SceneOf(shop.Scene))) _game.GoThroughDoor(Interior12.SceneOf(shop.Scene), null);
             }
             else if (cmd == "out" && _shop != null && _game.IsFree) ShopDoors.Leave(_game);
             else if (cmd.StartsWith("rack:") && _shop != null && _game.IsFree)

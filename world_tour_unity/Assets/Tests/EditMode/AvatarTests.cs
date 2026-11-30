@@ -27,8 +27,14 @@ namespace WorldTour.Core.Tests
             Assert.GreaterOrEqual(Count("hat") - 1, 12);
             Assert.GreaterOrEqual(Count("guitar"), 4);
             Assert.GreaterOrEqual(Count("dog"), 8);
-            Assert.AreEqual(24, AvatarCatalogue.PaletteHex.Count);
-            Assert.AreEqual(24, AvatarCatalogue.PaletteNames.Count);
+            // phase 12.1 (CHAR12e): 25 colours, "espresso" added at the end (index 24); the 24 before it are unchanged, so old saves keep their colours
+            Assert.AreEqual(25, AvatarCatalogue.PaletteHex.Count);
+            Assert.AreEqual(25, AvatarCatalogue.PaletteNames.Count);
+            Assert.AreEqual(24, AvatarCatalogue.LegacyPaletteCount);
+            Assert.AreEqual("espresso", AvatarCatalogue.PaletteNames[AvatarCatalogue.Espresso]);
+            Assert.AreEqual("#2b1d17", AvatarCatalogue.PaletteHex[AvatarCatalogue.Espresso]);
+            Assert.AreEqual("brown", AvatarCatalogue.PaletteNames[AvatarCatalogue.Brown]);
+            Assert.AreEqual("#6e4528", AvatarCatalogue.PaletteHex[AvatarCatalogue.Brown], "brown is still brown");
             Assert.AreEqual(AvatarCatalogue.PaletteHex.Count, AvatarCatalogue.PaletteHex.Distinct().Count());
             Assert.AreEqual("peach", AvatarCatalogue.PaletteNames[AvatarCatalogue.Peach]);
             Assert.AreEqual("navy", AvatarCatalogue.PaletteNames[AvatarCatalogue.Navy]);
@@ -81,6 +87,7 @@ namespace WorldTour.Core.Tests
             Assert.IsTrue(l.Same(AvatarLook.Default()));
             Assert.AreEqual(AvatarCatalogue.Peach, AvatarCatalogue.NearestColor("#ffbb9a"));
             Assert.AreEqual(AvatarCatalogue.Navy, AvatarCatalogue.NearestColor("#2c4190"));
+            Assert.Less(AvatarCatalogue.NearestColor("#2b1d17"), AvatarCatalogue.LegacyPaletteCount, "phase 12.1: an old swatch never turns into espresso (old saves carry over as before)");
         }
 
         // ---------- rules ----------
@@ -103,6 +110,17 @@ namespace WorldTour.Core.Tests
         }
 
         [Test]
+        public void ClampColor_PastTheEnd_IsBlack_NotEspresso()
+        {
+            // phase 12 (LIVE12): a corrupt stored colour lands on black as it did before the palette grew to 25; espresso (24) itself is a good index
+            Assert.AreEqual(AvatarCatalogue.Black, AvatarCatalogue.ClampColor(AvatarCatalogue.PaletteHex.Count));
+            Assert.AreEqual(AvatarCatalogue.Black, AvatarCatalogue.ClampColor(99));
+            Assert.AreEqual(0, AvatarCatalogue.ClampColor(-3));
+            Assert.AreEqual(AvatarCatalogue.Espresso, AvatarCatalogue.ClampColor(AvatarCatalogue.Espresso));
+            Assert.AreEqual(AvatarCatalogue.Brown, AvatarCatalogue.ClampColor(AvatarCatalogue.Brown));
+        }
+
+        [Test]
         public void Wear_KeepsWhatSheOwns_AndFallsBackForTheRest()
         {
             SaveBlob s = SaveBlob.Defaults(Day);
@@ -116,7 +134,7 @@ namespace WorldTour.Core.Tests
             AvatarRules.Wear(s, l);
             AvatarLook w = AvatarRules.Look(s);
             Assert.AreEqual("top:zipjacket", w.Top.Id);
-            Assert.AreEqual("hat:cap", w.Hat.Id); Assert.AreEqual(23, w.Hat.Color); Assert.AreEqual(0, w.Hat.Pattern);
+            Assert.AreEqual("hat:cap", w.Hat.Id); Assert.AreEqual(AvatarCatalogue.Black, w.Hat.Color); Assert.AreEqual(0, w.Hat.Pattern);   // phase 12 (LIVE12): out of range clamps to black (23) as before, not to the new last colour (24 espresso)
             Assert.AreEqual("bottom:shorts", w.Bottom.Id); Assert.AreEqual(1, w.Bottom.Pattern);
             Assert.AreEqual("shoes:boots", w.Shoes.Id);
             Assert.AreEqual("glasses:none", w.Glasses.Id);

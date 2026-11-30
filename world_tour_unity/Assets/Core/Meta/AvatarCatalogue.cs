@@ -40,7 +40,7 @@ namespace WorldTour.Core.Meta
 
         public static bool TakesPattern(string slot) { return slot == Top || slot == Bottom; }
 
-        public static readonly IReadOnlyList<string> SlotLabels = new[] { "tops", "bottoms", "shoes", "hair", "hats", "glasses", "bags", "guitar", "riff", "lights", "faces" };
+        public static readonly IReadOnlyList<string> SlotLabels = new[] { "tops", "bottoms", "shoes", "hair", "hats", "glasses", "bags", "guitar", "bellatrix", "lights", "faces" };
 
         /// <summary>The 24 colours. Index 1 is peach, index 2 is navy (the tour poster pair); 18 chestnut and 23 black are the old hair colours.</summary>
         public static readonly IReadOnlyList<string> PaletteHex = new[]
@@ -57,7 +57,7 @@ namespace WorldTour.Core.Meta
             "purple", "magenta", "chestnut", "brown", "white", "cream", "grey", "black",
         };
 
-        public const int Pink = 0, Peach = 1, Navy = 2, Honey = 8, Chestnut = 18, Brown = 19, Black = 23;
+        public const int Pink = 0, Peach = 1, Navy = 2, Honey = 8, Sky = 13, Lilac = 15, Purple = 16, Chestnut = 18, Brown = 19, Black = 23;
 
         /// <summary>Eight skin tones, light to deep.</summary>
         public static readonly IReadOnlyList<string> SkinHex = new[]
@@ -89,21 +89,23 @@ namespace WorldTour.Core.Meta
         {
             // tops (20)
             I(Top, "tee", "tee", 0), I(Top, "sweater", "sweater", 0), I(Top, "zipjacket", "zip jacket", 0),
+            I(Top, "sweatshirt", "sweatshirt", 30),   // phase 12: the new-save default (navy); after the zip jacket so a rack opened on it steps on to the tank
             I(Top, "tank", "tank", 25), I(Top, "polo", "polo", 25), I(Top, "hoodie", "hoodie", 30), I(Top, "turtleneck", "turtleneck", 35), I(Top, "cardigan", "cardigan", 40), I(Top, "vest", "vest", 30),
             I(Top, "denimjacket", "work jacket", 85), I(Top, "bomber", "bomber", 100), I(Top, "raincoat", "raincoat", 90), I(Top, "overalls", "overalls", 80), I(Top, "poncho", "poncho", 110), I(Top, "sailor", "sailor top", 75), I(Top, "puffer", "puffer", 120),
             I(Top, "rockerjacket", "rocker jacket", 220), I(Top, "varsity", "team jacket", 200), I(Top, "stagecoat", "stage coat", 300), I(Top, "sequin", "sequin top", 340),
             // bottoms (12)
             I(Bottom, "jeans", "jeans", 0), I(Bottom, "shorts", "shorts", 0), I(Bottom, "skirt", "skirt", 0),
+            I(Bottom, "denimshorts", "denim shorts", 30),   // phase 12: the new-save default (light blue)
             I(Bottom, "leggings", "leggings", 25), I(Bottom, "capris", "capris", 30), I(Bottom, "joggers", "joggers", 35),
             I(Bottom, "cargo", "cargo pants", 70), I(Bottom, "pleated", "pleated skirt", 80), I(Bottom, "flares", "flares", 90), I(Bottom, "tutu", "tutu", 120),
             I(Bottom, "stagepants", "stage pants", 230), I(Bottom, "sparkleskirt", "sparkle skirt", 260),
             // shoes (8)
-            I(Shoes, "boots", "boots", 0), I(Shoes, "sneakers", "sneakers", 0), I(Shoes, "flats", "flats", 0),
+            I(Shoes, "boots", "boots", 0), I(Shoes, "clogs", "sparkly clogs", 40), I(Shoes, "sneakers", "sneakers", 0), I(Shoes, "flats", "flats", 0),   // phase 12: clogs are the new-save default (lilac)
             I(Shoes, "sandals", "sandals", 25), I(Shoes, "hightops", "high tops", 40), I(Shoes, "rainboots", "rain boots", 70),
             I(Shoes, "platforms", "platforms", 110), I(Shoes, "glitterboots", "glitter boots", 240),
             // hair styles (14); the colour is separate
             I(Hair, "bob", "bob", 0), I(Hair, "ponytail", "ponytail", 0), I(Hair, "pigtails", "pigtails", 0),
-            I(Hair, "bun", "bun", 25), I(Hair, "braid", "braid", 30), I(Hair, "fringe", "fringe", 30), I(Hair, "spacebuns", "space buns", 40), I(Hair, "long", "long", 40),
+            I(Hair, "bun", "bun", 25), I(Hair, "braid", "braid", 30), I(Hair, "fringe", "fringe", 30), I(Hair, "spacebuns", "space buns", 40), I(Hair, "long", "long", 40), I(Hair, "straight", "long straight", 40),
             I(Hair, "wavy", "wavy", 60), I(Hair, "pompoms", "pom poms", 70), I(Hair, "curls", "curls", 80), I(Hair, "afro", "big puff", 90), I(Hair, "mohawk", "mohawk", 100), I(Hair, "spikes", "spikes", 110),
             // hats (13 and none)
             I(Hat, "none", "no hat", 0), I(Hat, "beanie", "beanie", 0), I(Hat, "cap", "cap", 0),
@@ -115,13 +117,13 @@ namespace WorldTour.Core.Meta
             I(Glasses, "square", "square", 25), I(Glasses, "shades", "shades", 30), I(Glasses, "cateye", "cat eye", 60), I(Glasses, "star", "star shades", 60), I(Glasses, "goggles", "goggles", 90), I(Glasses, "visor", "visor", 120),
             // bags (7 and none)
             I(Bag, "none", "no bag", 0), I(Bag, "backpack", "backpack", 0),
-            I(Bag, "tote", "tote", 30), I(Bag, "beltbag", "belt bag", 40), I(Bag, "satchel", "satchel", 60), I(Bag, "heartbag", "heart bag", 70), I(Bag, "bigpack", "trail pack", 120), I(Bag, "starbag", "star bag", 200),
+            I(Bag, "tote", "tote", 30), I(Bag, "beltbag", "belt bag", 40), I(Bag, "waistbag", "waist bag", 40), I(Bag, "satchel", "satchel", 60), I(Bag, "heartbag", "heart bag", 70), I(Bag, "bigpack", "trail pack", 120), I(Bag, "starbag", "star bag", 200),
             // the guitar she plays (9)
             I(Guitar, "acoustic", "acoustic", 0), I(Guitar, "electric", "electric", 0), I(Guitar, "ukulele", "ukulele", 40), I(Guitar, "bass", "bass", 90), I(Guitar, "starguitar", "star guitar", 250),
             // phase 11A: from the music shop (shapes of our own, no real maker's)
             I(Guitar, "banjo", "banjo", 60), I(Guitar, "cloud", "cloud guitar", 90), I(Guitar, "heart", "heart guitar", 120), I(Guitar, "bolt", "bolt guitar", 200),
-            // riff: collars, bandanas and more (bandana, beanie, shades, phones and collar are the old backstage ids, so what she bought there stays hers)
-            I(Dog, "none", "just riff", 0), I(Dog, "bowtie", "bow tie", 0),
+            // Bellatrix (the dog; ids keep "dog", phase 12 rename): collars, bandanas and more (bandana, beanie, shades, phones and collar are the old backstage ids, so what she bought there stays hers)
+            I(Dog, "none", "just bellatrix", 0), I(Dog, "bowtie", "bow tie", 0), I(Dog, "buckle", "buckle collar", 25),
             I(Dog, "bandana", "bandana", 25), I(Dog, "beanie", "beanie", 30), I(Dog, "shades", "shades", 30), I(Dog, "scarf", "scarf", 40), I(Dog, "partyhat", "party hat", 35),
             I(Dog, "flowers", "flower collar", 40), I(Dog, "phones", "headphones", 60), I(Dog, "collar", "spiked collar", 60), I(Dog, "crown", "crown", 220),
             // faces (8): four free friendly starters, four to buy; drawn as a decal on her head
@@ -130,6 +132,13 @@ namespace WorldTour.Core.Meta
             // stage lights (the old ids, so old purchases carry over)
             I(Lights, "tour", "tour mix", 0), I(Lights, "pink", "hot pink", 40), I(Lights, "cyan", "ice blue", 60), I(Lights, "gold", "gold", 90), I(Lights, "violet", "violet", 110),
         };
+
+        /// <summary>
+        /// Phase 12 (advisor 2026-11-29 20:15): what a NEW save owns from the start on top of the free starters: the default look's items
+        /// (<see cref="AvatarLook.NewSave"/>). They have a price, so an old save does not get them free; a new save is given them once
+        /// (<see cref="AvatarRules.StartNewSave"/>). There is no socks slot, so the white crew socks are not an item.
+        /// </summary>
+        public static readonly IReadOnlyList<string> NewSaveOwned = new[] { "top:sweatshirt", "bottom:denimshorts", "shoes:clogs", "hair:straight", "bag:waistbag", "dog:buckle" };
 
         static Dictionary<string, AvatarItem> s_ById;
 

@@ -213,3 +213,12 @@ Kept: "1 5/4" counts as 9/4 where simplest form isn't asked (7.4); equivalent de
     try (the saved count, the sold-out rule and the VIP percent keep the web rule).
 43. **Snack table prompts are three short lines**, the part-of-a-part problem opens on the whole tray with its first part
     shaded, and the dog's first line there names the numbers.
+
+## The dog is Bellatrix (phase 12, advisor 2026-11-29 20:10)
+
+44. **The dog's name is Bellatrix, not riff, everywhere she can read it.** Ids keep "riff" and "dog" (dog:none,
+    furn:riff_bed, the Riff prefab), so saves and vectors are unchanged. Copy that differs from the web: "just bellatrix"
+    (was "just riff"), "soft spikes. bellatrix is a punk now.", the shelf "bellatrix's outfits", the fan-mail handle
+    "@bellatrix_fan_club" (was "@riffs_biggest_fan"), and the fraction story "a solo is ... of a measure long" (the music
+    word "riff" read as the old name). The web-vector tests put the web's words back: BackstageVectorTests.Web,
+    IntendedCopy.ToWeb and IntendedDifferences.ToJsForm (FracSoloPrompt).

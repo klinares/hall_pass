@@ -304,7 +304,7 @@ namespace WorldTour.Core.Maths.Gen
                     .Set("palette", JsonValue.Ints(palette)).Set("pre", JsonValue.Arr()).Set("removable", false);
                 prompt = kind == "sum"
                     ? "the bass plays " + F(A) + " of a measure, then the drums play " + F(B) + ". how much is that together?"
-                    : "a riff is " + F(A) + " of a measure long. cut " + F(B) + " off the end. how long is it now? simplest form.";
+                    : "a solo is " + F(A) + " of a measure long. cut " + F(B) + " off the end. how long is it now? simplest form.";
                 label = F(A) + " " + op + " " + F(B);
                 long A2 = x * (g / a), B2 = y * (g / b), raw = kind == "sum" ? A2 + B2 : A2 - B2;
                 steps = new List<string>

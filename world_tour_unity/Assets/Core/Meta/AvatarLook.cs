@@ -51,6 +51,25 @@ namespace WorldTour.Core.Meta
             };
         }
 
+        /// <summary>
+        /// Phase 12 (advisor 2026-11-29 20:15): the look a NEW save starts in. Long straight very dark brown hair, a navy sweatshirt, light blue denim
+        /// shorts, lilac sparkly clogs, a small lilac waist bag worn across the body, and Bellatrix in her purple buckle collar. Her face and skin
+        /// stay the starters (she picks them in the editor). <see cref="Default"/> is unchanged: it is what an OLD save without a saved look wears,
+        /// and every slot's fallback, so old saves keep exactly what they had.
+        /// </summary>
+        public static AvatarLook NewSave()
+        {
+            AvatarLook l = Default();
+            l.Top = new AvatarPick("top:sweatshirt", AvatarCatalogue.Navy);
+            l.Bottom = new AvatarPick("bottom:denimshorts", AvatarCatalogue.Sky);
+            l.Shoes = new AvatarPick("shoes:clogs", AvatarCatalogue.Lilac);
+            l.Hair = new AvatarPick("hair:straight", AvatarCatalogue.Brown);
+            l.HairColor = AvatarCatalogue.Brown;
+            l.Bag = new AvatarPick("bag:waistbag", AvatarCatalogue.Lilac);
+            l.Dog = new AvatarPick("dog:buckle", AvatarCatalogue.Purple);
+            return l;
+        }
+
         public AvatarPick Get(string slot)
         {
             switch (slot)

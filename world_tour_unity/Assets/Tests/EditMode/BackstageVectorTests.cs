@@ -99,6 +99,14 @@ namespace WorldTour.Core.Tests
             return snap;
         }
 
+        /// <summary>Phase 12 (IntendedDifferences.md 44): the dog is Bellatrix; the web vectors keep the old name, so it is put back for the compare.</summary>
+        private static string Web(string unity)
+        {
+            if (unity == "just bellatrix") return "just riff";
+            if (unity == "soft spikes. bellatrix is a punk now.") return "soft spikes. riff is a punk now.";
+            return unity;
+        }
+
         private static string Snap(SaveBlob s, Backstage b, string ev, ref string lastTags)
         {
             string tags = string.Join(",", Shop.All.Select(it =>
@@ -117,8 +125,8 @@ namespace WorldTour.Core.Tests
                 "theme=" + m.Theme,
                 "sel=" + b.Selected,
                 "tags=" + tagsOut,
-                "mirror=" + m.Eyebrow + "/" + m.Name + "/" + m.Action + "/" + (m.Does == MirrorAction.None ? 0 : 1) + "/" + does,
-                "blurb=" + m.Blurb,
+                "mirror=" + m.Eyebrow + "/" + Web(m.Name) + "/" + m.Action + "/" + (m.Does == MirrorAction.None ? 0 : 1) + "/" + does,
+                "blurb=" + Web(m.Blurb),
                 "ev=" + ev,
                 "state=" + s.Fans.Coins + "/" + s.Fans.Lifetime + "/" + string.Join(",", s.Inventory.Owned) + "/" + eq["theme"] + "," + eq["guitar"] + "," + eq["dog"],
             });

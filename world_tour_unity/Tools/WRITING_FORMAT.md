@@ -31,8 +31,8 @@ Her writing is never lost (phase 11D): everything in her box is saved, however f
 
 ## Writing rules
 
-- Grade 5 reading level, American spelling. Sentence case (unlike the rest of the game's lowercase style): every title, prompt, planning question and self-check item starts with a capital letter, and proper nouns keep theirs (Riff, Earth, the Constitution, the United States, the Louisiana Purchase). The notebook shows them exactly as written; only its own buttons and labels stay lowercase.
-- No real artists, brands or known characters. Riff is her dog; the eight tour stops and the neighborhood park are fine to name.
+- Grade 5 reading level, American spelling. Sentence case (unlike the rest of the game's lowercase style): every title, prompt, planning question and self-check item starts with a capital letter, and proper nouns keep theirs (Bellatrix, Earth, the Constitution, the United States, the Louisiana Purchase). The notebook shows them exactly as written; only its own buttons and labels stay lowercase.
+- No real artists, brands or known characters. Bellatrix is her dog (her name was Riff until phase 12; never write that name now); the eight tour stops and the neighborhood park are fine to name.
 
 ## Adding a prompt
 

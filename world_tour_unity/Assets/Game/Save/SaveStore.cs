@@ -152,6 +152,7 @@ namespace WorldTour.Game.Save
             var st = new SaveStore { _backend = backend ?? DefaultBackend() };
             LoadResult r = SaveJson.Load(st._backend.Read(SaveBlob.Key), today);
             st.Blob = r.Blob;
+            if (r.Text == null || r.Unreadable) WorldTour.Core.Meta.AvatarRules.StartNewSave(st.Blob);   // phase 12: a new save starts in the new default look
             WorldTour.Core.Meta.CoinRules.GrantFromFans(st.Blob);   // phase 10B.1: an old save's one-time coin grant (never repeats; a new save is marked done)
             if (r.Unreadable)
             {
@@ -231,7 +232,9 @@ namespace WorldTour.Game.Save
         /// </summary>
         public SwapResult ResetKeepingBackup(string today)
         {
-            return Swap("reset", SaveBlob.Defaults(today));
+            SaveBlob fresh = SaveBlob.Defaults(today);
+            WorldTour.Core.Meta.AvatarRules.StartNewSave(fresh);   // phase 12: a reset is a new save
+            return Swap("reset", fresh);
         }
 
         SwapResult Swap(string kind, SaveBlob next)

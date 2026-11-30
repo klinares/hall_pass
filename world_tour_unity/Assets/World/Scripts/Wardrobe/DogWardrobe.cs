@@ -82,7 +82,7 @@ namespace WorldTour.World.Wardrobe
             Debug.Log("WT_RIFF_WEAR id=" + _shown + " parts=" + (g != null ? g.GetComponentsInChildren<MeshRenderer>(true).Length : 0) + " fit=" + Fit.ToString("F2", System.Globalization.CultureInfo.InvariantCulture));
         }
 
-        static bool AtNeck(string id) { return id == "dog:bandana" || id == "dog:collar" || id == "dog:bowtie" || id == "dog:scarf" || id == "dog:flowers"; }
+        static bool AtNeck(string id) { return id == "dog:bandana" || id == "dog:collar" || id == "dog:buckle" || id == "dog:bowtie" || id == "dog:scarf" || id == "dog:flowers"; }
 
         GameObject Build(string id, Color? main)
         {
@@ -100,6 +100,7 @@ namespace WorldTour.World.Wardrobe
                 case "dog:phones": Phones(root.transform, a, main); break;
                 case "dog:bandana": Bandana(root.transform, a, main); break;
                 case "dog:collar": Collar(root.transform, a, main); break;
+                case "dog:buckle": Buckle(root.transform, a, main ?? C("#5b2a9e")); break;
                 case "dog:bowtie": BowTie(root.transform, a, main ?? C("#e8364f")); break;
                 case "dog:scarf": Scarf(root.transform, a, main ?? C("#ffbb9a")); break;
                 case "dog:partyhat": PartyHat(root.transform, a, main ?? C("#8a55d8")); break;
@@ -189,6 +190,20 @@ namespace WorldTour.World.Wardrobe
                 var s = Part(t, "Spike" + i, MeshKit.Cone(0.5f, 1f, 6), spike, outDir * 0.118f, new Vector3(0.035f, 0.05f, 0.035f), q.eulerAngles + new Vector3(0f, 0f, -90f));
                 s.transform.localRotation = q * Quaternion.Euler(0f, 0f, -90f);
             }
+        }
+
+        // phase 12: Bellatrix's starting collar (advisor 2026-11-29 20:15): a plain band in the pick colour (deep violet in a new save) with a silver buckle and a tag
+        void Buckle(Transform t, WardrobeAssets a, Color col)
+        {
+            Material band = a.Make("buckle_band", col, 0.35f), silver = a.Make("buckle_silver", C("#d9dbe8"), 0.85f);
+            Part(t, "Band", MeshKit.Torus(0.5f, 0.1f, 22, 8), band, Vector3.zero, new Vector3(0.235f, 0.12f, 0.235f));
+            // the buckle sits at the front of the neck (+z): a small square frame and its pin, and a round tag hanging under it
+            Part(t, "BuckleTop", a.cube, silver, new Vector3(0f, 0.016f, 0.122f), new Vector3(0.04f, 0.008f, 0.01f));
+            Part(t, "BuckleBottom", a.cube, silver, new Vector3(0f, -0.016f, 0.122f), new Vector3(0.04f, 0.008f, 0.01f));
+            Part(t, "BuckleLeft", a.cube, silver, new Vector3(-0.018f, 0f, 0.122f), new Vector3(0.008f, 0.04f, 0.01f));
+            Part(t, "BuckleRight", a.cube, silver, new Vector3(0.018f, 0f, 0.122f), new Vector3(0.008f, 0.04f, 0.01f));
+            Part(t, "Pin", a.cube, silver, new Vector3(0f, 0f, 0.124f), new Vector3(0.006f, 0.034f, 0.008f));
+            Part(t, "Tag", a.cylinder, silver, new Vector3(0f, -0.04f, 0.124f), new Vector3(0.03f, 0.003f, 0.03f), new Vector3(90f, 0f, 0f));
         }
 
         // ---------- phase 10B.1: more of riff's things, each in the picked colour ----------

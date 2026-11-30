@@ -37,12 +37,12 @@ namespace WorldTour.World.Wardrobe
         /// <summary>Whether her legs show skin under a bottom (the leg texture paints the trousers cell as skin).</summary>
         public static bool LegsAreSkin(string key)
         {
-            switch (key) { case "shorts": case "skirt": case "pleated": case "sparkleskirt": case "capris": return true; }
+            switch (key) { case "shorts": case "denimshorts": case "skirt": case "pleated": case "sparkleskirt": case "capris": return true; }
             return false;
         }
 
         /// <summary>Whether shoes leave the foot bare (the boot cell is painted as skin and a low shoe is added on top).</summary>
-        public static bool FeetAreSkin(string key) { return key == "flats" || key == "sandals"; }
+        public static bool FeetAreSkin(string key) { return key == "flats" || key == "sandals" || key == "clogs"; }
 
         static Vector3 V(float x, float y, float z) { return new Vector3(x, y, z); }
 
@@ -63,6 +63,15 @@ namespace WorldTour.World.Wardrobe
                     c.Ring("chest", "Collar", d, V(0, 1.2f, 0), 0.29f, 0.28f, 0.12f);
                     c.Cube("chest", "Zip", p, V(0, 0.8f, TZ - 0.005f), V(0.035f, 0.74f, 0.03f));
                     c.Ring("chest", "Hem", d, V(0, 0.46f, 0), TX, RZ, 0.07f);
+                    break;
+                case "sweatshirt":
+                    // phase 12: a crew-neck sweatshirt: a ribbed neck, a deep ribbed hem band and cuffs, a small heart on the chest in the light shade
+                    c.Ring("chest", "Neck", d, V(0, 1.2f, 0), 0.27f, 0.27f, 0.12f);
+                    c.Ring("chest", "Hem", d, V(0, 0.48f, 0), TX + 0.005f, RZ + 0.005f, 0.13f);
+                    c.Ball("chest", "HeartL", l, V(-0.045f, 0.97f, TZ + 0.004f), V(0.1f, 0.1f, 0.03f));
+                    c.Ball("chest", "HeartR", l, V(0.045f, 0.97f, TZ + 0.004f), V(0.1f, 0.1f, 0.03f));
+                    c.Cube("chest", "HeartTip", l, V(0f, 0.935f, TZ + 0.004f), V(0.08f, 0.08f, 0.028f), V(0, 0, 45f));
+                    Cuffs(c, d, 0.12f);
                     break;
                 case "hoodie":
                     c.Ball("chest", "Hood", m, V(0, 1.1f, -0.36f), V(0.62f, 0.4f, 0.28f));
@@ -213,6 +222,21 @@ namespace WorldTour.World.Wardrobe
                     foreach (float s in new[] { -1f, 1f }) c.Cyl(s < 0 ? "legL" : "legR", "Short", m, V(0.17f * s, 0.46f, 0), 0.33f, 0.17f);
                     c.Ring("hips", "Waist", d, V(0, 0.47f, 0), TX - 0.01f, RZ - 0.02f, 0.08f);
                     break;
+                case "denimshorts":
+                    {
+                        // phase 12: short denim shorts: jeans details (a waistband with a metal button, side seams) and light frayed hems above the knee
+                        Material fray = c.M(AvatarColors.Tint(c.C, 0.55f));
+                        foreach (float s in new[] { -1f, 1f })
+                        {
+                            string f = s < 0 ? "legL" : "legR";
+                            c.Cyl(f, "Short", m, V(0.17f * s, 0.47f, 0), 0.33f, 0.15f);
+                            c.Ring(f, "Fray", fray, V(0.17f * s, 0.4f, 0), 0.17f, 0.165f, 0.025f);
+                            c.Cube(f, "Seam", l, V(0.29f * s, 0.46f, 0), V(0.014f, 0.11f, 0.05f));
+                        }
+                        c.Ring("hips", "Waist", d, V(0, 0.48f, 0), TX - 0.01f, RZ - 0.02f, 0.07f);
+                        c.Ball("hips", "Button", c.Metal(AvatarColors.Hex("#d9dbe8")), V(0, 0.48f, RZ - 0.01f), 0.05f);
+                    }
+                    break;
                 case "capris":
                     foreach (float s in new[] { -1f, 1f }) { string f = s < 0 ? "legL" : "legR"; c.Cyl(f, "Capri", m, V(0.17f * s, 0.42f, 0), 0.3f, 0.25f); c.Ring(f, "Cuff", d, V(0.17f * s, 0.31f, 0), 0.16f, 0.16f, 0.05f); }
                     c.Ring("hips", "Waist", d, V(0, 0.47f, 0), TX - 0.01f, RZ - 0.02f, 0.08f);
@@ -276,6 +300,16 @@ namespace WorldTour.World.Wardrobe
                         c.Ball(f, "Cap", white, V(x, 0.075f, 0.2f), V(0.25f, 0.13f, 0.2f));
                         c.Cube(f, "Tongue", white, V(x, 0.22f, 0.08f), V(0.12f, 0.04f, 0.12f));
                         for (int i = 0; i < 3; i++) c.Cube(f, "Lace", white, V(x, 0.14f + i * 0.04f, 0.15f - i * 0.03f), V(0.14f, 0.015f, 0.02f));
+                        break;
+                    case "clogs":
+                        {
+                            // phase 12: sparkly clogs: a thick light sole, a rounded closed toe in the pick colour, an open heel with a strap behind it, glitter on the toe
+                            Material sole = c.M(AvatarColors.Tint(c.C, 0.6f), 0.3f), sp = c.M(c.Ls, 0.9f, 0.3f);
+                            c.Cube(f, "Sole", sole, V(x, 0.03f, 0.07f), V(0.29f, 0.065f, 0.5f));
+                            c.Ball(f, "Toe", m, V(x, 0.1f, 0.15f), V(0.3f, 0.19f, 0.36f));
+                            c.Ring(f, "Strap", m, V(x, 0.1f, -0.06f), 0.14f, 0.13f, 0.035f, V(-70f, 0, 0));
+                            for (int i = 0; i < 6; i++) c.Ball(f, "Glitter", sp, V(x + ((i % 3) - 1) * 0.07f, 0.15f + (i / 3) * 0.03f, 0.22f + (i % 2) * 0.05f), 0.035f);
+                        }
                         break;
                     case "flats":
                         c.Ball(f, "Flat", m, V(x, 0.065f, 0.07f), V(0.29f, 0.13f, 0.5f));
@@ -383,6 +417,10 @@ namespace WorldTour.World.Wardrobe
                     break;
                 case "long":
                     LongHair(c, h, 0f, false);
+                    break;
+                case "straight":
+                    // phase 12: the new-save default: long and straight, a little longer than "long" (to the middle of her back); the shapes of 12.1 add the middle part
+                    LongHair(c, h, 0.12f, false);
                     break;
                 case "wavy":
                     LongHair(c, h, 0.1f, true);
@@ -645,6 +683,14 @@ namespace WorldTour.World.Wardrobe
                     c.Ring("hips", "Belt", d, V(0, 0.47f, 0), TX + 0.005f, RZ + 0.005f, 0.05f);
                     c.Cube("hips", "Pouch", m, V(0.12f, 0.46f, TZ + 0.07f), V(0.3f, 0.18f, 0.13f));
                     c.Cube("hips", "Zip", p, V(0.12f, 0.53f, TZ + 0.07f), V(0.3f, 0.015f, 0.14f));
+                    break;
+                case "waistbag":
+                    // phase 12: a small waist bag worn across the body: a thin strap from her right shoulder to her left hip and a small zipped pouch on her chest
+                    c.Cube("chest", "Strap", d, V(0, 0.86f, TZ + 0.006f), V(0.045f, 0.92f, 0.03f), V(0, 0, 36f));
+                    c.Cube("chest", "StrapBack", d, V(0, 0.86f, TB - 0.006f), V(0.045f, 0.92f, 0.03f), V(0, 0, -36f));
+                    c.Ball("chest", "Pouch", m, V(-0.1f, 0.8f, TZ + 0.06f), V(0.32f, 0.17f, 0.11f));
+                    c.Cube("chest", "Zip", p, V(-0.1f, 0.84f, TZ + 0.1f), V(0.24f, 0.014f, 0.02f));
+                    c.Ball("chest", "Pull", c.Metal(AvatarColors.Hex("#d9dbe8")), V(0.02f, 0.84f, TZ + 0.11f), 0.035f);
                     break;
                 case "satchel":
                     c.Cube("chest", "Strap", d, V(0, 0.82f, TZ + 0.005f), V(0.05f, 1.0f, 0.03f), V(0, 0, -34f));

@@ -100,7 +100,7 @@ namespace WorldTour.Core.Tour
             new HubFolk("jogger", "two laps around the park. i feel great!"),
             new HubFolk("baker", "fresh bread at the coffee shop. it smells so good."),
             new HubFolk("painter", "i am painting the pond. the ducks keep moving."),
-            new HubFolk("neighbor", "hi! your dog is the friendliest dog on the block."),
+            new HubFolk("neighbor", "hi! bellatrix is the friendliest dog on the block."),
             new HubFolk("crossing guard", "look both ways, then cross. safe and smart."),
             new HubFolk("bird watcher", "i just saw a red bird by the big tree."),
             new HubFolk("music fan", "i heard you sing last night. you were amazing!"),

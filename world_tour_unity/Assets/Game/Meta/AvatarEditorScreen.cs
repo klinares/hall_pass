@@ -36,7 +36,7 @@ namespace WorldTour.Game.Meta
 
         const string HairColorTab = "haircolor", SkinTab = "skin", OutfitsTab = "outfits";
         static readonly string[] Tabs = { "top", "bottom", "shoes", "hair", HairColorTab, SkinTab, "face", "hat", "glasses", "bag", "guitar", "dog", "lights", OutfitsTab };
-        static readonly string[] TabLabels = { "tops", "bottoms", "shoes", "hair", "hair color", "skin", "faces", "hats", "glasses", "bags", "guitar", "riff", "lights", "outfits" };
+        static readonly string[] TabLabels = { "tops", "bottoms", "shoes", "hair", "hair color", "skin", "faces", "hats", "glasses", "bags", "guitar", "bellatrix", "lights", "outfits" };
 
         RectTransform _root;
         AvatarLook _look;

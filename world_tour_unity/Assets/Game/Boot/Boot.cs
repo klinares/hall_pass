@@ -38,7 +38,8 @@ namespace WorldTour.Game
             get
             {
                 if (Store != null && Store.Blob != null) return Store.Blob;
-                return s_Session ?? (s_Session = SaveBlob.Defaults(LocalClock.TodayIso()));
+                if (s_Session == null) { s_Session = SaveBlob.Defaults(LocalClock.TodayIso()); WorldTour.Core.Meta.AvatarRules.StartNewSave(s_Session); }   // phase 12: new look
+                return s_Session;
             }
         }
 

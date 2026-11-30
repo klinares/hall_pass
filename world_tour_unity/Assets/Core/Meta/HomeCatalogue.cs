@@ -31,7 +31,7 @@ namespace WorldTour.Core.Meta
             Posters = "posters", Shelves = "shelves", Riff = "riff", Decor = "decor", Stage = "stage";
 
         public static readonly IReadOnlyList<string> Categories = new[] { Seating, Tables, Beds, Lamps, Plants, Rugs, Posters, Shelves, Riff, Decor, Stage };
-        public static readonly IReadOnlyList<string> CategoryNames = new[] { "seating", "tables", "beds", "lamps", "plants", "rugs", "posters", "shelves", "riff's bed", "decor", "stage" };
+        public static readonly IReadOnlyList<string> CategoryNames = new[] { "seating", "tables", "beds", "lamps", "plants", "rugs", "posters", "shelves", "bellatrix", "decor", "stage" };
 
         public static string CategoryName(string cat)
         {
@@ -97,10 +97,10 @@ namespace WorldTour.Core.Meta
             P("shelf_crates", "crate stack", Shelves, 25, 1, 1, 1.0f),
             P("shelf_jars", "jar shelf", Shelves, 65, 3, 1, 1.6f),
 
-            P("riff_bed", "riff's bed", Riff, 0, 2, 2, 0.4f),
+            P("riff_bed", "bellatrix's bed", Riff, 0, 2, 2, 0.4f),
             P("riff_cushion", "square cushion", Riff, 30, 2, 2, 0.3f),
             P("riff_house", "dog house", Riff, 110, 3, 3, 1.4f),
-            P("riff_bowls", "riff's bowls", Riff, 20, 1, 1, 0.3f),
+            P("riff_bowls", "dog bowls", Riff, 20, 1, 1, 0.3f),
             P("riff_toys", "toy basket", Riff, 25, 1, 1, 0.5f),
 
             P("jar_big", "big jar", Decor, 20, 1, 1, 1.0f),
@@ -143,7 +143,7 @@ namespace WorldTour.Core.Meta
             return l;
         }
 
-        /// <summary>The free pieces she starts with: a bed, a rug, a lamp and riff's bed.</summary>
+        /// <summary>The free pieces she starts with: a bed, a rug, a lamp and Bellatrix's bed (id furn:riff_bed).</summary>
         public static readonly IReadOnlyList<string> Starters = new[] { "furn:bed_single", "furn:rug_round", "furn:lamp_floor", "furn:riff_bed" };
     }
 }

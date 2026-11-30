@@ -160,7 +160,7 @@ namespace WorldTour.Core.Tests
             Assert.AreEqual("crate", Shop.ById("sticker:crate").Sticker);
             Assert.IsNull(Shop.ById("nope:x"));
             CollectionAssert.AreEqual(new[] { "theme", "guitar", "dog", "sticker" }, Shop.Slots.Select(sl => sl.Id).ToList());
-            Assert.AreEqual("riff" + (char)0x2019 + "s outfits", Shop.Slots[2].Name);
+            Assert.AreEqual("bellatrix" + (char)0x2019 + "s outfits", Shop.Slots[2].Name);
             Assert.AreEqual("with a pompom. it" + (char)0x2019 + "s cold on the bus.", Shop.ById("dog:beanie").Blurb);
         }
 

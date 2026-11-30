@@ -30,7 +30,7 @@ const browser = await chromium.launch({ headless: true, args: gpu ? ['--use-gl=a
 const fails = [];
 const check = (ok, msg) => { if (!ok) fails.push(msg); console.log((ok ? '  ok   ' : '  FAIL ') + msg); };
 const W = +opt('--width', 1366), H = +opt('--height', 768);
-const LOOKS = ['dog:bowtie', 'dog:bandana', 'dog:beanie', 'dog:shades', 'dog:scarf', 'dog:partyhat', 'dog:flowers', 'dog:phones', 'dog:collar', 'dog:crown'];
+const LOOKS = ['dog:bowtie', 'dog:buckle', 'dog:bandana', 'dog:beanie', 'dog:shades', 'dog:scarf', 'dog:partyhat', 'dog:flowers', 'dog:phones', 'dog:collar', 'dog:crown'];
 
 async function open(label, init) {
   const ctx = await browser.newContext({ viewport: { width: W, height: H } });

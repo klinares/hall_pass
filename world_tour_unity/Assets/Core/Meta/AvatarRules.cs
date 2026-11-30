@@ -55,6 +55,17 @@ namespace WorldTour.Core.Meta
             return g;
         }
 
+        /// <summary>
+        /// Phase 12: a NEW save (nothing stored yet, an unreadable one replaced, or a reset) owns the default look's items and wears
+        /// <see cref="AvatarLook.NewSave"/>. Does nothing to a save that already has avatar data, so it can never touch an old save.
+        /// </summary>
+        public static void StartNewSave(SaveBlob s)
+        {
+            if (s == null || !s.Avatar.IsEmpty) return;
+            foreach (string id in AvatarCatalogue.NewSaveOwned) Grant(s, id);
+            s.Avatar.Look = Clean(s, AvatarLook.NewSave());
+        }
+
         // ---------- the look ----------
 
         /// <summary>What she wears: the saved avatar look, or (a save that has never used the new editor) the one worked out from the old backstage items. Always complete and owned.</summary>

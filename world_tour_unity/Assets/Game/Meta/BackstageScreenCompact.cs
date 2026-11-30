@@ -33,7 +33,7 @@ namespace WorldTour.Game.Meta
         readonly Dictionary<string, RectTransform> _tabButtons = new Dictionary<string, RectTransform>();
 
         static readonly string[] TabSlots = { Shop.Outfit, Shop.Hair, Shop.Guitar, Shop.Dog, Shop.Lights };
-        static readonly string[] TabLabels = { "outfits", "hair", "guitar", "riff", "lights" };
+        static readonly string[] TabLabels = { "outfits", "hair", "guitar", "bellatrix", "lights" };
 
         /// <summary>Pushes the compact shop (call with the world's compact panel open). <paramref name="select"/> starts on an item id, or on her worn outfit when null.</summary>
         public static BackstageScreen OpenCompact(ScreenStack stack, string select = null)

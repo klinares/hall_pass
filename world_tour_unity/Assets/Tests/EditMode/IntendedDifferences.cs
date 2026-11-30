@@ -21,6 +21,8 @@ namespace WorldTour.Core.Tests
         public const string MdSmallQuotient = "md L2 quotient 2 or 3: hint 1 (8.1)";
         public const string MdQuotientTen = "md L2 quotient 10: hint 1 (8.2)";
         public const string VolOneLayer = "vol L1 one-layer stack: hint 2 (9.2)";
+        /// <summary>Phase 12 (IntendedDifferences.md 44): the dog is Bellatrix now, so the fraction story's music word "riff" became "solo".</summary>
+        public const string FracSoloPrompt = "frac L3 difference story: a solo, not a riff (12 rename)";
 
         /// <summary>
         /// Tour budget (ops L3) seeds whose web story shows more than $150 (QUESTIONS 9.4): the Unity story picks again,
@@ -44,6 +46,11 @@ namespace WorldTour.Core.Tests
         /// </summary>
         public static string ToJsForm(Problem p)
         {
+            if (p.Skill == Fractions.Skill && p.Kind == "diff" && p.Prompt != null && p.Prompt.StartsWith("a solo is ", StringComparison.Ordinal))
+            {
+                p.Prompt = "a riff is " + p.Prompt.Substring("a solo is ".Length);
+                return FracSoloPrompt;
+            }
             if (p.Skill == Fluency.Skill && (p.Kind == "decpow" || p.Kind == "decdiv"))
             {
                 bool mul = p.Kind == "decpow";

@@ -75,13 +75,13 @@ namespace WorldTour.Core.Meta
             new ShopItem("guitar:midnight", Guitar, "midnight", 25000, "deep blue, very serious.", color: "#2f2fc1"),
             new ShopItem("guitar:cherry", Guitar, "cherry", 30000, "the rock-star red.", color: "#e8364f"),
 
-            /* outfits for riff */
-            new ShopItem("dog:none", Dog, "just riff", 0, "band tee only. classic."),
+            /* outfits for Bellatrix (ids keep "dog") */
+            new ShopItem("dog:none", Dog, "just bellatrix", 0, "band tee only. classic."),
             new ShopItem("dog:bandana", Dog, "bandana", 15000, "tied at the neck, road-trip style."),
             new ShopItem("dog:beanie", Dog, "beanie", 20000, "with a pompom. it" + Q + "s cold on the bus."),
             new ShopItem("dog:shades", Dog, "shades", 25000, "too cool to look directly at."),
             new ShopItem("dog:phones", Dog, "headphones", 30000, "tiny, for checking the mix."),
-            new ShopItem("dog:collar", Dog, "spiked collar", 35000, "soft spikes. riff is a punk now."),
+            new ShopItem("dog:collar", Dog, "spiked collar", 35000, "soft spikes. bellatrix is a punk now."),
 
             /* stickers for the tour journal (milestone stickers are earned, not sold) */
             new ShopItem("sticker:pick", StickerSlot, "guitar pick", 5000, "always lost, always needed.", sticker: "pick"),
@@ -130,7 +130,7 @@ namespace WorldTour.Core.Meta
             new ShopSlot(Outfit, "outfits", "what you wear on tour"),
             new ShopSlot(Hair, "hair colors", "shows on you everywhere"),
             new ShopSlot(Guitar, "guitar skins", "the one you play on stage"),
-            new ShopSlot(Dog, "riff" + Q + "s outfits", "riff wears it everywhere"),
+            new ShopSlot(Dog, "bellatrix" + Q + "s outfits", "bellatrix wears it everywhere"),
             new ShopSlot(Lights, "stage lights", "every stage, every place"),
         };
 
@@ -155,7 +155,7 @@ namespace WorldTour.Core.Meta
         {
             new ShopSlot(Theme, "color themes", "changes the whole game"),
             new ShopSlot(Guitar, "guitar skins", "every guitar sticker"),
-            new ShopSlot(Dog, "riff" + Q + "s outfits", "riff wears it everywhere"),
+            new ShopSlot(Dog, "bellatrix" + Q + "s outfits", "bellatrix wears it everywhere"),
             new ShopSlot(StickerSlot, "journal stickers", "yours to stick in the tour journal"),
         };
 

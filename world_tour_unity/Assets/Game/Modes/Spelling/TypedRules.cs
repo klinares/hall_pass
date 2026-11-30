@@ -38,7 +38,7 @@ namespace WorldTour.Game.Modes
 
         /// <summary>fanmail.js:153 HANDLES.</summary>
         public static readonly string[] Handles =
-            { "@riffs_biggest_fan", "@front_row_forever", "@glitterbus_kid", "@encore_or_riot", "@setlist_collector", "@gymfloor_glitter" };
+            { "@bellatrix_fan_club", "@front_row_forever", "@glitterbus_kid", "@encore_or_riot", "@setlist_collector", "@gymfloor_glitter" };
 
         /// <summary>fanmail.js:165.</summary>
         public const string SentYouAMessage = "sent you a message";

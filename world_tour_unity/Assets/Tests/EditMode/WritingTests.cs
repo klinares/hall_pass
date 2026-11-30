@@ -71,7 +71,8 @@ namespace WorldTour.Core.Tests
                 // advisor 2026-11-29: the notebook's prompt text is in sentence case (a capital first letter), not the game's lowercase style
                 foreach (string s in new[] { p.Title, p.Prompt }.Concat(p.Plan).Concat(p.Check))
                     Assert.IsTrue(char.IsUpper(s[0]), p.Id + ": sentence case: \"" + s + "\"");
-                StringAssert.DoesNotMatch("\\briff\\b", p.Prompt + " " + p.Title + " " + string.Join(" ", p.Plan), p.Id + ": Riff is a name");
+                StringAssert.DoesNotMatch("\\bbellatrix\\b", p.Prompt + " " + p.Title + " " + string.Join(" ", p.Plan), p.Id + ": Bellatrix is a name");
+                StringAssert.DoesNotMatch("(?i)\\briff\\b", p.Prompt + " " + p.Title + " " + string.Join(" ", p.Plan) + " " + string.Join(" ", p.Check), p.Id + ": the dog is Bellatrix now");
             }
         }
 

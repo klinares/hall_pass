@@ -81,9 +81,9 @@ namespace WorldTour.Core.Meta
                         WelcomeLooking = "stage lights go home with you.",
                         Racks = new List<ShopRack> { Wear(AvatarCatalogue.Guitar, "guitars"), Home(StageCategory, "stage", "stage lights") } },
                     new ShopInfo { Id = Pets, Scene = "Interior_Pets", Name = "pet shop", Sign = "PETS",
-                        DoorLine = "treats for riff. come in!", Welcome = "hi! riff can try things at the mirror.",
+                        DoorLine = "treats for bellatrix. come in!", Welcome = "hi! bellatrix can try things at the mirror.",
                         WelcomeLooking = "beds and bowls go to your home.",
-                        Racks = new List<ShopRack> { Wear(AvatarCatalogue.Dog, "riff's looks"), Home(HomeCatalogue.Riff, "riffhome", "riff's things") } },
+                        Racks = new List<ShopRack> { Wear(AvatarCatalogue.Dog, "bellatrix's looks"), Home(HomeCatalogue.Riff, "riffhome", "bellatrix's things") } },
                 };
                 return s_All;
             }
@@ -161,7 +161,7 @@ namespace WorldTour.Core.Meta
         public const string LeaveLine = "back out to the street?";
 
         public static string AtHome(int n) { return n == 1 ? "1 at home" : n + " at home"; }
-        public static string RackLine(ShopRack r) { return r.Kind == GoodKind.Wear ? "pick a look from the " + r.Label + "." : "pick something for your home."; }
+        public static string RackLine(ShopRack r) { return r.Kind == GoodKind.Wear ? "pick a look from " + (r.Label.Contains("'s ") ? "" : "the ") + r.Label + "." : "pick something for your home."; }
 
         /// <summary>Every sentence a shop says, for the word-count test.</summary>
         public static IEnumerable<string> AllLines()

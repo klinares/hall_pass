@@ -566,7 +566,7 @@ namespace WorldTour.Game.EditTests
             var r = new Rng(seed);
             FanmailDeal d = FanmailRules.Deal(word, pool, r.Next);
             Assert.AreEqual(opts, string.Join(",", d.Options));
-            Assert.AreEqual(handle, d.Handle);
+            Assert.AreEqual(handle, IntendedCopy.ToWeb(d.Handle));
             var round = new FanmailRound(word, d.Options);
             var got = new List<string>();
             for (int k = 0; k < 2; k++) { int i = round.CrossOut(r.Next); got.Add(i < 0 ? "-" : d.Options[i]); }

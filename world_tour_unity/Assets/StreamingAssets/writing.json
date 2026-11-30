@@ -66,8 +66,8 @@
     {
       "id": "wr.opinion.008",
       "kind": "opinion",
-      "title": "A dog on tour",
-      "prompt": "Is a dog a good friend to take on tour? Tell what you think and give two reasons.",
+      "title": "Bellatrix on tour",
+      "prompt": "Is a dog like Bellatrix a good friend to take on tour? Tell what you think and give two reasons.",
       "target": { "size": "short", "min": 40, "max": 60 },
       "plan": ["Yes or no?", "What are your two reasons?", "What is your last sentence?"],
       "check": ["My claim is clear at the start", "I gave two reasons", "I used linking words like because and also", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
@@ -183,10 +183,10 @@
     {
       "id": "wr.narrative.003",
       "kind": "narrative",
-      "title": "Riff and the lucky pick",
-      "prompt": "Riff runs off with your lucky guitar pick right before a show. Write the scene.",
+      "title": "Bellatrix and the lucky pick",
+      "prompt": "Bellatrix runs off with your lucky guitar pick right before a show. Write the scene.",
       "target": { "size": "long", "min": 120, "max": 200 },
-      "plan": ["Where are you when Riff grabs the pick?", "What happens while you try to get it back?", "How does it end?"],
+      "plan": ["Where are you when Bellatrix grabs the pick?", "What happens while you try to get it back?", "How does it end?"],
       "check": ["My story has a beginning, a middle and an end", "I used details so a reader can picture it", "I used time words like first, then and at last", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
     },
     {
@@ -255,10 +255,10 @@
     {
       "id": "wr.short.004",
       "kind": "short",
-      "title": "A verse about Riff",
-      "prompt": "Write one verse of a song about Riff. Try four to six lines, and make two of them rhyme.",
+      "title": "A verse about Bellatrix",
+      "prompt": "Write one verse of a song about Bellatrix. Try four to six lines, and make two of them rhyme.",
       "target": { "size": "verse", "min": 20, "max": 40 },
-      "plan": ["What does Riff do that makes you smile?", "Which two words will rhyme?", "How will the verse end?"],
+      "plan": ["What does Bellatrix do that makes you smile?", "Which two words will rhyme?", "How will the verse end?"],
       "check": ["My verse has one clear idea", "Two of my lines rhyme", "Each line starts with a capital letter", "I read it aloud to myself"]
     },
     {
@@ -301,7 +301,7 @@
       "id": "wr.short.009",
       "kind": "short",
       "title": "Reply to a fan's drawing",
-      "prompt": "A fan mailed you a drawing of you and Riff on stage. Write a thank-you note.",
+      "prompt": "A fan mailed you a drawing of you and Bellatrix on stage. Write a thank-you note.",
       "target": { "size": "short", "min": 40, "max": 60 },
       "plan": ["What do you like best about the drawing?", "Where will you keep it?", "What do you want to tell the fan?"],
       "check": ["My main idea is clear", "I added one or two details", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]

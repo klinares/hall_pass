@@ -460,7 +460,9 @@ namespace WorldTour.World.Gameplay
             if (_exit != null)
             {
                 float d = FlatDist(p, _exit.position);
-                if (_exitArmed && d < ExitRadius) { OfferExit(); return; }
+                // 12.2 (FIX12): on the new neighborhood a click walk that only passes the bus stop (going somewhere else) does not stop at the bus card
+                bool passing = Hub12Walk.IsOpen && _player.HasTarget && FlatDist(_player.WalkTarget, _exit.position) > ExitRadius + 2.5f;
+                if (_exitArmed && d < ExitRadius && !passing) { OfferExit(); return; }
                 if (!_exitArmed && d > ExitRadius + 1.3f) _exitArmed = true;
             }
 

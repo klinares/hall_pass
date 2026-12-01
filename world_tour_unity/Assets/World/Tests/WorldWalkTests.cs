@@ -72,6 +72,37 @@ namespace WorldTour.World.Tests
         }
 
         [Test]
+        public void Covers_ARoofOverHerOrAnAwningOnTheLineCounts_AThingBesideOrBehindHerDoesNot()
+        {
+            Vector3 chest = new Vector3(0f, 1f, 0f), cam = new Vector3(0f, 6.5f, -15f);
+            // 12.2 (FIX12): a gazebo (floor to roof, 6 x 4.5 x 6) round her: Blocks leaves it alone, Covers takes it
+            var gazebo = new Bounds(new Vector3(0f, 2.25f, 0f), new Vector3(6f, 4.5f, 6f));
+            Assert.IsFalse(FollowCamera.Blocks(gazebo, cam, chest, 0.7f, 1.2f), "the lens-to-her test skips a box that holds her");
+            Assert.IsTrue(FollowCamera.Covers(gazebo, cam, chest, 0f), "under its roof");
+            Assert.IsFalse(FollowCamera.Covers(new Bounds(new Vector3(0f, 0.6f, 0f), new Vector3(2f, 1.2f, 2f)), cam, chest, 0f), "a bench she stands in: nothing over her");
+            // a building right beside her (west), its awning reaching 0.4 m short of her, on the lens's line further back: Blocks misses it (its grown box holds her)
+            var building = new Bounds(new Vector3(-5.4f, 4f, -6f), new Vector3(9.2f, 8f, 9f));   // x -10 .. -0.8, z -10.5 .. -1.5
+            Vector3 left = new Vector3(-1.0f, 1f, 0f), camLeft = new Vector3(-1.0f, 6.5f, -15f);
+            Assert.IsFalse(FollowCamera.Blocks(building, camLeft, left, 2.4f, 1.2f), "grown by the clear radius it holds her");
+            Assert.IsTrue(FollowCamera.Covers(building, camLeft, left, 0f), "its bare box is on the line");
+            Assert.IsFalse(FollowCamera.Covers(new Bounds(new Vector3(-5.4f, 4f, 6f), new Vector3(9.2f, 8f, 9f)), camLeft, left, 0f), "the same building behind her");
+            Assert.IsFalse(FollowCamera.Covers(new Bounds(new Vector3(4f, 3f, 0f), new Vector3(3f, 6f, 3f)), cam, chest, 0f), "a tree beside her");
+        }
+
+        [Test]
+        public void TrunkInTheWay_OnlyFromTheFarSideOfTheTrunk()
+        {
+            // 12.2 (FIX12): the wardrobe at (18.3, 4.3); the camera south of her (every follow camera looks toward +z)
+            Vector3 spot = new Vector3(18.3f, 0f, 4.3f);
+            Vector3 north = new Vector3(18.2f, 0f, 5.9f);
+            Assert.IsTrue(Gameplay.WorldShop.TrunkInTheWay(north, north + new Vector3(0f, 6.5f, -15f), spot), "from the north side the trunk is between her and the close-up");
+            Vector3 front = Gameplay.WorldShop.FrontStand(spot);
+            Assert.IsFalse(Gameplay.WorldShop.TrunkInTheWay(front, front + new Vector3(0f, 6.5f, -15f), spot), "the front stand");
+            Vector3 east = new Vector3(20.6f, 0f, 4.3f);
+            Assert.IsFalse(Gameplay.WorldShop.TrunkInTheWay(east, east + new Vector3(0f, 6.5f, -15f), spot), "the east side");
+        }
+
+        [Test]
         public void HiddenThingsStayHiddenAcrossTheCamerasRescan_AndComeBackWhenTheWayIsClear()
         {
             var cam = new GameObject("cam", typeof(Camera), typeof(FollowCamera));

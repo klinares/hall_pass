@@ -18,6 +18,8 @@ namespace WorldTour.World
         public float planarSpeed { get; private set; }
         /// <summary>True while she is walking toward a clicked point.</summary>
         public bool HasTarget { get { return hasTarget; } }
+        /// <summary>12.2 (FIX12): where the click walk is going (meaningful while <see cref="HasTarget"/>).</summary>
+        public Vector3 WalkTarget { get { return target; } }
 
         /// <summary>Metres kept clear of a blocker when planning a click path (a little more than the 0.35 m the walk pushes out by).</summary>
         public const float PlanMargin = 0.4f;

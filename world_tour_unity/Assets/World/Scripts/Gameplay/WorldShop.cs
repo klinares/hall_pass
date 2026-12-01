@@ -268,6 +268,16 @@ namespace WorldTour.World.Gameplay
             else if (_pendingOpen && !_game.Player.HasTarget) _pendingOpen = false;
         }
 
+        /// <summary>12.2 (FIX12): screen pixels from a click to the trunk's click point, when a click there would open it now (else the largest float).</summary>
+        public float ClickDistance(Vector2 screen)
+        {
+            if (_trunk == null || _open || _game == null || !_game.IsFree || _game.Cam == null) return float.MaxValue;
+            Vector3 sp = _game.Cam.WorldToScreenPoint(_spot + Vector3.up * 0.9f);
+            if (sp.z <= 0f) return float.MaxValue;
+            float d = Vector2.Distance(screen, sp);
+            return d <= Screen.height * 0.11f ? d : float.MaxValue;
+        }
+
         bool OnClick(Vector2 screen)
         {
             if (_trunk == null || _open || _game == null || !_game.IsFree || _game.Cam == null) return false;
@@ -276,7 +286,7 @@ namespace WorldTour.World.Gameplay
             Vector3 p = _game.Player.transform.position;
             if (Flat(p, _spot) <= OpenRange - 0.2f) { Open(null); return true; }
             // stand in front of it (the camera side), then open
-            Vector3 stand = _spot + new Vector3(0f, 0f, -1.9f);
+            Vector3 stand = FrontStand(_spot);
             _pendingOpen = true;
             _game.Player.WalkTo(stand);
             return true;
@@ -392,6 +402,9 @@ namespace WorldTour.World.Gameplay
             else
             {
                 Vector3 s = _savedStar; s.y = 0f;
+                // 12.2 (FIX12): opened from behind the trunk (the side away from the camera): the close-up would look at her through the rack and the trunk,
+                // so she first steps onto its front stand, where a click puts her (OnClick)
+                if (_trunk != null && TrunkInTheWay(s, _savedCam, _spot)) s = FrontStand(_spot);
                 _game.Player.Place(s);
                 Vector3 toCam = _savedCam - s; toCam.y = 0f;
                 Vector3 dir = toCam.sqrMagnitude > 0.01f ? toCam.normalized : Vector3.back;
@@ -413,6 +426,24 @@ namespace WorldTour.World.Gameplay
             }
             cam.transform.position = pos; cam.transform.rotation = rot; cam.fieldOfView = fov;
             _cam = null;
+        }
+
+        /// <summary>Where she stands to open the trunk: in front of it, on the camera's side (every follow camera looks toward +z).</summary>
+        public static Vector3 FrontStand(Vector3 spot) { return spot + new Vector3(0f, 0f, -1.9f); }
+
+        /// <summary>
+        /// 12.2 (FIX12): whether the trunk (with its rack, about 2.6 m wide) would stand between her and the close-up camera, which sits <see cref="CloseDistance"/>
+        /// from her toward where the camera was when the shop opened. True when she is on the far side of it.
+        /// </summary>
+        public static bool TrunkInTheWay(Vector3 star, Vector3 cam, Vector3 spot)
+        {
+            Vector3 dir = cam - star; dir.y = 0f;
+            if (dir.sqrMagnitude < 0.01f) return false;
+            dir.Normalize();
+            Vector3 v = spot - star; v.y = 0f;
+            float along = Vector3.Dot(v, dir);
+            if (along < -0.3f || along > CloseDistance + 0.5f) return false;
+            return (v - dir * along).magnitude < 1.9f;
         }
 
         /// <summary>Riff beside her (on the viewer's right), his nose turned toward the camera and a little toward her. <paramref name="noseYaw"/> is <see cref="DogWardrobe.NoseYaw"/>.</summary>

@@ -79,7 +79,7 @@ public static partial class BuildWeb
     /// was), "on" = Hub12 instead of Hub, "both" = both (scratch builds only). The lead flips this one word to "on" when 12.2 goes live; -hub12 off|on|both
     /// overrides it for one build. Read only when the scene list is the default one (no -worldScenes).
     /// </summary>
-    public const string Hub12Default = "off";
+    public const string Hub12Default = "on";
     static string Hub12Mode
     {
         get

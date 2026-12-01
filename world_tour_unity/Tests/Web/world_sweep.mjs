@@ -283,9 +283,15 @@ try {
           const rows = lines.slice(k).filter(l => l.startsWith(`WT_FACE ${tag} who=`));
           const rec = { place, gfx, time, faces: rows.map(l => ({ who: /who=(\S+)/.exec(l)[1], faults: faultsOf(l), line: l })), shots: [] };
           if (done < 0) fail(`faces ${tag}: the check never finished`);
-          if (!rec.faces.some(f => f.who.startsWith('Star:'))) fail(`faces ${tag}: the Star's face was not found`);
+          // phase 12 (FIN12): with the new characters on (the build's char12 word, which follows the hub switch) the Star wears the Char12 body: her face is
+          // drawn in its mesh, there is no decal head to judge (AvatarSweepCheck skips her), and the new hub's townspeople and the Interior12 keepers are
+          // Char12 people too. Then only old-style faces (the venues' crew) are counted here; the new faces are judged in the 12_live_* stills.
+          const newBody = lines.slice(m).some(l => /^WT_CHAR12_LIVE who=star /.test(l));
+          if (newBody) rec.newBody = true;
+          if (!newBody && !rec.faces.some(f => f.who.startsWith('Star:'))) fail(`faces ${tag}: the Star's face was not found`);
           const others = rec.faces.filter(f => !f.who.startsWith('Star:')).length;
-          if (others < fewest(place)) fail(`faces ${tag}: only ${others} crew or townspeople faces (want ${fewest(place)} or more)`);
+          const want = newBody && (hub || INTERIORS.includes(place)) ? 0 : fewest(place);
+          if (others < want) fail(`faces ${tag}: only ${others} crew or townspeople faces (want ${want} or more)`);
           fs.mkdirSync(path.join(outDir, 'faces'), { recursive: true });
           for (const f of rec.faces) {
             if (!f.faults.length) continue;

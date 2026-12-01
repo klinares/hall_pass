@@ -218,8 +218,11 @@ namespace WorldTour.World.Gameplay
             if (!p.Rt.gameObject.activeSelf) p.Rt.gameObject.SetActive(true);
             float w = Mathf.Clamp(p.Text.GetPreferredValues(p.Text.text, 1000, 0).x + 40f, 150f, 360f);
             p.Rt.sizeDelta = new Vector2(w, 46f);
-            float bob = Mathf.Sin(Time.unscaledTime * 3f + p.Phase) * 5f;
-            Vector2 pos = ToLocal(screenPoint, new Vector2(0, 46f * 0.5f + 16f + bob), p.Rt.sizeDelta);
+            // 12.2 (FIX12): the new neighborhood draws its pins smaller (Hub12Walk.ActivePinScale; 1 everywhere else)
+            float k = Hub12Walk.ActivePinScale;
+            if (p.Rt.localScale.x != k) p.Rt.localScale = new Vector3(k, k, 1f);
+            float bob = Mathf.Sin(Time.unscaledTime * 3f + p.Phase) * 5f * k;
+            Vector2 pos = ToLocal(screenPoint, new Vector2(0, (46f * 0.5f + 16f) * k + bob), p.Rt.sizeDelta * k);
             p.Rt.anchoredPosition = pos;
         }
 

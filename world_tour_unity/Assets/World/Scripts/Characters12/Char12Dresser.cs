@@ -60,6 +60,13 @@ namespace WorldTour.World.Characters12
         void Make()
         {
             if (_body != null || rest == null) return;
+            // phase 12 (FIN12): a live dog rig (Riff.prefab) still has its armature clips when it is dressed. Bella12Pose drops them in its Awake, and taking the
+            // controller away rebinds the Animator, which writes back the bone positions it captured on load: added after the reshape, that undid it (in live play
+            // Bellatrix stood on the old riff's skeleton under her new skin: thin tube legs with balls at the joints, the tail a stub). Drop the clips FIRST, as
+            // Char12Builder does for the Riff12 prefab, then reshape.
+            if (kind == Char12Body.Kind.Dog)
+                foreach (var an in GetComponentsInChildren<Animator>(true))
+                    if (an.runtimeAnimatorController != null) an.runtimeAnimatorController = null;
             rest.Reshape(transform);
             _body = gameObject.GetComponent<Char12Body>();
             if (_body == null) _body = gameObject.AddComponent<Char12Body>();

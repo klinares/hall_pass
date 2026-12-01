@@ -109,6 +109,8 @@ namespace WorldTour.World.Gameplay
                 if (d < best) { best = d; hit = t; }
             }
             if (hit == null) return false;
+            // 12.2 (FIX12): a click nearer the wardrobe's own click point than any townsperson's is the wardrobe's (WorldShop takes it next)
+            if (WorldShop.Instance != null && WorldShop.Instance.ClickDistance(screen) < best) return false;
             if (Flat(_game.Player.transform.position, hit.transform.position) <= TalkRange - 0.2f) { Talk(hit); return true; }
             _pending = hit;
             _game.Player.WalkTo(hit.transform.position);

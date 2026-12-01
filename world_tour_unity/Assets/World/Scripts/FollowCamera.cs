@@ -38,6 +38,8 @@ namespace WorldTour.World
         public float fadeMaxHeight = 16f;
         [Tooltip("Phase 12.2 (HUB12b): this place's own bank of transparent twins (Hub12: the town's Fade12_ materials, kept out of Resources so no other build carries them). Null = the shared bank in Resources.")]
         public FadeBank fadeBank;
+        [Tooltip("Phase 12.2 (FIX12): also fade a prop she stands UNDER (a gazebo roof, an awning, a tree crown over her head), which the lens-to-her test skips because its box holds her. Off = the live behaviour.")]
+        public bool fadeWhenUnder;
 
         Vector3 vel, leadVel, leadNow;
         PlayerController _pc;
@@ -274,6 +276,23 @@ namespace WorldTour.World
             return dist < len - endClear;
         }
 
+        /// <summary>
+        /// Phase 12.2 (FIX12): what <see cref="Blocks"/> leaves alone because its grown box holds her: true when the point (her chest or head) is inside the box
+        /// (grown by <paramref name="margin"/>) and the box reaches at least 0.3 m above it (she stands under a gazebo roof, an awning, a tree crown), or when the
+        /// bare box itself stands on the line from the lens to the point (the building right beside her whose awning hangs over the line).
+        /// </summary>
+        public static bool Covers(Bounds box, Vector3 cam, Vector3 p, float margin)
+        {
+            box.Expand(margin * 2f);
+            if (box.Contains(p)) return box.max.y >= p.y + 0.3f;
+            Vector3 d = p - cam;
+            float len = d.magnitude;
+            if (len < 0.01f) return false;
+            if (box.Contains(cam)) return true;
+            if (!box.IntersectRay(new Ray(cam, d / len), out float dist)) return false;
+            return dist < len - 0.3f;
+        }
+
         /// <summary>Whether a renderer with these bounds is a candidate at all: its top is above the counters and hips (a thin awning high up counts, a floor, kerb or tabletop does not) and it is not the whole map.</summary>
         public static bool IsCandidate(Bounds b)
         {
@@ -393,6 +412,7 @@ namespace WorldTour.World
                 // (a grown box can swallow her and so stop blocking, which a small one does not: so a hidden prop stays hidden while EITHER size blocks. Testing only the grown one made it come back, then hide, then come back, every 1.2 s)
                 bool block = Blocks(it.B, cam, chest, clearRadius, 1.2f) || Blocks(it.B, cam, head, clearRadius, 1.2f);
                 if (!block && it.Hidden) block = Blocks(it.B, cam, chest, clearRadius + 0.35f, 1.2f) || Blocks(it.B, cam, head, clearRadius + 0.35f, 1.2f);
+                if (!block && fadeWhenUnder) block = Covers(it.B, cam, chest, it.Hidden ? 0.35f : 0f) || Covers(it.B, cam, head, it.Hidden ? 0.35f : 0f);
                 if (block != it.Hidden && now - it.Since < HoldSeconds) block = it.Hidden;
                 if (block != it.Hidden) { it.Hidden = block; it.Since = now; }
                 if (it.B.size.y > 2.5f)

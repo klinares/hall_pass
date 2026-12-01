@@ -26,6 +26,23 @@ namespace WorldTour.World
         [Tooltip("12.2 (HUB12b): the Star and Bellatrix, for the dog's way through gates.")]
         public Transform player;
         public DogFollower dog;
+        [Tooltip("12.2 (FIX12): a soft ring under her feet, so she is easy to find among the townspeople: drawn with this material (the contact shadow's) and a ring made at run time. Null = no ring.")]
+        public Material ringMaterial;
+        public float ringSize = 0.95f;
+        [Tooltip("12.2 (FIX12): the size of the pins (name tags) on this hub, as a share of the usual size.")]
+        public float pinScale = 1f;
+
+        /// <summary>12.2 (FIX12): the pin size WorldUi uses now: this hub's <see cref="pinScale"/> while it is open, else 1.</summary>
+        public static float ActivePinScale { get { return s_Active != null ? s_Active.pinScale : 1f; } }
+        static Hub12Walk s_Active;
+        /// <summary>12.2 (FIX12): true while the new neighborhood's walk grid is in use (scene Hub12).</summary>
+        public static bool IsOpen { get { return s_Active != null; } }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { s_Active = null; }
+
+        Transform _ring;
+        Material _ringMat;
+        Texture2D _ringTex;
 
         byte[] _b;
         float[] _y;
@@ -65,11 +82,15 @@ namespace WorldTour.World
             Obstacle.MaskPushOut = _push;
             _y = new float[grounded.Length];
             for (int i = 0; i < grounded.Length; i++) if (grounded[i] != null) _y[i] = Ground(grounded[i].position);
-            Debug.Log("WT_HUB12_WALK grid=" + width + "x" + height + " cell=" + cell + " grounded=" + grounded.Length);
+            s_Active = this;
+            MakeRing();
+            Debug.Log("WT_HUB12_WALK grid=" + width + "x" + height + " cell=" + cell + " grounded=" + grounded.Length + " ring=" + (_ring != null ? 1 : 0) + " pins=" + pinScale.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture));
         }
 
         void OnDisable()
         {
+            if (s_Active == this) s_Active = null;
+            if (_ring != null) _ring.gameObject.SetActive(false);
             ReleaseDog();
             if (_blocked != null && Obstacle.MaskBlocked == _blocked) Obstacle.MaskBlocked = null;
             if (_push != null && Obstacle.MaskPushOut == _push) Obstacle.MaskPushOut = null;
@@ -224,6 +245,68 @@ namespace WorldTour.World
             Debug.Log("WT_HUB12_DOG lead=off");
         }
 
+        // ---------- the ring under her (12.2 FIX12) ----------
+
+        /// <summary>A flat quad under her feet with a soft gold ring and a faint shadow inside it (the texture is drawn here, no image file).</summary>
+        void MakeRing()
+        {
+            if (_ring != null) { _ring.gameObject.SetActive(true); return; }
+            if (ringMaterial == null || player == null) return;
+            const int N = 128;
+            _ringTex = new Texture2D(N, N, TextureFormat.RGBA32, false) { name = "hub12_ring", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color32[N * N];
+            for (int j = 0; j < N; j++)
+                for (int i = 0; i < N; i++)
+                {
+                    float x = (i + 0.5f) / N * 2f - 1f, y = (j + 0.5f) / N * 2f - 1f, r = Mathf.Sqrt(x * x + y * y);
+                    float ring = Mathf.Clamp01(1f - Mathf.Abs(r - 0.8f) / 0.11f);   // the band at 0.8 of the radius, soft both sides
+                    ring = ring * ring * (3f - 2f * ring);
+                    float shade = r < 0.8f ? 0.22f * (1f - Mathf.SmoothStep(0.5f, 0.8f, r)) : 0f;   // a faint contact shadow inside
+                    float a = Mathf.Max(ring * 0.85f, shade);
+                    Color c = Color.Lerp(new Color(0.12f, 0.1f, 0.2f), new Color(1f, 0.86f, 0.42f), ring >= shade ? 1f : 0f);
+                    px[i + j * N] = new Color(c.r, c.g, c.b, a);
+                }
+            _ringTex.SetPixels32(px);
+            _ringTex.Apply(false, true);
+            _ringMat = new Material(ringMaterial) { name = "hub12_ring" };
+            _ringMat.SetTexture("_BaseMap", _ringTex);
+            _ringMat.SetColor("_BaseColor", Color.white);
+            if (_ringMat.HasProperty("_Color")) _ringMat.SetColor("_Color", Color.white);
+            var mesh = new Mesh { name = "hub12_ring_quad" };
+            mesh.vertices = new[] { new Vector3(-.5f, 0f, -.5f), new Vector3(-.5f, 0f, .5f), new Vector3(.5f, 0f, .5f), new Vector3(.5f, 0f, -.5f) };
+            mesh.uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right };
+            mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            var go = new GameObject("Hub12Ring");
+            go.transform.SetParent(transform, false);
+            go.transform.localScale = new Vector3(ringSize, 1f, ringSize);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = _ringMat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            _ring = go.transform;
+            PlaceRing();
+        }
+
+        void PlaceRing()
+        {
+            if (_ring == null || player == null) return;
+            bool on = player.gameObject.activeInHierarchy;
+            if (_ring.gameObject.activeSelf != on) _ring.gameObject.SetActive(on);
+            Vector3 p = player.position;
+            _ring.position = new Vector3(p.x, p.y + 0.03f, p.z);
+        }
+
+        void OnDestroy()
+        {
+            if (_ringMat != null) Destroy(_ringMat);
+            if (_ringTex != null) Destroy(_ringTex);
+        }
+
         // ---------- on the ground ----------
 
         void LateUpdate()
@@ -239,6 +322,7 @@ namespace WorldTour.World
                 p.y = _y[i];
                 t.position = p;
             }
+            PlaceRing();
         }
     }
 }

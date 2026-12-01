@@ -2007,13 +2007,18 @@ public static class Town12Builder
         Material[] roofs = { mShingleGrey, mShingleRed, mShingleBrown, mShingleGreen };
         Material[] awns = { aRedWhite, aTealWhite, aBlueWhite, aPeachWhite };   // 12.2: striped (SheetArc maps the stripes along the cloth whichever way it faces)
         // west block: shops facing east across a little square onto the park railing
+        // 12.2 (FIX12): each building (with its awning) is an object of its own with one renderer (Fade12_West_<nn>): she walks the lane right under the
+        // awnings, so the follow camera fades the ones over her and between the lens and her (the draws are unchanged, so the layout is the same)
         float z = -27f; int k = 0;
         while (z < 7.5f)
         {
             float w = Rnd(7.5f, 9f);
             var bm = TR(V(-56f, Kerb, z + w / 2f), -90f);
-            Filler(g, V(-56f, Kerb, z + w / 2f), -90f, w, RndI(1, 3), walls[k % walls.Length], roofs[k % roofs.Length]);
-            Awning(g, bm, -w / 2f + 0.5f, w / 2f - 0.5f, 3.65f, 1.4f, 0.75f, awns[k % awns.Length]);
+            string wn = "Fade12_West_" + (k + 1).ToString("00");
+            var wg = new Group(wn, t, true, 0.25f);
+            Filler(wg, V(-56f, Kerb, z + w / 2f), -90f, w, RndI(1, 3), walls[k % walls.Length], roofs[k % roofs.Length]);
+            Awning(wg, bm, -w / 2f + 0.5f, w / 2f - 0.5f, 3.65f, 1.4f, 0.75f, awns[k % awns.Length]);
+            wg.FlushAs(wn);
             z += w + 0.05f; k++;
         }
         g[mSidewalk].Box(V(-57.5f, Kerb / 2f, -9.5f), V(3f, Kerb, 37f), 0f, 0, 0);

@@ -305,12 +305,15 @@ if (only === '' || only === 'mouse') {
   await s.click(s.target('bar_colors'));
   check((await s.wait(/^WT_HOME_DECO colors/, 4000, mark)) >= 0, 'the colors button opens the palette');
   await sleep(500);
+  // a swatch's spot in WT_HOME_TARGETS is its top-left corner (pivot 0,1); click a little inside it (phase 12: the 25 swatches are 40 wide, 42 apart,
+  // and the bare corner can round to the gap between the two rows)
+  const swatchIn = t => t && { x: t.x + 10, y: t.y + 12 };
   mark = s.lines.length;
-  await s.click(s.target('wall_11'));
+  await s.click(swatchIn(s.target('wall_11')));
   await s.wait(/^WT_HOME_COLOR wall=11/, 4000, mark);
   await sleep(300);
   mark = s.lines.length;
-  await s.click(s.target('floor_20'));
+  await s.click(swatchIn(s.target('floor_20')));
   await s.wait(/^WT_HOME_COLOR wall=11 floor=20/, 4000, mark);
   await sleep(500);
   await s.shot('colors');

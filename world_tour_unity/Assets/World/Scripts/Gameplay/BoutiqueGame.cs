@@ -154,7 +154,11 @@ namespace WorldTour.World.Gameplay
                 _spots.Add(new Spot { Key = "door_out", Label = ShopRules.Exit, Verb = "go out", T = mat, Stand = mat.position, Range = 1.3f, Auto = true, PinLift = 0.45f, ClickLift = 0.2f, Act = AskLeave });
             Transform keeper = Find("Shopkeeper");
             if (keeper != null)
-                _spots.Add(new Spot { Key = "shopkeeper", Label = BoutiqueRules.Shopkeeper, Verb = "talk", T = keeper, Stand = keeper.position + new Vector3(-0.5f, 0f, -1.8f), Range = 2.8f, PinLift = 2.9f, ClickLift = 1.0f, Act = Talk });
+            {
+                // 12.2 (FIX12): in the new shops (Interior12_*) the tag hangs lower, between the shopkeeper's head and the talk bubble over them (at 2.9 m it covered the bubble)
+                float lift = keeper.gameObject.scene.name.StartsWith("Interior12_", StringComparison.Ordinal) ? 2.2f : 2.9f;
+                _spots.Add(new Spot { Key = "shopkeeper", Label = BoutiqueRules.Shopkeeper, Verb = "talk", T = keeper, Stand = keeper.position + new Vector3(-0.5f, 0f, -1.8f), Range = 2.8f, PinLift = lift, ClickLift = 1.0f, Act = Talk });
+            }
             Transform mirror = Find("Mirror");
             if (mirror != null)
             {

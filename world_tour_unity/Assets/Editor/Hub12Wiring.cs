@@ -21,6 +21,7 @@
 // 12.2 (HUB12b): the follow camera fades ONLY the town's single trees and tall props near the walkways (named by the town, FadeNames, with a size cap), the
 // wardrobe is a new-look prop (Hub12Wardrobe) at a spot that closes no way, and Bellatrix follows her through gates (Hub12Walk). Extra arguments:
 //   [-fadeNames A,B] (overrides FadeNames; "none" turns the fade off) [-fadeMaxWidth 12 -fadeMaxHeight 16]
+// 12.2 (FIX12): a lower, closer follow camera ([-camTilt 5] too), props she stands under fade (FollowCamera.fadeWhenUnder), a ring under her, smaller pins.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -46,10 +47,13 @@ public static class Hub12Wiring
     const string PipelinePath = "Assets/World/Settings/UniversalRP_3D.asset";
 
     /// <summary>
-    /// The follow camera: TOWN12c's default neighborhood camera (QUESTIONS 39, the r5 match view: 14 m up, 18.4 degrees down, field of view 56), kept
-    /// behind her (42 m back). Round 1 used the r4 match view (17 m, 21 degrees, fov 40).
+    /// The follow camera. 12.2 (FIX12, lead decision QUESTIONS 49: she was about 20 px tall at the spawn at 1280x720): 6.5 m up, the lens 23 degrees above her
+    /// (15.3 m back), field of view 45, the view tilted 5 degrees back up so she stands below the middle and the shop row (fronts and signs) stays in frame
+    /// from the spawn: she is about 70 px tall there. Before: TOWN12c's default neighborhood camera (QUESTIONS 39: 14 m up, 18.4 degrees, fov 56, 42 m back, no tilt).
     /// </summary>
-    public const float CamHeight = 14f, CamPitch = 18.4f, CamFov = 56f;
+    public const float CamHeight = 6.5f, CamPitch = 23f, CamFov = 45f, CamTilt = 5f;
+    /// <summary>12.2 (FIX12): the townspeople's and places' pins (name tags) on this hub, as a share of their size elsewhere, so they do not cover her or the shop signs.</summary>
+    public const float PinScale = 0.72f;
     /// <summary>Her walking square (PlayerController.bounds): the town's walkable ground is x -58 .. 50, z -33 .. 25; the mask does the rest.</summary>
     public const float Bounds = 56f;
     /// <summary>
@@ -230,12 +234,13 @@ public static class Hub12Wiring
         dogGo.transform.position = FreeNear(d, spawn + V(-1.6f, 0, -1.1f), 0.5f, 3f);
         dogGo.GetComponent<DogFollower>().target = player;
 
-        float h = ArgF("-camHeight", CamHeight), pitch = ArgF("-camPitch", CamPitch), fov = ArgF("-camFov", CamFov);
+        float h = ArgF("-camHeight", CamHeight), pitch = ArgF("-camPitch", CamPitch), fov = ArgF("-camFov", CamFov), tilt = ArgF("-camTilt", CamTilt);
         var follow = cam.gameObject.AddComponent<FollowCamera>();
         follow.target = player;
         follow.offset = V(0, h, -h / Mathf.Tan(pitch * Mathf.Deg2Rad));
-        follow.tiltUp = 0f;
+        follow.tiltUp = tilt;
         follow.lead = 1.2f;
+        follow.fadeWhenUnder = true;   // 12.2 (FIX12): the gazebo roof, an awning or a crown over her fades too
         follow.clearRadius = 2.4f;
         // 12.2 (HUB12b): the town's props are merged per building and per material, so a fade of everything would take a whole park or row away: only the
         // single trees and tall props the town names (FadeNames) fade, and only up to the size cap
@@ -276,8 +281,8 @@ public static class Hub12Wiring
         if (fade.Length > 0 && fadeable == 0) Debug.LogWarning("[hub12] no renderer matches the fade names " + string.Join(",", fade) + ": the fade stays off");
         cam.fieldOfView = fov;
         cam.transform.position = spawn + follow.offset;
-        cam.transform.rotation = Quaternion.LookRotation(-follow.offset, Vector3.up);
-        s_Log.Add("camera=" + P(follow.offset) + " fov=" + fov);
+        cam.transform.rotation = follow.FollowRotation;
+        s_Log.Add("camera=" + P(follow.offset) + " fov=" + fov + " tilt=" + tilt);
 
         var st = Root("SpikeStatus").AddComponent<SpikeStatus>();
         st.player = player; st.dog = dogGo.transform;
@@ -360,6 +365,10 @@ public static class Hub12Wiring
         walk.grounded = grounded.ToArray();
         walk.player = player;
         walk.dog = dogGo.GetComponent<DogFollower>();
+        // 12.2 (FIX12): a soft ring under her feet (the contact-shadow material with a ring drawn at run time) and smaller pins
+        walk.ringMaterial = AssetDatabase.LoadAssetAtPath<Material>(Slice12Kit.MatDir + "/s12_contact_shadow.mat");
+        if (walk.ringMaterial == null) Debug.LogWarning("[hub12] no s12_contact_shadow.mat: no ring under her");
+        walk.pinScale = PinScale;
 
         // ---- the wardrobe (12.2 HUB12b): a new-look prop in place of WorldShop's old trunk
         WardrobeProp(wardrobe, Ground(g, wardrobe));

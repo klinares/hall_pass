@@ -169,7 +169,7 @@ namespace WorldTour.World.Gameplay
             Debug.Log(ReadyLog + " place=" + _placeId + " crew=" + string.Join(",", _crew.Select(c => c.Mode))
                 + " fans=" + Fans() + " crowd=" + (_crowd != null ? _crowd.Count : 0));
             // test hook (only with ?wt_test): ?wt_goto=<venue id> travels straight to that place once the game is ready, so the browser tests can visit every place
-            string go = TestMode ? QueryParam("wt_goto") : null;
+            string go = TestMode ? Venue12.TestGoto(QueryParam("wt_goto")) : null;   // 12.3: records12 etc. = that venue's new scene (Venue12)
             if (go == "home" && Application.CanStreamedLevelBeLoaded(HomeScene))
             {
                 Debug.Log("WT_WORLD_GOTO place=home");

@@ -78,7 +78,7 @@ namespace WorldTour.World.Gameplay
             if (WorldGame.TestMode) TestHooks();
         }
 
-        void OnDestroy() { if (Instance == this) Instance = null; AvatarEditorScreen.LookChanged -= OnAvatar; BackstageScreen.TryOnChanged -= OnTryOn; }
+        void OnDestroy() { CloseUpHold.Clear(); if (Instance == this) Instance = null; AvatarEditorScreen.LookChanged -= OnAvatar; BackstageScreen.TryOnChanged -= OnTryOn; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { Instance = null; HoldGuitar = false; }
@@ -392,6 +392,7 @@ namespace WorldTour.World.Gameplay
             if (v == View.Stage && _game.StagePos.HasValue)
             {
                 if (follow != null) follow.ShowAllOccluders();
+                CloseUpHold.Clear();
                 Vector3 stage = _game.StagePos.Value, crowd = _game.CrowdPos ?? stage + Vector3.back * 6f;
                 Vector3 dir = StagePose(stage, crowd, out pos, out rot);
                 fov = StageFov;
@@ -408,10 +409,13 @@ namespace WorldTour.World.Gameplay
                 _game.Player.Place(s);
                 Vector3 toCam = _savedCam - s; toCam.y = 0f;
                 Vector3 dir = toCam.sqrMagnitude > 0.01f ? toCam.normalized : Vector3.back;
+                // 12.3 (HILL12): in the neighborhood the camera comes from a side where no planter or hedge stands between the lens and her legs
+                if (Hub12Walk.IsOpen) dir = Hub12Walk.ClearCloseDir(s, dir, CloseDistance);
                 star.rotation = Quaternion.LookRotation(dir);
                 if (dog != null) { Vector3 dp; Quaternion dr; DogPose(s, dir, NoseYaw(), out dp, out dr); dog.transform.SetPositionAndRotation(dp, dr); }
                 ClosePose(s, dir, out pos, out rot);
                 fov = CloseFov;
+                CloseUpHold.Set(pos, rot * Vector3.forward, CloseDistance + 0.2f);   // 12.3 (HILL12): nobody walks through the view in front of her
             }
             Vector3 p0 = cam.transform.position; Quaternion r0 = cam.transform.rotation; float f0 = cam.fieldOfView;
             float dur = GameSettings.ReducedMotion ? 0.01f : (first ? 0.55f : 0.7f), t = 0f;
@@ -481,6 +485,7 @@ namespace WorldTour.World.Gameplay
             FollowCamera follow = _game.Follow;
             View was = _view;
             _view = View.None;
+            CloseUpHold.Clear();   // 12.3 (HILL12): the walkers go on
             if (was != View.None)
             {
                 _game.Player.Place(new Vector3(_savedStar.x, 0f, _savedStar.z));

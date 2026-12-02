@@ -23,7 +23,7 @@ using UnityEngine.SceneManagement;
 using WorldTour.World.Art12;
 using static Slice12Kit;
 
-public static class Town12Builder
+public static partial class Town12Builder   // 12.3 (V12A): partial, so the venue builders (Town12Builder.Venue*.cs) reuse the town kit
 {
     public const string ScenePath = "Assets/World/Scenes/Town12_Preview.unity";
     const string PipelinePath = "Assets/World/Settings/UniversalRP_3D.asset";
@@ -171,6 +171,7 @@ public static class Town12Builder
         mPlasterPeach, mPlasterBlue, mPlasterLilac;
     // roofs
     static Material mShingleRed, mShingleBrown, mShingleGrey, mShingleTan, mShingleGreen, mRoofFlat;
+    static Material mShingleGreyL, mShingleBrownL, mShingleGreenL;   // 12.3 (HILL12): lighter shingles for the fillers (back rows, outskirts, row ends)
     // wood and metal
     static Material mWood, mWoodDark, mWoodWhite, mWoodTeal, mWoodGreen, mWoodRed, mWoodNavy, mIron, mBrass, mSteel, mTrunk;
     // fabric
@@ -232,6 +233,9 @@ public static class Town12Builder
         mShingleGrey = P("shingle_grey", "shingle", "#7b8796", 2.2f, 1.2f, 0.8f);
         mShingleTan = P("shingle_tan", "shingle", "#c89a6a", 1.6f, 1.2f, 0.8f);
         mShingleGreen = P("shingle_green", "shingle", "#6f9a83", 2.2f, 1.2f, 0.8f);
+        mShingleGreyL = P("shingle_grey_l", "shingle", "#aab5c3", 2.2f, 1.2f, 0.8f);
+        mShingleBrownL = P("shingle_brown_l", "shingle", "#bb8369", 2.2f, 1.2f, 0.8f);
+        mShingleGreenL = P("shingle_green_l", "shingle", "#93bba4", 2.2f, 1.2f, 0.8f);
         mRoofFlat = P("roof_flat", "ashlar", "#ece3d4", 3f, 0.5f, 0.3f);   // 12.2 (POLISH12, advisor 07:20): a light warm stone (r7 #9a979a read as dark slabs from the play camera)
 
         mWood = Reg(Pbr("t12_wood", "wood", Hex("#e8c7a8"), 2f));
@@ -268,13 +272,19 @@ public static class Town12Builder
         // 12.2 (TOWN12e): no leaf cards any more (they read as patchy "broccoli" with dark holes); the town's trees are one material, t12_tree, on a
         // procedural atlas (light, mid and dark foliage in a warm and a cool green, bark), so every tree is ONE renderer the follow camera can fade
         mTree = TreeAtlasMaterial();
-        mHillLeaf1 = P("hill_leaf_a", "leaves", "#a2ae8c", 1.6f, 0.8f, 0.4f);
-        mHillLeaf2 = P("hill_leaf_b", "leaves", "#8f9b84", 1.6f, 0.8f, 0.4f);
-        mHillLeaf3 = P("hill_leaf_c", "leaves", "#b6bea0", 1.6f, 0.8f, 0.4f);
+        mHillLeaf1 = P("hill_leaf_a", "leaves", "#8fae74", 1.6f, 0.8f, 0.4f);
+        mHillLeaf2 = P("hill_leaf_b", "leaves", "#7a9a70", 1.6f, 0.8f, 0.4f);
+        mHillLeaf3 = P("hill_leaf_c", "leaves", "#a5bd80", 1.6f, 0.8f, 0.4f);
         mHillTrunk = C("hill_trunk", "#7e7064", 0.3f);   // 12.2 (TOWN12e): darker, so far trunks do not read as pale sticks
         mHillWalls = new[] { P("hill_wall_cream", "plaster2", "#eee6d8", 3f, 0.5f), P("hill_wall_blue", "plaster2", "#dfe4ea", 3f, 0.5f), P("hill_wall_peach", "plaster2", "#efdcd0", 3f, 0.5f), P("hill_wall_sage", "plaster2", "#e2e6d6", 3f, 0.5f) };
         // 12.2 (TOWN12e): roofs a little deeper than the walls, so each hill house reads as walls under a roof (still muted)
         mHillRoofs = new[] { P("hill_roof_red", "shingle", "#a97c6e", 2.2f, 0.8f, 0.6f), P("hill_roof_slate", "shingle", "#8f98a4", 2.2f, 0.8f, 0.6f), P("hill_roof_tan", "shingle", "#b0927a", 2.2f, 0.8f, 0.6f) };
+        // 12.3 (HILL12): more of the hill's quiet palette: a warm green, a blue-green cypress and a pale blossom for the trees; warmer walls and lighter roofs for the villages
+        mHillWarm = P("hill_leaf_warm", "leaves", "#b3b672", 1.6f, 0.8f, 0.4f);
+        mHillCypress = P("hill_cypress", "leaves", "#6e866a", 1.6f, 0.8f, 0.4f);
+        mHillBlossom = P("hill_blossom", "leaves", "#dcbcb9", 1.6f, 0.8f, 0.4f);
+        mHillWalls2 = new[] { P("hill_wall_butter", "plaster2", "#f0e2b8", 3f, 0.5f), P("hill_wall_rose", "plaster2", "#ecd0c9", 3f, 0.5f), P("hill_wall_white", "plaster2", "#f4efe6", 3f, 0.5f) };
+        mHillRoofs2 = new[] { P("hill_roof_terra", "shingle", "#c98d70", 2.2f, 0.8f, 0.6f), P("hill_roof_sand", "shingle", "#cdb08c", 2.2f, 0.8f, 0.6f), P("hill_roof_dusk", "shingle", "#a9b1bd", 2.2f, 0.8f, 0.6f) };
         mFlowers = new[]
         {
             C("flower_red", "#e8364a", 0.3f), C("flower_pink", "#ff8fc1", 0.3f), C("flower_yellow", "#ffd23f", 0.3f), C("flower_purple", "#9a5be0", 0.3f),
@@ -634,6 +644,7 @@ public static class Town12Builder
     sealed class Group
     {
         public readonly string name; public readonly Transform parent; public readonly bool lightmapped; public readonly float lmScale; public bool shadows = true;
+        public string meshOut = MeshOut;   // 12.3 (V12A): the venue builders save their meshes in their own folder
         readonly Dictionary<Material, RMB> _b = new Dictionary<Material, RMB>();
         readonly List<Material> _order = new List<Material>();
         public Group(string name, Transform parent, bool lightmapped, float lmScale = 1f) { this.name = name; this.parent = parent; this.lightmapped = lightmapped; this.lmScale = lmScale; }
@@ -656,7 +667,7 @@ public static class Town12Builder
                 string mn = "t12_" + name + "_" + m.name.Replace("t12_", "");
                 for (int i = 2; !s_MeshNames.Add(mn); i++) mn = "t12_" + name + "_" + m.name.Replace("t12_", "") + "_" + i;
                 s_Verts += b.VertexCount; s_Renderers++;
-                var mesh = b.SaveTo(MeshOut, mn, lightmapped);
+                var mesh = b.SaveTo(meshOut, mn, lightmapped);
                 if (!m.IsKeywordEnabled("_NORMALMAP")) s_NoTangents.Add(mesh.name);
                 bool transparent = m.renderQueue >= 2500;
                 var g = Object3D(mn.Substring(4), parent, mesh, new[] { m }, lightmapped && !transparent, shadows && !transparent, lmScale);
@@ -704,7 +715,7 @@ public static class Town12Builder
                     }
                 }
                 s_Verts += mesh.vertexCount; s_Renderers++;
-                var saved = SaveMeshTo(mesh, MeshOut, mn);
+                var saved = SaveMeshTo(mesh, meshOut, mn);
                 if (!mats.Any(q => q.IsKeywordEnabled("_NORMALMAP"))) s_NoTangents.Add(saved.name);
                 go = Object3D(objName, parent, saved, mats.ToArray(), lightmapped, shadows, lmScale);
             }
@@ -1683,6 +1694,7 @@ public static class Town12Builder
             var g = new Group("Fade12_EastBlock_" + (++eb), t, true, 0.6f);
             var bm = TR(V(38f, 0f, z), 90f);   // front faces -x
             float top = Shell(g, bm, w, 10f, 4.0f, floors, 3.0f, wall, mTrimWhite, mWoodWhite, mWoodNavy, 2.4f, null, null, true);
+            SideDecor(g, bm, w, 10f, 4.0f, floors, 3.0f, true, true, true);   // 12.3 (HILL12): the flanks and the back are not blank when the building in front fades
             Cornice(g, bm, w, top + 0.1f, 10f, mTrimWhite);
             Bx(g[mRoofFlat], bm, V(0, top + 0.2f, 5f), V(w - 0.3f, 0.1f, 9.7f), 0f, 0);
             Awning(g, bm, -w / 2f + 0.5f, w / 2f - 0.5f, 3.85f, 1.6f, 0.8f, aw);
@@ -1696,7 +1708,7 @@ public static class Town12Builder
         var f = new Group("RowFillers", fn, true, 0.4f);   // east end; 12.2 (TOWN12c): the west end is its own group, so each end stays a shadow caster
         var fw = new Group("RowFillersWest", fn, true, 0.4f);
         Material[] walls = { mPlasterBlue, mBrickTan, mPlasterLilac, mBrickMix, mPlasterPeach, mPlasterMint };
-        Material[] roofs = { mShingleGrey, mShingleRed, mShingleBrown, mShingleGreen };
+        Material[] roofs = { mShingleGreyL, mShingleRed, mShingleBrownL, mShingleGreenL };   // 12.3 (HILL12): lighter than r8's
         float xx = 42.2f;
         for (int i = 0; i < 5; i++)
         {
@@ -1716,7 +1728,7 @@ public static class Town12Builder
     }
 
     /// <summary>A plainer town building (shop front, windows, a cornice or a gable): fillers at the edges, the back rows, the hill (with <paramref name="shop"/> false).</summary>
-    static void Filler(Group g, Vector3 p, float yaw, float w, int floors, Material wall, Material roof, bool shop = true, float d = 9f)
+    static void Filler(Group g, Vector3 p, float yaw, float w, int floors, Material wall, Material roof, bool shop = true, float d = 9f, bool sides = false, bool rear = false)
     {
         var bm = TR(p, yaw);
         float gf = shop ? 3.8f : 3.0f, fh = 2.9f, top;
@@ -1728,8 +1740,14 @@ public static class Town12Builder
             for (int f = 0; f <= floors; f++) for (int i = 0; i < 2; i++) Window(g, bm, (i - 0.5f) * w * 0.5f, 1.5f + f * fh, 0.9f, 1.2f, mTrimWhite, (f + i) % 3 == 0 ? mGlassWinB : mGlassWin);
             Bx(g[mWoodNavy], bm, V(w * 0.3f, 1.1f, -0.03f), V(0.9f, 2.1f, 0.08f), 0.02f);
         }
+        if (sides || rear) SideDecor(g, bm, w, d, gf, floors, fh, shop, sides, rear);   // 12.3 (HILL12)
         if (RndI(0, 2) == 0) FillerTop(g, bm, p, w, d, top, wall);
-        else GableX(g, bm, -w / 2f, w / 2f, 0f, d, top, Rnd(28f, 40f), 0.35f, roof, wall);
+        else
+        {
+            float pitch = Rnd(28f, 40f);
+            GableX(g, bm, -w / 2f, w / 2f, 0f, d, top, pitch, 0.35f, roof, wall);
+            if (rear && !shop && w > 6.4f) { Dormer(g, bm, -w * 0.25f, d, top, pitch, roof, wall); Dormer(g, bm, w * 0.25f, d, top, pitch, roof, wall); }   // 12.3 (HILL12): the roof the camera looks over
+        }
         if (RndI(0, 3) == 0) Chimney(g, bm, w * 0.3f, d * 0.6f, top, 2.2f, mBrickOld);
     }
 
@@ -1795,6 +1813,240 @@ public static class Town12Builder
         if (LRI(0, 3) == 0) Bx(g[wall], bm, V(w * 0.3f, ridge - 0.2f, half + 0.8f), V(0.55f, 1.6f, 0.55f), 0f, 0);
     }
 
+    // ---------- 12.3 (HILL12): the hill's villages, varied trees, and detail on the sides of the buildings that stay when the one in front fades ----------
+
+    static System.Random s_HillRng;   // the new hill content has its own generator: the layout and look generators draw exactly as before
+    static float HR(float a, float b) { return a + (float)s_HillRng.NextDouble() * (b - a); }
+    static int HRI(int a, int b) { return s_HillRng.Next(a, b); }
+    static Material mHillWarm, mHillCypress, mHillBlossom;
+    static Material[] mHillWalls2, mHillRoofs2;
+
+    /// <summary>
+    /// 12.3 (HILL12, advisor 07:20: "houses with roofs and windows, grouped, more varied trees"): seven villages on the hill, each a few terraced rows of joined
+    /// houses (different widths, gables along or facing the town, an L-shaped wing now and then, chimneys, lit windows, a door with a porch roof, a clipped hedge
+    /// in front, a tree or a lane in the gaps), with orchards and trees behind each row and a soft screen in front. Look generator only (own RNG).
+    /// </summary>
+    static void HillVillages(Group hh, Group tr)
+    {
+        s_HillRng = new System.Random(1203);
+        bool keepFar = s_Far; s_Far = true;
+        var vills = new[] { (-100f, 60f, 44f, 3), (-66f, 86f, 46f, 3), (-30f, 120f, 44f, 2), (14f, 106f, 50f, 3), (52f, 80f, 48f, 3), (88f, 106f, 40f, 3), (112f, 64f, 30f, 2) };
+        int houses = 0, trees = 0;
+        foreach (var (cx, cz, wid, rows) in vills)
+        {
+            for (int r = 0; r < rows; r++)
+            {
+                float z = cz + r * HR(9.8f, 11.2f), x = cx - wid / 2f + HR(0f, 3f) + (r % 2) * 3f;
+                while (x < cx + wid / 2f)
+                {
+                    if (HRI(0, 6) == 0) { x += HR(3.5f, 5.5f); HillTreeAt(tr, x - 2f, z + HR(-1f, 1f), HR(0.9f, 1.3f)); trees++; continue; }
+                    float w = HR(5.5f, 8.2f), d = HR(5f, 7f), xc = x + w / 2f, zc = z + HR(-1f, 1f);
+                    Material wall = HRI(0, 3) == 0 ? mHillWalls2[HRI(0, mHillWalls2.Length)] : mHillWalls[HRI(0, mHillWalls.Length)];
+                    Material roof = HRI(0, 2) == 0 ? mHillRoofs2[HRI(0, mHillRoofs2.Length)] : mHillRoofs[HRI(0, mHillRoofs.Length)];
+                    HillHouse2(hh, xc, zc, Mathf.Clamp(xc * 0.2f, -18f, 18f) + HR(-4f, 4f), w, d, HRI(0, 2), wall, roof, HRI(0, 4) == 0 ? 2 : HRI(0, 3) == 0 ? 1 : 0);
+                    houses++;
+                    x += w + HR(0.6f, 2.4f);
+                }
+                for (int k = 0; k < Mathf.RoundToInt(wid / 6f); k++) { HillTreeAt(tr, cx + HR(-wid / 2f, wid / 2f), z + HR(6.5f, 9.5f), HR(0.8f, 1.35f)); trees++; }
+                if (r == 0)   // an orchard in rows beside the first row, and a soft screen of mixed trees in front of the village
+                {
+                    float ox = cx + (HRI(0, 2) == 0 ? -1f : 1f) * (wid / 2f + 6f);
+                    for (int i = 0; i < 3; i++) for (int j = 0; j < 4; j++) { HillTree(tr, V(ox + i * 4.2f, Mathf.Max(0f, HillY(ox + i * 4.2f, z + j * 4f)), z + j * 4f), HR(0.7f, 0.9f), 92 + HRI(0, 8)); trees++; }
+                    for (int k = 0; k < 9; k++) { HillTreeAt(tr, cx + HR(-wid / 2f - 4f, wid / 2f + 4f), z - HR(5f, 9f), HR(0.9f, 1.4f)); trees++; }
+                }
+            }
+        }
+        // wooded belts and slopes between the villages: mixed trees (conifers and cypresses too), loose clumps
+        for (int i = 0; i < 520; i++)
+        {
+            float x = HR(-135f, 135f), z = HR(52f, 175f);
+            if (Mathf.Abs(x + 14f) < 10f && z < 70f) continue;
+            HillTreeAt(tr, x, z, HR(0.8f, 1.4f)); trees++;
+        }
+        s_Far = keepFar;
+        Debug.Log("WT_TOWN12_HILL12 villages=" + vills.Length + " houses=" + houses + " trees=" + trees);
+    }
+
+    static void HillTreeAt(Group g, float x, float z, float s) { HillTree(g, V(x, Mathf.Max(0f, HillY(x, z)) - 0.15f, z), s, HRI(0, 100)); }
+
+    /// <summary>12.3 (HILL12): a far tree of one of seven shapes by <paramref name="pick"/> (0..99): round, cypress, pine, umbrella, blossom, bush, orchard. Ball scales are diameters.</summary>
+    static void HillTree(Group g, Vector3 p, float s, int pick)
+    {
+        Material[] leaves = { mHillLeaf1, mHillLeaf2, mHillLeaf3, mHillWarm };
+        if (pick < 45)   // round: a full lumpy crown of three overlapping masses on a short trunk
+        {
+            Material m = leaves[HRI(0, leaves.Length)];
+            g[mHillTrunk].Lathe(p, new[] { V2(0, 0), V2(0.4f * s, 0), V2(0.28f * s, 1.0f * s), V2(0.14f * s, 1.9f * s), V2(0, 1.9f * s) }, 5);
+            Vector3 cc = p + V(0, 3.5f * s, 0);
+            int c0 = g[m].VertexCount;
+            g[m].Ball(cc, V(5.4f * s, 4.4f * s, 5.4f * s), 6);
+            g[m].Lumps(c0, 0.5f * s, 1.0f / s, HR(0f, 6f));
+            for (int i = 0; i < 2; i++) g[leaves[HRI(0, leaves.Length)]].Ball(cc + Quaternion.Euler(0, HR(0f, 360f), 0) * V(2.2f * s, HR(-0.4f, 0.9f) * s, 0), V(3.6f * s, 3.2f * s, 3.6f * s), 6);
+        }
+        else if (pick < 55)   // cypress / poplar: a slim dark spindle
+        {
+            float h = HR(0.8f, 1.05f);
+            g[mHillCypress].Lathe(p, new[] { V2(0, 0), V2(0.8f * s, 0.2f * s), V2(1.4f * s, 2.6f * s * h), V2(1.2f * s, 5.4f * s * h), V2(0.6f * s, 7.8f * s * h), V2(0, 9.5f * s * h) }, 6);
+        }
+        else if (pick < 67)   // pine: two cones on a bare trunk
+        {
+            g[mHillTrunk].Lathe(p, Cyl(0.22f * s, 1.4f * s), 5);
+            g[mHillLeaf2].Lathe(p + V(0, 1.0f * s, 0), Cone(2.5f * s, 5.2f * s), 7);
+            g[mHillCypress].Lathe(p + V(0, 3.6f * s, 0), Cone(2.0f * s, 4.4f * s), 7);
+        }
+        else if (pick < 77)   // umbrella: a flat wide crown
+        {
+            g[mHillTrunk].Lathe(p, new[] { V2(0, 0), V2(0.38f * s, 0), V2(0.2f * s, 2.2f * s), V2(0, 2.6f * s) }, 5);
+            g[mHillLeaf3].Ball(p + V(0, 3.4f * s, 0), V(6.6f * s, 2.4f * s, 6.6f * s), 6);
+        }
+        else if (pick < 86)   // blossom: a pale pink round tree
+        {
+            g[mHillTrunk].Lathe(p, new[] { V2(0, 0), V2(0.3f * s, 0), V2(0.14f * s, 1.6f * s), V2(0, 1.6f * s) }, 5);
+            int c0 = g[mHillBlossom].VertexCount;
+            g[mHillBlossom].Ball(p + V(0, 3.0f * s, 0), V(4.2f * s, 3.6f * s, 4.2f * s), 6);
+            g[mHillBlossom].Lumps(c0, 0.35f * s, 1.3f / s, HR(0f, 6f));
+        }
+        else if (pick < 92)   // a bush
+        {
+            g[mHillLeaf2].Ball(p + V(0, 0.9f * s, 0), V(2.8f * s, 1.9f * s, 2.8f * s), 6);
+        }
+        else   // orchard: a small round tree on a short trunk, in the green or the warm green
+        {
+            g[mHillTrunk].Lathe(p, new[] { V2(0, 0), V2(0.2f * s, 0), V2(0.1f * s, 1.1f * s), V2(0, 1.1f * s) }, 5);
+            g[pick % 2 == 0 ? mHillWarm : mHillLeaf1].Ball(p + V(0, 2.3f * s, 0), V(3.2f * s, 2.8f * s, 3.2f * s), 6);
+        }
+    }
+
+    /// <summary>
+    /// 12.3 (HILL12): a hill house for the villages: walls set 2.5 m into the slope under a gable (ridge along the front, or the gable facing the town, or an
+    /// L with a cross gable on one end), a door with a porch roof, two or three lit windows a storey, a chimney, a clipped hedge in front. Own RNG.
+    /// </summary>
+    static void HillHouse2(Group g, float x, float z, float yaw, float w, float d, int floors, Material wall, Material roof, int style)
+    {
+        var rot = Quaternion.Euler(0, yaw, 0);
+        float y0 = float.MaxValue;
+        foreach (var c in new[] { V(-w / 2f, 0, 0), V(w / 2f, 0, 0), V(-w / 2f, 0, d), V(w / 2f, 0, d) }) { var q = rot * c; y0 = Mathf.Min(y0, HillY(x + q.x, z + q.z)); }
+        var bm = TR(V(x, y0, z), yaw);
+        float eave = 2.7f + floors * 2.5f, pitch = HR(30f, 40f), over = 0.4f;
+        Bx(g[wall], bm, V(0, eave / 2f - 1.25f, d / 2f), V(w, eave + 2.5f, d), 0f, 0);
+        float ridge = style == 1 ? GableZ(g, bm, -w / 2f, w / 2f, 0f, d, eave, pitch, over, roof, wall) : GableX(g, bm, -w / 2f, w / 2f, 0f, d, eave, pitch, over, roof, wall);
+        if (style == 2)
+        {
+            float w2 = w * 0.45f, d2 = d * 0.7f, ox = (HRI(0, 2) == 0 ? -1f : 1f) * (w / 2f - w2 / 2f);
+            Bx(g[wall], bm, V(ox, eave / 2f - 1.25f, -2.2f + (d2 + 2.2f) / 2f), V(w2, eave + 2.5f, d2 + 2.2f), 0f, 0);
+            GableZ(g, bm, ox - w2 / 2f, ox + w2 / 2f, -2.2f, d2, eave - 0.3f, pitch, over, roof, wall);
+            for (int f = 0; f <= floors; f++) Window(g, At(bm, V(0, 0, -2.2f)), ox, 1.5f + f * 2.5f, 0.9f, 1.2f, mTrimWhite, f % 2 == 0 ? mGlassWinB : mGlassWin);
+        }
+        int n = w > 6.6f ? 3 : 2;
+        float doorX = w * (HRI(0, 2) == 0 ? -0.3f : 0.3f);
+        for (int f = 0; f <= floors; f++)
+            for (int i = 0; i < n; i++)
+            {
+                float wx = ((i + 0.5f) / n - 0.5f) * (w - 1.4f);
+                if (f == 0 && Mathf.Abs(wx - doorX) < 1.3f) continue;
+                Window(g, bm, wx, 1.5f + f * 2.5f, 0.85f, 1.15f, mTrimWhite, HRI(0, 3) == 0 ? mGlassWinB : mGlassWin);
+            }
+        Material door = HRI(0, 3) == 0 ? mWoodGreen : HRI(0, 2) == 0 ? mWoodRed : mWoodNavy;
+        Bx(g[door], bm, V(doorX, 1.05f, -0.04f), V(0.95f, 2.1f, 0.1f), 0f, 0);
+        Bx(g[roof], bm, V(doorX, 2.45f, -0.5f), V(1.8f, 0.12f, 1.1f), 0f, 0);
+        if (HRI(0, 3) != 0) Chimney(g, bm, style == 1 ? 0.3f : (HRI(0, 2) == 0 ? -1f : 1f) * w * 0.28f, d * 0.5f, ridge - 0.7f, 1.9f, mBrickOld);
+        Bx(g[mHedgeHill], bm, V(0, 0.2f, -1.7f), V(w + 1.2f, 1.4f, 0.7f), 0f, 0);
+    }
+
+    /// <summary>
+    /// 12.3 (HILL12, TEST12 P2s "big blank walls"): detail on the sides and the back of a building that its neighbour hides: when the follow camera fades the building
+    /// in front of her, the next one's flank (or the back of the east block, or the back of a south house) stands in half the frame. Windows in simple frames on every
+    /// storey (the far-window form), a string course and a plinth, and a back door with a canopy. No random draws and no night light spots.
+    /// </summary>
+    static void SideDecor(Group g, Matrix4x4 bm, float w, float d, float gf, int floors, float fh, bool shop, bool flanks, bool rear)
+    {
+        int keepWin = s_Windows.Count; bool keepFar = s_Far; s_Far = true;
+        try
+        {
+            int storeys = floors + 1;
+            float WY(int f) { return shop ? (f == 0 ? 1.85f : gf + (f - 1) * fh + fh * 0.52f) : 1.5f + f * fh; }
+            float WH(int f) { return shop ? (f == 0 ? 1.25f : fh * 0.48f) : 1.15f; }
+            if (flanks)
+            {
+                float z0 = shop ? 3.7f : 1.8f, z1 = d - 1.5f;
+                int n = Mathf.Max(1, Mathf.FloorToInt((z1 - z0) / 2.5f) + 1);
+                foreach (float sgn in new[] { -1f, 1f })
+                {
+                    var fm = bm * Matrix4x4.TRS(V(sgn * w / 2f, 0, 0), Quaternion.Euler(0, -90f * sgn, 0), Vector3.one);
+                    for (int f = 0; f < storeys; f++)
+                        for (int i = 0; i < n; i++)
+                        {
+                            float zz = n == 1 ? (z0 + z1) / 2f : z0 + i * (z1 - z0) / (n - 1);
+                            Window(g, fm, sgn * zz, WY(f), 0.9f, WH(f), mTrimWhite, (f + i) % 3 == 1 ? mGlassWinB : mGlassWin);
+                        }
+                    Bx(g[mTrimWhite], bm, V(sgn * (w / 2f + 0.03f), 0.18f, d / 2f), V(0.12f, 0.36f, d), 0f, 0);
+                    if (shop) Bx(g[mTrimWhite], bm, V(sgn * (w / 2f + 0.05f), gf + 0.08f, d / 2f), V(0.16f, 0.16f, d), 0f, 0);
+                }
+            }
+            if (rear)
+            {
+                var fm = bm * Matrix4x4.TRS(V(0, 0, d), Quaternion.Euler(0, 180f, 0), Vector3.one);
+                int n = Mathf.Max(2, Mathf.FloorToInt((w - 0.8f) / 2.4f));
+                float doorX = w * 0.3f;
+                for (int f = 0; f < storeys; f++)
+                    for (int i = 0; i < n; i++)
+                    {
+                        float xx = ((i + 0.5f) / n - 0.5f) * (w - 1.4f);
+                        if (f == 0 && Mathf.Abs(xx - doorX) < 1.3f) continue;
+                        Window(g, fm, -xx, WY(f), 0.9f, WH(f), mTrimWhite, (f + i) % 3 == 1 ? mGlassWinB : mGlassWin);
+                    }
+                Bx(g[mWoodNavy], fm, V(-doorX, 1.05f, -0.04f), V(1.0f, 2.1f, 0.1f), 0f, 0);
+                Bx(g[mTrimWhite], fm, V(-doorX, 2.4f, -0.45f), V(1.7f, 0.1f, 0.9f), 0f, 0);
+                Bx(g[mBrass], fm, V(-doorX + 1.05f, 2.0f, -0.12f), V(0.16f, 0.22f, 0.16f), 0f, 0);
+                Bx(g[mStone], fm, V(-doorX, 0.06f, -0.4f), V(1.4f, 0.12f, 0.8f), 0f, 0);
+                Bx(g[mTrimWhite], bm, V(0, 0.18f, d + 0.03f), V(w, 0.36f, 0.12f), 0f, 0);
+            }
+        }
+        finally { s_Far = keepFar; s_Windows.RemoveRange(keepWin, s_Windows.Count - keepWin); }
+    }
+
+    /// <summary>12.3 (HILL12): a dormer on the slope that faces +z of the frame (the back of a south house, which the camera looks over): body, window, small gable.</summary>
+    static void Dormer(Group g, Matrix4x4 bm, float x, float d, float top, float pitchDeg, Material roof, Material wall)
+    {
+        float zr = 1.1f, yb = top + zr * Mathf.Tan(pitchDeg * Mathf.Deg2Rad) - 0.15f;
+        var dm = bm * Matrix4x4.TRS(V(x, 0, d - zr), Quaternion.Euler(0, 180f, 0), Vector3.one);   // local -z faces the back
+        bool keepFar = s_Far; s_Far = true; int keepWin = s_Windows.Count;
+        Bx(g[wall], dm, V(0, yb + 0.78f, 0.6f), V(1.5f, 1.56f, 1.2f), 0f, 0);
+        Window(g, dm, 0, yb + 0.8f, 0.7f, 0.8f, mTrimWhite, mGlassWin);
+        GableZ(g, dm, -0.75f, 0.75f, 0f, 1.2f, yb + 1.56f, 32f, 0.12f, roof, wall);
+        s_Far = keepFar; s_Windows.RemoveRange(keepWin, s_Windows.Count - keepWin);
+    }
+
+    static int s_HedgeSeg;
+    /// <summary>
+    /// 12.3 (HILL12, TEST12 P2 "hedges hide her to the shoulders on the south walk"): the foreground hedge as objects of at most 6 m, each with one renderer named
+    /// Fade12_Hedge_nn, so the follow camera fades the one between the lens and her. The random draws are exactly Hedge's (the layout after it does not move).
+    /// </summary>
+    static void HedgeFade(Transform t, Vector3 a, Vector3 b, float h, float th)
+    {
+        Vector3 d = b - a; float len = d.magnitude; if (len < 0.1f) return;
+        int n = Mathf.RoundToInt(len / 0.9f), segs = Mathf.Max(1, Mathf.CeilToInt(len / 6f));
+        var gs = new Group[segs]; var names = new string[segs];
+        for (int k = 0; k < segs; k++)
+        {
+            names[k] = "Fade12_Hedge_" + (++s_HedgeSeg).ToString("00");
+            gs[k] = new Group(names[k], t, false);
+            Vector3 a0 = Vector3.Lerp(a, b, k / (float)segs), b0 = Vector3.Lerp(a, b, (k + 1) / (float)segs);
+            float ext0 = k > 0 ? 0.15f : 0f, ext1 = k < segs - 1 ? 0.15f : 0f;
+            float l0 = (b0 - a0).magnitude + ext0 + ext1;
+            Vector3 c0 = (a0 + b0) / 2f + (d / len) * (ext1 - ext0) / 2f;
+            gs[k][mHedge].Box(Matrix4x4.TRS(c0 + V(0, h / 2f, 0), Quaternion.LookRotation(d / len), Vector3.one), V(th, h, l0), Mathf.Min(th, h) * 0.35f, 0, 3);
+        }
+        for (int i = 0; i < n; i++)
+        {
+            Vector3 p = Vector3.Lerp(a, b, (i + 0.5f) / n) + V(Rnd(-0.1f, 0.1f), h - 0.05f, Rnd(-0.1f, 0.1f));
+            var gg = gs[Mathf.Min(segs - 1, (int)((i + 0.5f) / n * segs))];
+            gg[i % 3 == 0 ? mLeaf2 : mHedge].Ball(p, V(th * 1.05f, 0.6f, th * 1.05f) * Rnd(0.9f, 1.15f), 8);
+        }
+        for (float u = 0.5f; u < len; u += 1f) Mark(Vector3.Lerp(a, b, u / len), th);
+        for (int k = 0; k < segs; k++) gs[k].FlushAs(names[k]);
+    }
+
     static void MakeBackdrop()
     {
         var t = Node("Backdrop", s_Root);
@@ -1803,7 +2055,7 @@ public static class Town12Builder
         var b = new Group("BackRows", t, true, 0.3f) { shadows = false };   // 12.2 (TOWN12c): far and wide: no shadow casting (see MakeLighting)
         Material[] muted = { mBrickTan, mPlasterTan, mBrickOld, mPlasterPale };   // the back row stays low and quiet behind the named fronts
         Material[] walls = { mBrickRed, mPlasterBlue, mBrickTan, mPlasterPeach, mBrickMix, mPlasterLilac, mPlasterMint };
-        Material[] roofs = { mShingleGrey, mShingleRed, mShingleBrown, mShingleGreen };
+        Material[] roofs = { mShingleGreyL, mShingleRed, mShingleBrownL, mShingleGreenL };   // 12.3 (HILL12): lighter than r8's
         for (float x = -70f; x < 70f;)
         {
             float w = Rnd(8f, 11f);
@@ -1919,6 +2171,8 @@ public static class Town12Builder
             }
         }
         var tr = new Group("HillTrees", t, false) { shadows = false };
+        var hhOld = new Group("BurnHillHouses", t, false);   // 12.3 (HILL12): round 7's hamlets and loose trees are drawn here and never saved (their draws stay, so the layout is unchanged)
+        var trOld = new Group("BurnHillTrees", t, false);
         s_HillLeaves = true;   // 12.2 (TOWN12d): the hill's and the far flanks' trees in the hill palette
         for (int i = 0; i < 95; i++)   // (round 4) clumps of trees all over the hill: drawn into the burn group
         {
@@ -1943,35 +2197,36 @@ public static class Town12Builder
                 {
                     float a = i * 2.4f + Rnd(-0.3f, 0.3f), rr = 5f + 2.2f * Mathf.Sqrt(i) + Rnd(-1f, 1f);
                     float x = hc.x + Mathf.Cos(a) * rr * 1.5f, z = hc.z + Mathf.Sin(a) * rr * 0.8f;
-                    HillHouse(hh, x, z, Rnd(-15f, 15f) + (x > 0 ? -8f : 8f), Rnd(5f, 7.5f), Rnd(5f, 6.5f), RndI(0, 2), mHillWalls[RndI(0, mHillWalls.Length)], mHillRoofs[RndI(0, mHillRoofs.Length)]);
+                    HillHouse(hhOld, x, z, Rnd(-15f, 15f) + (x > 0 ? -8f : 8f), Rnd(5f, 7.5f), Rnd(5f, 6.5f), RndI(0, 2), mHillWalls[RndI(0, mHillWalls.Length)], mHillRoofs[RndI(0, mHillRoofs.Length)]);
                 }
                 // 12.2 (TOWN12d): a screen of trees on the town side of every hamlet, so the houses read as a soft cluster among trees
                 // 12.2 (TOWN12e): ten, a little bigger, so the houses are mostly hidden (roofs and an upper floor show)
                 for (int k = 0; k < 10; k++)
                 {
                     float x = hc.x + Rnd(-15f, 15f), z = hc.z - Rnd(6f, 11f);
-                    Tree(tr, V(x, HillY(x, z), z), Rnd(1.0f, 1.35f), false, 6);
+                    Tree(trOld, V(x, HillY(x, z), z), Rnd(1.0f, 1.35f), false, 6);
                 }
                 for (int k = 0; k < 9; k++)   // trees round the hamlet
                 {
                     float a = k * 0.7f + Rnd(0f, 0.5f), rr = Rnd(16f, 22f);
                     float x = hc.x + Mathf.Cos(a) * rr * 1.3f, z = hc.z + Mathf.Sin(a) * rr * 0.75f;
-                    Tree(tr, V(x, HillY(x, z), z), Rnd(0.8f, 1.15f), RndI(0, 4) == 0, 6);
+                    Tree(trOld, V(x, HillY(x, z), z), Rnd(0.8f, 1.15f), RndI(0, 4) == 0, 6);
                 }
             }
             for (int i = 0; i < hamlets.Length - 1; i++)   // wooded belts between neighbouring hamlets
                 for (int k = 1; k < 6; k++)
                 {
                     Vector3 q = Vector3.Lerp(hamlets[i], hamlets[i + 1], k / 6f) + V(Rnd(-4f, 4f), 0, Rnd(-3f, 3f));
-                    Tree(tr, V(q.x, HillY(q.x, q.z), q.z), Rnd(0.9f, 1.2f), RndI(0, 3) == 0, 6);
+                    Tree(trOld, V(q.x, HillY(q.x, q.z), q.z), Rnd(0.9f, 1.2f), RndI(0, 3) == 0, 6);
                 }
             for (int i = 0; i < 30; i++)   // a few loose clumps higher up
             {
                 float cx = Rnd(-130f, 130f), cz = Rnd(120f, 175f);
-                for (int k = 0; k < 3; k++) { float x = cx + Rnd(-6f, 6f), z = cz + Rnd(-4f, 4f); Tree(tr, V(x, HillY(x, z), z), Rnd(0.7f, 1.1f), RndI(0, 4) == 0, 6); }
+                for (int k = 0; k < 3; k++) { float x = cx + Rnd(-6f, 6f), z = cz + Rnd(-4f, 4f); Tree(trOld, V(x, HillY(x, z), z), Rnd(0.7f, 1.1f), RndI(0, 4) == 0, 6); }
             }
         }
         finally { s_Rng = keep; }
+        HillVillages(hh, tr);   // 12.3 (HILL12): grouped houses with roofs and windows, varied trees (own generator)
         hh.Flush();
         // 12.2: tree clumps on the flanks (east and west of the hill, where round 3 ended) and a tree line beyond the south row
         for (int i = 0; i < 44; i++)
@@ -1980,10 +2235,11 @@ public static class Town12Builder
             for (int k = 0; k < 3; k++)
             {
                 float x = cx + Rnd(-8f, 8f), z = cz + Rnd(-6f, 6f);
-                Tree(tr, V(x, Mathf.Max(0f, HillY(x, z)), z), Rnd(0.8f, 1.3f), RndI(0, 3) == 0, 6);
+                Tree(trOld, V(x, Mathf.Max(0f, HillY(x, z)), z), Rnd(0.8f, 1.3f), RndI(0, 3) == 0, 6);
+                HillTreeAt(tr, x, z, HR(0.8f, 1.3f));
             }
         }
-        for (float x = -110f; x < 130f; x += Rnd(6f, 10f)) Tree(tr, V(x, 0f, Rnd(-62f, -54f)), Rnd(0.9f, 1.3f), RndI(0, 5) == 0, 6);
+        for (float x = -110f; x < 130f; x += Rnd(6f, 10f)) { float zt = Rnd(-62f, -54f), st = Rnd(0.9f, 1.3f); Tree(trOld, V(x, 0f, zt), st, RndI(0, 5) == 0, 6); HillTreeAt(tr, x, zt, st); }
         s_Far = false;
         s_HillLeaves = false;
         // trees between the back rows and the hill foot
@@ -2004,7 +2260,7 @@ public static class Town12Builder
         var gf = new Group("OutskirtsFar", t, true, 0.25f) { shadows = false };
         var pf = new Group("OutskirtsFarProps", t, false) { shadows = false };
         Material[] walls = { mPlasterBlue, mBrickTan, mPlasterLilac, mBrickMix, mPlasterPeach, mPlasterMint, mBrickRed, mPlasterYellow };
-        Material[] roofs = { mShingleGrey, mShingleRed, mShingleBrown, mShingleGreen };
+        Material[] roofs = { mShingleGreyL, mShingleRed, mShingleBrownL, mShingleGreenL };   // 12.3 (HILL12): lighter than r8's
         Material[] awns = { aRedWhite, aTealWhite, aBlueWhite, aPeachWhite };   // 12.2: striped (SheetArc maps the stripes along the cloth whichever way it faces)
         // west block: shops facing east across a little square onto the park railing
         // 12.2 (FIX12): each building (with its awning) is an object of its own with one renderer (Fade12_West_<nn>): she walks the lane right under the
@@ -2016,7 +2272,7 @@ public static class Town12Builder
             var bm = TR(V(-56f, Kerb, z + w / 2f), -90f);
             string wn = "Fade12_West_" + (k + 1).ToString("00");
             var wg = new Group(wn, t, true, 0.25f);
-            Filler(wg, V(-56f, Kerb, z + w / 2f), -90f, w, RndI(1, 3), walls[k % walls.Length], roofs[k % roofs.Length]);
+            Filler(wg, V(-56f, Kerb, z + w / 2f), -90f, w, RndI(1, 3), walls[k % walls.Length], roofs[k % roofs.Length], true, 9f, true, false);   // 12.3 (HILL12): side windows
             Awning(wg, bm, -w / 2f + 0.5f, w / 2f - 0.5f, 3.65f, 1.4f, 0.75f, awns[k % awns.Length]);
             wg.FlushAs(wn);
             z += w + 0.05f; k++;
@@ -2038,7 +2294,7 @@ public static class Town12Builder
             bool solo = x + w / 2f > -76f && x + w / 2f < 68f;
             string hn = solo ? "Fade12_House_South_" + (++s_SoloHouses).ToString("00") : null;
             var hg = solo ? new Group(hn, t, true, 0.25f) : gs[k3];
-            Filler(hg, V(x + w / 2f, 0f, -42f), 180f, w, RndI(0, 2), walls[RndI(0, walls.Length)], roofs[RndI(0, roofs.Length)], false, 7f);
+            Filler(hg, V(x + w / 2f, 0f, -42f), 180f, w, RndI(0, 2), walls[RndI(0, walls.Length)], roofs[RndI(0, roofs.Length)], false, 7f, solo, solo);   // 12.3 (HILL12): the faded-over houses get a back and sides
             if (solo) hg.FlushAs(hn);
             Tree(ps[k3], V(x + w + 1.2f, 0f, -38f), Rnd(0.7f, 1.0f), false, 8, SoloTree("South"));
             x += w + Rnd(2.5f, 4.5f);
@@ -2112,7 +2368,7 @@ public static class Town12Builder
             return;
         }
         // town and middle trees: one atlas material, optionally an object of their own
-        Group tg = solo != null ? new Group(solo, g.parent, false) { shadows = g.shadows } : g;
+        Group tg = solo != null ? new Group(solo, g.parent, false) { shadows = g.shadows, meshOut = g.meshOut } : g;
         RMB rm = tg[mTree];
         int cool = LRI(0, 2);   // a warm or a cool green for this tree
         if (seg >= 12)
@@ -2939,9 +3195,10 @@ public static class Town12Builder
         gr[mGrass].Box(V(-27f, 0.02f, (WalkZ + ParkZ0) / 2f), V(46f, 0.04f, ParkZ0 - WalkZ), 0f, 0, 0);
         gr.Flush();
         var g = new Group("Hedges", t, false);
-        Hedge(g, V(-50f, Kerb, WalkZ + 0.9f), V(-8f, Kerb, WalkZ + 0.9f), 1.1f, 1.0f);
-        Hedge(g, V(8f, Kerb, WalkZ + 0.9f), V(28f, Kerb, WalkZ + 0.9f), 0.95f, 0.9f);
-        Hedge(g, V(46f, Kerb, WalkZ + 0.9f), V(60f, Kerb, WalkZ + 0.9f), 0.95f, 0.9f);
+        s_HedgeSeg = 0;   // 12.3 (HILL12): the three hedge runs as Fade12_Hedge_nn pieces (HedgeFade draws exactly as Hedge did)
+        HedgeFade(t, V(-50f, Kerb, WalkZ + 0.9f), V(-8f, Kerb, WalkZ + 0.9f), 1.1f, 1.0f);
+        HedgeFade(t, V(8f, Kerb, WalkZ + 0.9f), V(28f, Kerb, WalkZ + 0.9f), 0.95f, 0.9f);
+        HedgeFade(t, V(46f, Kerb, WalkZ + 0.9f), V(60f, Kerb, WalkZ + 0.9f), 0.95f, 0.9f);
         foreach (float x in new[] { -40f, -28f, -16f, 8f, 20f }) Lamp(g, V(x, Kerb, WalkZ - 0.4f));
         foreach (float x in new[] { -34f, 14f, 26f }) Bench(g, V(x, Kerb, WalkZ - 0.6f), 180f);
         Bed(g, V(-44f, 0, WalkZ + 2.2f), 6f, 1.6f, 1.2f);
@@ -3530,7 +3787,7 @@ public static class Town12Builder
         // 12.2 (TOWN12c): a warm haze for aerial perspective (the hill and the far rows soften and warm with distance). Linear fog: the scratch build keeps
         // its variants (lead OK, 2026-11-30); the live GraphicsSettings strips every fog variant, so going live needs that setting (lead decision).
         // 12.2 (TOWN12d): the haze starts a little nearer and is paler and cooler, so the hill sits back (lighter, cooler, less saturated with distance)
-        RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = Hex(FogDay); RenderSettings.fogStartDistance = 60f; RenderSettings.fogEndDistance = 430f;
+        RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = Hex(FogDay); RenderSettings.fogStartDistance = 50f; RenderSettings.fogEndDistance = 360f;   // 12.3 (HILL12, advisor 07:20 "haze"): was 60..430
         RenderSettings.sun = rig.sun;
         var comp = Node("Town12").gameObject.AddComponent<Town12Lighting>();
         comp.probe = rp; comp.post = rig.post; comp.materials = s_Sets.ToArray();
@@ -3772,7 +4029,17 @@ public static class Town12Builder
         int w = int.Parse(Arg("-previewW") ?? "1280"), h = w * 9 / 16;
         var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 2 };
         string only = Arg("-previewShots");
-        foreach (var p in Poses)
+        // 12.3 (HILL12): extra views from the command line: -previewExtra "name:x:y:z:pitch:yaw:fov;..." (the game camera is y 6.5 and z - 15.3 of her, pitch 18, fov 45)
+        var poses = new List<(string name, Vector3 pos, Vector3 euler, float fov, float shadow)>(Poses);
+        string extra = Arg("-previewExtra");
+        if (!string.IsNullOrEmpty(extra))
+            foreach (string e in extra.Split(';'))
+            {
+                var f = e.Split(':'); if (f.Length < 7) continue;
+                float N(int i) { return float.Parse(f[i], System.Globalization.CultureInfo.InvariantCulture); }
+                poses.Add((f[0], V(N(1), N(2), N(3)), V(N(4), N(5), 0f), N(6), 100f));
+            }
+        foreach (var p in poses)
         {
             if (only != null && !only.Split(',').Any(n => p.name.StartsWith(n))) continue;
             if (p.name.Contains("night") || p.name.Contains("sunset")) continue;   // the editor shows the day bake only

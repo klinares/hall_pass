@@ -241,6 +241,7 @@ public static class Hub12Wiring
         follow.tiltUp = tilt;
         follow.lead = 1.2f;
         follow.fadeWhenUnder = true;   // 12.2 (FIX12): the gazebo roof, an awning or a crown over her fades too
+        follow.fadeShadowAway = new[] { "Fade12_Gazebo" };   // 12.3 (HILL12): ... and the gazebo's shadow goes with it (it lay over her), over 0.6 s
         follow.clearRadius = 2.4f;
         // 12.2 (HUB12b): the town's props are merged per building and per material, so a fade of everything would take a whole park or row away: only the
         // single trees and tall props the town names (FadeNames) fade, and only up to the size cap

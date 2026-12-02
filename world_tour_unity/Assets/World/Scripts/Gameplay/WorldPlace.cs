@@ -56,14 +56,22 @@ namespace WorldTour.World.Gameplay
             string n = (sceneName ?? "").ToLowerInvariant();
             if (n == HubRules.Scene.ToLowerInvariant() || n == Hub12Scene.ToLowerInvariant()) return HubRules.Id;   // phase 11A: the neighborhood hub (not a venue); 12.2: Hub12 too
             if (n.StartsWith("place_")) n = n.Substring("place_".Length);
+            if (!Venues.Exists(n) && n.EndsWith(Venue12.Suffix)) n = n.Substring(0, n.Length - Venue12.Suffix.Length);   // phase 12.3: "Place_Records12" is records
             return Venues.Exists(n) ? n : Venues.First;
         }
 
-        /// <summary>The scene name a place's scene has in the build ("Place_Coffee").</summary>
+        /// <summary>The scene name a place's scene has in the build ("Place_Coffee"; 12.3: "Place_Coffee12" when the build holds the new venue, see <see cref="Venue12"/>).</summary>
         public static string SceneName(string placeId)
         {
-            if (string.IsNullOrEmpty(placeId)) return "Place_Coffee";
+            if (string.IsNullOrEmpty(placeId)) return Venue12.SceneOf("Place_Coffee");
             if (HubRules.IsHub(placeId)) return HubScene;   // phase 11A: "Hub"; 12.2: "Hub12" when the build has only that one (or the test hook chose it)
+            return Venue12.SceneOf(LiveSceneName(placeId));
+        }
+
+        /// <summary>The live scene's name for a venue ("Place_Coffee"), whatever the build holds (editor tools and the builders use this one).</summary>
+        public static string LiveSceneName(string placeId)
+        {
+            if (string.IsNullOrEmpty(placeId)) return "Place_Coffee";
             return "Place_" + char.ToUpperInvariant(placeId[0]) + placeId.Substring(1);
         }
     }

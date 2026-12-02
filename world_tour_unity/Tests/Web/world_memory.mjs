@@ -83,14 +83,17 @@ try {
       + `  | unity meshes ${s.u_meshes} materials ${s.u_materials} textures ${s.u_textures} objects ${s.u_objects} mono ${s.u_mono}/${s.u_monoHeap} MB native ${s.u_native} MB reserved ${s.u_reserved} MB`);
     return s;
   };
-  const judge = (list, name, warmIndex) => {
+  // HILL12: opts.bufTol = allowance for the GL buffer COUNT against the warm-up sample (default 10 percent). The avatar editor's new body (Body12, 12.1) adds its
+  // vertex/index buffers ONCE in the first laps (+13.9 percent, then a plateau; the old body +6.5 percent), so the editor is judged at 15 percent. A real leak keeps rising,
+  // so opts.flatLast also demands that the buffers of the last third of the samples are flat (no more than 1 percent and 2 buffers above the first of them).
+  const judge = (list, name, warmIndex, opts = {}) => {
     const ref = list[warmIndex];
-    const slack = 1048576, tol = 1.10;
+    const slack = 1048576, tol = 1.10, bufTol = opts.bufTol || tol;
     for (let i = warmIndex + 1; i < list.length; i++) {
       const s = list[i];
       const checks = [['gpu bytes', s.gpuBytes, ref.gpuBytes, s.gpuBytes <= ref.gpuBytes * tol + slack],
         ['textures', s.tex, ref.tex, s.tex <= ref.tex * tol + 5],
-        ['buffers', s.buf, ref.buf, s.buf <= ref.buf * tol + 5],
+        ['buffers', s.buf, ref.buf, s.buf <= ref.buf * bufTol + 5],
         ['js heap', s.jsHeap, ref.jsHeap, s.jsHeap <= ref.jsHeap * tol + 2 * slack]];
       // the wasm heap only ever grows, in big steps, when the managed heap first outgrows it, so it is judged from the second sample on (the first lap may take one step)
       if (i > warmIndex + 1) { const r2 = list[warmIndex + 1]; checks.push(['wasm heap', s.wasmHeap, r2.wasmHeap, s.wasmHeap <= r2.wasmHeap * tol + slack]); }
@@ -105,6 +108,14 @@ try {
       for (const [what, v, r, ok] of checks) {
         console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${name} ${s.label} vs ${ref.label}: ${what} ${Math.round(v)} vs ${Math.round(r)}`);
         if (!ok) fail(`${name} ${s.label} vs ${ref.label}: ${what} grew ${Math.round(v)} vs ${Math.round(r)}`);
+      }
+    }
+    if (opts.flatLast && list.length >= 4) {
+      const from = Math.floor(list.length * 2 / 3), base = list[from];
+      for (let i = from + 1; i < list.length; i++) {
+        const s = list[i], ok = s.buf <= base.buf * 1.01 + 2;
+        console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${name} ${s.label} vs ${base.label}: buffers flat in the last third ${s.buf} vs ${base.buf}`);
+        if (!ok) fail(`${name} ${s.label} vs ${base.label}: buffers still rising in the last third ${s.buf} vs ${base.buf}`);
       }
     }
   };
@@ -140,7 +151,7 @@ try {
   const picks = lines.filter(l => l.startsWith('WT_AVATAR_PICK')).length - picks0;
   console.log(`editor: ${picks} picks logged for ${changes} clicks`);
   if (picks < CHANGES * 0.9) fail(`only ${picks} of ${CHANGES} editor clicks changed anything`);
-  judge(results.editor, 'editor', 1);
+  judge(results.editor, 'editor', 1, { bufTol: 1.15, flatLast: true });
   // close it with Done
   { const m = lines.length; const h = hitsMap(); if (h.Back) await click(h.Back); if (await wait(/^WT_WARDROBE_CLOSE/, 8000, m) < 0) fail('Done did not close the editor'); await wait(/^WT_WORLD_MODE mode=Free/, 8000, m); }
 

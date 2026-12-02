@@ -211,7 +211,7 @@ namespace WorldTour.World.Graphics
                     parts++;
                 }
             }
-            if (scene.name == "Place_Festival" && edge.Count >= 2)
+            if (scene.name.StartsWith("Place_Festival") && edge.Count >= 2)
             {
                 Bounds eb = Union(edge);
                 var low = new Bounds(new Vector3(eb.center.x, 1.3f, eb.center.z), new Vector3(eb.size.x, 2f, eb.size.z));

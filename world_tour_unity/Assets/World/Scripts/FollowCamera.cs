@@ -40,6 +40,8 @@ namespace WorldTour.World
         public FadeBank fadeBank;
         [Tooltip("Phase 12.2 (FIX12): also fade a prop she stands UNDER (a gazebo roof, an awning, a tree crown over her head), which the lens-to-her test skips because its box holds her. Off = the live behaviour.")]
         public bool fadeWhenUnder;
+        [Tooltip("Phase 12.3 (HILL12): renderers whose name starts with one of these lose their shadow too while they are faded away (the gazebo's roof shadow lay over her) and fade over 0.6 s. Empty = the shadows stay, as in every other place.")]
+        public string[] fadeShadowAway = new string[0];
 
         Vector3 vel, leadVel, leadNow;
         PlayerController _pc;
@@ -397,6 +399,13 @@ namespace WorldTour.World
             return host.Attached;
         }
 
+        bool ShadowAway(Renderer r)
+        {
+            if (fadeShadowAway == null) return false;
+            for (int i = 0; i < fadeShadowAway.Length; i++) if (r.name.StartsWith(fadeShadowAway[i], System.StringComparison.Ordinal)) return true;
+            return false;
+        }
+
         void UpdateClear(Vector3 cam, Vector3 who)
         {
             Vector3 chest = who + Vector3.up * 1.0f, head = who + Vector3.up * 1.7f;
@@ -436,7 +445,7 @@ namespace WorldTour.World
                 Item it = _items[i];
                 if (it.R == null) continue;
                 bool gone = it.Hidden || _mark[i];
-                if (gone && it.Fade == null) it.Fade = new OccluderFade(it.R, _bank);
+                if (gone && it.Fade == null) it.Fade = new OccluderFade(it.R, _bank, ShadowAway(it.R));
                 if (it.Fade != null) { if (_resnap) it.Fade.Snap(!gone); else it.Fade.Set(!gone); }
                 if (gone) hidden++;
             }

@@ -75,6 +75,10 @@ try {
 
   const t0 = Date.now();
   let cur = 'coffee', visit = 0;
+  // HILL12: the random walk can reach the exit and open the tour map card (mode Dialog); WorldGame.TestTravel ignores a travel unless the mode is Free, so the
+  // next travel never arrived. A card is closed the way a player does it: Escape presses its last button ("stay here"). Test code only: the game is right.
+  const lastMode = () => { for (let i = lines.length - 1; i >= 0; i--) { const m = /^WT_WORLD_MODE mode=(\w+)/.exec(lines[i]); if (m) return m[1]; } return ''; };
+  const closeCards = async () => { for (let k = 0; k < 6 && lastMode() === 'Dialog' && !res.crashed; k++) { await page.keyboard.press('Escape'); await sleep(700); } };
   const walk = async seconds => {
     const keys = ['KeyW', 'KeyA', 'KeyS', 'KeyD'];
     const end = Date.now() + seconds * 1000;
@@ -82,6 +86,8 @@ try {
     try {
       while (Date.now() < end && !res.crashed) {
         for (const k of held) await page.keyboard.up(k);
+        held = [];
+        await closeCards();
         const a = keys[Math.floor(Math.random() * 4)], b = Math.random() < 0.4 ? keys[Math.floor(Math.random() * 4)] : null;
         held = b && b !== a ? [a, b] : [a];
         for (const k of held) await page.keyboard.down(k);
@@ -105,8 +111,14 @@ try {
         const from = lines.length;
         v = { place: id, visit: visit++ };
         v.goAt = await page.evaluate(() => performance.now());
-        await page.evaluate(p => window.__wtInstance.SendMessage('WorldGame', 'TestTravel', p), id);
-        const arr = await wait(new RegExp('^WT_WORLD_ARRIVED place=' + id), 60000, from);
+        // HILL12: TestTravel only works in mode Free. A click-walk that was still on its way when the dwell ended can reach the exit and open its card after the check,
+        // so: close any card, send the travel, and if it did not arrive soon close a card that came up late and send it again (up to 5 times).
+        let arr = -1;
+        for (let attempt = 0; attempt < 5 && arr < 0 && !res.crashed; attempt++) {
+          await closeCards();
+          await page.evaluate(p => window.__wtInstance.SendMessage('WorldGame', 'TestTravel', p), id);
+          arr = await wait(new RegExp('^WT_WORLD_ARRIVED place=' + id), attempt < 4 ? 8000 : 60000, from);
+        }
         if (arr < 0) { fail(`never arrived at ${id}`); break; }
         await wait(/^WT_WORLD_MODE mode=Free/, 20000, arr);
         v.freeAt = await page.evaluate(() => { const ms = window.__marks.filter(x => /mode=Free/.test(x[1])); return ms.length ? ms[ms.length - 1][0] : performance.now(); });

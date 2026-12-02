@@ -134,6 +134,37 @@ namespace WorldTour.World
 
         public bool Blocked(Vector3 p, float margin) { return Distance(p) < margin; }
 
+        /// <summary>
+        /// 12.3 (HILL12): the wardrobe close-up's camera stands <paramref name="dist"/> m from her along <paramref name="dir"/> at 1.5 m; a flower planter or a hedge
+        /// between the lens and her (and Bellatrix beside her) cut off her lower legs. This turns the direction by up to 80 degrees, the smallest turn first, to the
+        /// first one whose strip of ground (her own and the dog's, 0.9 m wide) is clear on the walk mask and whose lens spot is not in a wall; the given direction
+        /// when none is (or outside the neighborhood).
+        /// </summary>
+        public static Vector3 ClearCloseDir(Vector3 star, Vector3 dir, float dist)
+        {
+            if (s_Active == null || s_Active._b == null) return dir;
+            float[] turns = { 0f, 20f, -20f, 40f, -40f, 60f, -60f, 80f, -80f };
+            foreach (float a in turns)
+            {
+                Vector3 d = Quaternion.Euler(0f, a, 0f) * dir; d.y = 0f; d.Normalize();
+                if (s_Active.StripClear(star, d, dist)) return d;
+            }
+            return dir;
+        }
+
+        bool StripClear(Vector3 star, Vector3 d, float dist)
+        {
+            Vector3 right = Vector3.Cross(Vector3.up, d);
+            if (Distance(star + d * dist) < 0.6f) return false;   // the lens must not sit in a wall or a tree
+            for (float t = 0.9f; t < dist - 0.4f; t += 0.25f)
+                foreach (float side in new[] { 0f, 0.45f, -0.45f, 1.15f })   // her line, a hand to each side, and Bellatrix's (on the viewer's right)
+                {
+                    Vector3 p = star + d * t + right * side;
+                    if (Distance(p) < 0.12f) return false;
+                }
+            return true;
+        }
+
         /// <summary>Moves a ground point out along the distance field until it is margin metres clear (deep inside a blocked area: to the nearest clear cell).</summary>
         public Vector3 PushOut(Vector3 p, float margin)
         {

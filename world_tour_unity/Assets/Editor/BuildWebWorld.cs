@@ -1,7 +1,7 @@
 // BuildWeb.BuildWorld: builds the 3D scene(s) into world/ at the repo root. Uses the allowlist, staging and publish
 // code in BuildWeb.cs (this is a partial of that class), and:
 //   - the output folder is only ever exactly <repo>/world (or a folder outside the repo, same rules as the path check);
-//   - the scene list is every Place_*.unity that exists, in tour order (Place_Coffee first);
+//   - the scene list is every Place_*.unity that exists, in tour order (Place_Coffee first); 12.3: Place_<X>12.unity instead when the Venue12 switch says so;
 //   - for the length of the build the quality levels and the default pipeline point at UniversalRP_3D (3D
 //     renderer, HDR, shadows), then everything is put back;
 //   - world/StreamingAssets/weeks.json and math_config.json are the MASTER copies (phase 9.1). Before the build they are
@@ -37,8 +37,19 @@ public static partial class BuildWeb
             var list = new System.Collections.Generic.List<string>();
             foreach (var v in WorldTour.Core.Data.Venues.All)
             {
-                string path = "Assets/World/Scenes/" + WorldTour.World.Gameplay.WorldPlace.SceneName(v.Id) + ".unity";
-                if (File.Exists(path)) list.Add(path);
+                string path = "Assets/World/Scenes/" + WorldTour.World.Gameplay.WorldPlace.LiveSceneName(v.Id) + ".unity";
+                if (!File.Exists(path)) continue;
+                // phase 12.3 (V12A): the switch to the new venues, see Venue12Default. "on": Place_<X>12 takes the live scene's place in the list (same tour order); "both" (scratch
+                // builds): both are in, the live one plays unless ?wt_test&wt_goto=<id>12 asks (WorldTour.World.Gameplay.Venue12); "off": the live scene only. A missing
+                // Place_<X>12.unity always keeps the live one.
+                string twelve = path.Substring(0, path.Length - ".unity".Length) + WorldTour.World.Gameplay.Venue12.Suffix + ".unity";
+                string mode = Venue12ModeFor(v.Id);
+                if (mode != "off" && File.Exists(twelve))
+                {
+                    if (mode == "on") { list.Add(twelve); continue; }
+                    list.Add(path); list.Add(twelve); continue;
+                }
+                list.Add(path);
             }
             if (list.Count == 0) list.Add(PlaceCoffeeBuilder.ScenePath);
             // phase 10B.1: the small interiors (the boutique off the coffee street); only ever loaded one at a time, like a place
@@ -88,6 +99,32 @@ public static partial class BuildWeb
             a = string.IsNullOrEmpty(a) ? Hub12Default : a.Trim().ToLowerInvariant();
             return a == "on" || a == "both" ? a : "off";
         }
+    }
+    /// <summary>
+    /// Phase 12.3 (V12A): THE SWITCH for the eight venues in the new look (Place_Coffee12 ... Place_Arena12, built by the 12.3 builders). "off" = the live
+    /// Place_*.unity only (the game as it is), "on" = each Place_<X>12.unity takes the live scene's place, "both" = both (scratch builds only). All eight
+    /// go live together, so the lead flips this one word to "on" when 12.3 goes live. -venue12 off|on|both overrides it for one build;
+    /// -venue12places records,rec limits the build's change to those venues for a scratch build (they get "on", or "both" when -venue12 both; the
+    /// others stay live whatever the default says). Read only when the scene list is the default one (no -worldScenes). A venue without its Place_<X>12.unity keeps the live scene.
+    /// </summary>
+    public const string Venue12Default = "on";
+    static string Venue12Mode
+    {
+        get
+        {
+            string a = Arg("-venue12");
+            a = string.IsNullOrEmpty(a) ? Venue12Default : a.Trim().ToLowerInvariant();
+            return a == "on" || a == "both" ? a : "off";
+        }
+    }
+    /// <summary>The mode for one venue id: the global mode, or with -venue12places only the listed venues (on, or both) and "off" for the rest.</summary>
+    static string Venue12ModeFor(string id)
+    {
+        string places = Arg("-venue12places");
+        if (string.IsNullOrWhiteSpace(places)) return Venue12Mode;
+        foreach (string p in places.Split(',', ';'))
+            if (string.Equals(p.Trim(), id, StringComparison.OrdinalIgnoreCase)) return Venue12Mode == "both" ? "both" : "on";
+        return "off";
     }
     /// <summary>
     /// Phase 12.2 (INT12): the switch for the new-look shop interiors. "hub" (the default) = the same word as the hub switch (<see cref="Hub12Mode"/>),

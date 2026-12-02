@@ -12,12 +12,16 @@ namespace WorldTour.World
     public sealed class OccluderFade
     {
         public const float Seconds = 0.3f;
+        /// <summary>12.3 (HILL12): the fade time of a prop whose shadow goes with it (a softer, slower fade).</summary>
+        public const float SlowSeconds = 0.6f;
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         static MaterialPropertyBlock s_Block;
 
         public readonly Renderer R;
         readonly ShadowCastingMode _shadow;
         readonly bool _enabled;
+        readonly bool _shadowAway;            // 12.3 (HILL12): fully gone it is not drawn at all, shadow included (a roof's shadow would lie over her)
+        readonly float _seconds;
         readonly Material[] _orig, _twin;     // _twin is null when some material has no twin
         float _alpha = 1f;                    // 1 drawn, 0 gone
         bool _ghosted, _off;
@@ -29,9 +33,11 @@ namespace WorldTour.World
         public bool Applied { get { return _ghosted || _off; } }
         public bool HasTwin { get { return _twin != null; } }
 
-        public OccluderFade(Renderer r, FadeBank bank)
+        public OccluderFade(Renderer r, FadeBank bank, bool shadowAway = false)
         {
             R = r;
+            _shadowAway = shadowAway;
+            _seconds = shadowAway ? SlowSeconds : Seconds;
             _shadow = r.shadowCastingMode;
             _enabled = r.enabled;
             _orig = r.sharedMaterials;
@@ -58,7 +64,7 @@ namespace WorldTour.World
         public void Step(float dt)
         {
             if (R == null || !Busy) return;
-            _alpha = _twin == null ? Target : Mathf.MoveTowards(_alpha, Target, dt / Seconds);
+            _alpha = _twin == null ? Target : Mathf.MoveTowards(_alpha, Target, dt / _seconds);
             Apply();
         }
 
@@ -77,7 +83,7 @@ namespace WorldTour.World
                 if (!_off)
                 {
                     _off = true;
-                    if (_shadow == ShadowCastingMode.Off) R.enabled = false;
+                    if (_shadow == ShadowCastingMode.Off || _shadowAway) R.enabled = false;
                     else R.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
                 }
             }

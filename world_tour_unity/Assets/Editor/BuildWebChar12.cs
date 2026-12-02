@@ -16,7 +16,6 @@ using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using WorldTour.World.Characters12;
 using WorldTour.World.Characters12.EditorTools;
 
@@ -95,16 +94,4 @@ public sealed class Char12LiveBuild : IPreprocessBuildWithReport, IPostprocessBu
         if (changed) AssetDatabase.SaveAssets();
         return set;
     }
-}
-
-/// <summary>
-/// Phase 12 (LIVE12): EMPTY on purpose. The first LIVE12 build dressed scenes here at build time, and Unity 6 caches processed scenes (a second build reused them
-/// without calling back). This class stays, at a new <see cref="BuildCallbackVersionAttribute"/>, so every scene cached from that version is processed again
-/// (undressed) in the next build. Dressing now happens at run time (Char12Live). Delete after go-live once a clean build has run.
-/// </summary>
-[BuildCallbackVersion(2)]
-public sealed class Char12LiveScenes : IProcessSceneWithReport
-{
-    public int callbackOrder { get { return 0; } }
-    public void OnProcessScene(Scene scene, BuildReport report) { }
 }

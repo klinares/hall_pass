@@ -67,9 +67,28 @@ namespace WorldTour.World.Art12
             _seg = 0;
         }
 
+        Renderer[] _drawn;
+        bool _held;
+
+        /// <summary>
+        /// 12.3 (HILL12): the wardrobe's close-up camera is up and this one would stand in its view in front of her: stop and hide until it closes
+        /// (<see cref="WorldTour.World.CloseUpHold"/>).
+        /// </summary>
+        bool Held()
+        {
+            bool h = WorldTour.World.CloseUpHold.On && WorldTour.World.CloseUpHold.Holds(transform.position);
+            if (h == _held) return h;
+            _held = h;
+            if (_drawn == null) _drawn = GetComponentsInChildren<Renderer>(true);
+            foreach (var r in _drawn) if (r != null) r.forceRenderingOff = h;
+            if (h && _moving) Animate(false);
+            return h;
+        }
+
         void Update()
         {
             if (!_ready) return;
+            if (Held()) return;
             float dt = Time.deltaTime;
             bool moving = true;
             if (_rest > 0f) { _rest -= dt; moving = false; }

@@ -47,6 +47,7 @@ public static class PlaceRooftop12Builder
         var lounge = TakeAway(world, "Couch", "Armchair", "LowTable", "Lamp", "Cactus");
         var tower = TakeAway(world, "WaterTower");
         var bushes = TakeAway(world, "PlanterBush");
+        V12Pol.KayProps(world, hero, Place);   // 12.3 polish (POLB): the KayKit dumpster, bin, hydrant and crates in the new look
         foreach (var t in world.GetComponentsInChildren<Transform>(true).Where(x => x.name == "StringWire" || x.name == "StringBulbs").ToList()) UnityEngine.Object.DestroyImmediate(t.gameObject);
         var oldSky = world.Find("Skyline");
         if (oldSky != null) ClearChildren(oldSky);
@@ -114,6 +115,9 @@ public static class PlaceRooftop12Builder
         foreach (var p in new[] { new Vector3(3f, 4.3f, 10f), new Vector3(8f, 4.3f, 10f), new Vector3(5.5f, 4.3f, 12.5f) }) lights.Add(p);
         var lg = new GameObject("BakedLamps12").transform; lg.SetParent(rig.lights, false);
         foreach (var p in lights) Point(lg, p, new Color(1f, 0.72f, 0.42f), 3.2f, 6.5f);
+        // 12.3 polish (POLB): the new tour sign at the exit, and the town's fade rule (only Fade12_ objects fade, with twins)
+        V12Pol.TourSign(Place);
+        V12Pol.FadeModel(scene, Place, Sets);
 
         SaveScene(scene, ScenePath);
         if (bake) Bake(rig, Place, scene, ScenePath);
@@ -168,7 +172,7 @@ public static class PlaceRooftop12Builder
         // the water tower: four braced legs, a banded tank with a conical roof, a ladder and a small sign lamp
         foreach (var t in tower)
         {
-            var wt = new Grp(Place, "WaterTower", hero) { Lm = 0.4f };
+            var wt = new Grp(Place, "Fade12_WaterTower", hero) { Lightmapped = false };   // 12.3 polish (POLB): fades (Fade12_ + bank twins), probe-lit
             Vector3 c = t.pos;
             Quaternion q = Quaternion.Euler(0, t.yaw, 0);
             Vector3 P(float x, float y, float z) { return c + q * new Vector3(x, y, z); }
@@ -214,7 +218,7 @@ public static class PlaceRooftop12Builder
             if (c != null) UnityEngine.Object.DestroyImmediate(c.gameObject);
         }
         Vector3 o = hutT.position;
-        var g = new Grp(Place, "Hut", hero) { Lm = 0.5f };
+        var g = new Grp(Place, "Fade12_Hut", hero) { Lightmapped = false };   // 12.3 polish (POLB): the hut fades when she walks behind it to the exit (probe-lit for its fade twin)
         var siding = PbrT("rf_siding", "siding", "#f3cba6", 2.4f, 1.2f, 0.5f);
         var trim = PbrT("rf_hut_trim", "plaster", "#fff0e0", 2f, 0.6f, 0.5f);
         var roof = PbrT("rf_hut_roof", "plaster2", "#8c4a3a", 3f, 0.6f, 0.4f);

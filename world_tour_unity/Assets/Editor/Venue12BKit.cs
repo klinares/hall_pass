@@ -448,6 +448,19 @@ public static partial class V12B
         public Transform Out;
         public Conv(string place, Transform output) { Place = place; Out = output; }
         public void Options(string group, bool lightmapped, float lmScale) { _opts[group] = (lightmapped, lmScale); }
+        readonly HashSet<string> _solo = new HashSet<string>();
+        /// <summary>12.3 polish (POLB): the group's parts become objects of their own the follow camera can fade one by one ("Fade12_&lt;group&gt;_&lt;part&gt;", probe-lit):
+        /// a sub-group (a booth, a cart) is one part, loose primitives are gathered by the 2.5 m cell they stand in.</summary>
+        public void Solo(string group) { _solo.Add(group); }
+        string SoloName(Transform t, Transform world, string group)
+        {
+            Transform c = t, top = null;
+            while (c.parent != null && c.parent != world) { top = c; c = c.parent; }
+            // c is the group root under world; top is its child the renderer sits under (or the renderer itself)
+            if (top != null && top != t && top.childCount > 0) return "Fade12_" + group + "_" + top.name + "_" + top.GetSiblingIndex();
+            Vector3 p = t.position;
+            return "Fade12_" + group + "_" + Mathf.RoundToInt(p.x / 2.5f) + "_" + Mathf.RoundToInt(p.z / 2.5f);
+        }
 
         static bool Builtin(Mesh m) { return m != null && (m.name == "Cube" || m.name == "Cylinder" || m.name == "Sphere" || m.name == "Plane" || m.name == "Capsule"); }
 
@@ -456,7 +469,7 @@ public static partial class V12B
             string key = group + (shadows ? "" : "_ns");
             if (_grps.TryGetValue(key, out var g)) return g;
             _opts.TryGetValue(group, out var o);
-            g = new Grp(Place, group + "12" + (shadows ? "" : "_ns"), Out) { Lightmapped = !_opts.ContainsKey(group) || o.lm, Lm = _opts.ContainsKey(group) ? o.scale : 0.5f, Shadows = shadows };
+            g = new Grp(Place, group + (group.StartsWith("Fade12_") ? "" : "12") + (shadows ? "" : "_ns"), Out) { Lightmapped = !_opts.ContainsKey(group) || o.lm, Lm = _opts.ContainsKey(group) ? o.scale : 0.5f, Shadows = shadows };
             _grps[key] = g;
             return g;
         }
@@ -484,6 +497,7 @@ public static partial class V12B
                 bool box = mesh.name.StartsWith("tb_");
                 bool prim = Builtin(mesh) || box;
                 string group = GroupOf(r.transform, world);
+                if (_solo.Contains(group)) { group = SoloName(r.transform, world, group); if (!_opts.ContainsKey(group)) _opts[group] = (false, 0.3f); }
                 if (!lit) { Left++; continue; }
                 bool scripted = HasScript(r.transform, world);
                 if (!prim)
@@ -868,6 +882,7 @@ public static partial class V12B
         {
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(AssetDatabase.GUIDToAssetPath(guid));
             if (mesh == null) continue;
+            if (!mesh.isReadable) continue;   // 12.3 polish (POLB): already finished (another venue's, or not rebuilt): re-compressing it again only drifts its numbers
             if (seen.Contains(mesh) && !needTangents.Contains(mesh) && mesh.tangents.Length > 0) { mesh.tangents = null; plain++; }
             var so = new SerializedObject(mesh);
             so.FindProperty("m_IsReadable").boolValue = false;

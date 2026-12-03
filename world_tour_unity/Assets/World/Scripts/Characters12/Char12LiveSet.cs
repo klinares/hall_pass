@@ -16,6 +16,8 @@ namespace WorldTour.World.Characters12
         public float markerSize = 0.55f;
         [Tooltip("How far behind her Bellatrix follows (DogFollower.followDistance; the chibi's dog 1.7).")]
         public float dogFollow = 1.45f;
+        [Tooltip("12.3 polish (POLA): the adult bodies the venues' crew (Crew_1..Crew_3) are dressed in, in turn. Empty = the crew keep their old rigs.")]
+        public Rest12[] crew = new Rest12[0];
 
         void OnEnable()
         {

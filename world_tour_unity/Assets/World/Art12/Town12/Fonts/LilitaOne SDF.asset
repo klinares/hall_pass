@@ -35,7 +35,7 @@ MonoBehaviour:
     m_StrikethroughOffset: 14.8
     m_StrikethroughThickness: 3.6
     m_TabWidth: 14
-  m_Material: {fileID: 5840826914066795000}
+  m_Material: {fileID: 3630720518431276255}
   m_SourceFontFileGUID: ebc676899c5e08347b2d66d63ecfc840
   m_CreationSettings:
     sourceFontFileName: 
@@ -1317,7 +1317,7 @@ MonoBehaviour:
     m_GlyphIndex: 16
     m_Scale: 1
   m_AtlasTextures:
-  - {fileID: 8912481100153718291}
+  - {fileID: 6867315146000815316}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 0
   m_GetFontFeatures: 1
@@ -1835,7 +1835,7 @@ MonoBehaviour:
     kerningPairs: []
   fallbackFontAssets: []
   atlas: {fileID: 0}
---- !u!21 &5840826914066795000
+--- !u!21 &3630720518431276255
 Material:
   serializedVersion: 8
   m_ObjectHideFlags: 0
@@ -1859,7 +1859,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _MainTex:
-        m_Texture: {fileID: 8912481100153718291}
+        m_Texture: {fileID: 6867315146000815316}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
@@ -1902,7 +1902,7 @@ Material:
     - _UnderlayColor: {r: 0, g: 0, b: 0, a: 0.5}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
---- !u!28 &8912481100153718291
+--- !u!28 &6867315146000815316
 Texture2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

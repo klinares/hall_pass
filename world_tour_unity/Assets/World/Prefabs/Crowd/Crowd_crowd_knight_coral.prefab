@@ -41,7 +41,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5813726946424897264}
-  m_Mesh: {fileID: 4300000, guid: a0f2e36f95eb84945ad9fb88725a3d4c, type: 2}
+  m_Mesh: {fileID: 4300000, guid: aaca4bcc8fbffe34ebf7a70d5c8dfd77, type: 2}
 --- !u!23 &6567988128720955008
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -67,9 +67,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 8935ed5c005ab20428aab696634d8e30, type: 2}
-  - {fileID: 2100000, guid: 840b0c69c3e888449aa650b0a7000659, type: 2}
-  - {fileID: 2100000, guid: 870c65759b7a2404f90af4cfbd0d2a0b, type: 2}
+  - {fileID: 2100000, guid: f6c8f3b40fef1fc43809041b86e41966, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -106,5 +104,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: WorldTour.World::WorldTour.World.CrowdFigure
   filter: {fileID: 3579681810071986008}
-  idle: {fileID: 4300000, guid: a0f2e36f95eb84945ad9fb88725a3d4c, type: 2}
-  cheer: {fileID: 4300000, guid: 6b3f52eeddfa4a446acbc8a3e2b713bb, type: 2}
+  idle: {fileID: 4300000, guid: aaca4bcc8fbffe34ebf7a70d5c8dfd77, type: 2}
+  cheer: {fileID: 4300000, guid: cc27657f06aba2c4399851d1a4b5bf56, type: 2}

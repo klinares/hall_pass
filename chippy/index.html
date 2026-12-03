@@ -84,15 +84,6 @@ main { flex: 1; position: relative; min-height: 0; }
 .stamp.slam { animation: slam 520ms cubic-bezier(.3,1.6,.5,1) both; }
 @keyframes slam { 0% { opacity: 0; transform: rotate(-6deg) scale(2.4); } 60% { opacity: 1; transform: rotate(-6deg) scale(.92); } 100% { opacity: 1; transform: rotate(-6deg) scale(1); } }
 
-/* ---------- start ---------- */
-.start-btn {
-  background: var(--red); color: var(--cream); border: 6px solid var(--cream); border-radius: 32px;
-  font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: max(30px, calc(var(--u) * 4.4)); line-height: 1.1;
-  padding: calc(var(--u) * 2) calc(var(--u) * 4); box-shadow: 0 12px 0 #6E1C15, 0 0 60px rgba(240,106,91,.45);
-  animation: breathe 1.6s ease-in-out infinite alternate;
-}
-.start-btn small { display: block; font-size: .45em; color: var(--manila); letter-spacing: 2px; font-family: 'Special Elite', monospace; font-weight: 400; margin-top: 8px; }
-@keyframes breathe { from { transform: scale(1); } to { transform: scale(1.04); } }
 
 /* ---------- title radar ---------- */
 .title-row { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 3); flex-wrap: wrap; }
@@ -293,10 +284,19 @@ body.debug *, body.debug *::before, body.debug *::after { transition: none !impo
 .dossier { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 3.4); flex-wrap: wrap; }
 .agents { display: flex; flex-direction: column; gap: calc(var(--u) * 1.4); }
 .card.agent { flex-direction: row; width: auto; min-width: max(250px, calc(var(--u) * 24)); text-align: left; gap: calc(var(--u) * 1.2); padding: calc(var(--u) * .8) calc(var(--u) * 1.6); }
-.card.agent .pic { height: max(80px, calc(var(--u) * 10)); }
+.card.agent .pic { height: max(70px, calc(var(--u) * 8.5)); }
 .card.agent .who { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .target { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 2.4); flex-wrap: wrap; }
-#dossierScreen .profile-photo img { height: max(170px, calc(var(--u) * 24)); }
+#dossierScreen .profile-photo img { height: max(150px, calc(var(--u) * 20)); }
+#dossierScreen { gap: calc(var(--u) * 1.4); }
+.whenwhere { display: flex; gap: calc(var(--u) * 2); flex-wrap: wrap; justify-content: center; margin-top: max(18px, calc(var(--u) * 1)); }
+.card.mini { flex-direction: row; width: auto; align-items: center; text-align: left; gap: calc(var(--u) * 1.2); padding: calc(var(--u) * .6) calc(var(--u) * 1.6); }
+.card.mini .cal { width: max(90px, calc(var(--u) * 8)); }
+.card.mini .cal .m { font-size: max(12px, calc(var(--u) * 1.2)); padding: 3px; }
+.card.mini .cal .d { font-size: max(26px, calc(var(--u) * 3)); padding: 0 0 4px; }
+.card.mini .pic { height: max(60px, calc(var(--u) * 6.4)); }
+.card.mini .who { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.card.mini .mini-v { font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: max(18px, calc(var(--u) * 2.2)); color: var(--night); line-height: 1.1; }
 #dossierScreen .bubble { right: auto; left: 50%; top: -9%; transform: translateX(-50%); }
 #dossierScreen .fields { align-items: flex-start; }
 .tap-me { position: absolute; left: 50%; top: calc(100% + 14px); transform: translateX(-50%); font-family: 'Special Elite', monospace; color: var(--gold); font-size: max(13px, calc(var(--u) * 1.5)); letter-spacing: 2px; white-space: nowrap; }
@@ -384,14 +384,7 @@ body.debug *, body.debug *::before, body.debug *::after { transition: none !impo
   </header>
 
   <main>
-    <!-- 1. start: unlocks audio (iPad needs a tap first) -->
-    <section class="screen" id="startScreen">
-      <span class="stamp slam">TOP SECRET</span>
-      <button class="start-btn" id="startBtn">Tap to begin<br>the mission<small>AGENTS ONLY</small></button>
-      <p class="lede">Operation: Where Is Chippy?</p>
-    </section>
-
-    <!-- 2. title with radar -->
+    <!-- 1. title with radar -->
     <section class="screen">
       <div class="title-row">
         <div class="title-text">
@@ -411,9 +404,9 @@ body.debug *, body.debug *::before, body.debug *::after { transition: none !impo
       </div>
     </section>
 
-    <!-- 3. the agents and the target, on one screen -->
+    <!-- 2. the agents, the target, and when and where, on one screen -->
     <section class="screen" id="dossierScreen">
-      <p class="eyebrow">FILE 1 · THE AGENTS AND THE TARGET</p>
+      <p class="eyebrow">FILE 1 · THE AGENTS, THE TARGET, WHEN AND WHERE</p>
       <div class="dossier">
         <div class="agents">
           <div class="card agent"><div class="pic" data-badge="ezekiel"></div><div class="who"><span class="tag">AGENT</span><h3>Ezekiel</h3><p>Seeker #1</p></div></div>
@@ -434,24 +427,15 @@ body.debug *, body.debug *::before, body.debug *::after { transition: none !impo
           </div>
         </div>
       </div>
-    </section>
-
-    <!-- 4. when & where -->
-    <section class="screen">
-      <p class="eyebrow">FILE 2 · WHEN AND WHERE</p>
-      <h2 class="h2">Every December, all over our house</h2>
-      <div class="cards">
-        <div class="card"><div class="cal"><div class="m">DECEMBER</div><div class="d">1–25</div></div><span class="tag">WHEN</span><p>Every day until Christmas!</p></div>
-        <div class="card">
-          <svg class="pic" viewBox="0 0 260 240" role="img" aria-label="A house with Chippy’s eyes peeking out of the window"><rect x="180" y="30" width="34" height="70" fill="#8B5E3C" stroke="#1B2A4A" stroke-width="5"/><polygon points="130,12 10,110 250,110" fill="#C8372B" stroke="#1B2A4A" stroke-width="6" stroke-linejoin="round"/><rect x="34" y="108" width="192" height="126" fill="#FFF8EC" stroke="#1B2A4A" stroke-width="6"/><rect x="108" y="160" width="44" height="74" rx="6" fill="#2F7D5B" stroke="#1B2A4A" stroke-width="5"/><rect x="52" y="130" width="46" height="44" fill="#1B2A4A"/><ellipse cx="66" cy="152" rx="8" ry="10" fill="#FFF8EC"/><ellipse cx="85" cy="152" rx="8" ry="10" fill="#FFF8EC"/><circle cx="68" cy="154" r="4" fill="#1B2A4A"/><circle cx="87" cy="154" r="4" fill="#1B2A4A"/><rect x="162" y="130" width="46" height="44" fill="#F4B942" stroke="#1B2A4A" stroke-width="5"/></svg>
-          <span class="tag">WHERE</span><p>Upstairs, downstairs… anywhere!</p>
-        </div>
+      <div class="whenwhere">
+        <div class="card mini"><div class="cal"><div class="m">DECEMBER</div><div class="d">1–25</div></div><div class="who"><span class="tag">WHEN</span><p class="mini-v">Every day until Christmas!</p></div></div>
+        <div class="card mini"><svg class="pic" viewBox="0 0 260 240" role="img" aria-label="A house with Chippy’s eyes peeking out of the window"><rect x="180" y="30" width="34" height="70" fill="#8B5E3C" stroke="#1B2A4A" stroke-width="5"/><polygon points="130,12 10,110 250,110" fill="#C8372B" stroke="#1B2A4A" stroke-width="6" stroke-linejoin="round"/><rect x="34" y="108" width="192" height="126" fill="#FFF8EC" stroke="#1B2A4A" stroke-width="6"/><rect x="108" y="160" width="44" height="74" rx="6" fill="#2F7D5B" stroke="#1B2A4A" stroke-width="5"/><rect x="52" y="130" width="46" height="44" fill="#1B2A4A"/><ellipse cx="66" cy="152" rx="8" ry="10" fill="#FFF8EC"/><ellipse cx="85" cy="152" rx="8" ry="10" fill="#FFF8EC"/><circle cx="68" cy="154" r="4" fill="#1B2A4A"/><circle cx="87" cy="154" r="4" fill="#1B2A4A"/><rect x="162" y="130" width="46" height="44" fill="#F4B942" stroke="#1B2A4A" stroke-width="5"/></svg><div class="who"><span class="tag">WHERE</span><p class="mini-v">Upstairs, downstairs… anywhere!</p></div></div>
       </div>
     </section>
 
-    <!-- 5. the mission: an invitation to the class -->
+    <!-- 3. the mission: an invitation to the class -->
     <section class="screen" id="inviteScreen">
-      <p class="eyebrow">FILE 3 · THE MISSION</p>
+      <p class="eyebrow">FILE 2 · THE MISSION</p>
       <div class="invite">
         <p class="invite-to">Mrs. Wasser’s First Grade Class —</p>
         <h2 class="invite-big">WE NEED YOUR HELP!</h2>
@@ -463,21 +447,21 @@ body.debug *, body.debug *::before, body.debug *::after { transition: none !impo
       <div class="shout-stamp" id="shoutStamp" aria-hidden="true"><span class="stamp">FOUND YOU, CHIPPY!</span></div>
     </section>
 
-    <!-- 6. sighting report: where Chippy has been seen (the rooms of today's hunts) -->
+    <!-- 4. sighting report: where Chippy has been seen (the rooms of today's hunts) -->
     <section class="screen" id="spottedScreen">
-      <p class="eyebrow">FILE 4 · SURVEILLANCE PHOTOS</p>
+      <p class="eyebrow">FILE 3 · SURVEILLANCE PHOTOS</p>
       <span class="stamp slam spotted-stamp">CHIPPY SPOTTED!</span>
       <h2 class="h2 spotted-h">Chippy has been spotted at these locations… and he has been NAUGHTY!</h2>
       <div class="sightings" id="sightings"></div>
     </section>
 
-    <!-- 7–10. three hunts and the final showdown (built by the script) -->
+    <!-- 5–8. three hunts and the final showdown (built by the script) -->
     <section class="screen hunt" data-hunt="0"></section>
     <section class="screen hunt" data-hunt="1"></section>
     <section class="screen hunt" data-hunt="2"></section>
     <section class="screen hunt" data-hunt="3"></section>
 
-    <!-- 11. the incoming letter -->
+    <!-- 9. the incoming letter -->
     <section class="screen" id="letterScreen">
       <p class="eyebrow" id="letterEyebrow">INCOMING · NORTH POLE MAIL</p>
       <div class="mission">
@@ -533,7 +517,7 @@ body.debug *, body.debug *::before, body.debug *::after { transition: none !impo
       </div>
     </section>
 
-    <!-- 12. case closed -->
+    <!-- 10. case closed -->
     <section class="screen" id="endScreen">
       <span class="stamp slam">CASE CLOSED</span>
       <h2 class="title welcome">Welcome, Special Agents of Mrs. Wasser’s class!</h2>
@@ -840,7 +824,7 @@ body.debug *, body.debug *::before, body.debug *::after { transition: none !impo
     screens.forEach((s, k) => s.classList.toggle('show', k === idx));
     [...dots.children].forEach((d, k) => d.classList.toggle('on', k <= idx));
     const s = screens[idx];
-    nextBtn.hidden = idx === 0 || idx === screens.length - 1;
+    nextBtn.hidden = idx === screens.length - 1;
     backBtn.hidden = idx === 0;
     nextBtn.textContent = 'Next ▸';
     if (s.dataset.hunt !== undefined) startHunt(+s.dataset.hunt, s);
@@ -852,7 +836,6 @@ body.debug *, body.debug *::before, body.debug *::after { transition: none !impo
     if (s.querySelector('.stamp.slam')) later(sfx.stamp, 260);
   }
   function next() {
-    if (idx === 0) { begin(); return; }
     if (nextBtn.hidden) return;
     sfx.blip(); show(idx + 1);
   }
@@ -860,8 +843,10 @@ body.debug *, body.debug *::before, body.debug *::after { transition: none !impo
     if (idx === 0) return;
     sfx.blip(); show(idx - 1);
   }
-  function begin() { unlock(); setMusic(); sfx.blip(); show(1); }
-  $('#startBtn').onclick = begin;
+  // sound can only start after a tap or key press (iPad rule), so the first one switches it on
+  let awake = false;
+  function wake() { if (awake) return; awake = true; unlock(); setMusic(); }
+  document.addEventListener('pointerdown', wake, true);
   nextBtn.onclick = next;
   backBtn.onclick = back;
   function skipHunt() {
@@ -876,7 +861,7 @@ body.debug *, body.debug *::before, body.debug *::after { transition: none !impo
   }
   document.addEventListener('keydown', e => {
     if (e.target.isContentEditable || e.ctrlKey || e.metaKey || e.altKey) return;
-    unlock();
+    wake();
     const k = e.key;
     if (['ArrowRight', ' ', 'Enter', 'PageDown'].includes(k)) { e.preventDefault(); next(); }
     else if (['ArrowLeft', 'PageUp'].includes(k)) { e.preventDefault(); back(); }
@@ -1165,7 +1150,7 @@ body.debug *, body.debug *::before, body.debug *::after { transition: none !impo
     $('#statFast').textContent = done.length ? `${fast} second${fast === 1 ? '' : 's'}` : '—';
     later(() => { sfx.sleigh(); confetti(60); }, 500);
   }
-  $('#againBtn').onclick = () => { newPlan(); show(1); };
+  $('#againBtn').onclick = () => { newPlan(); show(0); };
 
   // ---------- debug: ?debug&scene=kitchen shows every hiding spot at once ----------
   function debugSpots(stage, S, L) {

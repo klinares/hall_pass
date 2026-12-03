@@ -25,6 +25,8 @@ namespace WorldTour.World.Characters12
         [Tooltip("Follow the game's saved look (the player). Otherwise the look below is worn (crew).")]
         public bool followPlayer;
         public Look12 look = new Look12();
+        [Tooltip("12.3 polish (POLA): build in Char12Queue's turn (one queued body a frame, after the Star's), as the venues' crew do.")]
+        public bool queued;
 
         Char12Body _body;
         StarWardrobe _live;
@@ -74,6 +76,7 @@ namespace WorldTour.World.Characters12
             _body.rest = rest;
             _body.material = material;
             _body.look = look;
+            _body.queued = queued;   // 12.3 polish (POLA)
             if (kind == Char12Body.Kind.Dog)
             {
                 _body.bounds = new Bounds(new Vector3(0.05f, 0.5f, 0f), new Vector3(1.4f, 1.4f, 2.0f));

@@ -17,6 +17,7 @@ namespace WorldTour.World.Wardrobe
 
         public static GameObject Build(Vector3 position, WardrobeAssets a)
         {
+            if (a != null && a.trunk12 != null) return BuildNew(position, a.trunk12);
             if (a == null || a.cube == null) return null;
             var root = new GameObject(Name);
             root.transform.position = position;
@@ -83,6 +84,30 @@ namespace WorldTour.World.Wardrobe
             bob.holder = holder.transform;
 
             // blockers: the trunk and the two ends of the rail
+            AddObstacle(root.transform, new Vector3(0f, 0f, 0f), 0.75f * Scale);
+            AddObstacle(root.transform, new Vector3(-0.85f * Scale, 0f, 0.55f * Scale), 0.3f * Scale);
+            AddObstacle(root.transform, new Vector3(0.85f * Scale, 0f, 0.55f * Scale), 0.3f * Scale);
+            return root;
+        }
+
+        /// <summary>
+        /// 12.3 polish (POLA): the new-look wardrobe in every venue (the neighborhood has its own, Hub12Wardrobe). The same root, spot, blockers and front (toward the
+        /// camera, -z) as the old trunk, so WorldShop's spot, walk room, close-up and every test position are unchanged; the prefab's children keep the old trunk's
+        /// names ("Model" holding "Body" = the trunk, "Rail" = the rack with its clothes, "Ring", and "Marker" with its MarkerBob). Its footprint stays inside
+        /// the old one (2.4 x 1.4 m, under 2.3 m high), so WorldShop.SeenWell and the walkable-area tests read it as before.
+        /// </summary>
+        static GameObject BuildNew(Vector3 position, GameObject prefab)
+        {
+            var root = new GameObject(Name);
+            root.transform.position = position;
+            GameObject model = Object.Instantiate(prefab, root.transform, false);
+            model.name = "Model";
+            model.transform.localPosition = Vector3.zero;
+            model.transform.localRotation = Quaternion.identity;
+            // the marker floats over the trunk at the old height; MarkerBob turns it to the camera
+            Transform marker = model.transform.Find("Marker");
+            if (marker != null) marker.SetParent(root.transform, true);
+            // blockers: the trunk and the two ends of the rail, exactly as the old trunk's
             AddObstacle(root.transform, new Vector3(0f, 0f, 0f), 0.75f * Scale);
             AddObstacle(root.transform, new Vector3(-0.85f * Scale, 0f, 0.55f * Scale), 0.3f * Scale);
             AddObstacle(root.transform, new Vector3(0.85f * Scale, 0f, 0.55f * Scale), 0.3f * Scale);

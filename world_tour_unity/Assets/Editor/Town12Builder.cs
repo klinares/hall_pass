@@ -741,8 +741,13 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
     static Matrix4x4 At(Matrix4x4 m, Vector3 c) { return m * Matrix4x4.Translate(c); }
     static Matrix4x4 At(Matrix4x4 m, Vector3 c, Vector3 euler) { return m * Matrix4x4.TRS(c, Quaternion.Euler(euler), Vector3.one); }
     static int s_Seg = 1;   // bevel segments: 1 in the town, 0 for the backdrop (keeps the vertex count down)
-    static void Bx(RMB r, Matrix4x4 m, Vector3 c, Vector3 size, float rad, int seg = -1) { if (seg < 0 || seg > s_Seg) seg = s_Seg; r.Box(At(m, c), size, rad, 0, rad > 0.0005f && seg > 0 ? seg : 0); }
-    static void BxR(RMB r, Matrix4x4 m, Vector3 c, Vector3 euler, Vector3 size, float rad, int seg = -1) { if (seg < 0 || seg > s_Seg) seg = s_Seg; r.Box(At(m, c, euler), size, rad, 0, rad > 0.0005f && seg > 0 ? seg : 0); }
+    // 12.3 polish (POLC): a rounded box with NO bevel segments (the backdrop, s_Seg 0) kept its radius, so RMB.Box put the 8 corner normals on the
+    // diagonals: every backdrop wall (the west block, the row-end fillers, the south houses, the back rows) was shaded like a cushion and took the
+    // top-down texture projection (vertical streaks, a dark smear). In the town build (s_SharpFar, set by Build only) such a box is a sharp box: flat
+    // faces, face normals, wall projection; same 24 vertices. The venue builders never set it, so their scenes are unchanged.
+    static bool s_SharpFar;
+    static void Bx(RMB r, Matrix4x4 m, Vector3 c, Vector3 size, float rad, int seg = -1) { if (seg < 0 || seg > s_Seg) seg = s_Seg; if (s_SharpFar && seg <= 0) rad = 0f; r.Box(At(m, c), size, rad, 0, rad > 0.0005f && seg > 0 ? seg : 0); }
+    static void BxR(RMB r, Matrix4x4 m, Vector3 c, Vector3 euler, Vector3 size, float rad, int seg = -1) { if (seg < 0 || seg > s_Seg) seg = s_Seg; if (s_SharpFar && seg <= 0) rad = 0f; r.Box(At(m, c, euler), size, rad, 0, rad > 0.0005f && seg > 0 ? seg : 0); }
     static Vector2[] Cyl(float r, float h, float y0 = 0f) { return new[] { V2(0, y0), V2(r, y0), V2(r, y0), V2(r, y0 + h), V2(r, y0 + h), V2(0, y0 + h) }; }
     static Vector2[] Cone(float r, float h, float y0 = 0f) { return new[] { V2(0, y0), V2(r, y0), V2(r, y0), V2(0, y0 + h) }; }
     static Vector2[] Torus(float R, float a, int n = 10)
@@ -809,6 +814,8 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
         EditorSceneManager.SaveScene(scene, ScenePath);
 
         s_Root = Node("Town12World");
+        s_SharpFar = true; s_PlanterSeg = 0; s_PlanterFade = null; s_ShopGlass = null; s_DressFlanks = false;   // 12.3 polish (POLC)
+        try {
         MakeGround();
         MakeRow();
         MakeEastBlock();
@@ -822,6 +829,7 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
         MakeForeground();
         MakeFill();
         FillEmptySquares();
+        } finally { s_SharpFar = false; s_PlanterFade = null; s_ShopGlass = null; s_DressFlanks = false; }
         MakePeople();
         WideCastersOff();
         var rig = MakeLighting();
@@ -1223,7 +1231,7 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
             float cx = (a + b) / 2f, sw = b - a;
             Bx(g[frame], bm, V(cx, 0.32f, 0.2f), V(sw, 0.6f, 0.3f), 0.04f);
             Bx(g[frame], bm, V(cx, 0.64f, 0.14f), V(sw, 0.08f, 0.4f), 0.03f);
-            g[mGlassShop].Box(At(bm, V(cx, (0.62f + gTop) / 2f, 0.22f)), V(sw, gTop - 0.62f, 0.02f), 0f, 0, 0);
+            g[s_ShopGlass ?? mGlassShop].Box(At(bm, V(cx, (0.62f + gTop) / 2f, 0.22f)), V(sw, gTop - 0.62f, 0.02f), 0f, 0, 0);
             int n = Mathf.Max(1, Mathf.RoundToInt(sw / 1.4f));
             for (int i = 0; i <= n; i++) Bx(g[frame], bm, V(a + i * sw / n, (0.62f + gTop) / 2f, 0.2f), V(0.09f, gTop - 0.62f, 0.2f), 0.03f);
             Bx(g[frame], bm, V(cx, gTop - 0.45f, 0.2f), V(sw, 0.06f, 0.16f), 0.02f);
@@ -1231,7 +1239,7 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
         // door: frame, leaf with a glass panel, brass knob, fanlight, step
         Bx(g[frame], bm, V(doorX, dh + 0.06f, 0.2f), V(dw + 0.3f, 0.12f, 0.26f), 0.03f);
         foreach (float s in new[] { -1f, 1f }) Bx(g[frame], bm, V(doorX + s * (dw / 2f + 0.06f), gTop / 2f, 0.2f), V(0.12f, gTop, 0.26f), 0.03f);
-        g[mGlassShop].Box(At(bm, V(doorX, (dh + gTop) / 2f + 0.06f, 0.22f)), V(dw, gTop - dh - 0.12f, 0.02f), 0f, 0, 0);
+        g[s_ShopGlass ?? mGlassShop].Box(At(bm, V(doorX, (dh + gTop) / 2f + 0.06f, 0.22f)), V(dw, gTop - dh - 0.12f, 0.02f), 0f, 0, 0);
         Bx(g[door], bm, V(doorX, dh / 2f, 0.3f), V(dw, dh, 0.07f), 0.025f);
         g[mGlassWinB].Box(At(bm, V(doorX, dh * 0.62f, 0.26f)), V(dw - 0.36f, dh * 0.5f, 0.02f), 0f, 0, 0);
         g[mBrass].Ball(V3(bm, doorX + dw / 2f - 0.18f, 1.05f, 0.24f), Vector3.one * 0.09f, 8);
@@ -1249,6 +1257,10 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
     }
 
     /// <summary>One building of the north row: a group, a front frame at (x, kerb, RowZ), marks on the ledger.</summary>
+    /// <summary>12.3 polish (POLC): the shop glass Shell uses when set (the west block: an opaque pane in the building's own renderer, so it fades with the
+    /// building; the see-through pane was an object of its own that stayed when the building faded, a pale sliver seen edge-on at the lane).</summary>
+    static Material s_ShopGlass;
+
     static (Group g, Matrix4x4 bm, Transform t) Begin(string name, float x)
     {
         var t = Node(name, s_Root);   // meshes are built in world space, so the node stays at the origin
@@ -1958,11 +1970,14 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
     /// in front of her, the next one's flank (or the back of the east block, or the back of a south house) stands in half the frame. Windows in simple frames on every
     /// storey (the far-window form), a string course and a plinth, and a back door with a canopy. No random draws and no night light spots.
     /// </summary>
+    static bool s_DressFlanks;   // 12.3 polish (POLC): the west block's flanks as a facade (see DressFlanks)
+
     static void SideDecor(Group g, Matrix4x4 bm, float w, float d, float gf, int floors, float fh, bool shop, bool flanks, bool rear)
     {
         int keepWin = s_Windows.Count; bool keepFar = s_Far; s_Far = true;
         try
         {
+            if (flanks && s_DressFlanks) { DressFlanks(g, bm, w, d, gf, floors, fh, shop); flanks = false; }
             int storeys = floors + 1;
             float WY(int f) { return shop ? (f == 0 ? 1.85f : gf + (f - 1) * fh + fh * 0.52f) : 1.5f + f * fh; }
             float WH(int f) { return shop ? (f == 0 ? 1.25f : fh * 0.48f) : 1.15f; }
@@ -2003,6 +2018,41 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
             }
         }
         finally { s_Far = keepFar; s_Windows.RemoveRange(keepWin, s_Windows.Count - keepWin); }
+    }
+
+    /// <summary>
+    /// 12.3 polish (POLC, TEST12 P2 "the west-lane flank wall"): when the follow camera fades a west-block building, the next one's flank stands in half the
+    /// frame. It now reads as a facade: windows in the town's near form (frame, mullion, sill, head moulding) with shutters on the upper storeys, a string
+    /// course at every floor, a cornice band under the eaves, corner pilasters and a plinth in cream and a downpipe at the back corner. No random draws (the
+    /// layout and look generators are untouched), no night spots, nothing deeper than 0.35 m (the lane's walk mask is unchanged).
+    /// </summary>
+    static void DressFlanks(Group g, Matrix4x4 bm, float w, float d, float gf, int floors, float fh, bool shop)
+    {
+        int storeys = floors + 1;
+        float top = gf + floors * fh;
+        float WY(int f) { return shop ? (f == 0 ? 1.85f : gf + (f - 1) * fh + fh * 0.52f) : 1.5f + f * fh; }
+        float WH(int f) { return shop ? (f == 0 ? 1.2f : fh * 0.46f) : 1.15f; }
+        float z0 = shop ? 3.9f : 1.8f, z1 = d - 1.4f;
+        int n = Mathf.Max(1, Mathf.FloorToInt((z1 - z0) / 2.4f) + 1);
+        foreach (float sgn in new[] { -1f, 1f })
+        {
+            var fm = bm * Matrix4x4.TRS(V(sgn * w / 2f, 0, 0), Quaternion.Euler(0, -90f * sgn, 0), Vector3.one);
+            bool keepFar = s_Far; s_Far = false;
+            for (int f = 0; f < storeys; f++)
+                for (int i = 0; i < n; i++)
+                {
+                    float zz = n == 1 ? (z0 + z1) / 2f : z0 + i * (z1 - z0) / (n - 1);
+                    Window(g, fm, sgn * zz, WY(f), 0.85f, WH(f), mTrimWhite, (f + i) % 3 == 1 ? mGlassWinB : mGlassWin, f > 0 ? mWoodGreen : null);
+                }
+            s_Far = keepFar;
+            Bx(g[mTrimCream], bm, V(sgn * (w / 2f + 0.04f), 0.2f, d / 2f), V(0.14f, 0.4f, d), 0f, 0);                    // plinth
+            for (int f = 0; f < floors; f++)                                                                               // string courses
+                Bx(g[mTrimWhite], bm, V(sgn * (w / 2f + 0.05f), gf + f * fh + (f == 0 ? 0.08f : 0f), d / 2f), V(0.16f, 0.16f, d), 0f, 0);
+            Bx(g[mTrimWhite], bm, V(sgn * (w / 2f + 0.06f), top - 0.16f, d / 2f), V(0.2f, 0.32f, d + 0.1f), 0f, 0);      // cornice band under the eaves
+            foreach (float zc in new[] { 0.2f, d - 0.2f })
+                Bx(g[mTrimCream], bm, V(sgn * (w / 2f + 0.06f), top / 2f, zc), V(0.16f, top, 0.4f), 0f, 0);              // corner pilasters
+            Rod(g[mIron], V3(bm, sgn * (w / 2f + 0.16f), 0.05f, d - 0.6f), V3(bm, sgn * (w / 2f + 0.16f), top - 0.1f, d - 0.6f), 0.07f);   // downpipe
+        }
     }
 
     /// <summary>12.3 (HILL12): a dormer on the slope that faces +z of the frame (the back of a south house, which the camera looks over): body, window, small gable.</summary>
@@ -2271,8 +2321,13 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
             float w = Rnd(7.5f, 9f);
             var bm = TR(V(-56f, Kerb, z + w / 2f), -90f);
             string wn = "Fade12_West_" + (k + 1).ToString("00");
-            var wg = new Group(wn, t, true, 0.25f);
+            // 12.3 polish (POLC): lit by the light probes, not a lightmap: the buildings stand 5 cm apart, so each flank is a party wall the bake leaves black,
+            // and when the follow camera fades the building in front that black wall filled the lane (also: a lightmapped fade twin compiles its shader the
+            // first time it is drawn, V12C's festival hitch). The shop glass is opaque (it fades with the building) and the flanks get a dressed facade.
+            var wg = new Group(wn, t, false);
+            s_ShopGlass = mGlassWinB; s_DressFlanks = true;
             Filler(wg, V(-56f, Kerb, z + w / 2f), -90f, w, RndI(1, 3), walls[k % walls.Length], roofs[k % roofs.Length], true, 9f, true, false);   // 12.3 (HILL12): side windows
+            s_ShopGlass = null; s_DressFlanks = false;
             Awning(wg, bm, -w / 2f + 0.5f, w / 2f - 0.5f, 3.65f, 1.4f, 0.75f, awns[k % awns.Length]);
             wg.FlushAs(wn);
             z += w + 0.05f; k++;
@@ -2570,13 +2625,24 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
 
     static void Planter(Group g, Vector3 p, float w, float d)
     {
-        Bx(g[mWoodWhite], Matrix4x4.identity, p + V(0, 0.3f, 0), V(w, 0.6f, d), 0.06f);
-        Bx(g[mBedSoil], Matrix4x4.identity, p + V(0, 0.62f, 0), V(w - 0.12f, 0.1f, d - 0.12f), 0.04f);
+        // 12.3 polish (POLC, TEST12 P2 "planters cut her legs"): in the town's plaza, street, walk and fill the planter is an object of its own with one
+        // renderer, Fade12_Planter_nn, so the follow camera fades the one between the lens and her (as the south hedges). Its shrub is a little taller (top
+        // 1.06 m: the camera only fades what reaches above 1 m, FollowCamera.IsCandidate). The draws are exactly as before (the layout after it does not move).
+        string solo = s_PlanterFade != null ? "Fade12_Planter_" + (++s_PlanterSeg).ToString("00") : null;
+        var own = solo != null ? new Group(solo, s_PlanterFade, false) : null;
+        var q = own ?? g;
+        Bx(q[mWoodWhite], Matrix4x4.identity, p + V(0, 0.3f, 0), V(w, 0.6f, d), 0.06f);
+        Bx(q[mBedSoil], Matrix4x4.identity, p + V(0, 0.62f, 0), V(w - 0.12f, 0.1f, d - 0.12f), 0.04f);
         for (int i = 0; i < Mathf.RoundToInt(w * d * 10f); i++)
-            Cluster(g, mFlowers[RndI(0, mFlowers.Length)], p + V(Rnd(-w / 2 + 0.12f, w / 2 - 0.12f), 0.75f + Rnd(0, 0.15f), Rnd(-d / 2 + 0.12f, d / 2 - 0.12f)), Vector3.one * Rnd(0.15f, 0.24f), 6);
-        g[mLeaf2].Ball(p + V(0, 0.78f, 0), V(w * 0.7f, 0.35f, d * 0.7f), 8);
+            Cluster(q, mFlowers[RndI(0, mFlowers.Length)], p + V(Rnd(-w / 2 + 0.12f, w / 2 - 0.12f), 0.75f + Rnd(0, 0.15f), Rnd(-d / 2 + 0.12f, d / 2 - 0.12f)), Vector3.one * Rnd(0.15f, 0.24f), 6);
+        if (own != null) q[mLeaf2].Ball(p + V(0, 0.84f, 0), V(w * 0.7f, 0.44f, d * 0.7f), 8);
+        else q[mLeaf2].Ball(p + V(0, 0.78f, 0), V(w * 0.7f, 0.35f, d * 0.7f), 8);
         Mark(p, Mathf.Max(w, d) * 0.6f);
+        if (own != null) own.FlushAs(solo);
     }
+
+    static Transform s_PlanterFade;   // 12.3 polish (POLC): where Planter puts its own Fade12_Planter_nn objects (null: into the caller's group)
+    static int s_PlanterSeg;
 
     static void Pot(Group g, Vector3 p, float s)
     {
@@ -3016,7 +3082,9 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
         foreach (float x in new[] { -6.5f, -4.4f }) CafeTable(g, V(x, Kerb, RowZ - 2.2f), false);
         CafeTable(g, V(-26f, Kerb, RowZ - 2.4f), false);
         SandwichBoard(g, V(-34.4f, Kerb, RowZ - 2.2f)); SandwichBoard(g, V(-16f, Kerb, RowZ - 1.9f)); SandwichBoard(g, V(14.8f, Kerb, RowZ - 2.0f)); SandwichBoard(g, V(33.8f, Kerb, RowZ - 2.3f));
+        s_PlanterFade = g.parent;   // 12.3 polish (POLC): the planters fade
         Planter(g, V(-1.8f, Kerb, RowZ - 2.4f), 1.8f, 0.6f); Planter(g, V(6.8f, Kerb, RowZ - 2.1f), 1.4f, 0.6f); Planter(g, V(42.8f, Kerb, RowZ - 1.6f), 1.4f, 0.6f);
+        s_PlanterFade = null;
         // string lights across the street, lamp to lamp, near the plaza
         for (float x = -36f; x <= 36f; x += 12f)
         {
@@ -3083,6 +3151,7 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
     {
         var t = Node("Plaza", s_Root);
         var g = new Group("Plaza", t, false);
+        s_PlanterFade = t;   // 12.3 polish (POLC): the planters fade
         // the small square round the bus stop
         Shelter(g, V(26f, 0, 7.6f), 180f);
         Kiosk(g, V(32f, 0, 3.6f));
@@ -3120,6 +3189,7 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
         foreach (var q in new[] { V(17f, 0, 6.8f), V(35f, 0, 7.4f), V(25.5f, 0, -8f), V(26.5f, 0, -16.5f), V(19f, 0, -25.5f), V(8.5f, 0, -24.6f) }) Lamp(g, q);
         BikeRack(g, V(23f, 0, -25.4f), 0f, 3);
         foreach (var q in new[] { V(26f, 0, -11f), V(21.5f, 0, -18f) }) Bin(g, q);
+        s_PlanterFade = null;
         g.Flush();
     }
 
@@ -3257,6 +3327,7 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
         var t = Node("Fill12", s_Root);
         var g = new Group("Fill", t, false);
         int placed = 0, skipped = 0;
+        s_PlanterFade = t;   // 12.3 polish (POLC): the planters fade
         // the walk: hedge segments between lamps on the outer edge, flowers along their town-facing side
         float hz = WalkZ - 3.9f, iz = WalkZ - 2.55f, y = Kerb;
         float[] lamps = { -55f, -40f, -25f, -10f, 6f, 21f, 36f, 51f };
@@ -3321,6 +3392,7 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
         Post(g, V(10.0f, 0, -18.6f), 3.4f); Post(g, V(19.6f, 0, -18.9f), 3.4f); Post(g, V(10.1f, 0, -27.0f), 3.4f);
         StringLights(g, V(10.0f, 3.4f, -18.6f), V(19.6f, 3.4f, -18.9f), 0.4f);
         StringLights(g, V(10.0f, 3.4f, -18.6f), V(10.1f, 3.4f, -27.0f), 0.35f);
+        s_PlanterFade = null;
         g.Flush();
         Debug.Log("WT_TOWN12_FILL placed=" + placed + " skipped=" + skipped);
     }
@@ -3355,6 +3427,7 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
         var empties = StreetCells().Where(c => Empty(c.x, c.y)).ToList();
         s_EmptyBefore = empties.Count;
         var g = new Group("Fillers", Node("Fillers", s_Root), false);
+        s_PlanterFade = g.parent;   // 12.3 polish (POLC): the planters fade
         var flat = new Group("GroundDetail", Node("GroundDetail", s_Root), true, 0.5f) { shadows = false };
         foreach (var c in empties)
         {
@@ -3383,6 +3456,7 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
             }
             s_Filled++;
         }
+        s_PlanterFade = null;
         g.Flush(); flat.Flush();
         s_EmptyAfter = StreetCells().Count(c => Empty(c.x, c.y));
         Debug.Log("WT_TOWN12_DENSITY cells=" + StreetCells().Count() + " empty_before=" + s_EmptyBefore + " filled=" + s_Filled + " empty_after=" + s_EmptyAfter);

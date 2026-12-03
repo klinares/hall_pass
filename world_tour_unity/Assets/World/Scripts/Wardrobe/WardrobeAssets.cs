@@ -36,6 +36,9 @@ namespace WorldTour.World.Wardrobe
         /// <summary>The decal's material (transparent, lit, built at edit time so its shader variant is in the build); each face clones it with its own texture.</summary>
         public Material faceMat;
         public FaceTex[] faces = new FaceTex[0];
+        /// <summary>12.3 polish (POLA): the new-look wardrobe (Art12/Pola12/Trunk12.prefab, made by Pola12Builder: a steamer trunk and a rolling clothes rack in rounded
+        /// wood, leather and brass, a soft gold ring and a pillow star). Null = the old trunk built from boxes (<see cref="WardrobeTrunk"/>).</summary>
+        public GameObject trunk12;
 
         public Mesh BodyMesh(string rendererName)
         {

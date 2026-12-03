@@ -65,6 +65,7 @@ public static class PlaceClub12Builder
         var takenAway = TakeAway(world, "Streetlight", "Taxi", "Sedan", "Bench");
         foreach (var t in world.GetComponentsInChildren<Transform>(true).Where(x => x.name == "StringWire" || x.name == "StringBulbs").ToList()) UnityEngine.Object.DestroyImmediate(t.gameObject);
         var bushes = TakeAway(world, "Bush");
+        V12Pol.KayProps(world, hero, Place);   // 12.3 polish (POLB): the KayKit dumpster, bin, hydrant and crates in the new look
 
         // ---- materials ----
         var m = new Mats();
@@ -75,6 +76,7 @@ public static class PlaceClub12Builder
         MakeClubDetail(hero, m);
         MakeStreet(hero, m, takenAway, bushes);
         MakeSkyline(hero, m);
+        MakeWestEnd(hero, m);
 
         // ---- the rest: converted ----
         var conv = new Conv(Place, hero);
@@ -95,6 +97,9 @@ public static class PlaceClub12Builder
             new Bounds(new Vector3(0, 0, 0.5f), new Vector3(28f, 4f, 29f)), new Vector3(0, 3f, 1f), new Vector3(36f, 14f, 36f));
         var lg = new GameObject("BakedLamps12").transform; lg.SetParent(rig.lights, false);
         foreach (var l in s_Lights) Point(lg, l.p, l.c, l.i, l.r);
+        // 12.3 polish (POLB): the new tour sign at the exit, and the town's fade rule (only Fade12_ objects fade, with twins; the skyline no longer vanishes)
+        V12Pol.TourSign(Place);
+        V12Pol.FadeModel(scene, Place, Sets);
 
         SaveScene(scene, ScenePath);
         if (bake) Bake(rig, Place, scene, ScenePath);
@@ -316,11 +321,12 @@ public static class PlaceClub12Builder
     static void MakeStreet(Transform hero, Mats m, List<(string name, Vector3 pos, float yaw, float scale)> taken, List<(string name, Vector3 pos, float yaw, float scale)> bushes)
     {
         // street lamps (each its own group: they fade as one when the camera looks through them), cars and benches at the old poses
+        int lampN = 0;
         foreach (var t in taken)
         {
             if (t.name == "Streetlight")
             {
-                var g = new Grp(Place, "Streetlamp", hero) { Lightmapped = false };
+                var g = new Grp(Place, "Fade12_Lamp_" + (++lampN).ToString("00"), hero) { Lightmapped = false };   // 12.3 polish (POLB): fades (Fade12_ + bank twins) instead of popping
                 Lamp(g, m.metalDark, m.lampGlobe, new Vector3(t.pos.x, 0, t.pos.z), 3.9f, 0.82f, 90f);
                 g.Flush();
                 g.Root.gameObject.AddComponent<Occluder>();
@@ -328,7 +334,7 @@ public static class PlaceClub12Builder
             }
             else if (t.name == "Taxi" || t.name == "Sedan")
             {
-                var g = new Grp(Place, t.name, hero) { Lm = 0.3f };
+                var g = new Grp(Place, "Fade12_" + t.name, hero) { Lightmapped = false };   // probe-lit so its fade twin's shader is the one the camera warms up
                 bool taxi = t.name == "Taxi";
                 Car(g, taxi ? m.taxiBody : m.sedanBody, m.carGlass, m.tyre, m.metalLight, m.carHead, m.carTail, t.pos, t.yaw, 4.1f, 1.8f, taxi, m.taxiSign);
                 g.Flush();
@@ -379,6 +385,71 @@ public static class PlaceClub12Builder
         tg.Flush();
     }
 
+    // ---------- the west end (12.3 polish, POLB) ----------
+
+    static readonly float[] s_WestX = new float[6];
+
+    /// <summary>
+    /// Where the street meets the west row of towers (x about -16 to -17.5) the frame showed a blank ground and a plain tower wall. Now: a corner shop on the ground floor
+    /// of the tower north of the road (lit window, door, awning, a NOODLES neon board), a lit lobby with a canopy on the tower across the road's end, a sidewalk and kerb
+    /// where the road stops, bollards, and a brick wall with a gate and a lamp closing the gap between the tower and the pizza shop.
+    /// </summary>
+    static void MakeWestEnd(Transform hero, Mats m)
+    {
+        var g = new Grp(Place, "WestEnd", hero) { Lm = 0.4f };
+        float fN = s_WestX[2] + 4f, fS = s_WestX[1] + 4f;        // the east faces of the towers at z 3.4 (north of the road) and z -5.8 (across its end)
+        var neon = Glow("cb_neon_noodles", "#ffd24a", 2.8f, 0.4f);
+        var win = Glow("cb_win_noodles", "#ffe0a0", 1.5f, 0.9f);
+        var lobby = Glow("cb_win_lobby", "#c8e8ff", 1.2f, 0.9f);
+        var awn = Fabric("cb_awn_noodles", "#d8a62a", 0.45f);
+        var boardMat = PbrT("cb_board_noodles", "wood", "#150f28", 2f, 0.6f, 0.6f);
+        // the corner shop, facing +x, its front from z 0.0 to 6.0
+        float x = fN;
+        g.Span(m.brick, x - 0.05f, x + 0.35f, 0f, 3.6f, -0.2f, 0.4f, 0.05f);                 // piers
+        g.Span(m.brick, x - 0.05f, x + 0.35f, 0f, 3.6f, 5.6f, 6.2f, 0.05f);
+        g.Span(m.plaster, x - 0.05f, x + 0.3f, 3.25f, 3.6f, -0.2f, 6.2f, 0.05f);             // lintel
+        g.Span(m.plaster, x - 0.05f, x + 0.3f, 0f, 0.62f, 0.4f, 3.6f, 0.04f);                // stall riser
+        g.Span(win, x + 0.02f, x + 0.06f, 0.62f, 3.1f, 0.45f, 3.55f, 0f);                    // the lit window
+        foreach (float z in new[] { 0.4f, 1.95f, 3.55f }) g.Span(m.wood, x + 0.02f, x + 0.3f, 0.62f, 3.15f, z - 0.05f, z + 0.05f, 0.02f);
+        g.Span(m.wood, x + 0.02f, x + 0.32f, 0.54f, 0.64f, 0.4f, 3.6f, 0.02f);
+        g.Span(m.wood, x + 0.08f, x + 0.3f, 1.0f, 1.06f, 0.5f, 3.5f, 0.02f);                 // a counter inside the glass
+        for (int i = 0; i < 4; i++) g.Box(i % 2 == 0 ? m.brass : m.metalLight, new Vector3(x + 0.18f, 1.2f, 0.9f + i * 0.75f), new Vector3(0.2f, 0.3f, 0.24f), 0.05f);
+        g.Span(m.wood, x - 0.03f, x + 0.32f, 0f, 2.5f, 3.75f, 5.45f, 0.03f);                  // door frame, leaf, glass, knob, step
+        g.Span(m.metalDark, x + 0.04f, x + 0.36f, 0.02f, 2.4f, 3.9f, 5.3f, 0.04f);
+        g.Span(win, x + 0.35f, x + 0.39f, 1.05f, 2.25f, 4.2f, 5.0f, 0f);
+        g.Span(m.kerb, x - 0.05f, x + 0.62f, 0f, 0.1f, 3.7f, 5.5f, 0.03f);
+        Awning(g, awn, m.metalDark, new Vector3(x + 0.08f, 3.3f, 3.0f), 90f, 6.0f, 1.45f, 0.45f);
+        g.Box(boardMat, new Vector3(x + 0.3f, 4.2f, 3.0f), new Vector3(0.2f, 1.0f, 3.6f), 0.05f);
+        g.Box(neon, new Vector3(x + 0.42f, 4.2f, 3.0f), new Vector3(0.04f, 0.06f, 3.5f), 0.01f);
+        SignText(hero, "NOODLES", new Vector3(x + 0.45f, 4.2f, 3.0f), 270f, new Vector2(3.0f, 0.78f), Hex("#ffd24a"));
+        L(new Vector3(x + 1.0f, 1.8f, 2.0f), Hex("#ffe0a0"), 5f, 7f);
+        L(new Vector3(x + 1.6f, 2.6f, 3.0f), new Color(1f, 0.8f, 0.3f), 8f, 9f);
+        // the gap between that tower and the pizza shop: a brick wall with a gate, a coping and a lamp over the gate
+        if (x < -14.3f)
+        {
+            g.Span(m.brickPlum, x, -14.1f, 0f, 3.4f, 6.3f, 6.7f, 0.05f);
+            g.Span(m.trim, x - 0.05f, -14.05f, 3.4f, 3.6f, 6.2f, 6.8f, 0.05f);
+            float gx = (x - 14.1f) / 2f;
+            g.Span(m.metalDark, gx - 0.6f, gx + 0.6f, 0.05f, 2.4f, 6.25f, 6.3f, 0.01f);
+            for (int i = 0; i < 7; i++) g.Box(m.metalDark, new Vector3(gx - 0.5f + i * 0.167f, 1.25f, 6.22f), new Vector3(0.04f, 2.3f, 0.04f), 0.01f);
+            g.Ball(m.lampGlobe, new Vector3(gx, 3.0f, 6.1f), new Vector3(0.3f, 0.34f, 0.3f), 10);
+            L(new Vector3(gx, 2.8f, 5.6f), new Color(1f, 0.76f, 0.5f), 4f, 6f);
+        }
+        // across the road's end: a sidewalk and a kerb under the tower, two bollards, a lit lobby with a canopy
+        float sx = fS;
+        g.Span(m.paving, sx, sx + 2.2f, -0.3f, 0.0f, -7.3f, -2.8f, 0.02f);
+        g.Span(m.kerb, sx + 2.1f, sx + 2.4f, -0.05f, 0.1f, -7.3f, -2.8f, 0.04f);
+        foreach (float z in new[] { -6.4f, -3.7f }) { g.Cyl(m.metalDark, new Vector3(sx + 1.9f, 0.45f, z), 0.1f, 0.9f, 10, 0.02f); g.Ball(m.brass, new Vector3(sx + 1.9f, 0.93f, z), new Vector3(0.2f, 0.18f, 0.2f), 8); }
+        g.Span(m.trim, sx - 0.05f, sx + 0.3f, 0f, 3.2f, -6.6f, -6.2f, 0.05f);
+        g.Span(m.trim, sx - 0.05f, sx + 0.3f, 0f, 3.2f, -3.9f, -3.5f, 0.05f);
+        g.Span(lobby, sx + 0.02f, sx + 0.06f, 0.1f, 2.9f, -6.2f, -3.9f, 0f);
+        g.Span(m.metalDark, sx + 0.04f, sx + 0.12f, 0.1f, 2.9f, -5.1f, -5.0f, 0.01f);
+        g.Box(m.metalDark, new Vector3(sx + 0.8f, 3.3f, -5.05f), new Vector3(1.6f, 0.14f, 3.4f), 0.04f);          // canopy
+        g.Box(neon, new Vector3(sx + 1.6f, 3.3f, -5.05f), new Vector3(0.04f, 0.06f, 3.3f), 0.01f);
+        L(new Vector3(sx + 1.2f, 2.5f, -5.05f), Hex("#c8e8ff"), 5f, 7f);
+        g.Flush();
+    }
+
     // ---------- the skyline ----------
 
     static void MakeSkyline(Transform hero, Mats m)
@@ -401,7 +472,8 @@ public static class PlaceClub12Builder
         for (int i = 0; i < 6; i++)
         {
             float z = -15f + i * 9.2f, top = 9f + (float)rng.NextDouble() * 12f;
-            Tower(near, nearT, new Vector3(-20f - (float)rng.NextDouble() * 1.5f, b0, z), 8f, top, 8f, m.facades[(i * 2) % m.facades.Length], m.trim, m.roofTar, m.roofMetal, m.tank, m.beacon, rng, true, 90f, 0.05f);
+            float wx = -20f - (float)rng.NextDouble() * 1.5f; s_WestX[i] = wx;   // (the same draw as before, kept for the west end's shopfronts)
+            Tower(near, nearT, new Vector3(wx, b0, z), 8f, top, 8f, m.facades[(i * 2) % m.facades.Length], m.trim, m.roofTar, m.roofMetal, m.tank, m.beacon, rng, true, 90f, 0.05f);
             Tower(near, nearT, new Vector3(20f + (float)rng.NextDouble() * 1.5f, b0, z), 8f, 9f + (float)rng.NextDouble() * 12f, 8f, m.facades[(i * 2 + 1) % m.facades.Length], m.trim, m.roofTar, m.roofMetal, m.tank, m.beacon, rng, true, 270f, 0.05f);
         }
         // the far towers in the haze, with an occasional lit sign

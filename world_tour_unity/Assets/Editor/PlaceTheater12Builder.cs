@@ -79,8 +79,12 @@ public static class PlaceTheater12Builder
         MakeCity(hero, m);
 
         var conv = new Conv(Place, hero);
-        conv.Options("Plaza", true, 0.4f);
-        conv.Options("PalaceFront", false, 0.3f);
+        // 12.3 polish (POLB): the town's fade rule here too. The palace front fades as one piece when she is behind it (as it vanished before, now smoothly and also
+        // when she stands right behind its wall, by the exit), and the plaza's booth, cart, posters, urns and rope posts each fade on their own.
+        var front = world.Find("PalaceFront");
+        if (front != null) front.name = "Fade12_PalaceFront";
+        conv.Solo("Plaza");
+        conv.Options("Fade12_PalaceFront", false, 0.3f);
         conv.Options("Hall", true, 0.6f);
         conv.Options("Stage", true, 0.6f);
         conv.Run(world);
@@ -96,6 +100,9 @@ public static class PlaceTheater12Builder
             new Bounds(new Vector3(0, 0, 1f), new Vector3(29f, 4f, 30f)), new Vector3(0, 4f, 1f), new Vector3(40f, 16f, 40f));
         var lg = new GameObject("BakedLamps12").transform; lg.SetParent(rig.lights, false);
         foreach (var l in s_Lights) Point(lg, l.p, l.c, l.i, l.r);
+        // 12.3 polish (POLB): the new tour sign at the exit, and the town's fade rule (only Fade12_ objects fade, with twins)
+        V12Pol.TourSign(Place);
+        V12Pol.FadeModel(scene, Place, Sets, 32f, 24f);   // the palace front is 30 m wide: it may fade (it is the only Fade12_ object that wide)
 
         SaveScene(scene, ScenePath);
         if (bake) Bake(rig, Place, scene, ScenePath);
@@ -224,14 +231,24 @@ public static class PlaceTheater12Builder
         for (int i = 0; i < 46; i++)
             g.Ball(m.popcorn, new Vector3(8.4f + ((float)rng.NextDouble() - 0.5f) * 1.1f, 1.18f + (float)rng.NextDouble() * 0.3f, -8.4f + ((float)rng.NextDouble() - 0.5f) * 0.6f), new Vector3(0.13f, 0.12f, 0.13f), 6);
         // the parked car and the trees in tubs
-        foreach (var t in taken) Car(g, m.sedan, m.carGlass, m.tyre, m.kerb, m.carHead, m.carTail, t.pos, t.yaw, 4.1f, 1.8f);
+        // 12.3 polish (POLB): the parked car and each tree in its tub are objects of their own (Fade12_, probe-lit) so the camera fades the one in front of her
+        int carN = 0;
+        foreach (var t in taken)
+        {
+            var cg = new Grp(Place, "Fade12_Car_" + (++carN).ToString("00"), hero) { Lightmapped = false };
+            Car(cg, m.sedan, m.carGlass, m.tyre, m.kerb, m.carHead, m.carTail, t.pos, t.yaw, 4.1f, 1.8f);
+            cg.Flush();
+        }
         var rng2 = new System.Random(9);
+        int treeN = 0;
         foreach (var t in trees)
         {
-            g.Cyl(m.wood, t.pos + Vector3.up * 0.3f, 0.55f, 0.6f, 14, 0.05f);
-            g.Cyl(m.metalDark, t.pos + Vector3.up * 0.6f, 0.58f, 0.08f, 14, 0.02f);
-            g.Cyl(m.wood, t.pos + Vector3.up * 1.3f, 0.09f, 1.4f, 8, 0.02f);
-            Shrub(g, m.leaves, t.pos + Vector3.up * 1.7f, 2.6f, rng2);
+            var tg = new Grp(Place, "Fade12_Topiary_" + (++treeN).ToString("00"), hero) { Lightmapped = false };
+            tg.Cyl(m.wood, t.pos + Vector3.up * 0.3f, 0.55f, 0.6f, 14, 0.05f);
+            tg.Cyl(m.metalDark, t.pos + Vector3.up * 0.6f, 0.58f, 0.08f, 14, 0.02f);
+            tg.Cyl(m.wood, t.pos + Vector3.up * 1.3f, 0.09f, 1.4f, 8, 0.02f);
+            Shrub(tg, m.leaves, t.pos + Vector3.up * 1.7f, 2.6f, rng2);
+            tg.Flush();
         }
         // along the kerb, beyond the walking area: bollards, benches, planters, two cars on the road
         for (int i = 0; i < 17; i++) { float x = -24f + i * 3f; if (Mathf.Abs(x) < 2.6f) continue; g.Cyl(m.metalDark, new Vector3(x, 0.4f, -16.1f), 0.1f, 0.8f, 10, 0.02f); g.Ball(m.gold, new Vector3(x, 0.83f, -16.1f), new Vector3(0.22f, 0.2f, 0.22f), 8); }

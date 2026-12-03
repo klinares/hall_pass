@@ -64,7 +64,63 @@ namespace WorldTour.World.Characters12
                 }
             }
             if (stars + dogs > 0) Debug.Log("WT_CHAR12_LIVE_DRESS scene=" + scene.name + " star=" + stars + " dog=" + dogs);
-            return stars + dogs;
+            int crew = DressCrew(scene, set);
+            return stars + dogs + crew;
+        }
+
+        // ---------------------------------------------------------------- 12.3 polish (POLA): the venues' crew
+
+        /// <summary>
+        /// 12.3 polish (POLA): the crew's looks: working clothes in the catalogue's ids and palette colours (stage hands, a sound tech, a manager, a runner). Each
+        /// venue takes three in a row from its own starting point, so the same face is never twice in one place and neighbouring venues differ.
+        /// </summary>
+        public static readonly Look12[] CrewLooks =
+        {
+            new Look12 { top = "top:hoodie", topColor = 11, bottom = "bottom:cargo", bottomColor = 22, shoes = "shoes:sneakers", shoesColor = 20, hair = "hair:fringe", hairColor = 23, hat = "hat:cap", hatColor = 12, face = "face:bigsmile", skin = 4 },
+            new Look12 { top = "top:zipjacket", topColor = 6, bottom = "bottom:jeans", bottomColor = 2, shoes = "shoes:boots", shoesColor = 19, hair = "hair:curls", hairColor = 19, face = "face:smile", skin = 6 },
+            new Look12 { top = "top:sweater", topColor = 7, bottom = "bottom:pleated", bottomColor = 2, shoes = "shoes:flats", shoesColor = 23, hair = "hair:bun", hairColor = 23, face = "face:happy", skin = 2, glasses = "glasses:round", glassesColor = 18 },
+            new Look12 { top = "top:polo", topColor = 13, bottom = "bottom:joggers", bottomColor = 22, shoes = "shoes:hightops", shoesColor = 14, hair = "hair:spikes", hairColor = 20, face = "face:bigsmile", skin = 5 },
+            new Look12 { top = "top:vest", topColor = 3, bottom = "bottom:jeans", bottomColor = 22, shoes = "shoes:boots", shoesColor = 23, hair = "hair:ponytail", hairColor = 18, hat = "hat:beret", hatColor = 2, face = "face:smile", skin = 1 },
+            new Look12 { top = "top:tee", topColor = 23, bottom = "bottom:cargo", bottomColor = 8, shoes = "shoes:sneakers", shoesColor = 22, hair = "hair:curls", hairColor = 23, hat = "hat:cap", hatColor = 4, face = "face:smile", skin = 7, bag = "bag:waistbag", bagColor = 23 },
+            new Look12 { top = "top:cardigan", topColor = 9, bottom = "bottom:jeans", bottomColor = 2, shoes = "shoes:flats", shoesColor = 19, hair = "hair:bob", hairColor = 19, face = "face:happy", skin = 3, glasses = "glasses:square", glassesColor = 23 },
+            new Look12 { top = "top:raincoat", topColor = 12, bottom = "bottom:joggers", bottomColor = 2, shoes = "shoes:boots", shoesColor = 19, hair = "hair:fringe", hairColor = 22, face = "face:bigsmile", skin = 0 },
+            new Look12 { top = "top:sweatshirt", topColor = 16, bottom = "bottom:cargo", bottomColor = 22, shoes = "shoes:hightops", shoesColor = 23, hair = "hair:pigtails", hairColor = 23, face = "face:freckles", skin = 2 },
+            new Look12 { top = "top:hoodie", topColor = 4, bottom = "bottom:jeans", bottomColor = 22, shoes = "shoes:sneakers", shoesColor = 14, hair = "hair:spikes", hairColor = 19, face = "face:smile", skin = 6, glasses = "glasses:round", glassesColor = 23 },
+        };
+
+        /// <summary>
+        /// 12.3 polish (POLA): the crew (the scene's Crew_1..Crew_3, the old KayKit rigs WorldGame talks to) put on new adult bodies, like the Star: a
+        /// <see cref="Char12Dresser"/> on each rig (reshaped to the rest, old renderers hidden, the Animator and its Talk clip kept), queued so they build one a frame
+        /// after hers. A Crew_n that already holds a new body is left alone. Logs WT_CHAR12_CREW scene= n= once per scene when any were dressed.
+        /// </summary>
+        static int DressCrew(Scene scene, Char12LiveSet set)
+        {
+            if (set.crew == null || set.crew.Length == 0) return 0;
+            int off = 0;
+            foreach (char ch in scene.name) off += ch;
+            int n = 0;
+            var who = new System.Text.StringBuilder();
+            foreach (GameObject root in scene.GetRootGameObjects())
+                foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+                {
+                    string nm = t.name;
+                    if (nm.Length != 6 || !nm.StartsWith("Crew_") || nm[5] < '1' || nm[5] > '3') continue;
+                    int k = nm[5] - '1';
+                    if (t.GetComponentInChildren<Char12Body>(true) != null || t.GetComponentInChildren<Char12Dresser>(true) != null) continue;
+                    GameObject rig = null;
+                    foreach (Animator a in t.GetComponentsInChildren<Animator>(true))
+                        if (HasHips(a.transform)) { rig = a.gameObject; break; }
+                    if (rig == null) continue;
+                    Rest12 rest = set.crew[(k + off) % set.crew.Length];
+                    if (rest == null) continue;
+                    var d = rig.AddComponent<Char12Dresser>();
+                    d.kind = Char12Body.Kind.Human; d.rest = rest; d.material = set.material; d.followPlayer = false; d.queued = true;
+                    d.look = CrewLooks[(off * 3 + k) % CrewLooks.Length];
+                    who.Append(' ').Append(nm).Append('=').Append(rest.name);
+                    n++;
+                }
+            if (n > 0) Debug.Log("WT_CHAR12_CREW scene=" + scene.name + " n=" + n + who);
+            return n;
         }
 
         static GameObject RigOf(PlayerController pc)

@@ -290,7 +290,10 @@ try {
           if (newBody) rec.newBody = true;
           if (!newBody && !rec.faces.some(f => f.who.startsWith('Star:'))) fail(`faces ${tag}: the Star's face was not found`);
           const others = rec.faces.filter(f => !f.who.startsWith('Star:')).length;
-          const want = newBody && (hub || INTERIORS.includes(place)) ? 0 : fewest(place);
+          // 12.3 polish (POLA): the venues' crew wear new bodies too when the build dresses them (WT_CHAR12_CREW): no decal heads are left to count there
+          const newCrew = lines.slice(m).some(l => /^WT_CHAR12_CREW /.test(l));
+          if (newCrew) rec.newCrew = true;
+          const want = newBody && (hub || INTERIORS.includes(place) || newCrew) ? 0 : fewest(place);
           if (others < want) fail(`faces ${tag}: only ${others} crew or townspeople faces (want ${want} or more)`);
           fs.mkdirSync(path.join(outDir, 'faces'), { recursive: true });
           for (const f of rec.faces) {

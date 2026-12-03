@@ -116,7 +116,8 @@ namespace WorldTour.World.Characters12
                     var d = rig.AddComponent<Char12Dresser>();
                     d.kind = Char12Body.Kind.Human; d.rest = rest; d.material = set.material; d.followPlayer = false; d.queued = true;
                     d.look = CrewLooks[(off * 3 + k) % CrewLooks.Length];
-                    who.Append(' ').Append(nm).Append('=').Append(rest.name);
+                    Vector3 at = rig.transform.position;   // where they stand (x:z), for the suites' crew close-ups
+                    who.Append(' ').Append(nm).Append('=').Append(rest.name).Append('@').Append(at.x.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).Append(':').Append(at.z.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));
                     n++;
                 }
             if (n > 0) Debug.Log("WT_CHAR12_CREW scene=" + scene.name + " n=" + n + who);

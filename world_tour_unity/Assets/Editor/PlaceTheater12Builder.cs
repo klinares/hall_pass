@@ -254,7 +254,13 @@ public static class PlaceTheater12Builder
         for (int i = 0; i < 17; i++) { float x = -24f + i * 3f; if (Mathf.Abs(x) < 2.6f) continue; g.Cyl(m.metalDark, new Vector3(x, 0.4f, -16.1f), 0.1f, 0.8f, 10, 0.02f); g.Ball(m.gold, new Vector3(x, 0.83f, -16.1f), new Vector3(0.22f, 0.2f, 0.22f), 8); }
         foreach (float x in new[] { -8.5f, 8.5f }) Bench(g, m.wood, m.metalDark, new Vector3(x, 0, -15.0f), 0f, 1.8f);
         var rngP = new System.Random(23);
-        foreach (float x in new[] { -4.6f, 4.6f, -13.5f, 14.0f }) { Planter(g, m.kerb, m.metalDark, new Vector3(x, 0, -15.0f), 1.8f, 0.8f, 0.5f); Shrub(g, m.leaves, new Vector3(x, 0.45f, -15.0f), 1.1f, rngP, null); }
+        // 12.3 polish (POLB, advisor 07:40 point 7): the two planters nearest the runner sat in the camera's foreground and hid the carpet's edges: moved out to x 6.2 and lowered
+        foreach (float x in new[] { -4.6f, 4.6f, -13.5f, 14.0f })
+        {
+            bool inner = Mathf.Abs(x) < 5f;
+            float px = inner ? Mathf.Sign(x) * 6.2f : x, ph = inner ? 0.36f : 0.5f, ps = inner ? 0.75f : 1.1f;
+            Planter(g, m.kerb, m.metalDark, new Vector3(px, 0, -15.0f), 1.8f, 0.8f, ph); Shrub(g, m.leaves, new Vector3(px, ph - 0.05f, -15.0f), ps, rngP, null);
+        }
         Car(g, m.sedan, m.carGlass, m.tyre, m.kerb, m.carHead, m.carTail, new Vector3(-10f, 0, -19.4f), 90f, 4.1f, 1.8f);
         Car(g, m.sedan, m.carGlass, m.tyre, m.kerb, m.carHead, m.carTail, new Vector3(5f, 0, -23.6f), -90f, 4.1f, 1.8f);
         // lamps' baked light

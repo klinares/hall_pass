@@ -393,6 +393,45 @@ namespace WorldTour.World.Wardrobe
             return l;
         }
 
+        /// <summary>
+        /// 12.3 polish (POLA, advisor 2026-12-02 07:40 point 1): every old-style body still drawn in a phase-12 scene (a loaded scene whose name has "12": the
+        /// Place_*12 venues, Hub12, the Interior12 shops). Old means a KayKit chibi part (a Knight_, Mage_, Rogue_ or Barbarian_ mesh, or a crew FaceDecal) whose
+        /// renderer is on, or a crowd figure (<see cref="CrowdFigure"/>) not drawn with the Char12 shader. The Char12 people hide their old rigs (Char12Dresser),
+        /// so a name here is a character the new look missed. One entry per scene root/child (<see cref="PathName"/>), with the scene in front.
+        /// </summary>
+        public static List<string> OldBodies()
+        {
+            var l = new List<string>();
+            foreach (Renderer r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.InstanceID))
+            {
+                if (r == null || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+                string sc = r.gameObject.scene.name;
+                if (string.IsNullOrEmpty(sc) || sc.IndexOf("12", System.StringComparison.Ordinal) < 0 || !IsOldBody(r)) continue;
+                Material m0 = r.sharedMaterial; var sk = r as SkinnedMeshRenderer; var mf = r.GetComponent<MeshFilter>();
+                Mesh me = sk != null ? sk.sharedMesh : (mf != null ? mf.sharedMesh : null);
+                string n = sc + ":" + PathName(r.transform) + "(" + r.name + "|" + (me != null ? me.name : "-") + "|" + (m0 != null && m0.shader != null ? m0.shader.name : "-") + ")";
+                if (!l.Contains(n)) l.Add(n);
+            }
+            return l;
+        }
+
+        static readonly string[] OldParts = { "Knight_", "Mage_", "Rogue_", "Barbarian_" };
+
+        static bool IsOldBody(Renderer r)
+        {
+            var s = r as SkinnedMeshRenderer;
+            if (s != null)
+            {
+                if (r.name == "FaceDecal") return true;
+                string m = s.sharedMesh != null ? s.sharedMesh.name : "";
+                foreach (string p in OldParts) if (m.StartsWith(p, System.StringComparison.Ordinal) || r.name.StartsWith(p, System.StringComparison.Ordinal)) return true;
+                return false;
+            }
+            if (r.GetComponent<CrowdFigure>() == null) return false;   // the figure's own body (its props, such as the rooftop aunt's camcorder, are children)
+            foreach (Material m in r.sharedMaterials) if (m == null || m.shader == null || m.shader.name != "WorldTour/Char12") return true;
+            return false;
+        }
+
         /// <summary>Head-mesh space to world for a skinned head: through its "head" bone and that bone's bind pose (exact for the rigid KayKit head, in any pose), else the renderer's transform.</summary>
         public static Matrix4x4 HeadMatrix(Renderer head)
         {

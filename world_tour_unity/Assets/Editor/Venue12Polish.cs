@@ -96,17 +96,22 @@ public static class V12Pol
         GameObject exit = null;
         foreach (var g in SceneManager.GetActiveScene().GetRootGameObjects()) if (g.name == "ExitSpot") exit = g;
         if (exit == null) { Debug.Log("WT_POLB_SIGN " + place + " no ExitSpot"); return false; }
+        int here = Array.IndexOf(new[] { "coffee", "records", "rec", "rooftop", "club", "theater", "festival", "arena" }, place);   // the tour order
+        Vector3 at; Quaternion q;
         var old = exit.transform.Find("TourMapSign");
-        if (old == null) { Debug.Log("WT_POLB_SIGN " + place + " no TourMapSign"); return false; }
-        int here = -1; float best = 0f;
-        for (int i = 0; i < 8; i++)
+        if (old != null)
         {
-            var s = old.Find("Stop" + i);
-            if (s != null && s.localScale.x > best + 0.01f) { best = s.localScale.x; here = i; }
+            at = old.position; q = old.rotation;
+            UnityEngine.Object.DestroyImmediate(old.gameObject);
         }
-        Vector3 at = old.position;
-        Quaternion q = old.rotation;
-        UnityEngine.Object.DestroyImmediate(old.gameObject);
+        else
+        {
+            // the theater kit's variant: a bare Pole and Board (with an arrow) straight under ExitSpot, 1.7 m east and 0.3 m north of it
+            var pole = exit.transform.Find("Pole"); var board = exit.transform.Find("Board");
+            if (pole == null || board == null) { Debug.Log("WT_POLB_SIGN " + place + " no old sign"); return false; }
+            at = new Vector3(pole.position.x, exit.transform.position.y, pole.position.z); q = exit.transform.rotation;
+            UnityEngine.Object.DestroyImmediate(pole.gameObject); UnityEngine.Object.DestroyImmediate(board.gameObject);
+        }
         SignMats();
         var g2 = new V12B.Grp(place, "Fade12_TourSign", exit.transform) { Lightmapped = false, Shadows = true };
         g2.Root.SetPositionAndRotation(Vector3.zero, Quaternion.identity);   // the group's geometry is in world coordinates (the pin is placed from ExitSpot, not from this)
@@ -148,6 +153,23 @@ public static class V12Pol
                 string place = name.Trim().Replace("Place_", "").Replace("12", "").ToLowerInvariant();
                 if (TourSign(place)) { EditorSceneManager.MarkSceneDirty(scene); V12B.SaveScene(scene, path); V12B.FinishMeshes(); }
             }
+        });
+    }
+
+    /// <summary>One Editor run: the sign pass, then the audit (same arguments as each).</summary>
+    public static void SignAndAudit()
+    {
+        V12B.Run("V12Pol.SignAndAudit", () =>
+        {
+            V12B.ResetMaterials();
+            foreach (var name in (V12B.Arg("-signScenes") ?? "Place_Coffee12,Place_Records12,Place_Rec12").Split(','))
+            {
+                string path = "Assets/World/Scenes/" + name.Trim() + ".unity";
+                var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                string place = name.Trim().Replace("Place_", "").Replace("12", "").ToLowerInvariant();
+                if (TourSign(place)) { EditorSceneManager.MarkSceneDirty(scene); V12B.SaveScene(scene, path); V12B.FinishMeshes(); }
+            }
+            AuditAll();
         });
     }
 
@@ -216,9 +238,10 @@ public static class V12Pol
 
     sealed class Spot { public Vector3 p; public string by; }
 
-    public static void FadeAudit()
+    public static void FadeAudit() { V12B.Run("V12Pol.FadeAudit", AuditAll); }
+
+    static void AuditAll()
     {
-        V12B.Run("V12Pol.FadeAudit", () =>
         {
             string list = V12B.Arg("-auditScenes") ?? "Place_Rooftop12,Place_Club12,Place_Theater12";
             string model = V12B.Arg("-auditModel") ?? "both";
@@ -238,7 +261,7 @@ public static class V12Pol
                 }
                 foreach (var m in model == "both" ? new[] { "all", "fade12" } : new[] { model }) Audit(path, key, m, spots, outDir);
             }
-        });
+        }
     }
 
     static float F(string s) { return float.Parse(s, System.Globalization.CultureInfo.InvariantCulture); }

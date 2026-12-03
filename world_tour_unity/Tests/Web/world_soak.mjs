@@ -78,7 +78,7 @@ try {
   // HILL12: the random walk can reach the exit and open the tour map card (mode Dialog); WorldGame.TestTravel ignores a travel unless the mode is Free, so the
   // next travel never arrived. A card is closed the way a player does it: Escape presses its last button ("stay here"). Test code only: the game is right.
   const lastMode = () => { for (let i = lines.length - 1; i >= 0; i--) { const m = /^WT_WORLD_MODE mode=(\w+)/.exec(lines[i]); if (m) return m[1]; } return ''; };
-  const closeCards = async () => { for (let k = 0; k < 6 && lastMode() === 'Dialog' && !res.crashed; k++) { await page.keyboard.press('Escape'); await sleep(700); } };
+  const closeCards = async () => { for (let k = 0; k < 6 && /^(Dialog|Panel)$/.test(lastMode()) && !res.crashed; k++) { await page.keyboard.press('Escape'); await sleep(700); } };
   const walk = async seconds => {
     const keys = ['KeyW', 'KeyA', 'KeyS', 'KeyD'];
     const end = Date.now() + seconds * 1000;

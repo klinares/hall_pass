@@ -234,6 +234,15 @@ namespace WorldTour.World.Wardrobe
             StartCoroutine(FaceRun(tag));
         }
 
+        /// <summary>12.3 polish (POLA): logs <c>WT_OLDBODY tag n=N who=scene:root/child,...</c>, every old-style body still drawn in a *12 scene (<see cref="AvatarSweepCheck.OldBodies"/>).</summary>
+        public void OldBodies(string tag)
+        {
+            List<string> l = AvatarSweepCheck.OldBodies();
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < l.Count && i < 12; i++) { if (i > 0) sb.Append(','); sb.Append(l[i].Replace(' ', '_')); }
+            Debug.Log("WT_OLDBODY " + (string.IsNullOrEmpty(tag) ? "now" : tag) + " n=" + l.Count + " who=" + (l.Count > 0 ? sb.ToString() : "none"));
+        }
+
         public void FaceView(string name)
         {
             if (_faceRun) { Debug.Log("WT_FACE view who=none faults=busy"); return; }

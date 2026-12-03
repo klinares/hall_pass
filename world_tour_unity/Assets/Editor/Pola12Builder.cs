@@ -8,7 +8,7 @@
 //   Eight looks, two poses each. The six old mesh assets (Crowd_{Knight,Mage,Rogue}_{idle,cheer}.asset) are rewritten IN PLACE with looks 0..2 (so the
 //   scene instances that point at them, the club's cheering queue fans, follow); looks 3..7 are new assets in Art12/Pola12/Meshes. Meshes are scaled by
 //   1/0.85: CrowdField and the scene instances show them at 0.85, which gives true heights (adults 1.6 to 1.8 m, kids 1.1 to 1.3 m).
-// Trunk: Art12/Pola12/Trunk12.prefab (a steamer trunk in navy leather with wooden slats and brass corners, a rolling clothes rack with five outfits, a soft
+// Trunk: Art12/Pola12/Trunk12.prefab (a flight case on castors with aluminium edges, ball corners, latches and tour stickers, a rolling clothes rack with five outfits, a soft
 //   gold ring and a pillow star over it), set on WardrobeAssets.trunk12; WardrobeTrunk.Build uses it with the old root, spot and blockers.
 // Bubble: World/Prefabs/InteractionMarker.prefab (the crew's and keepers' talk bubble) rewritten in place: a puffed cream bubble with a navy rim and navy
 //   dots, smooth shading, no additive halo.
@@ -37,9 +37,29 @@ public static class Pola12Builder
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     public static void All() { Dirs(); Crowd(); Trunk(); Bubble(); AssetDatabase.SaveAssets(); Debug.Log("WT_POLA12 done"); }
+    /// <summary>Round 2 (advisor 07:40 point 7): the trunk as a flight case and the pillow MarkerStar.</summary>
+    public static void Round2() { Dirs(); Trunk(); Stars(); AssetDatabase.SaveAssets(); Debug.Log("WT_POLA12 round2 done"); }
     public static void CrowdOnly() { Dirs(); Crowd(); AssetDatabase.SaveAssets(); }
     public static void TrunkOnly() { Dirs(); Trunk(); AssetDatabase.SaveAssets(); }
     public static void BubbleOnly() { Dirs(); Bubble(); AssetDatabase.SaveAssets(); }
+    public static void StarsOnly() { Dirs(); Stars(); AssetDatabase.SaveAssets(); }
+
+    /// <summary>
+    /// The old flat star (World/Prefabs/Meshes/MarkerStar.asset: the stage banner stars, the stage-floor stars and the other gold stars the venue builders
+    /// placed from it) rewritten IN PLACE as a pillow star of the same size (outer 0.62, inner 0.30, 0.2 deep, facing +z and -z), with smooth normals, so
+    /// every scene that uses it gets the soft, rounded star without a scene rebuild. Same channels as before (positions, normals, triangles; no UVs).
+    /// </summary>
+    static void Stars()
+    {
+        Mesh m = Pillow(StarOutline(0.62f, 0.30f), 0.2f, 6, "MarkerStar");
+        var old = AssetDatabase.LoadAssetAtPath<Mesh>(OldMeshes + "/MarkerStar.asset");
+        bool readable = old == null || old.isReadable;   // keep it as it was (scenes may static-batch it)
+        Mesh saved = Overwrite(m, OldMeshes + "/MarkerStar.asset");
+        var so = new SerializedObject(saved); var rp = so.FindProperty("m_IsReadable");
+        if (rp != null) { rp.boolValue = readable; so.ApplyModifiedPropertiesWithoutUndo(); }
+        EditorUtility.SetDirty(saved);
+        Debug.Log("WT_POLA12_STARS verts=" + saved.vertexCount + " bounds=" + saved.bounds.size);
+    }
 
     static void Dirs()
     {
@@ -340,37 +360,93 @@ public static class Pola12Builder
     static void Trunk()
     {
         // ---- materials (plain, no textures: nothing new to download or keep in memory)
-        Material leather = Mat("p12_trunk_navy", "#34477d", 0.42f), wood = Mat("p12_wood", "#a06e47", 0.32f), woodDark = Mat("p12_wood_dark", "#6e4831", 0.3f);
+        Material skin = Mat("p12_case_skin", "#2f3441", 0.38f), alu = Mat("p12_alu", "#c3c8d0", 0.62f, 0.8f), chrome = Mat("p12_chrome", "#e4e7ec", 0.82f, 0.9f);
+        Material rubber = Mat("p12_rubber", "#222327", 0.2f), sun = Mat("p12_sticker_sun", "#f6c445", 0.3f), woodDark = Mat("p12_wood_dark", "#6e4831", 0.3f);
         Material brass = Mat("p12_brass", "#d8a84c", 0.68f, 0.85f), iron = Mat("p12_iron", "#3c3d46", 0.4f, 0.5f), cream = Mat("p12_cream", "#f4e8d2", 0.25f);
         Material straw = Mat("p12_straw", "#ddc07c", 0.2f), rose = Mat("p12_cloth_rose", "#e98ea2", 0.2f), mint = Mat("p12_cloth_mint", "#86cfb1", 0.2f);
         Material butter = Mat("p12_cloth_butter", "#f2cf6e", 0.2f), sky = Mat("p12_cloth_sky", "#88b6e4", 0.2f), coral = Mat("p12_cloth_coral", "#ee8064", 0.2f);
         Material ring = Mat("p12_ring", "#f3d48a", 0.3f, 0f, 0.55f), star = Mat("p12_star", "#f8c84e", 0.45f, 0f, 0.45f), ink = Mat("p12_ink", "#28336a", 0.3f, 0f, 0.15f);
 
-        // ---- the steamer trunk: Body (subs: 0 leather, 1 wood, 2 brass, 3 iron, 4 cream, 5 straw, 6 rose)
+        // ---- the flight case (12.3 polish, advisor 07:40 point 7): a road case on castors, charcoal skin, aluminium edge extrusions, chrome ball corners,
+        //      two butterfly latches at the lid line, rubber side handles, tour stickers on the front, the top and the ends, a straw hat left on the lid.
+        //      Body subs: 0 skin, 1 aluminium, 2 chrome, 3 rubber, 4 cream, 5 straw, 6 rose, 7 mint, 8 butter, 9 sky, 10 coral, 11 sun
         var tb = new Slice12Kit.RMB();
-        tb.Box(V(0, 0.33f, 0), V(1.40f, 0.58f, 0.80f), 0.05f, 0, 3);
-        tb.Box(V(0, 0.68f, 0), V(1.44f, 0.14f, 0.84f), 0.05f, 0, 3);
-        // the domed lid: a half cylinder along x, squashed to 0.2 m high and 0.42 m deep
-        RodX(tb, V(0, 0.74f, 0), 1.40f, 0.21f, 0, 24, 2.0f);
+        const float W = 1.40f, D = 0.80f, Y0 = 0.10f, H = 0.86f, Lid = 0.66f;   // the case from y 0.10 (castors below) to 0.96, the lid parts at 0.66
+        float yc = Y0 + H / 2f, Y1 = Y0 + H;
+        tb.Box(V(0, (Y0 + Lid) / 2f, 0), V(W - 0.02f, Lid - Y0 - 0.02f, D - 0.02f), 0.02f, 0, 2);
+        tb.Box(V(0, (Lid + Y1) / 2f + 0.01f, 0), V(W - 0.02f, Y1 - Lid - 0.03f, D - 0.02f), 0.02f, 0, 2);
+        // the valance: two aluminium strips around the lid line
+        foreach (float y in new[] { Lid - 0.02f, Lid + 0.02f })
+        {
+            tb.Box(V(0, y, -D / 2f), V(W, 0.03f, 0.02f), 0.008f, 1, 1); tb.Box(V(0, y, D / 2f), V(W, 0.03f, 0.02f), 0.008f, 1, 1);
+            tb.Box(V(-W / 2f, y, 0), V(0.02f, 0.03f, D), 0.008f, 1, 1); tb.Box(V(W / 2f, y, 0), V(0.02f, 0.03f, D), 0.008f, 1, 1);
+        }
+        // aluminium angle along the twelve edges
+        foreach (float sx in new[] { -1f, 1f })
+            foreach (float sz in new[] { -1f, 1f })
+                tb.Box(V(sx * (W / 2f - 0.01f), yc, sz * (D / 2f - 0.01f)), V(0.05f, H - 0.06f, 0.05f), 0.01f, 1, 1);
+        foreach (float y in new[] { Y0 + 0.01f, Y1 - 0.01f })
+            foreach (float s in new[] { -1f, 1f })
+            {
+                tb.Box(V(0, y, s * (D / 2f - 0.01f)), V(W - 0.06f, 0.05f, 0.05f), 0.01f, 1, 1);
+                tb.Box(V(s * (W / 2f - 0.01f), y, 0), V(0.05f, 0.05f, D - 0.06f), 0.01f, 1, 1);
+            }
+        // chrome ball corners
+        foreach (float sx in new[] { -1f, 1f })
+            foreach (float y in new[] { Y0 + 0.02f, Y1 - 0.02f })
+                foreach (float sz in new[] { -1f, 1f })
+                    tb.Ball(V(sx * (W / 2f - 0.005f), y, sz * (D / 2f - 0.005f)), V(0.085f, 0.085f, 0.085f), 10, 2);
+        // butterfly latches (front, -z) and a recessed rubber handle on each end
         foreach (float x in new[] { -0.42f, 0.42f })
         {
-            tb.Box(V(x, 0.40f, 0), V(0.10f, 0.74f, 0.845f), 0.025f, 1, 2);
-            RodX(tb, V(x, 0.745f, 0), 0.10f, 0.215f, 1, 24, 2.0f);
+            tb.Box(V(x, Lid, -D / 2f - 0.018f), V(0.14f, 0.16f, 0.016f), 0.012f, 2, 1);
+            tb.Ball(V(x, Lid - 0.01f, -D / 2f - 0.03f), V(0.07f, 0.07f, 0.03f), 10, 2);
         }
-        tb.Box(V(0, 0.52f, 0), V(1.425f, 0.06f, 0.825f), 0.02f, 1, 2);
         foreach (float sx in new[] { -1f, 1f })
-            foreach (float y in new[] { 0.08f, 0.60f })
-                foreach (float sz in new[] { -1f, 1f })
-                    tb.Box(V(0.685f * sx, y, 0.385f * sz), V(0.09f, 0.10f, 0.09f), 0.03f, 2, 2);
-        tb.Box(V(0, 0.60f, -0.425f), V(0.13f, 0.13f, 0.04f), 0.025f, 2, 2);
-        tb.Ball(V(0, 0.565f, -0.448f), V(0.035f, 0.035f, 0.02f), 10, 3);
-        foreach (float sx in new[] { -1f, 1f }) tb.Box(V(0.715f * sx, 0.45f, 0), V(0.04f, 0.05f, 0.24f), 0.018f, 3, 2);
-        tb.Box(V(0.27f, 0.30f, -0.41f), V(0.20f, 0.12f, 0.012f), 0.012f, 4, 2, Quaternion.Euler(0, 0, -7f));
-        tb.Box(V(-0.27f, 0.22f, -0.41f), V(0.16f, 0.10f, 0.012f), 0.012f, 6, 2, Quaternion.Euler(0, 0, 5f));
+        {
+            tb.Box(V(sx * (W / 2f + 0.012f), Lid - 0.16f, 0), V(0.018f, 0.14f, 0.30f), 0.012f, 2, 1);
+            tb.Box(V(sx * (W / 2f + 0.035f), Lid - 0.15f, 0), V(0.035f, 0.045f, 0.22f), 0.02f, 3, 1);
+        }
+        // castors
+        foreach (float sx in new[] { -1f, 1f })
+            foreach (float sz in new[] { -1f, 1f })
+            {
+                tb.Box(V(sx * (W / 2f - 0.11f), Y0 - 0.015f, sz * (D / 2f - 0.11f)), V(0.10f, 0.03f, 0.10f), 0.01f, 2, 1);
+                var wheel = new[] { V2(0, -0.022f), V2(0.034f, -0.022f), V2(0.042f, 0f), V2(0.034f, 0.022f), V2(0, 0.022f) };
+                tb.Lathe(Matrix4x4.TRS(V(sx * (W / 2f - 0.11f), 0.042f, sz * (D / 2f - 0.11f)), Quaternion.Euler(0, 0, 90f), Vector3.one), wheel, 12, 3);
+            }
+        // tour stickers: rounded tags and round badges, slightly tilted, proud of the skin by a few millimetres
+        void Tag(Vector3 at, Vector3 size, int sub, float tilt, Vector3 face)
+        {
+            Quaternion q = Quaternion.LookRotation(-face, Vector3.up) * Quaternion.Euler(0, 0, tilt);
+            if (Mathf.Abs(face.y) > 0.5f) q = Quaternion.LookRotation(Vector3.down * face.y, Vector3.forward) * Quaternion.Euler(0, 0, tilt);
+            tb.Box(Matrix4x4.TRS(at + face * 0.004f, q, Vector3.one), V(size.x, size.y, 0.006f), Mathf.Min(size.x, size.y) * 0.22f, sub, 2);
+        }
+        void Badge(Vector3 at, float r, int sub, int ringSub, Vector3 face)
+        {
+            Quaternion q = Quaternion.FromToRotation(Vector3.up, face);
+            tb.Lathe(Matrix4x4.TRS(at + face * 0.002f, q, Vector3.one), new[] { V2(0, 0), V2(r, 0), V2(r, 0.007f), V2(0, 0.007f) }, 22, ringSub);
+            tb.Lathe(Matrix4x4.TRS(at + face * 0.004f, q, Vector3.one), new[] { V2(0, 0), V2(r * 0.72f, 0), V2(r * 0.72f, 0.007f), V2(0, 0.007f) }, 22, sub);
+        }
+        Vector3 front = Vector3.back, top = Vector3.up, left = Vector3.left, right = Vector3.right;
+        float fz = -D / 2f, ty = Y1;
+        Tag(V(-0.22f, 0.43f, fz), V(0.36f, 0.13f, 0), 4, 4f, front);          // the cream WORLD TOUR band
+        Tag(V(-0.22f, 0.43f, fz - 0.003f), V(0.28f, 0.035f, 0), 6, 4f, front); // its rose stripe
+        Badge(V(0.30f, 0.36f, fz), 0.105f, 8, 10, front);                       // butter badge, coral ring
+        Tag(V(0.48f, 0.53f, fz), V(0.16f, 0.10f, 0), 9, -9f, front);           // sky tag
+        Tag(V(-0.52f, 0.24f, fz), V(0.14f, 0.14f, 0), 7, 12f, front);          // mint square
+        Badge(V(0.02f, 0.21f, fz), 0.06f, 11, 4, front);                        // a sun dot
+        Badge(V(-0.36f, ty, 0.10f), 0.12f, 6, 4, top);                          // lid: rose badge
+        Tag(V(0.30f, ty, -0.12f), V(0.30f, 0.12f, 0), 9, 18f, top);            // lid: sky tag
+        Tag(V(0.38f, ty, 0.16f), V(0.13f, 0.09f, 0), 10, -14f, top);           // lid: coral tag
+        Badge(V(W / 2f, 0.32f, 0.16f), 0.08f, 7, 4, right);                     // ends
+        Tag(V(W / 2f, 0.80f, -0.10f), V(0.18f, 0.08f, 0), 8, 7f, right);
+        Badge(V(-W / 2f, 0.80f, 0.14f), 0.085f, 10, 4, left);
+        Tag(V(-W / 2f, 0.30f, -0.12f), V(0.16f, 0.10f, 0), 11, -6f, left);
         // a straw hat on the lid, a rose band
         var hat = new[] { V2(0, 0), V2(0.25f, 0), V2(0.26f, 0.012f), V2(0.25f, 0.024f), V2(0.13f, 0.03f), V2(0.125f, 0.11f), V2(0.10f, 0.14f), V2(0, 0.145f) };
-        tb.Lathe(Matrix4x4.TRS(V(-0.22f, 0.935f, 0.04f), Quaternion.Euler(0, 0, -4f), Vector3.one), hat, 20, 5);
-        tb.Lathe(Matrix4x4.TRS(V(-0.22f, 0.935f, 0.04f), Quaternion.Euler(0, 0, -4f), Vector3.one), new[] { V2(0.131f, 0.035f), V2(0.131f, 0.07f) }, 20, 6);
+        tb.Lathe(Matrix4x4.TRS(V(-0.30f, ty + 0.012f, -0.10f), Quaternion.Euler(0, 0, -4f), Vector3.one), hat, 20, 5);
+        tb.Lathe(Matrix4x4.TRS(V(-0.30f, ty + 0.012f, -0.10f), Quaternion.Euler(0, 0, -4f), Vector3.one), new[] { V2(0.131f, 0.035f), V2(0.131f, 0.07f) }, 20, 6);
         Mesh body = tb.Build("Trunk12_Body", false);
 
         // ---- the clothes rack: Rail (subs: 0 wood dark, 1 brass, 2 iron, 3..7 clothes, 8 cream)
@@ -430,7 +506,7 @@ public static class Pola12Builder
 
         // ---- the prefab: Body, Rail, Ring, Marker/Holder/{Star, Rim}
         var root = new GameObject("Trunk12");
-        Part(root.transform, "Body", body, new[] { leather, wood, brass, iron, cream, straw, rose }, true);
+        Part(root.transform, "Body", body, new[] { skin, alu, chrome, rubber, cream, straw, rose, mint, butter, sky, coral, sun }, true);
         Part(root.transform, "Rail", rail, new[] { woodDark, brass, iron, rose, mint, butter, sky, coral, cream }, true);
         Part(root.transform, "Ring", ringMesh, new[] { ring }, false);
         var marker = new GameObject("Marker");

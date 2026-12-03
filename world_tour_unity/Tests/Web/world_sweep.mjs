@@ -310,6 +310,22 @@ try {
             await send('AvatarSweep', 'View', 'off');
             await at(/^WT_SWEEP view off/, 4000, o);
           }
+          // 12.3 polish (POLA, advisor 07:40 point 1): no old-style body may be drawn in a phase-12 scene (Place_*12, Hub12, Interior12_*). Once per place and
+          // graphics level; a crowd that is still being dressed gets up to 12 s.
+          if (time === times[0]) {
+            let ob = null;
+            for (let tries = 0; tries < 5; tries++) {
+              const o = lines.length;
+              await send('AvatarSweep', 'OldBodies', tag);
+              const oi = await at(new RegExp(`^WT_OLDBODY ${tag} `), 5000, o);
+              ob = oi < 0 ? null : lines[oi];
+              if (!ob || / n=0 /.test(ob)) break;
+              await sleep(3000);
+            }
+            rec.oldBodies = ob;
+            if (!ob) fail(`faces ${tag}: the old-body check did not answer (AvatarSweepHook.OldBodies)`);
+            else if (!/ n=0 /.test(ob)) fail(`faces ${tag}: old-style bodies are drawn in a phase-12 scene: ${ob.replace(/^WT_OLDBODY \S+ /, '')}`);
+          }
           rec.shot = `faces/${tag}.png`;   // the place as she sees it, after the check
           await page.screenshot({ path: path.join(outDir, rec.shot) });
           results.faces.push(rec);

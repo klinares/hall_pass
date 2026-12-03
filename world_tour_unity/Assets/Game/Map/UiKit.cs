@@ -52,7 +52,7 @@ namespace WorldTour.Game.Map
             t.textWrappingMode = wrap ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
             t.richText = true;
             t.raycastTarget = false;
-            t.SetLower(text);
+            t.SetUi(text);
             return t;
         }
 

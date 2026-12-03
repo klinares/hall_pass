@@ -71,7 +71,7 @@ namespace WorldTour.Game.Ui
         public string Text
         {
             get { return label != null ? label.text : ""; }
-            set { label.SetLower(value); }
+            set { label.SetUi(value); }
         }
 
         /// <summary>The tilt this button uses, in degrees.</summary>
@@ -90,7 +90,7 @@ namespace WorldTour.Game.Ui
             if (!Application.isPlaying) return;
             if (tilt) transform.localEulerAngles = new Vector3(0f, 0f, TiltDegrees);
             if (body != null) _bodyGroup = body.GetComponent<CanvasGroup>();
-            if (label != null) label.text = Lower.Of(label.text);
+            if (label != null) { if (Ui12.On) label.SetUi(label.text); else label.text = Lower.Of(label.text); }
             Theme.ApplyFont(label, FontRole.Display);
         }
 
@@ -205,6 +205,21 @@ namespace WorldTour.Game.Ui
             Color ink = Theme.Color(ColorRole.Ink), card = Theme.Color(ColorRole.Card);
             Color accent = Theme.Color(ColorRole.Accent), accent2 = Theme.Color(ColorRole.Accent2);
             bool inkStyle = style == Style.Ink;
+            if (Ui12.On)
+            {
+                // UI12: a friendly blue button (or a cream one), a thin edge of its own hue, a soft shadow
+                Color blue = accent2;
+                Color f12 = inkStyle ? (_hover ? Color.Lerp(blue, ink, .3f) : blue) : (_hover ? Color.Lerp(card, accent, .35f) : card);
+                if (face != null) face.color = f12;
+                if (pad != null) pad.color = card;
+                if (ring != null) ring.color = inkStyle ? Color.Lerp(blue, ink, .35f) : Ui12.EdgeCoral;
+                if (shadowImage != null) shadowImage.color = new Color(ink.r, ink.g, ink.b, .22f);
+                if (focusRing != null) focusRing.color = Ui12.EdgeGold;
+                if (label != null) label.color = inkStyle ? Theme.Color(ColorRole.OnInk) : ink;
+                if (_bodyGroup == null && body != null) _bodyGroup = body.GetComponent<CanvasGroup>();
+                if (_bodyGroup != null) _bodyGroup.alpha = _disabled ? _disabledAlpha : 1f;
+                return;
+            }
             Color faceColor = inkStyle ? (_hover ? accent2 : ink) : (_hover ? Color.Lerp(card, accent, 0.35f) : card);
             if (face != null) face.color = faceColor;
             if (pad != null) pad.color = card;

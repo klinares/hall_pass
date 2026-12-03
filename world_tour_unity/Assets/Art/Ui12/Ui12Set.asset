@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb6097004487f66469647ccfcff354ed, type: 3}
+  m_Name: Ui12Set
+  m_EditorClassIdentifier: WorldTour.Game::WorldTour.Game.Ui.Ui12Set
+  body: {fileID: 11400000, guid: 1d8451f1353d34e43bcd7eda37fbe455, type: 2}
+  bold: {fileID: 11400000, guid: 068b28230f392e84e97815a05e9948e7, type: 2}

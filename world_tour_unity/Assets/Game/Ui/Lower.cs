@@ -24,5 +24,15 @@ namespace WorldTour.Game.Ui
             if (label == null) return;
             label.text = Lower.Of(text);
         }
+
+        /// <summary>
+        /// Phase 12 (UI12): sets <paramref name="text"/> in sentence case while the new interface style is on, else lowercased exactly as <see cref="SetLower"/> does.
+        /// For the world's own panels, tags and buttons; the 2D game's spelling and maths screens keep SetLower.
+        /// </summary>
+        public static void SetUi(this TMP_Text label, string text)
+        {
+            if (label == null) return;
+            label.text = Ui12.On ? Ui12.Sentence(text) : Lower.Of(text);
+        }
     }
 }

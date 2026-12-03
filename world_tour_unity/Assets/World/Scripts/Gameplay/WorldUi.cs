@@ -38,6 +38,13 @@ namespace WorldTour.World.Gameplay
         // type sizes on the cards: the typewriter face reads small, so these are bigger than the 2D game's 16 px body (fix round 1: nothing under 18)
         const float WhoSize = 20f, LineSize = 26f, SubSize = 22f, TagSize = 22f, PinSize = 22f, HintSize = 26f;
         const float WhoH = 30f, LineH = 94f, SubH = 36f;
+        // phase 12 (UI12): the tags and pins are smaller and slimmer (the new fonts are proportional and read larger than the typewriter at the same size)
+        static float TagH { get { return Ui12.On ? 34f : 46f; } }
+        static float TagType { get { return Ui12.On ? 19f : TagSize; } }
+        static float PinType { get { return Ui12.On ? 18f : PinSize; } }
+        static float HintType { get { return Ui12.On ? 22f : HintSize; } }
+        static float TagPad { get { return Ui12.On ? 26f : 36f; } }
+        static float TagMin { get { return Ui12.On ? 80f : 150f; } }
 
         public Canvas Canvas { get; private set; }
         public ScreenStack Stack { get; private set; }
@@ -176,9 +183,9 @@ namespace WorldTour.World.Gameplay
         void BuildTag()
         {
             _tag = ShowUi.Rect("TalkTag", _canvasRt);
-            ShowUi.Place(_tag, new Vector2(.5f, .5f), new Vector2(320, 46), Vector2.zero);
-            Box(_tag, 3f);
-            _tagText = ShowUi.Label(_tag, "Text", "", TagSize, FontRole.BodyBold, ColorRole.Ink);
+            ShowUi.Place(_tag, new Vector2(.5f, .5f), new Vector2(320, TagH), Vector2.zero);
+            Box(_tag, 3f, Ui12.EdgeTeal);
+            _tagText = ShowUi.Label(_tag, "Text", "", TagType, FontRole.BodyBold, ColorRole.Ink);
             _tagText.textWrappingMode = TextWrappingModes.NoWrap;
             _tag.gameObject.SetActive(false);
         }
@@ -189,10 +196,10 @@ namespace WorldTour.World.Gameplay
         /// </summary>
         public void ShowTag(Vector2 screenPoint, string text)
         {
-            _tagText.SetLower(text);
+            _tagText.SetUi(text);
             _tag.gameObject.SetActive(true);
-            float w = Mathf.Clamp(_tagText.GetPreferredValues(_tagText.text, 1000, 0).x + 36f, 150f, 420f);
-            _tag.sizeDelta = new Vector2(w, 46f);
+            float w = Mathf.Clamp(_tagText.GetPreferredValues(_tagText.text, 1000, 0).x + TagPad, TagMin, 420f);
+            _tag.sizeDelta = new Vector2(w, TagH);
             _tag.anchoredPosition = ToLocal(screenPoint, new Vector2(0, -_tag.sizeDelta.y * 0.5f - 2f), _tag.sizeDelta);
         }
 
@@ -214,15 +221,15 @@ namespace WorldTour.World.Gameplay
                 _pins[key] = p;
             }
             if (!visible) { if (p.Rt.gameObject.activeSelf) p.Rt.gameObject.SetActive(false); return; }
-            p.Text.SetLower(text);
+            p.Text.SetUi(text);
             if (!p.Rt.gameObject.activeSelf) p.Rt.gameObject.SetActive(true);
-            float w = Mathf.Clamp(p.Text.GetPreferredValues(p.Text.text, 1000, 0).x + 40f, 150f, 360f);
-            p.Rt.sizeDelta = new Vector2(w, 46f);
+            float w = Mathf.Clamp(p.Text.GetPreferredValues(p.Text.text, 1000, 0).x + (Ui12.On ? 28f : 40f), Ui12.On ? 90f : 150f, 360f);
+            p.Rt.sizeDelta = new Vector2(w, TagH);
             // 12.2 (FIX12): the new neighborhood draws its pins smaller (Hub12Walk.ActivePinScale; 1 everywhere else)
             float k = Hub12Walk.ActivePinScale;
             if (p.Rt.localScale.x != k) p.Rt.localScale = new Vector3(k, k, 1f);
             float bob = Mathf.Sin(Time.unscaledTime * 3f + p.Phase) * 5f * k;
-            Vector2 pos = ToLocal(screenPoint, new Vector2(0, (46f * 0.5f + 16f) * k + bob), p.Rt.sizeDelta * k);
+            Vector2 pos = ToLocal(screenPoint, new Vector2(0, (TagH * 0.5f + 16f) * k + bob), p.Rt.sizeDelta * k);
             p.Rt.anchoredPosition = pos;
         }
 
@@ -234,7 +241,24 @@ namespace WorldTour.World.Gameplay
         Pin MakePin(string key)
         {
             RectTransform rt = ShowUi.Rect("Pin_" + key, _canvasRt);
-            ShowUi.Place(rt, new Vector2(.5f, .5f), new Vector2(200, 46), Vector2.zero);
+            ShowUi.Place(rt, new Vector2(.5f, .5f), new Vector2(200, TagH), Vector2.zero);
+            if (Ui12.On)
+            {
+                // UI12: a cream pill with a thin blue edge and a small pointer
+                RectTransform tail12 = ShowUi.Rect("Tail", rt);
+                ShowUi.Place(tail12, new Vector2(.5f, 0f), new Vector2(14, 14), new Vector2(0, -2));
+                tail12.localRotation = Quaternion.Euler(0, 0, 45f);
+                Box(tail12, 2f, Ui12.EdgeBlue);
+                Box(rt, 2f, Ui12.EdgeBlue);
+                RectTransform cover12 = ShowUi.Rect("Cover", rt);
+                ShowUi.Stretch(cover12, 2f);
+                Ui12.Round(cover12.gameObject.AddComponent<Image>(), 13f, false);
+                cover12.GetComponent<Image>().color = Ui12.Face; cover12.GetComponent<Image>().raycastTarget = false;
+                TMP_Text t12 = ShowUi.Label(rt, "Text", "", PinType, FontRole.BodyBold, ColorRole.Ink);
+                t12.textWrappingMode = TextWrappingModes.NoWrap;
+                rt.SetSiblingIndex(Mathf.Max(0, _canvasRt.childCount - 3));
+                return new Pin { Rt = rt, Text = t12, Phase = key.Length * 1.3f };
+            }
             RectTransform tail = ShowUi.Rect("Tail", rt);
             ShowUi.Place(tail, new Vector2(.5f, 0f), new Vector2(22, 22), new Vector2(0, -4));
             tail.localRotation = Quaternion.Euler(0, 0, 45f);
@@ -261,14 +285,15 @@ namespace WorldTour.World.Gameplay
                 _hint.pivot = new Vector2(.5f, 0f);
                 _hint.sizeDelta = new Vector2(760, 60);
                 _hint.anchoredPosition = new Vector2(0, 84f);
-                Box(_hint, 3f);
-                _hintText = ShowUi.Label(_hint, "Text", "", HintSize, FontRole.BodyBold, ColorRole.Ink);
+                if (Ui12.On) _hint.sizeDelta = new Vector2(760, 48);
+                Box(_hint, 3f, Ui12.EdgeGold);
+                _hintText = ShowUi.Label(_hint, "Text", "", HintType, FontRole.BodyBold, ColorRole.Ink);
                 _hintText.textWrappingMode = TextWrappingModes.NoWrap;
                 _hintGroup = _hint.gameObject.AddComponent<CanvasGroup>();
                 _hintGroup.blocksRaycasts = false; _hintGroup.interactable = false;
                 _hint.SetSiblingIndex(Mathf.Max(0, _canvasRt.childCount - 3));
             }
-            _hintText.SetLower(text);
+            _hintText.SetUi(text);
             _hintGroup.alpha = alpha;
             _hint.gameObject.SetActive(true);
         }
@@ -288,10 +313,12 @@ namespace WorldTour.World.Gameplay
             _tail.localRotation = Quaternion.Euler(0, 0, 45f);
             Box(_tail, 3f);
             Box(_dialog, 3f);
+            if (Ui12.On) _tail.sizeDelta = new Vector2(20, 20);
             // the tail's inner half would show a line across the bubble's edge: draw the bubble body again over it
             RectTransform cover = ShowUi.Rect("Cover", _dialog);
             ShowUi.Stretch(cover, 3f);
             ShowUi.Panel(cover, ColorRole.Card).raycastTarget = false;
+            if (Ui12.On) { var ci = cover.GetComponent<Image>(); Ui12.Round(ci, 13f, false); ci.color = Ui12.Face; }
 
             RectTransform whoBox = ShowUi.Rect("Who", _dialog);
             whoBox.anchorMin = new Vector2(0, 1); whoBox.anchorMax = new Vector2(1, 1); whoBox.pivot = new Vector2(.5f, 1);
@@ -324,9 +351,9 @@ namespace WorldTour.World.Gameplay
             if (!quiet && !DialogOpen) WorldAudio.Play(Cue.CardOpen);
             if (BubbleHost != null) BubbleHost.gameObject.SetActive(false);   // a card never sits on top of riff's bubble: his lines wait until it closes
             HidePins(); HideHint();
-            _who.SetLower(who ?? "");
-            _line.SetLower(line ?? "");
-            _sub.SetLower(sub ?? "");
+            _who.SetUi(who ?? "");
+            _line.SetUi(line ?? "");
+            _sub.SetUi(sub ?? "");
             bool hasSub = !string.IsNullOrEmpty(sub);
             _sub.gameObject.SetActive(hasSub);
             _buttons.Clear(); _buttonViews.Clear();
@@ -795,8 +822,9 @@ namespace WorldTour.World.Gameplay
         // ---------- helpers ----------
 
         /// <summary>An ink outline with a card face: an ink rounded rect with a card one inset by the border width.</summary>
-        static void Box(RectTransform rt, float border)
+        static void Box(RectTransform rt, float border, Color? edge = null)
         {
+            if (Ui12.On) { Ui12.Card(rt, edge ?? Ui12.EdgeCoral, 16f, 2f); return; }   // UI12: cream, rounded, a thin coloured edge
             ShowUi.Panel(rt, ColorRole.Ink).raycastTarget = false;
             RectTransform face = ShowUi.Rect("Face", rt);
             ShowUi.Stretch(face, border);

@@ -54,6 +54,9 @@ public static class Hub12Wiring
     public const float CamHeight = 6.5f, CamPitch = 23f, CamFov = 45f, CamTilt = 5f;
     /// <summary>12.2 (FIX12): the townspeople's and places' pins (name tags) on this hub, as a share of their size elsewhere, so they do not cover her or the shop signs.</summary>
     public const float PinScale = 0.72f;
+    /// <summary>12 (CAM12): where she starts on the hub (the plaza's park-gate corner). The wired spot is the nearest open ground to it.</summary>
+    public static float SpawnWantX { get { string a = Arg("-spawnX"); return a != null ? float.Parse(a, System.Globalization.CultureInfo.InvariantCulture) : -3.0f; } }
+    public static float SpawnWantZ { get { string a = Arg("-spawnZ"); return a != null ? float.Parse(a, System.Globalization.CultureInfo.InvariantCulture) : 5.5f; } }
     /// <summary>Her walking square (PlayerController.bounds): the town's walkable ground is x -58 .. 50, z -33 .. 25; the mask does the rest.</summary>
     public const float Bounds = 56f;
     /// <summary>
@@ -170,10 +173,13 @@ public static class Hub12Wiring
         Limit(g);
         g.FillGround();
         float[] d1 = g.Distance(g.block);
-        Vector3 spawn = FreeNear(d1, V(24f, 0, 4.6f), 0.8f, 6f);
-        // 12.2 (HUB12b): the wardrobe's spot, on open paving near the spawn; its footprint goes into the mask (so it is walked round), and a spot whose prop
+        // 12 (CAM12, advisor point 6): she starts on the park-gate side of the plaza (its north-west corner, by the park's railing), so the first frame shows the shop
+        // row with the park beside it. The old start, beside the bus stop, stays the anchor of the wardrobe's spot (spawn0). -spawn x:z overrides the new start.
+        Vector3 spawn0 = FreeNear(d1, V(24f, 0, 4.6f), 0.8f, 6f);
+        Vector3 spawn = FreeNear(d1, V(SpawnWantX, 0, SpawnWantZ), 0.8f, 6f);
+        // 12.2 (HUB12b): the wardrobe's spot, on open paving near the old spawn; its footprint goes into the mask (so it is walked round), and a spot whose prop
         // would close a way (the reachable ground shrinks by more than the prop itself) is not used
-        Vector3 wardrobe = WardrobeSpot(g, ref d1, spawn);
+        Vector3 wardrobe = WardrobeSpot(g, ref d1, spawn0);
         bool[] reach = Grow(g.block, Flood(d1, spawn, 0.30f), 2);   // the flood keeps 0.3 m off walls; grown back to them so passages keep their width
         var block2 = new bool[W * H];
         int free = 0, reached = 0;

@@ -107,3 +107,13 @@ No new downloads. `Place_Rooftop12`, `Place_Club12` and `Place_Theater12` (made 
 
 ### 12.3 festival, arena (builder V12C, 2026-12-02)
 No new downloads and no new texture files. `Place_Festival12` and `Place_Arena12` (made by `Assets/Editor/Festival12Builder.cs`, `Arena12Builder.cs` and the kit `Venue12CKit.cs`) reuse the CC0 sets and skies already listed above (Poly Haven brick, plaster, wood, cobble, paving, sand, grass, leaves, shingle, asphalt wet mask, ambientCG ashlar and metal, the linen awning stripes, the golden-hour sky and the night sky, the town's tree atlas), only as materials (`t12_`, `s12_` and new `v12c_` ones) on meshes generated in code (rounded boxes, lathes, extrusions, strips). The star meshes on the arena's floor and screens are the live `MarkerStar` mesh. No outside image, no AI-generated asset, nothing from Quaternius; the reference image was not used.
+
+### 12 interface restyle (UI12, downloaded 2026-12-03)
+One font download, from the font's own folder in Google's official OFL repository, into a new empty folder under `D:/repos/scratchbuild/downloads/varelaround12/` (nothing executed): Varela Round, the rounded friendly sans-serif of the new interface.
+
+| Asset | Source page | Licence | In the project |
+|---|---|---|---|
+| Varela Round (The Varela Round Project Authors, Google Fonts; Reserved Font Names kept, name unchanged), downloaded 2026-12-03 | https://fonts.google.com/specimen/Varela+Round (files: https://github.com/google/fonts/raw/main/ofl/varelaround/VarelaRound-Regular.ttf and https://github.com/google/fonts/raw/main/ofl/varelaround/OFL.txt) | SIL Open Font License 1.1 (`Assets/Fonts/VarelaRound/OFL.txt`, kept beside the font; the font is used unmodified, only baked to a static SDF atlas) | `Assets/Fonts/VarelaRound/VarelaRound-Regular.ttf`, `OFL.txt`, and the TextMeshPro SDF asset made from it, `VarelaRound-Regular SDF.asset`: body text of the new interface style (the .ttf itself stays out of the build) |
+| Lilita One (already listed under 12.2 town round 6) | see above | SIL OFL 1.1 (`Art12/Town12/Fonts/OFL.txt`) | a second static SDF asset made from the same .ttf, `Assets/Fonts/VarelaRound/LilitaOne-UI SDF.asset`: labels, buttons, names and the counters of the new interface style |
+
+Made in code, no outside image and no AI: the rounded panel sprite, the coin and the heart icons of the counters (`Assets/Game/Ui/Ui12.cs`, drawn into 64 px textures at run time). Nothing from Quaternius.

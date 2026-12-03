@@ -25,7 +25,7 @@ namespace WorldTour.Game.Show
         public void SetText(string text)
         {
             if (Sticker != null) Sticker.Text = text;
-            else if (_plainLabel != null) _plainLabel.SetLower(text);
+            else if (_plainLabel != null) _plainLabel.SetUi(text);
         }
 
         public bool Interactable
@@ -69,7 +69,7 @@ namespace WorldTour.Game.Show
             var img = rt.gameObject.GetComponent<Image>();
             if (img == null) img = rt.gameObject.AddComponent<Image>();
             Sprite s = Theme.Sprite(sprite) ?? Theme.Sprite(SpriteRole.RoundedRect);
-            if (s != null) { img.sprite = s; img.type = Image.Type.Sliced; }
+            if (s != null) { img.sprite = s; img.type = Image.Type.Sliced; if (Ui12.On) img.pixelsPerUnitMultiplier = 1.5f; }   // UI12: corner radius 16
             Color c = Theme.Color(color); c.a *= alpha;
             img.color = c;
             img.raycastTarget = false;
@@ -89,7 +89,7 @@ namespace WorldTour.Game.Show
             t.color = Theme.Color(color);
             t.raycastTarget = false;
             t.richText = true;
-            t.SetLower(text);
+            t.SetUi(text);
             return t;
         }
 

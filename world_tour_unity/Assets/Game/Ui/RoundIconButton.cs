@@ -45,8 +45,10 @@ namespace WorldTour.Game.Ui
             b.transition = Transition.None;
             b.targetGraphic = hit;
             b._body = NewChild(rt, "Body", Vector2.one * Tokens.Tap, Vector2.zero);
-            Disc(b._body, "Shadow", Tokens.Tap, new Vector2(Tokens.ShadowSm, -Tokens.ShadowSm), ColorRole.Ink);
-            Disc(b._body, "Ring", Tokens.Tap, Vector2.zero, ColorRole.Ink);
+            // UI12: a soft low shadow and a thin blue ring instead of the hard ink ones
+            bool n12 = Ui12.On;
+            Disc(b._body, "Shadow", Tokens.Tap, n12 ? new Vector2(0f, -2f) : new Vector2(Tokens.ShadowSm, -Tokens.ShadowSm), ColorRole.Ink, n12 ? .2f : 1f);
+            Disc(b._body, "Ring", Tokens.Tap, Vector2.zero, n12 ? ColorRole.Accent2 : ColorRole.Ink);
             Disc(b._body, "Face", Tokens.Tap - 5f, Vector2.zero, ColorRole.Card);   // 2.5 px ring
             RectTransform iconRt = NewChild(b._body, "Icon", new Vector2(24f, 24f), Vector2.zero);
             b._icon = iconRt.gameObject.AddComponent<Image>();
@@ -67,13 +69,13 @@ namespace WorldTour.Game.Ui
             return rt;
         }
 
-        static void Disc(RectTransform parent, string name, float size, Vector2 pos, ColorRole role)
+        static void Disc(RectTransform parent, string name, float size, Vector2 pos, ColorRole role, float alpha = 1f)
         {
             RectTransform rt = NewChild(parent, name, new Vector2(size, size), pos);
             var img = rt.gameObject.AddComponent<Image>();
             img.sprite = UiShapes.Circle;
             img.raycastTarget = false;
-            ThemeColor.Add(rt.gameObject, role);
+            ThemeColor.Add(rt.gameObject, role, alpha);
         }
 
         public override void OnPointerDown(PointerEventData e)

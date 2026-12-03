@@ -61,14 +61,26 @@ namespace WorldTour.Game.Ui
             Changed?.Invoke();
         }
 
-        public static Color Color(ColorRole r) { return ToColor(Palette[r]); }
+        public static Color Color(ColorRole r) { return ToColor(Effective[r]); }
+
+        /// <summary>Phase 12 (UI12): the palette the screens are painted with. With the new interface style on, tour-pink is the soft cream palette (peach + navy keeps its own colours).</summary>
+        public static Palette Effective { get { return Ui12.On && Palette == Palettes.TourPink ? Ui12.Cream : Palette; } }
 
         public static Color ToColor(Rgba32 c) { return new Color32(c.R, c.G, c.B, c.A); }
 
-        public static TMP_FontAsset Font(FontRole r) { return Asset != null ? Asset.Font(r) : null; }
+        public static TMP_FontAsset Font(FontRole r)
+        {
+            // UI12: Varela Round for text, Lilita One for labels, buttons and numbers
+            if (Ui12.On && Ui12.Set != null) return r == FontRole.Body ? Ui12.Set.body : Ui12.Set.bold;
+            return Asset != null ? Asset.Font(r) : null;
+        }
 
-        /// <summary>The decor sprite for a role, in the live theme (ThemeSkin's twin when the theme has one).</summary>
-        public static Sprite Sprite(SpriteRole r) { return Asset != null ? ThemeSkin.For(Asset.Sprite(r)) : null; }
+        /// <summary>The decor sprite for a role, in the live theme (ThemeSkin's twin when the theme has one). UI12: the drawn rounded rectangle for panels, polaroids and stubs.</summary>
+        public static Sprite Sprite(SpriteRole r)
+        {
+            if (Ui12.On && (r == SpriteRole.RoundedRect || r == SpriteRole.PaperPanel || r == SpriteRole.PolaroidFrame || r == SpriteRole.TicketStub)) return Ui12.RoundRim;
+            return Asset != null ? ThemeSkin.For(Asset.Sprite(r)) : null;
+        }
 
         /// <summary>Applies a font role to a label (leaves the TMP default when 2.1's fonts aren't in yet).</summary>
         public static void ApplyFont(TMP_Text label, FontRole r)

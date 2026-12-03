@@ -77,12 +77,12 @@ public static class Pola12Builder
     /// <summary>Eight fans: bright tops (a gig crowd), the catalogue's clothes, adults and kids of every skin tone.</summary>
     static readonly Fan[] Fans =
     {
-        new Fan("Folk12_Mom", new Look12 { top = "top:tee", topColor = 0, bottom = "bottom:jeans", bottomColor = 2, shoes = "shoes:sneakers", shoesColor = 22, hair = "hair:ponytail", hairColor = 19, face = "face:bigsmile", skin = 3 }),
+        new Fan("Folk12_Mom", new Look12 { top = "top:tee", topColor = 3, bottom = "bottom:jeans", bottomColor = 2, shoes = "shoes:sneakers", shoesColor = 22, hair = "hair:ponytail", hairColor = 19, face = "face:bigsmile", skin = 3 }),
         new Fan("Folk12_Dad", new Look12 { top = "top:hoodie", topColor = 13, bottom = "bottom:cargo", bottomColor = 22, shoes = "shoes:hightops", shoesColor = 23, hair = "hair:fringe", hairColor = 23, face = "face:smile", skin = 6 }),
         new Fan("Folk12_Boy", new Look12 { top = "top:sweatshirt", topColor = 4, bottom = "bottom:shorts", bottomColor = 2, shoes = "shoes:sneakers", shoesColor = 14, hair = "hair:spikes", hairColor = 19, hat = "hat:cap", hatColor = 12, face = "face:bigsmile", skin = 1 }),
         new Fan("Crew12_Mint", new Look12 { top = "top:zipjacket", topColor = 15, bottom = "bottom:pleated", bottomColor = 22, shoes = "shoes:boots", shoesColor = 19, hair = "hair:bob", hairColor = 23, face = "face:happy", skin = 5 }),
-        new Fan("Crew12_Orange", new Look12 { top = "top:polo", topColor = 1, bottom = "bottom:jeans", bottomColor = 22, shoes = "shoes:sneakers", shoesColor = 20, hair = "hair:curls", hairColor = 18, face = "face:smile", skin = 2 }),
-        new Fan("Folk12_Kid", new Look12 { top = "top:raincoat", topColor = 6, bottom = "bottom:leggings", bottomColor = 16, shoes = "shoes:rainboots", shoesColor = 7, hair = "hair:pigtails", hairColor = 23, face = "face:freckles", skin = 4 }),
+        new Fan("Crew12_Orange", new Look12 { top = "top:polo", topColor = 14, bottom = "bottom:jeans", bottomColor = 22, shoes = "shoes:sneakers", shoesColor = 20, hair = "hair:curls", hairColor = 18, face = "face:smile", skin = 2 }),
+        new Fan("Folk12_Kid", new Look12 { top = "top:raincoat", topColor = 7, bottom = "bottom:leggings", bottomColor = 16, shoes = "shoes:rainboots", shoesColor = 7, hair = "hair:pigtails", hairColor = 23, face = "face:freckles", skin = 4 }),
         new Fan("Folk12_Grandma", new Look12 { top = "top:cardigan", topColor = 9, bottom = "bottom:jeans", bottomColor = 2, shoes = "shoes:flats", shoesColor = 19, hair = "hair:bun", hairColor = 22, face = "face:happy", skin = 0, glasses = "glasses:round", glassesColor = 18 }),
         new Fan("Folk12_Dad", new Look12 { top = "top:vest", topColor = 12, bottom = "bottom:joggers", bottomColor = 22, shoes = "shoes:boots", shoesColor = 23, hair = "hair:curls", hairColor = 23, hat = "hat:beret", hatColor = 16, face = "face:bigsmile", skin = 7 }),
     };

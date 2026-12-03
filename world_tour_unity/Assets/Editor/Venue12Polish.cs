@@ -288,6 +288,14 @@ public static class V12Pol
         float bnd = pc != null ? pc.bounds : 13.5f;
         Vector3 off = follow != null ? follow.offset : new Vector3(0, 6.6f, -11.4f);
         float clear = follow != null ? follow.clearRadius : 0.9f;
+        // 12 (CAM12): -cam12 on audits at the closer play camera (the place's preset, standing; -cam12move 1 = at full speed)
+        if (V12B.Arg("-cam12") == "on")
+        {
+            var p12 = WorldTour.World.Cam12.For(scene.name);
+            float mv = float.Parse(V12B.Arg("-cam12move") ?? "0", System.Globalization.CultureInfo.InvariantCulture);
+            off = WorldTour.World.Cam12.Scale(off, p12, mv); clear *= p12.clear;
+            Debug.Log("WT_CAM12_AUDIT scene=" + scene.name + " preset=" + p12.name + " offset=" + off.ToString("F2") + " clear=" + clear.ToString("F2"));
+        }
         bool fade12 = model == "fade12";
         bool under = fade12 || (follow != null && follow.fadeWhenUnder);
         var obs = UnityEngine.Object.FindObjectsByType<Obstacle>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);

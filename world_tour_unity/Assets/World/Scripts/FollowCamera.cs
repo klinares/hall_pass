@@ -89,19 +89,56 @@ namespace WorldTour.World
         /// <summary>The extra height the lens has now.</summary>
         public float Lift { get { return _lift; } }
 
-        Vector3 CurrentOffset { get { return offset + new Vector3(0f, _lift, -_lift * 0.6f); } }
+        // ---------- Phase 12 (CAM12): the closer play camera. Off (the default, no Cam12Set in the build) = every number below is the scene's own ----------
+        bool _c12;
+        Cam12.Preset _p12;
+        float _move, _moveVel, _nextC12Log;
+
+        /// <summary>The offset the follow uses now: the scene's own, or (Cam12 on) that scaled for this place and for how fast she moves.</summary>
+        Vector3 BaseOffset { get { return _c12 ? Cam12.Scale(offset, _p12, _move) : offset; } }
+        /// <summary>The offset when she stands still.</summary>
+        Vector3 RestOffset { get { return _c12 ? Cam12.Scale(offset, _p12, 0f) : offset; } }
+        float TiltNow { get { return _c12 ? _p12.tilt : tiltUp; } }
+        float ClearNow { get { return _c12 ? clearRadius * _p12.clear : clearRadius; } }
+
+        void InitCam12()
+        {
+            _c12 = Cam12.On;
+            if (!_c12) return;
+            _p12 = Cam12.For(gameObject.scene.name);
+            float fov = Cam12.FovOverride;
+            Camera c = GetComponent<Camera>();
+            if (fov > 1f && c != null) c.fieldOfView = fov;
+        }
+
+        /// <summary>Test only: her height as a fraction of the screen height, logged every 1.5 s while the page is in test mode.</summary>
+        void LogCam12()
+        {
+            if (!LogFades || Time.unscaledTime < _nextC12Log) return;
+            _nextC12Log = Time.unscaledTime + 1.5f;
+            Camera c = GetComponent<Camera>();
+            if (c == null) return;
+            Vector3 a = c.WorldToScreenPoint(target.position), b = c.WorldToScreenPoint(target.position + Vector3.up * 1.5f);
+            if (a.z <= 0f || c.pixelHeight <= 0) return;
+            Debug.Log("WT_CAM12 scene=" + gameObject.scene.name + " on=" + (_c12 ? 1 : 0) + " preset=" + (_c12 ? _p12.name : "none") + " frac=" + (Mathf.Abs(b.y - a.y) / c.pixelHeight).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)
+                + " feetY=" + (a.y / c.pixelHeight).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " dist=" + a.z.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)
+                + " move=" + _move.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " lift=" + _lift.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " hidden=" + _hiddenCount);
+        }
+
+        Vector3 CurrentOffset { get { return BaseOffset + new Vector3(0f, _lift, -_lift * 0.6f); } }
 
         /// <summary>Where this camera sits when it follows the target now (no lead: used when handing the camera back).</summary>
-        public Vector3 FollowPosition { get { return target != null ? target.position + offset : transform.position; } }
+        public Vector3 FollowPosition { get { return target != null ? target.position + RestOffset : transform.position; } }
         /// <summary>The fixed follow rotation.</summary>
-        public Quaternion FollowRotation { get { return RotationFor(offset); } }
+        public Quaternion FollowRotation { get { return RotationFor(RestOffset); } }
 
-        Quaternion RotationFor(Vector3 off) { return Quaternion.LookRotation(-off, Vector3.up) * Quaternion.Euler(-tiltUp, 0f, 0f); }
+        Quaternion RotationFor(Vector3 off) { return Quaternion.LookRotation(-off, Vector3.up) * Quaternion.Euler(-TiltNow, 0f, 0f); }
 
         void Start()
         {
+            InitCam12();
             transform.rotation = FollowRotation;
-            if (target != null) { transform.position = target.position + offset; _pc = target.GetComponent<PlayerController>(); }
+            if (target != null) { transform.position = target.position + RestOffset; _pc = target.GetComponent<PlayerController>(); }
         }
 
         void LateUpdate()
@@ -114,11 +151,13 @@ namespace WorldTour.World
             if (_pc != null && _pc.planarSpeed > 0.3f)
             {
                 Vector3 f = target.forward; f.y = 0f;
-                want = f.normalized * (lead * Mathf.Clamp01(_pc.planarSpeed / 4f));
+                want = f.normalized * (lead * (_c12 ? _p12.lead : 1f) * Mathf.Clamp01(_pc.planarSpeed / 4f));
             }
+            if (_c12) _move = Mathf.SmoothDamp(_move, _pc != null ? Mathf.Clamp01(_pc.planarSpeed / 4f) : 0f, ref _moveVel, 0.9f);
+            if (LogFades) LogCam12();   // test page only
             leadNow = Vector3.SmoothDamp(leadNow, want, ref leadVel, 0.6f);
             Vector3 off = CurrentOffset;
-            transform.position = Vector3.SmoothDamp(transform.position, target.position + leadNow + off, ref vel, smoothTime);
+            transform.position = Vector3.SmoothDamp(transform.position, target.position + leadNow + off, ref vel, _c12 ? _p12.smooth : smoothTime);
             transform.rotation = RotationFor(off);
             if (!fadeOccluders) return;
 
@@ -245,7 +284,7 @@ namespace WorldTour.World
             if (target == null) return;
             ShowAllOccluders(true);
             transform.rotation = FollowRotation;
-            transform.position = target.position + offset;
+            transform.position = target.position + RestOffset;
             Rescan();
             UpdateClear(transform.position, target.position);
             for (int i = 0; i < _items.Count; i++) if (_items[i].Fade != null) _items[i].Fade.Snap(!(_items[i].Hidden || _mark[i]));
@@ -411,7 +450,8 @@ namespace WorldTour.World
             Vector3 chest = who + Vector3.up * 1.0f, head = who + Vector3.up * 1.7f;
             float now = Time.unscaledTime;
             // where the lens would be with no lift: the lift is decided from this (never from where it is now), so raising the lens cannot change the answer and start a bob
-            Vector3 flat = cam - (CurrentOffset - offset);
+            Vector3 flat = cam - (CurrentOffset - BaseOffset);
+            float clr = ClearNow;
             bool lensInside = false;
             for (int i = 0; i < _items.Count; i++)
             {
@@ -419,15 +459,15 @@ namespace WorldTour.World
                 if (it.R == null) continue;
                 // hysteresis: a thing already hidden needs a wider clear gap, and every change holds for HoldSeconds
                 // (a grown box can swallow her and so stop blocking, which a small one does not: so a hidden prop stays hidden while EITHER size blocks. Testing only the grown one made it come back, then hide, then come back, every 1.2 s)
-                bool block = Blocks(it.B, cam, chest, clearRadius, 1.2f) || Blocks(it.B, cam, head, clearRadius, 1.2f);
-                if (!block && it.Hidden) block = Blocks(it.B, cam, chest, clearRadius + 0.35f, 1.2f) || Blocks(it.B, cam, head, clearRadius + 0.35f, 1.2f);
+                bool block = Blocks(it.B, cam, chest, clr, 1.2f) || Blocks(it.B, cam, head, clr, 1.2f);
+                if (!block && it.Hidden) block = Blocks(it.B, cam, chest, clr + 0.35f, 1.2f) || Blocks(it.B, cam, head, clr + 0.35f, 1.2f);
                 if (!block && fadeWhenUnder) block = Covers(it.B, cam, chest, it.Hidden ? 0.35f : 0f) || Covers(it.B, cam, head, it.Hidden ? 0.35f : 0f);
                 if (block != it.Hidden && now - it.Since < HoldSeconds) block = it.Hidden;
                 if (block != it.Hidden) { it.Hidden = block; it.Since = now; }
                 if (it.B.size.y > 2.5f)
                 {
                     Bounds e = it.B; e.Expand(1.6f);
-                    if (e.Contains(flat) && (Blocks(it.B, flat, chest, clearRadius, 1.2f) || Blocks(it.B, flat, head, clearRadius, 1.2f))) lensInside = true;
+                    if (e.Contains(flat) && (Blocks(it.B, flat, chest, clr, 1.2f) || Blocks(it.B, flat, head, clr, 1.2f))) lensInside = true;
                 }
             }
             // a hidden wall takes its windows, posters and stripes with it (thin pieces fixed to it), so none is left floating

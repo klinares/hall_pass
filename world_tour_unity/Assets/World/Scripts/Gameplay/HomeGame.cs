@@ -501,7 +501,7 @@ namespace WorldTour.World.Gameplay
         void Say(string text, float seconds = 2.2f)
         {
             _msg = text; _msgUntil = Time.unscaledTime + seconds;
-            if (_hint != null) _hint.SetLower(text);
+            if (_hint != null) _hint.SetUi(text);
         }
 
         // ---------- decorating: each frame ----------
@@ -514,7 +514,7 @@ namespace WorldTour.World.Gameplay
             if (_hint != null && _msg.Length > 0 && Time.unscaledTime > _msgUntil)
             {
                 _msg = "";
-                _hint.SetLower(_held != null ? HomeRules.KeysLine : HomeRules.KeysLine2);
+                _hint.SetUi(_held != null ? HomeRules.KeysLine : HomeRules.KeysLine2);
             }
             if (Time.frameCount <= _openFrame) return;
             SaveBlob b = Blob;

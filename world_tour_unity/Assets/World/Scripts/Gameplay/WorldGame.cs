@@ -506,7 +506,7 @@ namespace WorldTour.World.Gameplay
             if (spot == null) { _ui.SetPin(key, text, Vector2.zero, false); return; }
             Vector3 sp = _cam.WorldToScreenPoint(spot.position + lift);
             bool onScreen = sp.z > 0f && sp.x > 60f && sp.x < Screen.width - 60f && sp.y > 60f && sp.y < Screen.height - 60f;
-            _ui.SetPin(key, text, sp, onScreen && FlatDist(player, spot.position) > 3.5f);
+            _ui.SetPin(key, text, sp, onScreen && FlatDist(player, spot.position) > 3.5f && (!WorldTour.Game.Ui.Ui12.On || FlatDist(player, spot.position) <= 18f));   // UI12: place tags only when she is near
         }
 
         Crew Nearest(Vector3 p, float range)

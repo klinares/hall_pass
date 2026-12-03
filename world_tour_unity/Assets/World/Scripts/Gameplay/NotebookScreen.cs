@@ -193,13 +193,13 @@ namespace WorldTour.World.Gameplay
         void RefreshCoins()
         {
             long c = Store != null ? Store.Blob.Fans.Coins : 0;
-            _coins.SetLower("you have " + c.ToString(CultureInfo.InvariantCulture) + " coins");
+            _coins.SetUi("you have " + c.ToString(CultureInfo.InvariantCulture) + " coins");
         }
 
         // pick a prompt
         void BuildPick()
         {
-            _heading.SetLower("songwriter's notebook");
+            _heading.SetUi("songwriter's notebook");
             int stored = NotebookJson.StoredChars(_nb);
             CapState cap = WritingRules.Cap(_nb, stored);
             string line = _prompts.Prompts.Count == 0 ? "no prompts today. you can still read your notebook."
@@ -307,13 +307,13 @@ namespace WorldTour.World.Gameplay
             _saved = Label(_body, "Saved", "", new Vector2(rx, -384f), new Vector2(rw, 28f), Tokens.Fs0 + 2f, FontRole.BodyBold, ColorRole.Muted);
             _roomLine = Label(_body, "Room", "", new Vector2(rx, -414f), new Vector2(rw, 60f), Tokens.Fs0 + 2f, FontRole.BodyBold, ColorRole.Accent2);
             _roomLine.textWrappingMode = TextWrappingModes.Normal;
-            if (WritingRules.Cap(_nb, stored) == CapState.Warn) _roomLine.SetLower("your notebook is almost full.");
+            if (WritingRules.Cap(_nb, stored) == CapState.Warn) _roomLine.SetUi("your notebook is almost full.");
 
             Button(_body, "CheckWork", "check my work", new Vector2(0, -526f), new Vector2(260f, 54f), false, () => Go(View.Check));
             Button(_body, "Pages", "my notebook", new Vector2(280f, -526f), new Vector2(220f, 54f), true, () => { _page = _nb.Pieces.IndexOf(_piece); Go(View.Pages); });
             Button(_body, "Back", "other prompts", new Vector2(520f, -526f), new Vector2(230f, 54f), true, () => Go(View.Pick));
             UpdateCount();
-            _saved.SetLower(_piece.Text.Length > 0 ? "saved" : "");
+            _saved.SetUi(_piece.Text.Length > 0 ? "saved" : "");
             StoreCheck sc = WritingRules.CanStore(_nb, _piece, shown, _othersStored + NotebookJson.StoredChars(_piece));
             if (sc != StoreCheck.Ok) ShowStore(sc, shown);
             if (HtmlBoxWanted()) HtmlBoxOn(shown);
@@ -455,7 +455,7 @@ namespace WorldTour.World.Gameplay
             _piece.Text = tidy;
             _piece.Updated = NowMs();
             _dirty = true;
-            if (_saved != null) _saved.SetLower("not saved yet");
+            if (_saved != null) _saved.SetUi("not saved yet");
             ShowStore(c, tidy);
             UpdateCount();
         }
@@ -463,13 +463,13 @@ namespace WorldTour.World.Gameplay
         void ShowStore(StoreCheck c, string text)
         {
             if (_roomLine == null) return;
-            _roomLine.SetLower(WritingRules.StoreLine(c, text.Length));
+            _roomLine.SetUi(WritingRules.StoreLine(c, text.Length));
         }
 
         void UpdateCount()
         {
             if (_count == null) return;
-            _count.SetLower(WritingRules.CountLine(WritingRules.WordCount(_lastText), _prompt));
+            _count.SetUi(WritingRules.CountLine(WritingRules.WordCount(_lastText), _prompt));
         }
 
         void Update()
@@ -533,7 +533,7 @@ namespace WorldTour.World.Gameplay
             SaveCount++;
             // 11C tester P2 and advisor P1 (17:50): "saved" only when all of her text is in the save the browser kept
             bool all = _text == null || _piece == null || WritingRules.Tidy(_text.text) == _piece.Text;
-            if (_saved != null) _saved.SetLower(!all ? "not saved yet" : kept ? "saved" : "not saved: this browser won't keep it");
+            if (_saved != null) _saved.SetUi(!all ? "not saved yet" : kept ? "saved" : "not saved: this browser won't keep it");
             Debug.Log("WT_NOTE_AUTOSAVE why=" + why + " piece=" + (_piece != null ? _piece.Id : 0) + " words=" + (_piece != null ? WritingRules.WordCount(_piece.Text) : 0)
                 + " chars=" + NotebookJson.StoredChars(_nb) + " kept=" + (kept ? "true" : "false"));
         }
@@ -541,7 +541,7 @@ namespace WorldTour.World.Gameplay
         // the self-check
         void BuildCheck()
         {
-            _heading.SetLower("self-check");
+            _heading.SetUi("self-check");
             Label(_body, "Line", "tick each one that is true. be honest!", new Vector2(0, 0), new Vector2(CardW - 2 * Pad, 34f), Tokens.Fs2, FontRole.Body, ColorRole.Ink);
             int n = _prompt != null ? _prompt.Check.Count : 0;
             for (int i = 0; i < n; i++)
@@ -586,7 +586,7 @@ namespace WorldTour.World.Gameplay
         // the notebook pages
         void BuildPages()
         {
-            _heading.SetLower("my notebook");
+            _heading.SetUi("my notebook");
             if (_nb.Pieces.Count == 0)
             {
                 Label(_body, "Line", "no pages yet. pick a prompt to start!", new Vector2(0, -60f), new Vector2(CardW - 2 * Pad, 40f), Tokens.Fs2, FontRole.Body, ColorRole.Ink);
@@ -654,7 +654,7 @@ namespace WorldTour.World.Gameplay
         void BuildStar()
         {
             NotebookPiece p = _nb.Pieces[_page];
-            _heading.SetLower("parent star");
+            _heading.SetUi("parent star");
             Label(_body, "Line", "for a grown-up: mark this piece read and leave a short note.", new Vector2(0, -20f), new Vector2(CardW - 2 * Pad, 34f), Tokens.Fs2, FontRole.Body, ColorRole.Ink);
             RectTransform t = Box(_body, "Title", new Vector2(0, -64f), new Vector2(CardW - 2 * Pad, 34f));
             TMP_Text tt = ShowUi.Label(t, "Text", "", Tokens.Fs2, FontRole.BodyBold, ColorRole.Accent2, TextAlignmentOptions.MidlineLeft);
@@ -682,7 +682,7 @@ namespace WorldTour.World.Gameplay
         void BuildTear()
         {
             NotebookPiece p = _nb.Pieces[_page];
-            _heading.SetLower("tear out a page");
+            _heading.SetUi("tear out a page");
             RectTransform t = Box(_body, "Line", new Vector2(0, -80f), new Vector2(CardW - 2 * Pad, 44f));
             TMP_Text tt = ShowUi.Label(t, "Text", "", Tokens.Fs2 + 2f, FontRole.Body, ColorRole.Ink, TextAlignmentOptions.Center);
             tt.text = "tear out \"" + p.Title + "\"? it can't be put back.";

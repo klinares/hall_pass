@@ -139,6 +139,26 @@ namespace WorldTour.Game.Ui
             rt.anchorMin = rt.anchorMax = new Vector2(.5f, 1f); rt.pivot = new Vector2(.5f, 1f);
             rt.anchoredPosition = new Vector2(0f, -8f);
 
+            if (Ui12.On)
+            {
+                // UI12: a cream pill with a thin coral edge
+                RectTransform face12 = Ui12.Card(rt, Ui12.EdgeCoral, 16f, 2f);
+                var t12 = new GameObject("Text", typeof(RectTransform));
+                t12.layer = gameObject.layer;
+                var t12rt = (RectTransform)t12.transform;
+                t12rt.SetParent(face12, false);
+                t12rt.anchorMin = Vector2.zero; t12rt.anchorMax = Vector2.one;
+                t12rt.offsetMin = new Vector2(12f, 2f); t12rt.offsetMax = new Vector2(-12f, -2f);
+                var tt = t12.AddComponent<TextMeshProUGUI>();
+                Theme.ApplyFont(tt, FontRole.Body);
+                tt.fontSize = 16f; tt.alignment = TextAlignmentOptions.Center; tt.textWrappingMode = TextWrappingModes.NoWrap; tt.raycastTarget = false;
+                tt.SetUi(NoSaveText);
+                ThemeColor.Add(t12, ColorRole.Ink);
+                Vector2 p12 = tt.GetPreferredValues(tt.text);
+                rt.sizeDelta = new Vector2(Mathf.Ceil(p12.x) + 2 * (12f + 2f), Mathf.Max(32f, Mathf.Ceil(p12.y) + 2 * (4f + 2f)));
+                return go;
+            }
+
             var shadow = new GameObject("Shadow", typeof(RectTransform), typeof(Image));
             shadow.layer = gameObject.layer;
             var shrt = (RectTransform)shadow.transform;

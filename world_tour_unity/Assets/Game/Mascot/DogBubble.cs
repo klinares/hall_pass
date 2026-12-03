@@ -80,7 +80,29 @@ namespace WorldTour.Game.Mascot
             var x = _text.rectTransform;
             x.anchorMin = Vector2.zero; x.anchorMax = Vector2.one;
             x.offsetMin = new Vector2(PadX, PadY); x.offsetMax = new Vector2(-PadX, -PadY);
+            if (WorldTour.Game.Ui.Ui12.On) Style12();
             Layout();
+        }
+
+        /// <summary>Phase 12 (UI12): a cream rounded bubble with a thin rim, a drawn tail, the new body font, no forced lowercase.</summary>
+        void Style12()
+        {
+            WorldTour.Game.Ui.Ui12.Round(_body, 14f);
+            _body.color = WorldTour.Game.Ui.Ui12.Face;
+            var b = _body.rectTransform;
+            b.offsetMin = Vector2.zero; b.offsetMax = Vector2.zero;   // no hard shadow to leave room for
+            WorldTour.Game.Ui.Ui12.Round(_tail, 5f);
+            _tail.color = WorldTour.Game.Ui.Ui12.Face;
+            var t = _tail.rectTransform;
+            t.anchorMin = t.anchorMax = new Vector2(tailAt, 0f);
+            t.pivot = new Vector2(.5f, .5f);
+            t.sizeDelta = new Vector2(16f, 16f);
+            t.anchoredPosition = new Vector2(0f, 1f);
+            t.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            _tail.transform.SetAsFirstSibling();   // under the body, so only its outer half shows
+            _text.fontStyle = FontStyles.Normal;
+            TMP_FontAsset f = WorldTour.Game.Ui.Theme.Font(WorldTour.Game.Ui.FontRole.Body);
+            if (f != null) _text.font = f;
         }
 
         T NewChild<T>(string name) where T : Component
@@ -105,7 +127,8 @@ namespace WorldTour.Game.Mascot
             float w = ((RectTransform)transform).rect.width;
             _fitWidth = w;
             float avail = Mathf.Max(0, w - 2 * PadX);
-            string kept = KeepPatterns(_raw, avail, s => _text.GetPreferredValues(WorldTour.Game.Ui.Blanks.Spread(s), 100000f, 0).x);
+            string raw = WorldTour.Game.Ui.Ui12.On && _raw.IndexOf('_') < 0 ? WorldTour.Game.Ui.Ui12.Sentence(_raw) : _raw;   // UI12: sentence case (never a spelling pattern)
+            string kept = KeepPatterns(raw, avail, s => _text.GetPreferredValues(WorldTour.Game.Ui.Blanks.Spread(s), 100000f, 0).x);
             _text.text = WorldTour.Game.Ui.Blanks.Spread(kept);          // "____" would print as one line in Courier Prime
             Layout();
         }

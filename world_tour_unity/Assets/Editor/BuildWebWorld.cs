@@ -108,6 +108,10 @@ public static partial class BuildWeb
     /// others stay live whatever the default says). Read only when the scene list is the default one (no -worldScenes). A venue without its Place_<X>12.unity keeps the live scene.
     /// </summary>
     public const string Venue12Default = "on";
+    /// <summary>Phase 12 (UI12): the new interface style. "off" until the lead's go-live; -ui12 on|off overrides it for one build (Ui12Builder.cs).</summary>
+    public const string Ui12Default = "off";
+    /// <summary>Phase 12 (CAM12): the switch for the closer play camera (advisor point 2). "off" = today's camera, byte for byte; -cam12 on|off overrides it for one build (BuildWebCam12.cs). The lead flips this word at go-live.</summary>
+    public const string Cam12Default = "off";
     static string Venue12Mode
     {
         get

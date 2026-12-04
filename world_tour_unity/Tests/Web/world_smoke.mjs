@@ -95,6 +95,44 @@ async function gameplay() {
     return m ? { x: +m[1], y: +m[2], mode: m[3] || '' } : null;
   };
   const shot = async name => { await page.screenshot({ path: path.join(shotsDir, `world_${name}_${vw}x${vh}.png`) }); };
+  // TEST12C: camera-agnostic clicking. A target is clicked only when it is on the screen; otherwise the game's own on-screen
+  // click point along the way (WT_WORLD_ROUTE click_<key>, about 7 m ahead on the path) is clicked, and the walk is repeated.
+  const onScreen = t => !!t && t.x > 60 && t.x < vw - 60 && t.y > 110 && t.y < vh - 90;
+  const routeClick = (key) => {
+    for (let i = lines.length - 1; i >= 0; i--) if (lines[i].text.startsWith('WT_WORLD_ROUTE')) {
+      const m = new RegExp(` click_${key}=(-?\\d+):(-?\\d+)`).exec(lines[i].text);
+      return m ? { x: +m[1], y: +m[2] } : null;
+    }
+    return null;
+  };
+  // TEST12D: before a click on a screen position read from WT_WORLD_TARGETS, wait until the camera has settled (WT_CAM12 move= below 0.05; 1.5 s when the page prints no
+  // WT_CAM12 line, i.e. OFF builds) and for one fresh WT_WORLD_TARGETS line, so the click lands where the target is now and not where it was while the camera was still catching up.
+  const settle = async (maxMs = 6000) => {
+    const t0 = Date.now(); let from = lines.length;
+    if (!lines.some(l => /^WT_CAM12 /.test(l.text))) await sleep(1500);
+    else {
+      let ok = false;
+      while (!ok && Date.now() - t0 < maxMs) {
+        for (let i = from; i < lines.length && !ok; i++) { const mm = /^WT_CAM12 .* move=([\d.]+)/.exec(lines[i].text); if (mm && +mm[1] < 0.05) ok = true; }
+        if (!ok) await sleep(100);
+      }
+    }
+    from = lines.length;
+    await waitLine(/^WT_WORLD_TARGETS/, 1200, from);
+  };
+  // click `name` when it is on screen, else the route point toward it; repeat until doneRe shows (from line `from`) or ms run out
+  const clickToward = async (name, doneRe, ms, from) => {
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+      await settle();
+      const t = target(name);
+      const p = onScreen(t) ? t : routeClick(name);
+      if (process.env.WT_DEBUG) console.log(`    [clickToward ${name}] t=${t ? t.x + ':' + t.y : 'none'} click=${p ? p.x + ':' + p.y : 'none'} star=${(lastTargets() || '').replace(/^.*(star=\S+ mode=\S+).*$/, '$1')}`);
+      if (p) await page.mouse.click(p.x, p.y);
+      if (await waitLine(doneRe, onScreen(t) ? 6000 : 3000, from)) return true;
+    }
+    return false;
+  };
   const storedFans = async () => page.evaluate(() => { try { const j = JSON.parse(localStorage.getItem('worldtour.v1')); return j ? j.fans.lifetime : null; } catch (e) { return null; } });
 
   // plays every question of a gig or show by typing the logged answer; returns the number of songs answered
@@ -133,10 +171,15 @@ async function gameplay() {
   if (crewT.mode !== 'tickets') gfail(`crew1 offers "${crewT.mode}", the test types ticket sales answers`);
   const speechEarly = waitLine ? await waitLine(/^WT_SPEECH_UNLOCKED/, 50) : null;
   if (speechEarly) gfail('read-aloud unlocked before any click or key: ' + speechEarly.text);
-  await page.mouse.click(crewT.x, crewT.y);
+  await settle();
+  const crewT2 = target('crew1') || crewT;
+  const mTalk0 = mark();
+  const p0 = onScreen(crewT2) ? crewT2 : (routeClick('crew1') || { x: Math.round(vw / 2), y: Math.round(vh * 0.75) });
+  await page.mouse.click(p0.x, p0.y);
   const speechUnlock = await waitLine(/^WT_SPEECH_UNLOCKED/, 5000);
   if (!speechUnlock) gfail('no WT_SPEECH_UNLOCKED after the first click (read-aloud stays locked)'); else step('read-aloud unlocked: ' + speechUnlock.text);
-  const talk = await waitLine(/^WT_WORLD_TALK crew=Crew_1/, 25000);
+  await clickToward('crew1', /^WT_WORLD_TALK crew=Crew_1/, 40000, mTalk0);
+  const talk = await waitLine(/^WT_WORLD_TALK crew=Crew_1/, 2000, mTalk0);
   if (!talk) { gfail('clicking crew 1 never started a talk'); await shot('talk_missing'); await ctx.close(); return; }
   step('talk: ' + talk.text);
   await sleep(700);
@@ -171,8 +214,8 @@ async function gameplay() {
   const stageT = target('stage');
   if (!stageT) { gfail('no stage position logged'); await ctx.close(); return; }
   m0 = mark();
-  await page.mouse.click(stageT.x, stageT.y);
-  if (!await waitLine(/^WT_WORLD_STAGE_OFFER/, 30000, m0)) { gfail('walking onto the stage never offered the show'); await shot('stage_missing'); await ctx.close(); return; }
+  await clickToward('stage', /^WT_WORLD_STAGE_OFFER/, 40000, m0);
+  if (!await waitLine(/^WT_WORLD_STAGE_OFFER/, 2000, m0)) { gfail('walking onto the stage never offered the show'); await shot('stage_missing'); await ctx.close(); return; }
   await sleep(500);
   await shot('stage_offer');
   m0 = mark();
@@ -256,12 +299,13 @@ try {
       if (m.type() === 'error') r.errors.push(text);
       else if (m.type() === 'warning') r.warnings.push(text);
       if (text.startsWith('WT_WORLD_READY') && readyMs === null) readyMs = Date.now() - t0;
+      const fm = /^WT_CAM12 .* frac=([\d.]+)/.exec(text); if (fm) r.frac = +fm[1];
       const mm = /^WT_WORLD_POS x=(-?[\d.]+) z=(-?[\d.]+) dogx=(-?[\d.]+) dogz=(-?[\d.]+) fps=([\d.]+)/.exec(text);
       if (mm) r.positions.push({ t: Date.now() - t0, x: +mm[1], z: +mm[2], dogx: +mm[3], dogz: +mm[4], fps: +mm[5] });
     });
     page.on('pageerror', e => r.errors.push('pageerror: ' + e.message));
     server.resetCounters();
-    await page.goto(server.url, { waitUntil: 'load' });
+    await page.goto(server.url + '?wt_test=1', { waitUntil: 'load' });
     while (readyMs === null && Date.now() - t0 < READY_TIMEOUT_MS) await sleep(50);
     r.readyMs = readyMs;
     r.bytes = server.bytesServed;
@@ -299,7 +343,10 @@ try {
     await sleep(2800);
     const afterClick = lastPos();
     r.click = { from: [afterKey.x, afterKey.z], to: [afterClick.x, afterClick.z] };
-    if (!(afterKey.x - afterClick.x > 2)) fail(`${key}: click-to-move changed x by ${(afterClick.x - afterKey.x).toFixed(2)} (want < -2)`);
+    // TEST12C: the same screen offset is fewer metres when the camera is closer: scale the 2 m by the logged Star height fraction (1/8 = the old camera)
+    const needX = r.frac ? Math.min(2, 2 * 0.125 / r.frac) : 2;
+    r.clickNeed = needX;
+    if (!(afterKey.x - afterClick.x > needX)) fail(`${key}: click-to-move changed x by ${(afterClick.x - afterKey.x).toFixed(2)} (want < -${needX.toFixed(2)}; frac ${r.frac || 'n/a'})`);
     r.dogFollowed = Math.hypot(afterClick.dogx - afterClick.x, afterClick.dogz - afterClick.z) < 4;
     if (!r.dogFollowed) fail(`${key}: the dog is not near the character`);
 

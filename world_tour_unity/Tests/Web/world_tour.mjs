@@ -119,6 +119,22 @@ async function walkWorld(wx, wz, tol = 1.2, ms = 25000) {
   return false;
 }
 
+// TEST12D: before a click on a screen position read from WT_WORLD_TARGETS / WT_SHOP_TARGET, wait until the camera has settled (WT_CAM12 move= below 0.05; 1.5 s when the page
+// prints no WT_CAM12 line, i.e. OFF builds) and for one fresh target line; the caller then re-reads the target just before it clicks.
+async function settle(tre = /^WT_WORLD_TARGETS/, maxMs = 6000) {
+  const t0 = Date.now(); let from = lines.length;
+  if (!lines.some(l => /^WT_CAM12 /.test(l.text))) await sleep(1500);
+  else {
+    let ok = false;
+    while (!ok && Date.now() - t0 < maxMs) {
+      for (let i = from; i < lines.length && !ok; i++) { const mm = /^WT_CAM12 .* move=([\d.]+)/.exec(lines[i].text); if (mm && +mm[1] < 0.05) ok = true; }
+      if (!ok) await sleep(100);
+    }
+  }
+  from = lines.length;
+  await waitLine(tre, 1200, from);
+}
+
 // Walk toward a named target until doneRe shows: click it when it is on screen (path finding), and hold the arrow keys toward it by its screen offset otherwise.
 async function approach(name, doneRe, label, tries = 150) {   // 8.4: 90 tries (about 40 s) ran out on a loaded machine; the walk itself is unchanged
   const down = new Set();
@@ -145,11 +161,16 @@ async function approach(name, doneRe, label, tries = 150) {   // 8.4: 90 tries (
       }
       const w = WORLD[curPlace] && WORLD[curPlace][name], sp = starNow();
       const far = w && sp ? Math.hypot(w[0] - sp.x, w[1] - sp.z) : 0;
-      const sane = !(w && sp) || Math.abs(w[1] - sp.z) < 3 || ((t.y - vh * 0.58) * -(w[1] - sp.z) > 0);   // a target behind the camera comes out mirrored
+      // TEST12C: the Star's screen y comes from the page (WT_CAM12 feetY, bottom-up fraction) instead of the old camera's vh * 0.58
+      const camL = lastLine(/^WT_CAM12 /), camM = camL && /feetY=([\d.]+)/.exec(camL), starY = camM ? (1 - +camM[1]) * vh : vh * 0.58;
+      const sane = !(w && sp) || Math.abs(w[1] - sp.z) < 3 || ((t.y - starY) * -(w[1] - sp.z) > 0);   // a target behind the camera comes out mirrored
       if (onScreen(t) && sane && far < 30 && Date.now() - lastClick > 6000) {
         for (const c of [...down]) await set(c, false);
+        await settle(name === 'trunk' ? /^WT_SHOP_TARGET trunk=/ : /^WT_WORLD_TARGETS/);
+        const t2 = target(name) || t;
+        if (!onScreen(t2)) continue;
         lastClick = Date.now();
-        await page.mouse.click(t.x, t.y);
+        await page.mouse.click(t2.x, t2.y);
         const hit = await waitLine(doneRe, 6500, m0);
         if (hit) return hit;
         continue;
@@ -158,6 +179,21 @@ async function approach(name, doneRe, label, tries = 150) {   // 8.4: 90 tries (
         if (!lastPos || Math.hypot(sp.x - lastPos.x, sp.z - lastPos.z) > 0.3) { lastPos = sp; lastMove = Date.now(); }
         if (Date.now() - lastMove > 1500) { escapeUntil = Date.now() + 1600; escapeDir = [[1, 0], [-1, 0], [0, 1], [0, -1]][Math.floor(Math.random() * 4)]; lastMove = Date.now() + 1600; lastPos = sp; }
         let dx = w[0] - sp.x, dz = w[1] - sp.z;
+        // TEST12D: with the closer camera the table position (WORLD) can be a metre or two off the crew member's real spot, and the crew member can stand behind a barrier that needs a detour
+        // (Rec12 crew2 near 5.3:-2.1; the table says 5.2:-0.4; the target is below the screen): when the target is off screen, click the game's own
+        // on-screen route point toward it (WT_WORLD_ROUTE click_<name>, the path finder walks the detour), as world_smoke does
+        // lead (go-live): the exit too (Theater12: the exit is off screen to the right behind the gold columns; the keys walk her into them)
+        if (!onScreen(t) && (name.startsWith('crew') || name === 'exit') && Date.now() - lastClick > 3500) {
+          const rl = lastLine(/^WT_WORLD_ROUTE/), rm = rl && new RegExp(` click_${name}=(-?\\d+):(-?\\d+)`).exec(rl);
+          if (rm && onScreen({ x: +rm[1], y: +rm[2] })) {
+            for (const c of [...down]) await set(c, false);
+            lastClick = Date.now();
+            await page.mouse.click(+rm[1], +rm[2]);
+            const hit2 = await waitLine(doneRe, 3000, m0);
+            if (hit2) return hit2;
+            continue;
+          }
+        }
         if (Date.now() < escapeUntil) { dx = escapeDir[0] * 5; dz = escapeDir[1] * 5; }
         await set('KeyD', dx > 0.6); await set('KeyA', dx < -0.6); await set('KeyW', dz > 0.6); await set('KeyS', dz < -0.6);
       }

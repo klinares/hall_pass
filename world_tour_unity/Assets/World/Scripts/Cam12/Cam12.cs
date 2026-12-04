@@ -36,6 +36,7 @@ namespace WorldTour.World
         static bool s_HasOverride;
         static Preset s_Override;
         static float s_FovOverride;
+        static bool s_NoGuard;
 
         /// <summary>True when this build carries the switch asset (and the test page has not turned it off).</summary>
         public static bool On { get { Read(); return s_Set != null && !s_TestOff; } }
@@ -55,6 +56,7 @@ namespace WorldTour.World
             s_Read = true;
             string url = Application.absoluteURL ?? "";
             int at = url.IndexOf("wt_cam12=", StringComparison.OrdinalIgnoreCase);
+            if (url.IndexOf("wt_test", StringComparison.OrdinalIgnoreCase) >= 0 && url.IndexOf("wt_cam12guard=off", StringComparison.OrdinalIgnoreCase) >= 0) s_NoGuard = true;
             if (at < 0 || url.IndexOf("wt_test", StringComparison.OrdinalIgnoreCase) < 0) return;
             string v = url.Substring(at + 9);
             int end = v.IndexOfAny(new[] { '&', '#' });
@@ -74,6 +76,17 @@ namespace WorldTour.World
         }
 
         static bool Parse(string s, out float f) { return float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out f); }
+
+        /// <summary>The wardrobe's fade twins (null with Cam12 off).</summary>
+        public static FadeBank TrunkBank { get { Read(); return s_Set != null ? s_Set.trunkBank : null; } }
+
+        /// <summary>The wall map of a scene (CAM12FIX), or null (not measured, or the test page turned the guard off with ?wt_cam12guard=off).</summary>
+        public static Cam12Set.ClearGrid Grid(string scene)
+        {
+            Read();
+            if (s_Set == null || s_NoGuard) return null;
+            return s_Set.GridFor(scene);
+        }
 
         /// <summary>The lens' vertical field of view the test page asked for (0 = leave the scene's).</summary>
         public static float FovOverride { get { Read(); return s_FovOverride; } }

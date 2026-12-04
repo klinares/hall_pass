@@ -109,9 +109,9 @@ public static partial class BuildWeb
     /// </summary>
     public const string Venue12Default = "on";
     /// <summary>Phase 12 (UI12): the new interface style. "off" until the lead's go-live; -ui12 on|off overrides it for one build (Ui12Builder.cs).</summary>
-    public const string Ui12Default = "off";
+    public const string Ui12Default = "on";
     /// <summary>Phase 12 (CAM12): the switch for the closer play camera (advisor point 2). "off" = today's camera, byte for byte; -cam12 on|off overrides it for one build (BuildWebCam12.cs). The lead flips this word at go-live.</summary>
-    public const string Cam12Default = "off";
+    public const string Cam12Default = "on";
     static string Venue12Mode
     {
         get

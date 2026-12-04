@@ -230,6 +230,13 @@ namespace WorldTour.World.Gameplay
             if (p.Rt.localScale.x != k) p.Rt.localScale = new Vector3(k, k, 1f);
             float bob = Mathf.Sin(Time.unscaledTime * 3f + p.Phase) * 5f * k;
             Vector2 pos = ToLocal(screenPoint, new Vector2(0, (TagH * 0.5f + 16f) * k + bob), p.Rt.sizeDelta * k);
+            // 12 (CAM12FIX, UI12 on): a pin never sits on the hint line (boutique and home: the "Exit" pill over "Walk with the arrow keys"); it rides just above the line instead
+            if (Ui12.On && _hint != null && _hint.gameObject.activeSelf)
+            {
+                float hy0 = -_canvasRt.rect.height * 0.5f + _hint.anchoredPosition.y, hy1 = hy0 + _hint.rect.height, hx = _hint.rect.width * 0.5f;
+                Vector2 half = p.Rt.sizeDelta * k * 0.5f;
+                if (Mathf.Abs(pos.x) < hx + half.x && pos.y - half.y - 14f < hy1 && pos.y + half.y > hy0) pos.y = hy1 + half.y + 14f;
+            }
             p.Rt.anchoredPosition = pos;
         }
 

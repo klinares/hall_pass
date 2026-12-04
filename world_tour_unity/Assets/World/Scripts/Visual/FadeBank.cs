@@ -24,10 +24,20 @@ namespace WorldTour.World
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { s_Loaded = null; s_Tried = false; }
+        static void ResetStatics() { s_Loaded = null; s_Tried = false; Extra = null; }
+
+        /// <summary>12 (CAM12FIX): a second bank asked when this one has no twin (the wardrobe trunk's, carried by the Cam12 set; null with Cam12 off, so nothing changes there).</summary>
+        public static FadeBank Extra;
 
         /// <summary>The transparent twin of a material, or null when it has none.</summary>
         public Material TwinOf(Material m)
+        {
+            Material t = Own(m);
+            if (t == null && Extra != null && Extra != this) t = Extra.Own(m);
+            return t;
+        }
+
+        Material Own(Material m)
         {
             if (m == null) return null;
             if (_map == null)

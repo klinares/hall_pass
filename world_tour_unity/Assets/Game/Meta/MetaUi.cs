@@ -72,7 +72,9 @@ namespace WorldTour.Game.Meta
         public static TextMeshProUGUI Shout(Transform parent, string name, string text, float size, Material shout)
         {
             TextMeshProUGUI t = UiKit.Text(parent, name, text, FontRole.Display, size, ColorRole.Card, TextAlignmentOptions.BottomLeft, false);
-            if (shout != null) t.fontSharedMaterial = Themed(shout);
+            // The shout preset is bound to the old display font's atlas; on the Ui12 font it samples the wrong glyphs (garbled
+            // title), so the restyle falls through to a plain ink heading.
+            if (shout != null && !Ui12.On) t.fontSharedMaterial = Themed(shout);
             else t.color = Theme.Color(ColorRole.Ink);
             return t;
         }

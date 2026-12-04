@@ -55,6 +55,20 @@ export async function wardrobeTests(o) {
     };
     s.save = async () => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('worldtour.v1')); } catch (e) { return null; } });
     s.click = async (xy) => { await page.mouse.click(xy[0], xy[1]); };
+    // TEST12D: wait until the camera has settled (WT_CAM12 move= below 0.05; 1.5 s when there is no WT_CAM12 line, i.e. OFF builds) and for one fresh target line before a world click
+    s.settle = async (tre = /^WT_SHOP_TARGET trunk=/, maxMs = 6000) => {
+      const t0 = Date.now(); let from = s.lines.length;
+      if (!s.lines.some(l => /^WT_CAM12 /.test(l))) await sleep(1500);
+      else {
+        let ok = false;
+        while (!ok && Date.now() - t0 < maxMs) {
+          for (let i = from; i < s.lines.length && !ok; i++) { const mm = /^WT_CAM12 .* move=([\d.]+)/.exec(s.lines[i]); if (mm && +mm[1] < 0.05) ok = true; }
+          if (!ok) await sleep(100);
+        }
+      }
+      from = s.lines.length;
+      await s.wait(tre, 1200, from);
+    };
     return s;
   }
 
@@ -74,7 +88,24 @@ export async function wardrobeTests(o) {
     const tm = tl && /trunk=(-?\d+):(-?\d+)/.exec(tl);
     if (!tm) { wfail(`${tag}: no trunk position logged`); await s.ctx.close(); continue; }
     let m0 = s.mark();
-    await s.click([+tm[1], +tm[2]]);
+    // TEST12C (camera-agnostic): click the trunk only when it is on the screen; otherwise hold the arrow keys toward it by its screen offset until it is
+    const trunkXY = () => { const l = s.lastLine(/^WT_SHOP_TARGET trunk=/); const m = l && /trunk=(-?\d+):(-?\d+)/.exec(l); return m ? [+m[1], +m[2]] : null; };
+    const trunkOn = t => !!t && t[0] > 60 && t[0] < vw - 60 && t[1] > 110 && t[1] < vh - 90;
+    for (let k = 0; k < 20 && !trunkOn(trunkXY()); k++) {
+      const t = trunkXY(); if (!t) break;
+      if (process.env.WT_DEBUG) console.log('    [trunk] k=' + k + ' t=' + t + ' ' + (s.lastLine(/^WT_SHOP_TARGET/) || ''));
+      const dx = t[0] - vw / 2, dy = t[1] - vh * 0.6;
+      const keys = [];
+      if (dx > 80) keys.push('KeyD'); else if (dx < -80) keys.push('KeyA');
+      if (dy > 80) keys.push('KeyS'); else if (dy < -80) keys.push('KeyW');
+      if (!keys.length) break;
+      for (const c of keys) await s.page.keyboard.down(c);
+      await sleep(600);
+      for (const c of keys) await s.page.keyboard.up(c);
+      await sleep(350);
+    }
+    if (s.lines.slice(m0).some(l => /^WT_WARDROBE_OPEN/.test(l))) step(`${tag}: the walk by keys opened the trunk`);
+    else { await s.settle(); await s.click(trunkXY() || [+tm[1], +tm[2]]); }
     const opened = await s.wait(/^WT_WARDROBE_OPEN/, 25000, m0);
     if (!opened) { wfail(`${tag}: clicking the trunk never opened the editor`); await s.shot('open_missing'); await s.ctx.close(); continue; }
     step(`${tag}: ${opened.text}`);
@@ -192,7 +223,9 @@ export async function wardrobeTests(o) {
       if (!sm) wfail('guitar show: no stage position');
       else {
         let m0 = s.mark();
-        await s.click([+sm[1], +sm[2]]);
+        await s.settle(/^WT_WORLD_TARGETS/);
+        const sm2 = /stage=(-?\d+):(-?\d+)/.exec([...s.lines].reverse().find(l => l.startsWith('WT_WORLD_TARGETS')) || '') || sm;
+        await s.click([+sm2[1], +sm2[2]]);
         if (!await s.wait(/^WT_WORLD_STAGE_OFFER/, 30000, m0)) wfail('guitar show: never reached the stage offer');
         else {
           await sleep(500);

@@ -85,7 +85,22 @@ export function makePage(browser, server, size, label, results, fail, shotsDir, 
       }
       return songs;
     };
-    return { ctx, page, lines, g, step, gfail, mark, waitAny, waitLine, target, star, shot, storedFans, patchSave, focus, playSongs, vw, vh };
+    // TEST12D: before a click on a screen position read from WT_WORLD_TARGETS, wait until the camera has settled (WT_CAM12 move= below 0.05; 1.5 s when the page prints
+    // no WT_CAM12 line, i.e. OFF builds) and for one fresh WT_WORLD_TARGETS line, so the click lands where the target is now.
+    const settle = async (maxMs = 6000) => {
+      const t0 = Date.now(); let from = lines.length;
+      if (!lines.some(l => /^WT_CAM12 /.test(l.text))) await sleep(1500);
+      else {
+        let ok = false;
+        while (!ok && Date.now() - t0 < maxMs) {
+          for (let i = from; i < lines.length && !ok; i++) { const mm = /^WT_CAM12 .* move=([\d.]+)/.exec(lines[i].text); if (mm && +mm[1] < 0.05) ok = true; }
+          if (!ok) await sleep(100);
+        }
+      }
+      from = lines.length;
+      await waitLine(/^WT_WORLD_TARGETS/, 1200, from);
+    };
+    return { ctx, page, lines, g, step, gfail, mark, waitAny, waitLine, target, star, shot, storedFans, patchSave, focus, playSongs, settle, vw, vh };
   })();
 }
 
@@ -139,11 +154,20 @@ async function travelUi(env) {
   try {
     // a first load makes the save; then it gets the fans for the record store and the page loads again
     if (!await loadReady(h, server, '?wt_test=1', READY_TIMEOUT_MS)) return;
-    await patchSave(FANS.records + 5000, ['coffee', 'records']);
-    let m0 = mark();
-    await page.reload({ waitUntil: 'load' });
-    const ready = await waitLine(/^WT_WORLD_GAME_READY place=coffee/, READY_TIMEOUT_MS, m0);
-    if (!ready) { gfail('no ready after the save patch'); return; }
+    // TEST12D: the game writes its own save while the page unloads, which can overwrite the patch (the "record store open=False, 20,000 more fans" failure on OFF and ON builds):
+    // patch, reload, and check the fans in the ready line; patch again when the game's save won (up to 4 tries)
+    let m0, ready = null;
+    for (let tryN = 0; tryN < 4; tryN++) {
+      await sleep(600);
+      await patchSave(FANS.records + 5000, ['coffee', 'records']);
+      m0 = mark();
+      await page.reload({ waitUntil: 'load' });
+      ready = await waitLine(/^WT_WORLD_GAME_READY place=coffee/, READY_TIMEOUT_MS, m0);
+      if (!ready) { gfail('no ready after the save patch'); return; }
+      const fm = /fans=(\d+)/.exec(ready.text);
+      if (fm && +fm[1] >= FANS.records) break;
+      step(`save patch lost to the game's own save (try ${tryN + 1}): ${ready.text}`);
+    }
     step(ready.text);
     await focus(); await sleep(1500);
 
@@ -185,6 +209,7 @@ async function travelUi(env) {
     for (let i = 0; i < 3; i++) if (TYPED.includes(crewModes[i])) { pick = i + 1; break; }
     if (pick < 0) { gfail('no crew member offers a typed math mode: ' + crewModes.join(',')); return; }
     const fansBefore = await storedFans();
+    await h.settle();
     const ct = target('crew' + pick);
     m0 = mark();
     await page.mouse.click(ct.x, ct.y);
@@ -267,6 +292,7 @@ async function placeTour(env, only) {
         if (rec.fps === null || rec.fps < SIZES_FPS_FLOOR) gfail(`${rec.fps} fps (floor ${SIZES_FPS_FLOOR})`);
         // back to the spawn side: she has been walking left and right; talk to the nearest crew member by clicking them
         await sleep(600);
+        await h.settle();
         let ct = target('crew1');
         if (ct && ct.x > 30 && ct.x < h.vw - 30 && ct.y > 30 && ct.y < h.vh - 30) {
           m0 = mark();
@@ -284,6 +310,7 @@ async function placeTour(env, only) {
           }
         } else { step('crew 1 is not on screen from here; talk shot skipped'); }
         // the stage show: walk onto the stage spot, start the show, shoot a song
+        await h.settle();
         const st = target('stage');
         if (!st) { gfail('no stage position'); continue; }
         m0 = mark();
@@ -291,6 +318,7 @@ async function placeTour(env, only) {
         let offer = await waitLine(/^WT_WORLD_STAGE_OFFER/, 35000, m0);
         if (!offer) {   // the stage may be off screen from here: walk toward it with the keys
           await page.keyboard.down('KeyW'); await sleep(3000); await page.keyboard.up('KeyW');
+          await h.settle();
           const st2 = target('stage');
           if (st2) await page.mouse.click(Math.min(Math.max(st2.x, 40), h.vw - 40), Math.min(Math.max(st2.y, 40), h.vh - 40));
           offer = await waitLine(/^WT_WORLD_STAGE_OFFER/, 35000, m0);

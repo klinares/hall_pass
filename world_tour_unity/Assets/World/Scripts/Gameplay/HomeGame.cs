@@ -458,6 +458,7 @@ namespace WorldTour.World.Gameplay
         {
             if (!_inside || _deco || Blob == null) return;
             _deco = true; _boxOpen = false; _colorOpen = false;
+            if (_game.Follow != null) _game.Follow.Cam12Full = true;   // CAM12: decorating shows the whole room
             _openFrame = Time.frameCount;
             _held = null; _heldFrom = -1; _cursor = -1;
             _game.BeginCard();
@@ -476,6 +477,7 @@ namespace WorldTour.World.Gameplay
             if (!_deco) return;
             if (_held != null) Cancel();
             _deco = false; _boxOpen = false; _colorOpen = false;
+            if (_game.Follow != null) _game.Follow.Cam12Full = false;
             _cursor = -1;
             CloseDecorUi();
             if (_stock != null && _stock.plate != null) _stock.plate.SetActive(false);

@@ -190,10 +190,17 @@ if (only === '' || only === 'mouse') {
   // the mat, by clicking it
   mark = s.lines.length;
   // the mat is off the bottom of the screen from the mirror: click the ground toward it until it shows, like a hand would
-  for (let k = 0; k < 6; k++) { const t = s.spot('door_out'); if (t && t.y < 700) break; await s.click({ x: 683, y: 690 }); await sleep(2500); }
+  // TEST12C (camera-agnostic): when the mat is not on the screen, walk toward it with the key (down the screen, the mat is at the door side) until it shows; then click it
+  const matOn = t => !!t && t.x > 40 && t.x < W - 40 && t.y > 90 && t.y < H - 60;
+  for (let k = 0; k < 8; k++) {
+    const t = s.spot('door_out'); if (matOn(t) || s.lines.slice(mark).some(l => /^WT_BOUTIQUE_DOOR ask=leave/.test(l))) break;
+    await s.page.keyboard.down('KeyS'); await sleep(700); await s.page.keyboard.up('KeyS'); await sleep(500);
+  }
   const mat = s.spot('door_out');
   console.log('  mat target ' + JSON.stringify(mat) + ' ' + s.last(/^WT_BOUTIQUE_TARGETS/));
-  await s.click(mat || { x: W / 2, y: H - 60 });
+  if (s.lines.slice(mark).some(l => /^WT_BOUTIQUE_DOOR ask=leave/.test(l))) console.log('  the walk by key reached the mat: the card is already up');
+  else if (matOn(mat)) await s.click(mat);
+  else { console.log('  mat still off screen: finishing the walk with the key'); await s.page.keyboard.down('KeyS'); await sleep(3000); await s.page.keyboard.up('KeyS'); }
   check((await s.wait(/^WT_BOUTIQUE_DOOR ask=leave/, 25000, mark)) >= 0, 'a click on the mat walks her onto it and asks "go out"');
   await sleep(900);
   b = s.button('go_out');

@@ -1710,6 +1710,7 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
             Cornice(g, bm, w, top + 0.1f, 10f, mTrimWhite);
             Bx(g[mRoofFlat], bm, V(0, top + 0.2f, 5f), V(w - 0.3f, 0.1f, 9.7f), 0f, 0);
             Awning(g, bm, -w / 2f + 0.5f, w / 2f - 0.5f, 3.85f, 1.6f, 0.8f, aw);
+            EastSign(g, t, bm, eb);   // 12 (CAM12, advisor point 6): a shop sign with an emblem at street level, like the north row's
             Chimney(g, bm, -2f, 6f, top, 1.6f, wall);
             g.FlushAs("Fade12_EastBlock_" + eb);
         }
@@ -1737,6 +1738,49 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
         }
         f.Flush(); fw.Flush();
         s_Seg = 1;
+    }
+
+    /// <summary>
+    /// 12 (CAM12): a fascia sign board for an east-block shop, with a small emblem instead of lettering (a TextMeshPro text would stay behind when the block fades):
+    /// 1 flowers, 2 an ice cream cone, 3 books. Part of the building's own mesh, so it fades with it.
+    /// </summary>
+    static void EastSign(Group g, Transform t, Matrix4x4 bm, int n)
+    {
+        const float gf = 4.0f;
+        Material board = n == 1 ? cWhite : n == 2 ? cTeal : cYellow;
+        Material edge = n == 1 ? cRed : mTrimWhite;
+        SignBoard(g, t, bm, 0f, gf + 0.55f, 3.4f, 0.6f, board, edge, "", Color.white);
+        float y = gf + 0.55f + 0.18f, z = -0.74f;
+        if (n == 1)
+        {
+            foreach (float dx in new[] { -1.0f, 0f, 1.0f })
+            {
+                g[cGreen].Box(At(bm, V(dx, y - 0.22f, z)), V(0.07f, 0.4f, 0.05f), 0.01f, 0, 0);
+                for (int k = 0; k < 5; k++)
+                {
+                    float a = k * 72f * Mathf.Deg2Rad;
+                    g[cPink].Ball(V3(bm, dx + Mathf.Cos(a) * 0.17f, y + 0.08f + Mathf.Sin(a) * 0.17f, z), Vector3.one * 0.2f, 8);
+                }
+                g[cYellow].Ball(V3(bm, dx, y + 0.08f, z - 0.04f), Vector3.one * 0.16f, 8);
+            }
+        }
+        else if (n == 2)
+        {
+            foreach (float dx in new[] { -0.9f, 0.9f })
+            {
+                Rod(g[cOrange], V3(bm, dx, y - 0.36f, z), V3(bm, dx, y + 0.0f, z), 0.15f);
+                g[cPink].Ball(V3(bm, dx, y + 0.1f, z), Vector3.one * 0.34f, 10);
+                g[cWhite].Ball(V3(bm, dx, y + 0.32f, z), Vector3.one * 0.26f, 10);
+            }
+            g[mTrimWhite].Box(At(bm, V(0f, y, z)), V(0.9f, 0.18f, 0.05f), 0.02f, 0, 0);
+        }
+        else
+        {
+            Material[] cols = { cRed, cBlue, cGreen, cOrange, cPink };
+            for (int k = 0; k < 5; k++)
+                foreach (float s in new[] { -1f, 1f })
+                    g[cols[k]].Box(At(bm, V(s * (0.35f + k * 0.22f), y - 0.02f, z)), V(0.17f, 0.62f - (k % 2) * 0.08f, 0.05f), 0.015f, 0, 0);
+        }
     }
 
     /// <summary>A plainer town building (shop front, windows, a cornice or a gable): fillers at the edges, the back rows, the hill (with <paramref name="shop"/> false).</summary>

@@ -1434,6 +1434,7 @@ MonoBehaviour:
   fadeBank: {fileID: 11400000, guid: 741340c3feeb7c349b762abdf1145a55, type: 2}
   fadeWhenUnder: 1
   fadeShadowAway: []
+  Cam12Full: 0
 --- !u!114 &131107206
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2522,6 +2523,50 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 224741861}
   m_Mesh: {fileID: 4300000, guid: 2802a0187183ec9449d9a7fbe2e70e95, type: 2}
+--- !u!1 &225748781
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 225748783}
+  - component: {fileID: 225748782}
+  m_Layer: 0
+  m_Name: KeepOut_Shops12
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &225748782
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 225748781}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53a6fb18d5ee92644928de637ab13803, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: WorldTour.World::WorldTour.World.KeepOutBox
+--- !u!4 &225748783
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 225748781}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -6.6000004, y: 0, z: 8.625}
+  m_LocalScale: {x: 15, y: 1, z: 11.15}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &227000360
 GameObject:
   m_ObjectHideFlags: 0
@@ -33353,3 +33398,4 @@ SceneRoots:
   - {fileID: 392980596}
   - {fileID: 390914135}
   - {fileID: 893517868}
+  - {fileID: 225748783}

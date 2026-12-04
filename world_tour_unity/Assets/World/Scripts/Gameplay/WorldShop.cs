@@ -78,7 +78,7 @@ namespace WorldTour.World.Gameplay
             if (WorldGame.TestMode) TestHooks();
         }
 
-        void OnDestroy() { CloseUpHold.Clear(); if (Instance == this) Instance = null; AvatarEditorScreen.LookChanged -= OnAvatar; BackstageScreen.TryOnChanged -= OnTryOn; }
+        void OnDestroy() { CloseUpHold.Clear(); Cam12CloseClear.Restore(); if (Instance == this) Instance = null; AvatarEditorScreen.LookChanged -= OnAvatar; BackstageScreen.TryOnChanged -= OnTryOn; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { Instance = null; HoldGuitar = false; }
@@ -411,6 +411,13 @@ namespace WorldTour.World.Gameplay
                 Vector3 dir = toCam.sqrMagnitude > 0.01f ? toCam.normalized : Vector3.back;
                 // 12.3 (HILL12): in the neighborhood the camera comes from a side where no planter or hedge stands between the lens and her legs
                 if (Hub12Walk.IsOpen) dir = Hub12Walk.ClearCloseDir(s, dir, CloseDistance);
+                // 12 (CAMWARD): closer camera on: nothing low (a parapet, a bench) between the lens and her or Bellatrix: the side that is clear, else the blockers hide while the panel is open
+                Cam12CloseClear.Restore();
+                if (Cam12.On)
+                {
+                    dir = Cam12CloseClear.Pick(s, dir, CloseDistance, _spot, _game.Follow != null ? _game.Follow.gameObject.scene.name : "");
+                    Cam12CloseClear.HideBlockers(s, dir, CloseDistance);
+                }
                 star.rotation = Quaternion.LookRotation(dir);
                 if (dog != null) { Vector3 dp; Quaternion dr; DogPose(s, dir, NoseYaw(), out dp, out dr); dog.transform.SetPositionAndRotation(dp, dr); }
                 ClosePose(s, dir, out pos, out rot);
@@ -486,6 +493,7 @@ namespace WorldTour.World.Gameplay
             View was = _view;
             _view = View.None;
             CloseUpHold.Clear();   // 12.3 (HILL12): the walkers go on
+            Cam12CloseClear.Restore();   // 12 (CAMWARD)
             if (was != View.None)
             {
                 _game.Player.Place(new Vector3(_savedStar.x, 0f, _savedStar.z));

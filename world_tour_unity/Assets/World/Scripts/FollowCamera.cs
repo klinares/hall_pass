@@ -93,19 +93,23 @@ namespace WorldTour.World
         bool _c12;
         Cam12.Preset _p12;
         float _move, _moveVel, _nextC12Log;
+        /// <summary>True: the scene's own view even with Cam12 on (home decorating needs the whole room on screen). Eases through the follow's smoothing.</summary>
+        public bool Cam12Full;
+        bool C12Now { get { return _c12 && !Cam12Full; } }
 
         /// <summary>The offset the follow uses now: the scene's own, or (Cam12 on) that scaled for this place and for how fast she moves.</summary>
-        Vector3 BaseOffset { get { return _c12 ? Cam12.Scale(offset, _p12, _move) : offset; } }
+        Vector3 BaseOffset { get { return C12Now ? Cam12.Scale(offset, _p12, _move) : offset; } }
         /// <summary>The offset when she stands still.</summary>
-        Vector3 RestOffset { get { return _c12 ? Cam12.Scale(offset, _p12, 0f) : offset; } }
-        float TiltNow { get { return _c12 ? _p12.tilt : tiltUp; } }
-        float ClearNow { get { return _c12 ? clearRadius * _p12.clear : clearRadius; } }
+        Vector3 RestOffset { get { return C12Now ? Cam12.Scale(offset, _p12, 0f) : offset; } }
+        float TiltNow { get { return C12Now ? _p12.tilt : tiltUp; } }
+        float ClearNow { get { return C12Now ? clearRadius * _p12.clear : clearRadius; } }
 
         void InitCam12()
         {
             _c12 = Cam12.On;
             if (!_c12) return;
             _p12 = Cam12.For(gameObject.scene.name);
+            FadeBank.Extra = Cam12.TrunkBank;
             float fov = Cam12.FovOverride;
             Camera c = GetComponent<Camera>();
             if (fov > 1f && c != null) c.fieldOfView = fov;
@@ -122,10 +126,42 @@ namespace WorldTour.World
             if (a.z <= 0f || c.pixelHeight <= 0) return;
             Debug.Log("WT_CAM12 scene=" + gameObject.scene.name + " on=" + (_c12 ? 1 : 0) + " preset=" + (_c12 ? _p12.name : "none") + " frac=" + (Mathf.Abs(b.y - a.y) / c.pixelHeight).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)
                 + " feetY=" + (a.y / c.pixelHeight).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " dist=" + a.z.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)
-                + " move=" + _move.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " lift=" + _lift.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " hidden=" + _hiddenCount);
+                + " guard=" + _gs.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " move=" + _move.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " lift=" + _lift.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " hidden=" + _hiddenCount);
         }
 
         Vector3 CurrentOffset { get { return BaseOffset + new Vector3(0f, _lift, -_lift * 0.6f); } }
+
+        // ---------- Phase 12 (CAM12FIX): the lens stays out of solid walls ----------
+        // The places' walls are merged into big meshes (no physics in the web build, bounds say nothing), so the Editor measured, once, which ground cells have a wall at
+        // lens height (Cam12Set.grids, made by Cam12ClearBuilder). With Cam12 on the follow position (which keeps gliding free) is shortened along the line from her
+        // to the lens until the line stays out of those cells: the same direction and tilt, only closer, so she grows on screen a little instead of the lens sitting in
+        // brick. The shortening comes in fast and goes out slowly (no snap, no bob).
+        Cam12Set.ClearGrid _grid;
+        bool _gridTried;
+        Vector3 _free, _lastSet;
+        bool _freeValid;
+        float _gs = 1f;
+        const float GuardMin = 0.3f, GuardSkip = 0.8f;
+        /// <summary>How much of the way from her to the lens the guard leaves (1 = all of it).</summary>
+        public float GuardScale { get { return _gs; } }
+
+        float GuardTarget(Vector3 from, Vector3 lens)
+        {
+            if (!_gridTried) { _gridTried = true; _grid = Cam12.Grid(gameObject.scene.name); }
+            if (_grid == null) return 1f;
+            Vector3 d = lens - from; d.y = 0f;
+            float len = d.magnitude;
+            if (len < 0.05f) return 1f;
+            Vector3 dir = d / len;
+            // the lens is fine when it and the spot a little behind it are out of every wall cell (a thin pillar between her and the lens is left alone)
+            if (!Wall(from, dir, len) && !Wall(from, dir, len + 0.4f)) return 1f;
+            // else back off along the line to the first spot that is clear
+            for (float t = len - 0.25f; t >= GuardSkip; t -= 0.25f)
+                if (!Wall(from, dir, t) && !Wall(from, dir, t + 0.4f)) return Mathf.Clamp((t - 0.15f) / len, GuardMin, 1f);
+            return GuardMin;
+        }
+
+        bool Wall(Vector3 from, Vector3 dir, float t) { return _grid.Solid(from.x + dir.x * t, from.z + dir.z * t); }
 
         /// <summary>Where this camera sits when it follows the target now (no lead: used when handing the camera back).</summary>
         public Vector3 FollowPosition { get { return target != null ? target.position + RestOffset : transform.position; } }
@@ -157,7 +193,22 @@ namespace WorldTour.World
             if (LogFades) LogCam12();   // test page only
             leadNow = Vector3.SmoothDamp(leadNow, want, ref leadVel, 0.6f);
             Vector3 off = CurrentOffset;
-            transform.position = Vector3.SmoothDamp(transform.position, target.position + leadNow + off, ref vel, _c12 ? _p12.smooth : smoothTime);
+            if (_c12 && !Cam12Full)
+            {
+                // something else moved the lens (a snap, the stage view handing it back): follow from there
+                if (!_freeValid || (transform.position - _lastSet).sqrMagnitude > 0.0004f) { _free = transform.position; _gs = 1f; }
+                _free = Vector3.SmoothDamp(_free, target.position + leadNow + off, ref vel, _p12.smooth);
+                float gt = GuardTarget(target.position, _free);
+                float dtg = Time.unscaledDeltaTime;
+                _gs = gt < _gs ? Mathf.MoveTowards(_gs, gt, dtg * (1f - GuardMin) / 0.18f) : Mathf.MoveTowards(_gs, gt, dtg * (1f - GuardMin) / 1.2f);
+                transform.position = target.position + (_free - target.position) * _gs;
+                _lastSet = transform.position; _freeValid = true;
+            }
+            else
+            {
+                _freeValid = false; _gs = 1f;
+                transform.position = Vector3.SmoothDamp(transform.position, target.position + leadNow + off, ref vel, _c12 ? _p12.smooth : smoothTime);
+            }
             transform.rotation = RotationFor(off);
             if (!fadeOccluders) return;
 
@@ -191,6 +242,7 @@ namespace WorldTour.World
         public void ResetVelocity()
         {
             vel = Vector3.zero; leadVel = Vector3.zero; leadNow = Vector3.zero;
+            _freeValid = false;
         }
 
         /// <summary>The stage camera took over: every prop fades back in so the stage view shows the whole street (at once with <paramref name="instant"/>: a reset, a preview).</summary>
@@ -359,7 +411,7 @@ namespace WorldTour.World
                 Bounds b = r.bounds;
                 // a tracked prop that has not moved stays exactly as it was (its size drifting across the candidate limit must not drop it and bring it back)
                 if (tracked && (b.center - it.B.center).sqrMagnitude < 0.75f * 0.75f) { seen.Add(r); fresh.Add(it); continue; }
-                if (!IsCandidate(b)) continue;
+                if (!IsCandidate(b) && !(_c12 && b.max.y >= 0.3f && b.size.x < 6f && b.size.z < 6f && InWardrobe(r))) continue;   // 12 (CAM12FIX): the trunk's low box counts too
                 if (fadeOnly != null && fadeOnly.Length > 0 && !Listed(r, b)) continue;
                 string root = r.transform.root.name;
                 if (root == "Player" || root == "Riff" || r.name.StartsWith("String")) continue;   // the string lights are one thin mesh spanning the street: never worth hiding
@@ -397,6 +449,7 @@ namespace WorldTour.World
         bool Listed(Renderer r, Bounds b)
         {
             if (b.size.x > fadeMaxWidth || b.size.z > fadeMaxWidth || b.size.y > fadeMaxHeight) return false;
+            if (_c12 && InWardrobe(r)) return true;   // 12 (CAM12FIX): the wardrobe trunk and its rack fade like the town's own props, in every place that names its fades
             string own = r.name, up = r.transform.parent != null ? r.transform.parent.name : "";
             for (int i = 0; i < fadeOnly.Length; i++)
             {
@@ -406,6 +459,21 @@ namespace WorldTour.World
                 if (own.StartsWith(w, System.StringComparison.Ordinal) || up.StartsWith(w, System.StringComparison.Ordinal)) return true;
             }
             return false;
+        }
+
+        /// <summary>12 (CAM12FIX): true for a renderer inside the wardrobe prop (the root WorldShop names "WardrobeTrunk": the trunk, the rack, the marker star).</summary>
+        public static bool InWardrobe(Renderer r)
+        {
+            Transform t = r.transform;
+            for (int i = 0; i < 5 && t != null; i++, t = t.parent) if (t.name == "WardrobeTrunk") return true;
+            return false;
+        }
+
+        /// <summary>Editor (Cam12ClearBuilder): whether this renderer is one the camera may fade (so it is not a wall the lens must stay out of).</summary>
+        public bool CanFade(Renderer r, Bounds b)
+        {
+            if (!IsCandidate(b)) return false;
+            return fadeOnly == null || fadeOnly.Length == 0 || Listed(r, b);
         }
 
         static readonly int[] None = new int[0];
@@ -491,6 +559,8 @@ namespace WorldTour.World
             }
             _resnap = false;
             _hiddenCount = hidden;
+            // 12 (CAM12): where only named pieces fade (the new places), a prop the lens is inside fades itself: no lift, so she keeps her size on screen
+            if (_c12 && fadeOnly != null && fadeOnly.Length > 0) lensInside = false;
             // the lens is inside or hard against something tall (a wall, a tree): rise and back off a little until it has been clear for a moment
             if (lensInside) _liftHold = now + 1.2f;
             float wantLift = now < _liftHold ? liftAmount : 0f;

@@ -329,10 +329,13 @@ public static partial class Arena12Builder
         foreach (float s in new[] { -1f, 1f })
         {
             var m = TR(V(s * 12f, 0, -17f));
-            Bx(g[mConcrete], m, V(0, 1.25f, 0), V(2.6f, 2.5f, 2.0f), 0.08f, 2);
-            Bx(gl[gWarm], m, V(0, 1.55f, -1.02f), V(1.9f, 0.8f, 0.04f), 0.03f, 1);
-            Bx(g[mSteel], m, V(0, 2.6f, -0.2f), V(3.2f, 0.12f, 2.4f), 0.04f, 1);
-            Bx(gl[s < 0 ? gPink : gCyan], m, V(0, 2.5f, -1.42f), V(3.2f, 0.08f, 0.05f), 0.02f, 1);
+            // 12 (CAM12): each booth is its own Fade12_ object (with its lit window and sign strip), so the follow camera fades the one between the lens and her
+            var gb = new Group("Fade12_TicketBooth_" + (s < 0 ? "W" : "E"), t, true, 0.5f);
+            Bx(gb[mConcrete], m, V(0, 1.25f, 0), V(2.6f, 2.5f, 2.0f), 0.08f, 2);
+            Bx(gb[gWarm], m, V(0, 1.55f, -1.02f), V(1.9f, 0.8f, 0.04f), 0.03f, 1);
+            Bx(gb[mSteel], m, V(0, 2.6f, -0.2f), V(3.2f, 0.12f, 2.4f), 0.04f, 1);
+            Bx(gb[s < 0 ? gPink : gCyan], m, V(0, 2.5f, -1.42f), V(3.2f, 0.08f, 0.05f), 0.02f, 1);
+            gb.Flush();
             Mark(V(s * 12f, 0, -17f), 2f);
         }
         // queue posts and belts either side of the turnstiles
@@ -358,10 +361,12 @@ public static partial class Arena12Builder
         // the way out: a lit doorway behind the exit ring, the ring painted on the floor and a signpost (its pin stays at +1.7, 3.5, 0.3)
         var eg = new Group("exit", t, true, 0.5f);
         var el = new Group("exitglow", t, true, 0.4f) { shadows = false };
-        foreach (float sx in new[] { 9.9f, 13.1f }) { Bx(eg[mSteel], TR(V(sx, 0, -12.9f)), V(0, 1.75f, 0), V(0.3f, 3.5f, 0.4f), 0.06f, 1); Bx(el[gCyan], TR(V(sx, 0, -12.9f)), V(0, 1.75f, -0.21f), V(0.1f, 3.3f, 0.03f), 0.01f, 0); }
-        Bx(eg[mSteel], TR(V(11.5f, 0, -12.9f)), V(0, 3.5f, 0), V(3.5f, 0.3f, 0.4f), 0.06f, 1);
-        Bx(el[gCyan], TR(V(11.5f, 0, -12.9f)), V(0, 3.5f, -0.21f), V(3.3f, 0.1f, 0.03f), 0.01f, 0);
-        Bx(eg[cBlack], TR(V(11.5f, 0, -13.0f)), V(0, 1.7f, 0), V(2.8f, 3.4f, 0.1f), 0.02f, 0);
+        var ga = new Group("Fade12_ExitGate", t, true, 0.5f);   // 12 (CAM12): the doorway hid her at the exit ring from the closer camera; it fades, the ring and the signpost do not
+        foreach (float sx in new[] { 9.9f, 13.1f }) { Bx(ga[mSteel], TR(V(sx, 0, -12.9f)), V(0, 1.75f, 0), V(0.3f, 3.5f, 0.4f), 0.06f, 1); Bx(ga[gCyan], TR(V(sx, 0, -12.9f)), V(0, 1.75f, -0.21f), V(0.1f, 3.3f, 0.03f), 0.01f, 0); }
+        Bx(ga[mSteel], TR(V(11.5f, 0, -12.9f)), V(0, 3.5f, 0), V(3.5f, 0.3f, 0.4f), 0.06f, 1);
+        Bx(ga[gCyan], TR(V(11.5f, 0, -12.9f)), V(0, 3.5f, -0.21f), V(3.3f, 0.1f, 0.03f), 0.01f, 0);
+        Bx(ga[cBlack], TR(V(11.5f, 0, -13.0f)), V(0, 1.7f, 0), V(2.8f, 3.4f, 0.1f), 0.02f, 0);
+        ga.Flush();
         Vector3 e = V(11.5f, 0, -10.5f);
         el[gCyan].Lathe(e + V(0, 0.03f, 0), new[] { V2(1.22f, 0), V2(1.0f, 0) }, 40);
         eg[mRubber].Lathe(e + V(0, 0.028f, 0), Disc(1.0f, 0f), 40);

@@ -296,10 +296,13 @@ public static class PlaceRooftop12Builder
         var blocks = world.Find("Blockers");
         foreach (var b in bushes) Shrub(g, leaves, b.pos, 1.5f, rng, flowers);
         // tall potted plants along the parapet
+        int potN = 0;
         foreach (var p in new[] { new Vector3(-13.1f, 0, 7.4f), new Vector3(-13.1f, 0, -7.0f), new Vector3(13.2f, 0, -1.6f), new Vector3(-1.4f, 0, 13.0f), new Vector3(13.0f, 0, 9.4f) })
         {
-            g.Cyl(terracotta, p + Vector3.up * 0.4f, 0.45f, 0.8f, 16, 0.06f);
-            Shrub(g, leaves, p + Vector3.up * 0.7f, 1.9f, rng, flowers);
+            var gpot = new Grp(Place, "Fade12_Potted_" + (++potN), hero) { Lm = 0.6f };   // 12 (CAM12): its own object, so the follow camera fades the plant that stands between the lens and her
+            gpot.Cyl(terracotta, p + Vector3.up * 0.4f, 0.45f, 0.8f, 16, 0.06f);
+            Shrub(gpot, leaves, p + Vector3.up * 0.7f, 1.9f, rng, flowers);
+            gpot.Flush();
             PlaceKit.Block(blocks, p.x, p.z, 0.6f);
         }
         // the cabana on the east side: a pergola over two poufs, bistro tables beside it

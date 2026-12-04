@@ -69,7 +69,23 @@ public static partial class Festival12Builder
         wallCream = E("t12_plaster_pale"); wallPeach = E("t12_plaster_peach"); wallMint = E("t12_plaster_mint"); wallYellow = E("t12_plaster_yellow");
         wallBlue = E("t12_plaster_blue"); wallLilac = E("t12_plaster_lilac"); wallPink = E("t12_siding_pink"); brickRed = E("t12_brick_red"); brickTan = E("t12_brick_tan");
         hillGrass = E("t12_grass_hill"); hillGrass2 = E("t12_field_a");
+        // VEN12D (brighter places): the festival's own light grass, path and sawdust (the town's shared t12_ ground stays as it is)
+        mGrass = FeTint("t12_grass", "fe_grass", new Color(0.80f, 0.93f, 0.44f));
+        mGrassStripe = FeTint("t12_grass_stripe", "fe_grass_stripe", new Color(0.88f, 1.0f, 0.52f));
+        mPath = FeTint("t12_path", "fe_path", new Color(0.95f, 0.8f, 0.58f));
+        mDirt = FeTint("t12_dirt", "fe_dirt", new Color(0.95f, 0.76f, 0.5f));
         hillRoofA = E("t12_hill_roof_red"); hillRoofB = E("t12_hill_roof_slate"); hillRoofC = E("t12_hill_roof_tan"); hillWall = E("t12_hill_wall_cream");
+    }
+
+    /// <summary>A festival-only copy of a shared ground material with a new base colour (made once, re-tinted on every build).</summary>
+    static Material FeTint(string src, string name, Color c)
+    {
+        string path = MatDir + "/v12c_" + name + ".mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m == null) { AssetDatabase.CopyAsset(MatDir + "/" + src + ".mat", path); m = AssetDatabase.LoadAssetAtPath<Material>(path); }
+        m.SetColor("_BaseColor", c);
+        EditorUtility.SetDirty(m);
+        return Use(m);
     }
 
     // ---------- the build ----------
@@ -315,7 +331,7 @@ public static partial class Festival12Builder
         fly.renderQueue = (int)RenderQueue.Transparent;
         fly.SetTexture("_BaseMap", dot); fly.SetColor("_BaseColor", new Color(2.2f, 1.9f, 0.7f, 0.9f));
         EditorUtility.SetDirty(fly);
-        PlaceBKit.Drift("Fireflies12", V(0f, 1.6f, 4f), V(34f, 2.4f, 30f), fly, 34, 4f, new Vector2(5f, 9f), new Vector2(0.07f, 0.13f), Color.white, Color.white,
+        PlaceBKit.Drift("Fireflies12", V(0f, 1.6f, 4f), V(34f, 2.4f, 30f), fly, 14, 2f, new Vector2(5f, 9f), new Vector2(0.07f, 0.13f), Color.white, Color.white,
             new Vector3(-0.1f, -0.02f, -0.1f), new Vector3(0.1f, 0.05f, 0.1f), 0f, 0.9f);
     }
 
@@ -326,18 +342,39 @@ public static partial class Festival12Builder
     {
         var spec = new LightSpec
         {
-            sky = E("t12_sky_sunset"),
-            sunColor = new Color(1f, 0.8f, 0.58f), sunIntensity = 3.0f, sunEuler = new Vector3(17f, 66f, 0f), shadowStrength = 0.85f,
-            ambient = 1.0f, fog = new Color(0.937f, 0.863f, 0.769f), fogStart = 42f, fogEnd = 280f,
+            // VEN12D: a bright late afternoon: a high warm sun, the morning HDRI's blue sky with clouds (warmed), light haze, a sunny grade
+            sky = Sky("v12c_fe_sky_day", "Assets/World/Art12/HDRI/sky_morning.hdr", 1.25f, 250f, new Color(1f, 0.96f, 0.88f)),
+            sunColor = new Color(1f, 0.9f, 0.7f), sunIntensity = 3.3f, sunEuler = new Vector3(40f, 66f, 0f), shadowStrength = 0.75f,
+            ambient = 1.15f, fog = new Color(0.98f, 0.9f, 0.76f), fogStart = 55f, fogEnd = 320f,
             probeBounds = new Bounds(V(0, 0, 4f), V(34f, 0, 34f)), probeStep = 3.4f, probeHeights = new[] { 0.7f, 2.5f },
             reflectPos = V(0, 3f, 4f), reflectSize = V(70f, 24f, 70f),
-            profile = () => AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/World/Art12/Town12/Settings/Town12_Sunset.asset"),
+            profile = FestivalProfile,
             shadowDistance = 42f,
         };
-        foreach (var p in Lamps) spec.points.Add((p, new Color(1f, 0.72f, 0.42f), 10f, 9f));
-        for (int i = 0; i < Bulbs.Count; i += 9) spec.points.Add((Bulbs[i], new Color(1f, 0.8f, 0.5f), 3.2f, 5.5f));
+        foreach (var p in Lamps) spec.points.Add((p, new Color(1f, 0.78f, 0.5f), 4f, 6f));
+        for (int i = 0; i < Bulbs.Count; i += 9) spec.points.Add((Bulbs[i], new Color(1f, 0.82f, 0.55f), 1.5f, 4.5f));
         s_Rig = MakeLighting(spec);
         return s_Rig;
+    }
+
+    static VolumeProfile FestivalProfile()
+    {
+        string path = SetOut + "/Venue12_Festival.asset";
+        AssetDatabase.DeleteAsset(path);
+        var p = ScriptableObject.CreateInstance<VolumeProfile>();
+        AssetDatabase.CreateAsset(p, path);
+        var tone = p.Add<Tonemapping>(); tone.mode.Override(TonemappingMode.ACES);
+        var bloom = p.Add<Bloom>();
+        bloom.threshold.Override(1.0f); bloom.intensity.Override(0.4f); bloom.scatter.Override(0.7f); bloom.tint.Override(new Color(1f, 0.93f, 0.8f)); bloom.highQualityFiltering.Override(false);
+        var grade = p.Add<ColorAdjustments>();
+        grade.postExposure.Override(0.15f); grade.contrast.Override(8f); grade.saturation.Override(22f);
+        var wb = p.Add<WhiteBalance>(); wb.temperature.Override(10f); wb.tint.Override(2f);
+        var smh = p.Add<ShadowsMidtonesHighlights>();
+        smh.shadows.Override(new Vector4(0.92f, 0.9f, 1.08f, 0f)); smh.highlights.Override(new Vector4(1.04f, 1.0f, 0.94f, 0f));
+        var vig = p.Add<Vignette>(); vig.intensity.Override(0.14f); vig.smoothness.Override(0.5f);
+        foreach (var c in p.components) AssetDatabase.AddObjectToAsset(c, p);
+        EditorUtility.SetDirty(p);
+        return p;
     }
 
     static void FadeSetup(Scene scene)

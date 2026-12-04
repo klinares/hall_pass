@@ -117,7 +117,7 @@ public static class PlaceRooftop12Builder
         foreach (var p in lights) Point(lg, p, new Color(1f, 0.72f, 0.42f), 3.2f, 6.5f);
         // 12.3 polish (POLB): the new tour sign at the exit, and the town's fade rule (only Fade12_ objects fade, with twins)
         V12Pol.TourSign(Place);
-        V12Pol.FadeModel(scene, Place, Sets);
+        V12Pol.FadeModel(scene, Place, Sets, 26f, 20f);   // VEN12D: the long string over the deck (24.8 m) may fade too
 
         SaveScene(scene, ScenePath);
         if (bake) Bake(rig, Place, scene, ScenePath);
@@ -270,10 +270,16 @@ public static class PlaceRooftop12Builder
 
     static void MakeStrings(Transform hero, List<Vector3> lights)
     {
-        var g = new Grp(Place, "Strings", hero) { Lightmapped = false, Shadows = false };
+        // VEN12D (close-camera clutter): every string is an object of its own (Fade12_, probe-lit), so the one over her head fades while she walks under it
         var wire = Pbr("rf_wire", "metal", "#2a2430", 1f, 0.5f, 0.4f);
         var bulb = Flat("rf_bulb", Hex("#fff0c8"), 0.6f, 0f, new Color(3.4f, 2.3f, 1.0f));
-        void S(float x0, float y0, float z0, float x1, float y1, float z1, float sag) { StringBulbs(g, wire, bulb, new Vector3(x0, y0, z0), new Vector3(x1, y1, z1), sag, 0.75f, 0.07f, null); }
+        int n = 0;
+        void S(float x0, float y0, float z0, float x1, float y1, float z1, float sag)
+        {
+            var g = new Grp(Place, "Fade12_String_" + (++n).ToString("00"), hero) { Lightmapped = false, Shadows = false };
+            StringBulbs(g, wire, bulb, new Vector3(x0, y0, z0), new Vector3(x1, y1, z1), sag, 0.75f, 0.07f, null);
+            g.Flush();
+        }
         S(-12.4f, 3.9f, -3.6f, 12.4f, 3.9f, -3.6f, 1.5f);
         S(-12.4f, 3.9f, 2.6f, -3f, 3.9f, 2.6f, 1.0f);
         S(-12.4f, 3.9f, -3.6f, -12.4f, 3.9f, 2.6f, 0.6f);
@@ -284,7 +290,6 @@ public static class PlaceRooftop12Builder
         S(1.2f, 4.5f, 9.2f, 1.2f, 4.5f, 13f, 0.4f); S(9.8f, 4.5f, 9.2f, 9.8f, 4.5f, 13f, 0.4f); S(1.2f, 4.5f, 13f, 9.8f, 4.5f, 13f, 0.8f);
         // the east cabana's string
         S(11.5f, 2.7f, -0.5f, 13.7f, 2.7f, -0.5f, 0.3f);
-        g.Flush();
     }
 
     static void MakeDressing(Transform hero, Transform world, List<(string name, Vector3 pos, float yaw, float scale)> bushes, Material wood, Material woodDark, Material metal, Material terracotta, Material soil, List<Vector3> lights)

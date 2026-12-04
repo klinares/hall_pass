@@ -528,7 +528,7 @@ namespace WorldTour.Game.Modes
         {
             if (_feedback == null) return;
             _feedback.gameObject.SetActive(true);
-            _feedback.text = line;
+            _feedback.text = WorldTour.Game.Ui.Ui12.On ? WorldTour.Game.Ui.Ui12.Question(line) : line;   // HUB12D: hints and explanations in sentence case (display only)
             LayoutRebuilder.MarkLayoutForRebuild(_col);
         }
 

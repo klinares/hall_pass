@@ -141,7 +141,7 @@ namespace WorldTour.World.Gameplay
                 float d = Flat(p, k.Where);
                 if (d <= TalkRange && d < best) { best = d; nearest = k; }
                 bool show = false; Vector3 sp = Vector3.zero;
-                string text = d <= TalkRange ? k.displayName + " - e talk" : k.displayName;
+                string text = d <= TalkRange ? k.displayName + " (press E)" : k.displayName;
                 if (cam != null && d < 10f)
                 {
                     sp = cam.WorldToScreenPoint(k.Where + Vector3.up * 2.35f);

@@ -256,7 +256,7 @@ namespace WorldTour.World.Gameplay
             {
                 Vector3 sp = cam.WorldToScreenPoint(_spot + new Vector3(0f, 2.65f, 0.3f));
                 bool onScreen = sp.z > 0f && sp.x > 60f && sp.x < Screen.width - 60f && sp.y > 60f && sp.y < Screen.height - 60f;
-                _ui.SetPin("wardrobe", near ? "wardrobe - e open" : "wardrobe", sp, onScreen && d <= TagRange);   // 11A look review: only within a few steps
+                _ui.SetPin("wardrobe", near ? "wardrobe (press E)" : "wardrobe", sp, onScreen && d <= TagRange);   // 11A look review: only within a few steps
             }
             Keyboard k = Keyboard.current;
             bool eKey = k != null && k.eKey.wasPressedThisFrame;

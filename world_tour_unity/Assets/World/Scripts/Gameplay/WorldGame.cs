@@ -483,7 +483,7 @@ namespace WorldTour.World.Gameplay
             {
                 string name = CrewLines.Role(seen.Index);
                 bool close = FlatDist(p, seen.T.position) <= TalkRange;
-                _ui.ShowTag(_cam.WorldToScreenPoint(seen.T.position + Vector3.up * 2.6f), close ? name + " - e talk" : name);
+                _ui.ShowTag(_cam.WorldToScreenPoint(seen.T.position + Vector3.up * 2.6f), close ? name + " (press E)" : name);
             }
             else _ui.HideTag();
 

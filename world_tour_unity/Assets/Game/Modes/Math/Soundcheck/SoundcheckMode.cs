@@ -59,7 +59,7 @@ namespace WorldTour.Game.Modes
             RectTransform fact = SpellingUi.Box("Fact", _desk, -1, 96);
             TMP_Text ft = ShowUi.Label(fact, "T", "", 51.2f, FontRole.BodyBold, ColorRole.OnInk);
             ft.textWrappingMode = TextWrappingModes.NoWrap;
-            ft.text = MathText.ToTmp(p.Prompt);
+            ft.text = MathText.ToTmp(WorldTour.Game.Ui.Ui12.On ? WorldTour.Game.Ui.Ui12.Question(p.Prompt) : p.Prompt);
             _next = MathUi.Controls(ctx, left, out _);
 
             _grid = new ChoiceGrid(right, ctx.ButtonPrefab, p.Choices.Select(c => MathText.ToTmp(SoundcheckLines.Label(p, c))).ToList(), Pick, MathUi.RightWidth);

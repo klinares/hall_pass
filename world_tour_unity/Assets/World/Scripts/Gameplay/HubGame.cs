@@ -70,7 +70,7 @@ namespace WorldTour.World.Gameplay
                 int i = _folk.IndexOf(t);
                 bool show = false;
                 Vector3 sp = Vector3.zero;
-                string text = d <= TalkRange ? t.displayName + " - e talk" : t.displayName;
+                string text = d <= TalkRange ? t.displayName + " (press E)" : t.displayName;
                 if (cam != null && d < Townsperson.TagRange)   // 11A look review: only within a few steps
                 {
                     // the nearest few tags only, never two that touch, never cut off at the edge (as the shop tags)

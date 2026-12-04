@@ -150,7 +150,10 @@ namespace WorldTour.Game.Modes
             else blank = "<color=#" + Hex(ok ? ColorRole.Accent2 : ColorRole.Muted) + ">" + (ok ? "<u>" + word + "</u>" : word) + "</color>";
             // lyric.js:59 the text sits against the blank, which has a .15em margin each side
             const string Gap = "<space=0.15em>";
-            _line.text = Lower.Of("<noparse>" + _before + "</noparse>") + Gap + blank + Gap + Lower.Of("<noparse>" + _after + "</noparse>");
+            // 12 (HUB12D, sentence case): the sentence opens with a capital and each new sentence after a full stop does, at display time only (the gap word and the rest stay as they were)
+            string pre = Lower.Of("<noparse>" + _before + "</noparse>"), post = Lower.Of("<noparse>" + _after + "</noparse>");
+            if (WorldTour.Game.Ui.Ui12.On) { pre = WorldTour.Game.Ui.Ui12.Question(pre); post = WorldTour.Game.Ui.Ui12.Question("0" + post).Substring(1); }
+            _line.text = pre + Gap + blank + Gap + post;
             if (word != null) Feedback.Slap(_line.rectTransform);
         }
 

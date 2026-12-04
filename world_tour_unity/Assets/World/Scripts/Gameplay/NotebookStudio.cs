@@ -12,7 +12,7 @@ namespace WorldTour.World.Gameplay
     /// Phase 11C: the writing studio on the neighborhood hub. On every hub load it dresses the lot Lot_WritingStudio (an empty "Lot_WritingStudio_Spot"
     /// made by PlaceHubBuilder) at runtime: a small open booth with a desk, a stool, an open notebook and a sign "writing studio", built from primitives
     /// that reuse the lot's own fence and sign materials (tinted with a property block, so no material is made or leaked), and hides the lot's
-    /// "coming soon" sign, fence and tree. In range a tag says "writing studio - e write"; E, or a click on the booth (she walks up first), opens the
+    /// "coming soon" sign, fence and tree. In range a tag says "writing studio (press E)"; E, or a click on the booth (she walks up first), opens the
     /// notebook (<see cref="NotebookDesk.OpenNotebook"/>). Nothing happens on a hub without the lot. Log lines: WT_NOTE_STUDIO, WT_NOTE_STUDIO_TARGET (test).
     /// </summary>
     public sealed class NotebookStudio : MonoBehaviour
@@ -160,7 +160,7 @@ namespace WorldTour.World.Gameplay
             {
                 Vector3 sp = cam.WorldToScreenPoint(_booth.position + Vector3.up * 2.4f);
                 bool show = near && sp.z > 0f && sp.x > 140f && sp.x < Screen.width - 140f && sp.y > 60f && sp.y < Screen.height - 110f;
-                _ui.SetPin("note_studio", "writing studio - e write", sp, show);   // only in range: the painted sign already names it (advisor 19:40, tags)
+                _ui.SetPin("note_studio", "writing studio (press E)", sp, show);   // only in range: the painted sign already names it (advisor 19:40, tags)
             }
             Keyboard k = Keyboard.current;
             if (near && k != null && k.eKey.wasPressedThisFrame) { _pending = false; Open(); return; }

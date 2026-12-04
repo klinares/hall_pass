@@ -46,7 +46,7 @@ namespace WorldTour.Game.EditTests
         }
 
         [TestCase("walk with the arrow keys or click the ground", "Walk with the arrow keys or click the ground")]
-        [TestCase("wardrobe - e open", "Wardrobe - e open")]
+        [TestCase("wardrobe (press E)", "Wardrobe (press E)")]
         [TestCase("hi! i'm bellatrix. let's go", "Hi! I'm Bellatrix. Let's go")]
         [TestCase("<b>ok</b> then", "<b>Ok</b> then")]
         [TestCase("12 coins", "12 coins")]
@@ -55,6 +55,20 @@ namespace WorldTour.Game.EditTests
         public void Sentence_Cases(string input, string expected)
         {
             Assert.AreEqual(expected, Ui12.Sentence(input));
+        }
+
+        // HUB12D: question prompts, hints and explanations at display time (the source JSON keeps its case)
+        [TestCase("5 fans fit in each row ... how many seats is that?", "5 fans fit in each row ... How many seats is that?")]
+        [TestCase("a bag holds 12 pens. how many in 3 bags?", "A bag holds 12 pens. How many in 3 bags?")]
+        [TestCase("x + 3 = 8. what is x?", "x + 3 = 8. What is x?")]
+        [TestCase("which planet is closest to the Sun? Earth or Mars", "Which planet is closest to the Sun? Earth or Mars")]
+        [TestCase("use e.g. a ruler. then measure 5 cm", "Use e.g. a ruler. Then measure 5 cm")]
+        [TestCase("&lt;b&gt; is a tag. ok", "&lt;b&gt; is a tag. Ok")]
+        [TestCase("the answer is 10 kg. bellatrix agrees", "The answer is 10 kg. Bellatrix agrees")]
+        [TestCase("[[1/2]] of 8 is 4. true or false?", "[[1/2]] of 8 is 4. True or false?")]
+        public void Question_Cases(string input, string expected)
+        {
+            Assert.AreEqual(expected, Ui12.Question(input));
         }
 
         [Test]

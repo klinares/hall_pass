@@ -198,7 +198,9 @@ public static partial class Festival12Builder
         // street lamps (lit lanterns)
         foreach (var lp in new[] { V(-2.6f, 0, 1.2f), V(4.6f, 0, -13.2f), V(-4.4f, 0, -13.0f), V(13.0f, 0, 9.0f), V(-13.2f, 0, -1.0f) })
         {
-            Lamp(gp, lp, lanternGlow);
+            var lg = new Group("lamp", s_Props, false);   // VEN12D: each lamp post is an object of its own (Fade12_, probe-lit), so it fades when it stands between the lens and her
+            Lamp(lg, lp, lanternGlow);
+            lg.FlushAs(Solo("Lamp"));
             if (lp.x != -2.6f) Blk(lp.x, lp.z, 0.3f);
         }
         // hay: four round bales on their old spots (their blockers stay), a few square ones to sit on

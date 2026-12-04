@@ -2,19 +2,19 @@
     "writer": "WorldTour.BuildWeb",
     "note": "written by BuildWeb.cs; Build/ keeps the current and the previous build only",
     "current": {
-        "builtAt": "2026-12-04T08:50:56-05:00",
+        "builtAt": "2026-12-04T16:47:08-05:00",
         "files": [
             {
-                "path": "Build/086a5a6920273884de546a9368842fd9.wasm.unityweb",
-                "size": 8658023
+                "path": "Build/16d11a2f6a4d480e16f9fa12ae91cfa0.data.unityweb",
+                "size": 73335105
             },
             {
-                "path": "Build/910107ea8003df44f42871ce5352f4fc.data.unityweb",
-                "size": 71961715
-            },
-            {
-                "path": "Build/cd4df099dcc87b627fb47514be3a900a.loader.js",
+                "path": "Build/354a242352ecc604a955597eb8928d23.loader.js",
                 "size": 47867
+            },
+            {
+                "path": "Build/6d37d08c8cdec4e3739415ae5ae18aeb.wasm.unityweb",
+                "size": 8659832
             },
             {
                 "path": "Build/e00cd316808d6017693fb2b0dd2f1a5e.framework.js.unityweb",
@@ -27,18 +27,18 @@
         ]
     },
     "previous": {
-        "builtAt": "2026-12-04T01:19:38-05:00",
+        "builtAt": "2026-12-04T08:50:56-05:00",
         "files": [
             {
-                "path": "Build/1f8012ff6f7da8e1933304cfb8c12b9f.wasm.unityweb",
-                "size": 8659132
+                "path": "Build/086a5a6920273884de546a9368842fd9.wasm.unityweb",
+                "size": 8658023
             },
             {
-                "path": "Build/7e8874669ee544c291ab8572ca639ba7.data.unityweb",
-                "size": 71962022
+                "path": "Build/910107ea8003df44f42871ce5352f4fc.data.unityweb",
+                "size": 71961715
             },
             {
-                "path": "Build/ae661ff7e8bbeed2e9f025c45b8ff2c6.loader.js",
+                "path": "Build/cd4df099dcc87b627fb47514be3a900a.loader.js",
                 "size": 47867
             },
             {

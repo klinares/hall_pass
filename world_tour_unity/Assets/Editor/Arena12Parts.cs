@@ -296,6 +296,149 @@ public static partial class Arena12Builder
         }
     }
 
+
+    // ---------- VEN12D (brighter places): the floor has things on it ----------
+    // A sound-desk island, camera platforms, a pit barrier in front of the floor fans, cable ramps, and soft spot pools that drift over the floor. Everything stands
+    // off the keep zones, the walk lines between them (spawn, crew, stage, exit) and the runway; only the solid pieces (barrier, island, platforms) get blockers.
+    static Material PoolMat(string name, Color c)
+    {
+        var dot = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/World/Textures/soft_dot.png");
+        string path = MatDir + "/v12c_" + name + ".mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit")); AssetDatabase.CreateAsset(m, path); }
+        m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 2f);
+        m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.One);
+        m.SetFloat("_ZWrite", 0f); m.SetFloat("_Cull", 0f);
+        m.SetOverrideTag("RenderType", "Transparent"); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        m.SetTexture("_BaseMap", dot); m.SetColor("_BaseColor", c);
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    static void FloorLife(Transform t, Group gp)
+    {
+        var tape = C("ar_tape", "#d9c24a", 0.3f);
+        var rails = new Group("pitbarrier", t, true, 0.6f);
+        // the pit barrier in front of the floor fans: two runs either side of the middle lane (2.9 to 6.0 m), steel rails on posts with a sponsor board
+        foreach (float s in new[] { -1f, 1f })
+        {
+            float x0 = s * 2.9f, x1 = s * 6.0f, z = -0.9f;
+            int posts = 4;
+            for (int i = 0; i < posts; i++)
+            {
+                float x = Mathf.Lerp(x0, x1, i / (posts - 1f));
+                Rod(rails[mSteel], V(x, 0f, z), V(x, 1.1f, z), 0.06f);
+                Blk(x, z, 0.32f);
+            }
+            Rod(rails[mSteel], V(x0, 1.1f, z), V(x1, 1.1f, z), 0.07f); Rod(rails[mSteel], V(x0, 0.55f, z), V(x1, 0.55f, z), 0.05f);
+            Blk((x0 * 2f + x1) / 3f, z, 0.32f); Blk((x0 + x1 * 2f) / 3f, z, 0.32f);
+            Bx(rails[cBlack], TR(V((x0 + x1) / 2f, 0, z - 0.1f)), V(0, 0.5f, 0), V(Mathf.Abs(x1 - x0), 0.8f, 0.08f), 0.03f, 1);
+            Bx(rails[s < 0 ? gCyan : gPink], TR(V((x0 + x1) / 2f, 0, z - 0.15f)), V(0, 0.5f, 0), V(Mathf.Abs(x1 - x0) - 0.3f, 0.5f, 0.03f), 0.02f, 1);
+            Mark(V((x0 + x1) / 2f, 0, z), 1.8f);
+        }
+        rails.FlushAs(Solo("PitBarrier"));
+        // two camera platforms at the east and west edges: a riser with steps, a tripod camera, a spotlight on a stand
+        foreach (float s in new[] { -1f, 1f })
+        {
+            var g = new Group("campf", t, true, 0.6f);
+            Vector3 c = V(s * 12.2f, 0, s < 0 ? -2.4f : -3.0f);
+            var m = TR(c, s < 0 ? 90f : -90f);
+            Bx(g[mPanelDark], m, V(0, 0.45f, 0), V(2.6f, 0.9f, 2.0f), 0.05f, 1);
+            Bx(g[mRubber], m, V(0, 0.92f, 0), V(2.7f, 0.05f, 2.1f), 0.02f, 1);
+            Bx(g[mPanelDark], m, V(-1.75f, 0.2f, 0), V(0.9f, 0.4f, 1.4f), 0.04f, 1);
+            Bx(g[s < 0 ? gCyan : gPink], m, V(1.31f, 0.8f, 0), V(0.03f, 0.05f, 2.0f), 0.01f, 0);
+            foreach (float lz in new[] { -0.15f, 0.15f }) Rod(g[mSteel], P3(m, V(0.2f, 0.95f, lz * 2f)), P3(m, V(0.2f, 1.7f, lz * 0.3f)), 0.03f);
+            Bx(g[cBlack], m, V(0.2f, 1.78f, 0), V(0.5f, 0.34f, 0.3f), 0.05f, 1);
+            g[gRed].Ball(P3(m, V(0.2f, 1.98f, 0.1f)), V(0.06f, 0.06f, 0.06f), 6);
+            Rod(g[mSteel], P3(m, V(-0.7f, 0.95f, 0.7f)), P3(m, V(-0.7f, 2.0f, 0.7f)), 0.05f);
+            Bx(g[cBlack], m, V(-0.7f, 2.1f, 0.7f), V(0.4f, 0.3f, 0.3f), 0.05f, 1);
+            g[gWhite].Ball(P3(m, V(-0.7f, 2.1f, 0.52f)), V(0.22f, 0.22f, 0.08f), 6);
+            g.FlushAs(Solo("CamPlatform"));
+            Blk(c.x, c.z - 0.6f, 0.75f); Blk(c.x, c.z + 0.6f, 0.75f); Mark(c, 2.2f);
+        }
+        // the sound-desk island at the west side: a long desk with mixing boards, two stools, a canopy on four poles (the canopy fades with the rest of the island)
+        {
+            var g = new Group("island", t, true, 0.6f);
+            Vector3 c = V(-8.4f, 0, -3.6f);
+            var m = TR(c, 20f);
+            g[mRubber].Lathe(c + V(0, 0.02f, 0), Disc(2.0f, 0f), 28);
+            g[gLilac].Lathe(c + V(0, 0.022f, 0), new[] { V2(2.08f, 0), V2(2.0f, 0) }, 28);
+            Bx(g[cBlack], m, V(0, 0.5f, 0.2f), V(2.6f, 1.0f, 0.9f), 0.05f, 1);
+            BxR(g[mSteel], m, V(0, 1.03f, 0.1f), V(-10f, 0, 0), V(2.5f, 0.07f, 0.8f), 0.03f, 1);
+            for (int i = 0; i < 9; i++) BxR(g[i % 3 == 0 ? gPink : gCyan], m, V(-1.0f + i * 0.25f, 1.08f, 0.1f), V(-10f, 0, 0), V(0.06f, 0.04f, 0.5f), 0.01f, 0);
+            BxR(g[gScreen], m, V(0.5f, 1.35f, 0.42f), V(-70f, 0, 0), V(0.9f, 0.55f, 0.04f), 0.02f, 1);
+            foreach (float sx in new[] { -0.6f, 0.6f }) { g[cBlack].Lathe(P3(m, V(sx, 0, -0.8f)), new[] { V2(0, 0), V2(0.2f, 0), V2(0.2f, 0), V2(0.2f, 0.5f), V2(0, 0.5f) }, 10); g[gPink].Lathe(P3(m, V(sx, 0.5f, -0.8f)), new[] { V2(0.2f, 0), V2(0, 0) }, 10); }
+            foreach (float sx in new[] { -1.4f, 1.4f }) foreach (float sz in new[] { -0.9f, 0.9f }) Rod(g[mSteel], P3(m, V(sx, 0, sz)), P3(m, V(sx, 2.6f, sz)), 0.06f);
+            Bx(g[gCyan], m, V(0, 2.62f, 0), V(3.0f, 0.06f, 2.0f), 0.02f, 1);
+            Bx(g[cBlack], m, V(0, 2.7f, 0), V(3.0f, 0.06f, 2.0f), 0.02f, 1);
+            g.FlushAs(Solo("SoundIsland"));
+            Blk(c.x - 0.85f, c.z - 0.2f, 0.65f); Blk(c.x + 0.85f, c.z + 0.2f, 0.65f); Mark(c, 2.4f);
+        }
+        // cable runs with yellow ramps over them (flat, walk over them, no blockers): from the front-of-house desk toward the stage, and across the floor
+        void Ramp(Vector3 at, Vector3 dir)
+        {
+            var m = TR(at, Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg);
+            Bx(gp[tape], m, V(0, 0.045f, 0), V(0.46f, 0.05f, 0.55f), 0.02f, 1);
+            foreach (float sx in new[] { -1f, 1f }) BxR(gp[tape], m, V(sx * 0.37f, 0.02f, 0), V(0, 0, -sx * 16f), V(0.34f, 0.035f, 0.55f), 0.012f, 1);
+            Bx(gp[mRubber], m, V(0, 0.073f, 0), V(0.1f, 0.005f, 0.56f), 0.002f, 0);
+        }
+        void Cable(params Vector3[] pts)
+        {
+            for (int i = 0; i + 1 < pts.Length; i++)
+            {
+                Rod(gp[mRubber], pts[i], pts[i + 1], 0.06f, 1);
+                Vector3 d = (pts[i + 1] - pts[i]); float len = d.magnitude; d /= len;
+                for (float u = 1.6f; u < len - 0.8f; u += 3.4f) Ramp(pts[i] + d * u, d);
+            }
+        }
+        foreach (float s in new[] { -1f, 1f })
+        {
+            Cable(V(s * 2.5f, 0.03f, -1.9f), V(s * 2.5f, 0.03f, 7.6f));
+            Cable(V(s * 2.65f, 0.03f, -1.9f), V(s * 2.65f, 0.03f, 7.6f));
+        }
+        Cable(V(-12.8f, 0.03f, -5.4f), V(-9.6f, 0.03f, -4.6f), V(-6.6f, 0.03f, -6.4f));
+        Cable(V(12.4f, 0.03f, -4.4f), V(9.2f, 0.03f, -3.4f));
+        Cable(V(-4.4f, 0.03f, -12.6f), V(-1.2f, 0.03f, -8.0f), V(1.0f, 0.03f, -5.6f));
+        Cable(V(4.4f, 0.03f, -12.6f), V(3.2f, 0.03f, -6.4f), V(2.5f, 0.03f, -1.9f));
+        // gear islands near the tunnel mouth: stacked flight cases, a cable reel and a trolley (their blockers sit clear of the walk lines to the crew and the exit)
+        foreach (var (c, yaw) in new[] { (V(4.8f, 0, -8.8f), -15f), (V(-10.4f, 0, -6.9f), 25f) })
+        {
+            var g = new Group("gear", t, true, 0.6f);
+            var m = TR(c, yaw);
+            Bx(g[mPanelDark], m, V(-0.55f, 0.4f, 0), V(1.0f, 0.8f, 0.8f), 0.05f, 1);
+            Bx(g[mPanelDark], m, V(0.6f, 0.4f, 0.1f), V(1.0f, 0.8f, 0.8f), 0.05f, 1);
+            Bx(g[mPanelDark], m, V(-0.4f, 1.2f, 0.05f), V(0.9f, 0.8f, 0.7f), 0.05f, 1);
+            Bx(g[gPink], m, V(-0.55f, 0.4f, 0.41f), V(0.9f, 0.7f, 0.02f), 0.01f, 0);
+            Bx(g[gCyan], m, V(0.6f, 0.4f, 0.51f), V(0.9f, 0.7f, 0.02f), 0.01f, 0);
+            foreach (var (cx, cy, cz) in new[] { (-0.98f, 0.04f, -0.34f), (0.1f, 0.04f, -0.34f), (-0.98f, 1.56f, -0.28f), (0.12f, 1.56f, -0.28f) }) g[mSteel].Ball(P3(m, V(cx, cy + 0.0f, cz)), V(0.1f, 0.1f, 0.1f), 4);
+            g[cBlack].Lathe(Matrix4x4.TRS(P3(m, V(0.9f, 0.5f, -0.9f)), Quaternion.Euler(90, 0, 0), Vector3.one), Cyl(0.42f, 0.16f, -0.08f), 14);
+            foreach (float wx in new[] { 0.5f, 1.3f }) g[cBlack].Lathe(Matrix4x4.TRS(P3(m, V(wx, 0.1f, -0.9f)), Quaternion.Euler(0, 0, 90), Vector3.one), Cyl(0.1f, 0.05f), 8);
+            g.FlushAs(Solo("GearIsland"));
+            Blk(c.x - 0.5f, c.z, 0.6f); Blk(c.x + 0.6f, c.z, 0.6f); Mark(c, 1.9f);
+        }
+        // soft spot pools drifting over the floor: a swinging arm turns slowly, the pool rides on its end (the walkers' lane and the runway stay lit by them in turn)
+        {
+            var pools = Node("SpotPools12", t);
+            var pm = new[] { PoolMat("ar_pool_pink", new Color(1.6f, 0.45f, 1.0f, 0.55f)), PoolMat("ar_pool_cyan", new Color(0.35f, 1.5f, 1.9f, 0.5f)), PoolMat("ar_pool_gold", new Color(2.0f, 1.5f, 0.5f, 0.5f)) };
+            var quad = new RMB(); quad.Quad(Vector3.zero, 1f);
+            var qmesh = quad.SaveTo(MeshOut, "v12ar_pool_quad", false);
+            var spec = new[] { (V(-6.5f, 0.03f, -7.5f), 4.6f, 0.45f, 40f, 0), (V(6.5f, 0.03f, -8.2f), 4.2f, 0.37f, 35f, 1), (V(-5.5f, 0.03f, 0.6f), 3.6f, 0.52f, 50f, 2), (V(7.5f, 0.03f, 1.5f), 3.8f, 0.41f, 45f, 0), (V(0f, 0.03f, 7.4f), 5.0f, 0.33f, 55f, 1) };
+            int pi = 0;
+            foreach (var (pos, off, sp, amp, mi) in spec)
+            {
+                var arm = Node("PoolArm_" + (++pi), pools); arm.position = pos; arm.rotation = Quaternion.Euler(0, pi * 70f, 0);
+                var pool = new GameObject("Pool"); pool.transform.SetParent(arm, false);
+                pool.transform.localPosition = V(off, 0, 0); pool.transform.localScale = Vector3.one * 3.4f;
+                pool.AddComponent<MeshFilter>().sharedMesh = qmesh;
+                var r = pool.AddComponent<MeshRenderer>(); r.sharedMaterial = pm[mi];
+                r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+                var mo = arm.gameObject.AddComponent<PlaceMotion>(); mo.kind = PlaceMotion.Kind.Sweep; mo.axis = Vector3.up; mo.speed = sp; mo.amplitude = amp; mo.phase = pi * 1.3f;
+            }
+            Debug.Log("WT_ARENA12_POOLS arms=" + pi);
+        }
+    }
+
     // ---------- the entrance: turnstiles, booths, the marquee over the tunnel mouth, the way out ----------
 
     static void Entrance(Transform t, Group gp)
@@ -422,6 +565,18 @@ public static partial class Arena12Builder
         for (int i = 0; i < 4; i++) Stand(new[] { "Folk12_Dad", "Folk12_Kid", "Folk12_Grandma", "Folk12_Boy" }[i], V(-5.2f + i * 0.9f, 0, -20.3f - (i % 2) * 0.5f), 0f + i * 8f, false);
         for (int i = 0; i < 3; i++) Stand(new[] { "Folk12_Mom", "Folk12_Grandpa", "Crew12_Mint" }[i], V(4.6f + i * 1.0f, 0, -20.8f), -10f, false);
         Stand("Crew12_Yellow", V(-9.5f, 0, -16.0f), 90f, false); Stand("Crew12_Orange", V(9.5f, 0, -16.0f), -90f, false);
+        // VEN12D: a band of floor fans in front of the stage, behind the pit barrier, one lane left clear in the middle for the walk to the stage (no blockers: they are not in the way)
+        {
+            string[] who = { "Folk12_Kid", "Folk12_Mom", "Folk12_Boy", "Folk12_Dad", "Folk12_Grandma", "Folk12_Kid", "Crew12_Mint", "Folk12_Grandpa", "Folk12_Boy", "Folk12_Mom", "Crew12_Yellow", "Folk12_Dad", "Folk12_Kid", "Crew12_Orange" };
+            int k = 0;
+            foreach (float s in new[] { -1f, 1f })
+                for (int i = 0; i < 7; i++)
+                {
+                    int row = i % 2; float x = s * (3.35f + (i / 2) * 0.95f + row * 0.45f), z = 0.15f + row * 0.85f;
+                    if (Mathf.Abs(x) > 6.2f) x = s * (6.0f - row * 0.5f);
+                    Stand(who[k++ % who.Length], V(x, 0, z), 0f + s * (4f + i * 3f), false);
+                }
+        }
         var wake = Node("PeopleWake12", t).gameObject.AddComponent<Town12People>();
         wake.root = root;
         Debug.Log("WT_ARENA12_PEOPLE holders=" + count);

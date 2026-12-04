@@ -513,6 +513,23 @@ namespace WorldTour.World
             return false;
         }
 
+        /// <summary>
+        /// 12 (lead, 12P): on the ground plan, the box stands between the lens and her (past the first 0.2 m from the lens, and at least 0.8 m short of her, so a prop
+        /// beside or behind her never counts) and no more than <paramref name="side"/> metres to either side of the line from the lens to her.
+        /// </summary>
+        public static bool InFrontStrip(Bounds b, Vector3 cam, Vector3 who, float side)
+        {
+            Vector3 a = new Vector3(cam.x, 0f, cam.z), d = new Vector3(who.x - cam.x, 0f, who.z - cam.z);
+            float len = d.magnitude;
+            if (len < 1.2f) return false;
+            d /= len;
+            Vector3 c = new Vector3(b.center.x, 0f, b.center.z) - a;
+            float along = Vector3.Dot(c, d);
+            if (along < 0.2f || along > len - 0.8f) return false;
+            float off = (c - d * along).magnitude - Mathf.Max(b.extents.x, b.extents.z);
+            return off < side;
+        }
+
         void UpdateClear(Vector3 cam, Vector3 who)
         {
             Vector3 chest = who + Vector3.up * 1.0f, head = who + Vector3.up * 1.7f;
@@ -530,6 +547,11 @@ namespace WorldTour.World
                 bool block = Blocks(it.B, cam, chest, clr, 1.2f) || Blocks(it.B, cam, head, clr, 1.2f);
                 if (!block && it.Hidden) block = Blocks(it.B, cam, chest, clr + 0.35f, 1.2f) || Blocks(it.B, cam, head, clr + 0.35f, 1.2f);
                 if (!block && fadeWhenUnder) block = Covers(it.B, cam, chest, it.Hidden ? 0.35f : 0f) || Covers(it.B, cam, head, it.Hidden ? 0.35f : 0f);
+                // 12 (HUB12D, advisor 12-04 follow-up 1): in the new places a small standing prop (a lamp post, post, bollard, bench, bin) within a few metres of the lens fades too,
+                // on the line to her or not: it would fill the edge of the picture
+                if (!block && _c12 && fadeOnly != null && fadeOnly.Length > 0 && it.B.size.x < 2.1f && it.B.size.z < 2.1f && it.B.SqrDistance(cam) < (it.Hidden ? 3.9f * 3.9f : 3.4f * 3.4f)) block = true;
+                // (lead, 12P) and one standing in the strip in front of her (between the lens and her, up to 2.5 m to either side of the line): the bollard or lamp along the bottom edge
+                if (!block && _c12 && fadeOnly != null && fadeOnly.Length > 0 && it.B.size.x < 2.1f && it.B.size.z < 2.1f && InFrontStrip(it.B, cam, who, it.Hidden ? 2.9f : 2.5f)) block = true;
                 if (block != it.Hidden && now - it.Since < HoldSeconds) block = it.Hidden;
                 if (block != it.Hidden) { it.Hidden = block; it.Since = now; }
                 if (it.B.size.y > 2.5f)

@@ -105,7 +105,7 @@ namespace WorldTour.Game.Modes
             t.lineSpacing = 18f;
             t.raycastTarget = false;
             t.richText = true;
-            t.text = MathText.ToTmp(text, MathText.PromptScale);
+            t.text = MathText.ToTmp(Ui12.On ? Ui12.Question(text) : text, MathText.PromptScale);   // HUB12D: question prompts in sentence case (display only)
             if (maxTextHeight > 0f) t.margin = new Vector4(0f, 6f, 0f, 0f);   // keeps line one clear of the tilted label chip once the lines are tightened
             var fit = pr.gameObject.AddComponent<PromptFit>();
             fit.MaxHeight = maxTextHeight;

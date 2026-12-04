@@ -39,7 +39,16 @@ namespace WorldTour.Game.Ui
         /// "walk with the arrow keys" becomes "Walk with the arrow keys": the first letter of the text and of each sentence in capitals, the word "i" and the name
         /// Bellatrix too. Rich-text tags are left alone. Plain strings in, plain strings out (the source strings keep their lowercase).
         /// </summary>
-        public static string Sentence(string s)
+        public static string Sentence(string s) { return Sentence(s, false); }
+
+        /// <summary>
+        /// Sentence case for a question prompt, hint or explanation (HUB12D): as <see cref="Sentence(string)"/>, but a lone letter that starts a sentence is a variable
+        /// ("x + 3 = 8") and stays as it is unless it is the word "a" ("a bag holds ..."), HTML entities (&amp;lt;) and "e.g." do not start a sentence, and
+        /// nothing is ever lowercased (proper nouns, units and answers keep their case).
+        /// </summary>
+        public static string Question(string s) { return Sentence(s, true); }
+
+        static string Sentence(string s, bool question)
         {
             if (string.IsNullOrEmpty(s)) return s ?? "";
             var sb = new StringBuilder(s.Length);
@@ -49,6 +58,11 @@ namespace WorldTour.Game.Ui
                 char c = s[i];
                 if (inTag) { sb.Append(c); if (c == '>') inTag = false; continue; }
                 if (c == '<') { inTag = true; sb.Append(c); continue; }
+                if (question && c == '&')
+                {
+                    int semi = s.IndexOf(';', i, System.Math.Min(8, s.Length - i));
+                    if (semi > i) { sb.Append(s, i, semi - i + 1); i = semi; continue; }
+                }
                 bool prevLetter = i > 0 && char.IsLetter(s[i - 1]);
                 if (char.IsLetter(c))
                 {
@@ -61,13 +75,20 @@ namespace WorldTour.Game.Ui
                         else if (c == 'i' && lone && (i + 1 >= s.Length || s[i + 1] == ' ') && i > 0 && s[i - 1] == ' ' && i + 2 < s.Length && char.IsLetter(s[i + 2]) && !(i >= 3 && s.Substring(i - 3, 3) == " - ")) up = true;
                         else if (c == 'b' && string.CompareOrdinal(s, i, "bellatrix", 0, 9) == 0 && (i + 9 >= s.Length || !char.IsLetter(s[i + 9]))) up = true;
                     }
+                    if (question && up && !prevLetter && (i + 1 >= s.Length || !char.IsLetter(s[i + 1])))
+                    {
+                        // a lone letter: the word "a" (or "i'm") starts a sentence, any other is a variable
+                        bool word = (c == 'a' && i + 3 < s.Length && s[i + 1] == ' ' && char.IsLetter(s[i + 2]) && char.IsLetter(s[i + 3])) || (c == 'i' && i + 1 < s.Length && (s[i + 1] == '\'' || s[i + 1] == '’'));
+                        if (!word) up = false;
+                    }
                     sb.Append(up ? char.ToUpperInvariant(c) : c);
                     cap = false;
                     continue;
                 }
                 if (char.IsDigit(c)) cap = false;
                 else if (c == '\n') cap = true;
-                else if ((c == '.' || c == '!' || c == '?') && (i + 1 >= s.Length || s[i + 1] == ' ' || s[i + 1] == '\n')) cap = true;
+                else if ((c == '.' || c == '!' || c == '?') && (i + 1 >= s.Length || s[i + 1] == ' ' || s[i + 1] == '\n'))
+                    cap = !(question && c == '.' && i >= 3 && char.IsLetter(s[i - 1]) && s[i - 2] == '.');   // "e.g. the" does not start a sentence
                 sb.Append(c);
             }
             return sb.ToString();

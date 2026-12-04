@@ -84,6 +84,7 @@ public static class PlaceTheater12Builder
         var front = world.Find("PalaceFront");
         if (front != null) front.name = "Fade12_PalaceFront";
         conv.Solo("Plaza");
+        conv.SoloParts("Column");   // VEN12D: the foyer and canopy columns (cream shafts, gold bases and caps) fade one by one when one stands between the lens and her
         conv.Options("Fade12_PalaceFront", false, 0.3f);
         conv.Options("Hall", true, 0.6f);
         conv.Options("Stage", true, 0.6f);

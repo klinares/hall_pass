@@ -308,7 +308,8 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
 
         mBlob = AssetDatabase.LoadAssetAtPath<Material>(MatDir + "/s12_contact_shadow.mat");
         mPool = AssetDatabase.LoadAssetAtPath<Material>(MatDir + "/s12_lamp_pool.mat");
-        mSkyDay = Sky("t12_sky_day", HdriDir + "/sky_morning.hdr", 1.1f, float.Parse(Arg("-skyRotDay") ?? "250", System.Globalization.CultureInfo.InvariantCulture), new Color(0.97f, 0.97f, 1f));   // 12.2 (TOWN12c): a richer blue above (the horizon haze comes from the fog)
+        // 12 (HUB12D, advisor 12-02 point 7): the day sky is the golden-hour HDRI too (blue above, lit warm clouds, a glow low in the west where the key stands), so the sky matches the golden light on the buildings; the grey-blue morning HDRI is no longer used here
+        mSkyDay = Sky("t12_sky_day", GoldenHdr, float.Parse(Arg("-skyExpDay") ?? "1.18", System.Globalization.CultureInfo.InvariantCulture), float.Parse(Arg("-skyRotDay") ?? "122", System.Globalization.CultureInfo.InvariantCulture), new Color(1f, 0.93f, 0.85f));   // 12.2 (TOWN12c): a richer blue above (the horizon haze comes from the fog)
         // 12.2 (TOWN12d): the golden set ("sunset") gets a real golden-hour sky: Poly Haven Kloppenheim 06 (Pure Sky), CC0, blue above with lit clouds and a
         // warm glow low in the west; rotated so its sun stands where the golden key light comes from
         mSkySunset = Sky("t12_sky_sunset", GoldenHdr, float.Parse(Arg("-skyExpGolden") ?? "0.95", System.Globalization.CultureInfo.InvariantCulture), float.Parse(Arg("-skyRotSunset") ?? "119", System.Globalization.CultureInfo.InvariantCulture), Color.white);
@@ -814,7 +815,7 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
         EditorSceneManager.SaveScene(scene, ScenePath);
 
         s_Root = Node("Town12World");
-        s_SharpFar = true; s_PlanterSeg = 0; s_PlanterFade = null; s_ShopGlass = null; s_DressFlanks = false;   // 12.3 polish (POLC)
+        s_SharpFar = true; s_PlanterSeg = 0; s_PropSeg.Clear(); s_PlanterFade = null; s_ShopGlass = null; s_DressFlanks = false;   // 12.3 polish (POLC)
         try {
         MakeGround();
         MakeRow();
@@ -1377,9 +1378,10 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
     }
 
     /// <summary>A small flower head: a flat four-sided cone (15 vertices).</summary>
-    static void Head(RMB r, Vector3 p, float s) { r.Lathe(p, new[] { V2(0, 0), V2(s, 0.3f * s), V2(0, 0.55f * s) }, 4); }
+    // 12 (HUB12D, advisor 12-04 follow-up 2): a small rounded bloom (a five-sided dome, 24 vertices) instead of a flat four-sided card; the spike a short soft bud
+    static void Head(RMB r, Vector3 p, float s) { r.Lathe(p, new[] { V2(0, 0), V2(0.95f * s, 0.12f * s), V2(0.8f * s, 0.42f * s), V2(0, 0.58f * s) }, 5); }
     /// <summary>A flower spike (lavender, delphinium).</summary>
-    static void Spike(RMB r, Vector3 p, float s) { r.Lathe(p, new[] { V2(0, 0), V2(0.4f * s, 0.25f * s), V2(0, 2.2f * s) }, 4); }
+    static void Spike(RMB r, Vector3 p, float s) { r.Lathe(p, new[] { V2(0, 0), V2(0.5f * s, 0.2f * s), V2(0.42f * s, 1.0f * s), V2(0, 1.35f * s) }, 5); }
 
     /// <summary>A drift of one colour: <paramref name="n"/> small heads scattered round <paramref name="c"/> within <paramref name="rad"/>.</summary>
     static void Drift(Group g, Vector3 c, float rad, int n, Material col, bool spikes)
@@ -2591,8 +2593,20 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
         for (float u = 0.5f; u < len; u += 1f) Mark(Vector3.Lerp(a, b, u / len), th);
     }
 
+    // 12 (HUB12D, advisor 12-04 follow-up 1): lamp posts, benches, bins and bollards in the places she walks are objects of their own with one renderer
+    // (Fade12_Lamp_nn, _Bench_, _Bin_, _Bollard_) while s_PlanterFade is set, so the follow camera fades the one between the lens and her. They draw no random
+    // numbers, so nothing after them moves. Bench, bin and bollard are about 1.03 m tall (the camera only fades what reaches 1 m, FollowCamera.IsCandidate).
+    static readonly Dictionary<string, int> s_PropSeg = new Dictionary<string, int>();
+    static string PropName(string kind)
+    {
+        if (s_PlanterFade == null) return null;
+        int n; s_PropSeg.TryGetValue(kind, out n); s_PropSeg[kind] = ++n;
+        return "Fade12_" + kind + "_" + n.ToString("00");
+    }
+
     static void Lamp(Group g, Vector3 p)
     {
+        string solo = PropName("Lamp"); var own = solo != null ? new Group(solo, s_PlanterFade, false) : null; if (own != null) g = own;
         var m = TR(p);
         g[mIron].Lathe(m, new[] { V2(0, 0), V2(0.24f, 0), V2(0.24f, 0), V2(0.22f, 0.35f), V2(0.12f, 0.5f), V2(0.1f, 0.9f), V2(0.07f, 1.0f), V2(0.07f, 3.3f), V2(0.12f, 3.4f), V2(0.12f, 3.4f), V2(0, 3.4f) }, 10);
         Bx(g[mIron], m, V(0, 3.45f, 0), V(0.34f, 0.1f, 0.34f), 0.04f);
@@ -2602,10 +2616,12 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
         g[mIron].Ball(m.MultiplyPoint3x4(V(0, 4.32f, 0)), Vector3.one * 0.12f, 8);
         s_Lamps.Add(p + V(0, 3.72f, 0));
         Mark(p, 0.8f);
+        if (own != null) own.FlushAs(solo);
     }
 
     static void Bench(Group g, Vector3 p, float yaw)
     {
+        string solo = PropName("Bench"); var own = solo != null ? new Group(solo, s_PlanterFade, false) : null; if (own != null) g = own;
         var m = TR(p, yaw);
         s_Benches.Add((p, yaw));   // 12.2 (TOWN12d): for the people who sit (MakePeople); the seat faces the bench's +z
         for (int i = 0; i < 3; i++) Bx(g[mWood], m, V(0, 0.46f, 0.18f - i * 0.15f), V(1.7f, 0.05f, 0.12f), 0.02f);
@@ -2615,10 +2631,11 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
             Bx(g[mIron], m, V(x, 0.22f, 0.12f), V(0.06f, 0.44f, 0.06f), 0.03f);
             Bx(g[mIron], m, V(x, 0.22f, -0.18f), V(0.06f, 0.44f, 0.06f), 0.03f);
             Bx(g[mIron], m, V(x, 0.43f, -0.02f), V(0.06f, 0.05f, 0.5f), 0.025f);
-            Bx(g[mIron], m, V(x, 0.72f, -0.22f), V(0.05f, 0.5f, 0.05f), 0.025f);
+            Bx(g[mIron], m, V(x, 0.75f, -0.22f), V(0.05f, 0.56f, 0.05f), 0.025f);   // HUB12D: the back posts reach 1.03 m (the fade threshold)
             Bx(g[mIron], m, V(x, 0.6f, 0.02f), V(0.05f, 0.05f, 0.4f), 0.025f);
         }
         Mark(p, 1.1f);
+        if (own != null) own.FlushAs(solo);
     }
 
     static void Bike(Group g, Vector3 p, float yaw, Material frame)
@@ -2698,15 +2715,19 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
 
     static void Bin(Group g, Vector3 p)
     {
-        g[cGreen].Lathe(p, new[] { V2(0, 0), V2(0.26f, 0), V2(0.26f, 0), V2(0.3f, 0.85f), V2(0.32f, 0.9f), V2(0.32f, 0.9f), V2(0, 0.9f) }, 12);
-        g[mIron].Lathe(p + V(0, 0.9f, 0), Cyl(0.33f, 0.06f), 12);
+        string solo = PropName("Bin"); var own = solo != null ? new Group(solo, s_PlanterFade, false) : null; if (own != null) g = own;
+        g[cGreen].Lathe(p, new[] { V2(0, 0), V2(0.26f, 0), V2(0.26f, 0), V2(0.3f, 0.92f), V2(0.32f, 0.97f), V2(0.32f, 0.97f), V2(0, 0.97f) }, 12);
+        g[mIron].Lathe(p + V(0, 0.97f, 0), Cyl(0.33f, 0.06f), 12);   // HUB12D: 1.03 m, so it can fade
         Mark(p, 0.5f);
+        if (own != null) own.FlushAs(solo);
     }
 
     static void Bollard(Group g, Vector3 p)
     {
-        g[mIron].Lathe(p, new[] { V2(0, 0), V2(0.14f, 0), V2(0.14f, 0), V2(0.11f, 0.7f), V2(0.14f, 0.76f), V2(0.08f, 0.9f), V2(0, 0.92f) }, 10);
+        string solo = PropName("Bollard"); var own = solo != null ? new Group(solo, s_PlanterFade, false) : null; if (own != null) g = own;
+        g[mIron].Lathe(p, new[] { V2(0, 0), V2(0.14f, 0), V2(0.14f, 0), V2(0.11f, 0.78f), V2(0.14f, 0.85f), V2(0.08f, 1.0f), V2(0, 1.03f) }, 10);   // HUB12D: 1.03 m, so it can fade
         Mark(p, 0.4f);
+        if (own != null) own.FlushAs(solo);
     }
 
     static void CafeTable(Group g, Vector3 p, bool parasol)
@@ -2749,8 +2770,10 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
 
     static void Post(Group g, Vector3 p, float h)
     {
+        string solo = PropName("Post"); var own = solo != null ? new Group(solo, s_PlanterFade, false) : null; if (own != null) g = own;   // 12 (HUB12D): the string-light posts fade
         g[mIron].Lathe(p, new[] { V2(0, 0), V2(0.1f, 0), V2(0.1f, 0), V2(0.06f, 0.2f), V2(0.05f, h), V2(0.08f, h), V2(0.08f, h), V2(0, h + 0.1f) }, 8);
         Mark(p, 0.4f);
+        if (own != null) own.FlushAs(solo);
     }
 
     /// <summary>An iron railing from a to b on a low stone plinth: bars with spear tips, two rails, stone posts every ~6 m.</summary>
@@ -2872,10 +2895,12 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
         foreach (var (p, s) in new[] { (V(-45f, 0, -21f), 1.25f), (V(-45f, 0, -2f), 1.15f), (V(-32.6f, 0, 3.2f), 0.9f), (V(-44.5f, 0, 5f), 1.1f), (V(-32.5f, 0, -22f), 1.0f),
             (V(-44f, 0, -9.5f), 0.9f), (V(-9.5f, 0, -3.5f), 0.8f), (V(-18f, 0, -10f), 0.8f), (V(-40f, 0, -9f), 0.75f) })
             Tree(g, p, s, false, 12, SoloTree("Park"));
+        s_PlanterFade = g.parent;   // 12 (HUB12D): benches and lamps fade
         // benches and lamps along the paths
         foreach (var (p, y) in new[] { (V(-26.2f, 0, -0.6f), 120f), (V(-17.5f, 0, -6f), -90f), (V(-22f, 0, -11.4f), 0f), (V(-30.5f, 0, -1.5f), 170f), (V(-11f, 0, -12.6f), 200f), (V(-36f, 0, -4.4f), 160f) })
             Bench(g, p, y);
         foreach (var p in new[] { V(-25.8f, 0, 4.5f), V(-17.6f, 0, -2.6f), V(-12f, 0, -14.6f), V(-27f, 0, -8f), V(-35f, 0, -0.2f), V(-26.8f, 0, -20.2f) }) Lamp(g, p);
+        s_PlanterFade = null;
         g.Flush();
         MarkRect(ParkX0, ParkZ0, ParkX1, ParkZ1);
     }
@@ -3106,6 +3131,7 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
         var t = Node("Street", s_Root);
         var g = new Group("Street", t, false);
         float zn = StreetN + 0.9f;   // the street furniture line on the north sidewalk
+        s_PlanterFade = t;   // 12 (HUB12D): lamps, benches and bins fade too
         // lamps and trees in pits alternate along the north kerb
         for (float x = -60f; x <= 60f; x += 6f)
         {
@@ -3129,6 +3155,7 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
         s_PlanterFade = g.parent;   // 12.3 polish (POLC): the planters fade
         Planter(g, V(-1.8f, Kerb, RowZ - 2.4f), 1.8f, 0.6f); Planter(g, V(6.8f, Kerb, RowZ - 2.1f), 1.4f, 0.6f); Planter(g, V(42.8f, Kerb, RowZ - 1.6f), 1.4f, 0.6f);
         s_PlanterFade = null;
+        s_PlanterFade = g.parent;   // 12 (HUB12D): the string-light posts, lamps and benches here fade too
         // string lights across the street, lamp to lamp, near the plaza
         for (float x = -36f; x <= 36f; x += 12f)
         {
@@ -3139,6 +3166,7 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
         // the south sidewalk (park side): lamps, benches facing the street, a mailbox, a bike rack
         for (float x = -46f; x <= -6f; x += 8f) Lamp(g, V(x, Kerb, StreetS - 0.6f));
         foreach (float x in new[] { -42f, -34f, -14f }) Bench(g, V(x, Kerb, StreetS - 1.3f), 0f);
+        s_PlanterFade = null;
         BikeRack(g, V(-18.5f, Kerb, StreetS - 1.2f), 90f, 2);
         Mailbox(g, V(-9.5f, Kerb, StreetS - 0.9f), 0f, cRed);
         // the pink tour bus at the stop, heading east
@@ -3313,8 +3341,10 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
         HedgeFade(t, V(-50f, Kerb, WalkZ + 0.9f), V(-8f, Kerb, WalkZ + 0.9f), 1.1f, 1.0f);
         HedgeFade(t, V(8f, Kerb, WalkZ + 0.9f), V(28f, Kerb, WalkZ + 0.9f), 0.95f, 0.9f);
         HedgeFade(t, V(46f, Kerb, WalkZ + 0.9f), V(60f, Kerb, WalkZ + 0.9f), 0.95f, 0.9f);
+        s_PlanterFade = t;   // 12 (HUB12D): lamps and benches fade
         foreach (float x in new[] { -40f, -28f, -16f, 8f, 20f }) Lamp(g, V(x, Kerb, WalkZ - 0.4f));
         foreach (float x in new[] { -34f, 14f, 26f }) Bench(g, V(x, Kerb, WalkZ - 0.6f), 180f);
+        s_PlanterFade = null;
         Bed(g, V(-44f, 0, WalkZ + 2.2f), 6f, 1.6f, 1.2f);
         Bed(g, V(-12f, 0, WalkZ + 2.1f), 7f, 1.5f, 1.2f);
         g.Flush();

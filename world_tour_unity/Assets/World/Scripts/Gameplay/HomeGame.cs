@@ -311,7 +311,7 @@ namespace WorldTour.World.Gameplay
                 {
                     Vector3 sp = cam.WorldToScreenPoint(s.T.position + Vector3.up * s.PinLift);
                     string label = LabelOf(s);
-                    string text = near ? label + " - e " + s.Verb : label;
+                    string text = near ? label + " (press E)" : label;
                     float w = Mathf.Clamp(40f + 14.5f * text.Length, 150f, 360f);
                     bool show = !s.NoTag && sp.z > 0f && sp.x > w * 0.5f + 20f && sp.x < Screen.width - w * 0.5f - 20f && sp.y > 60f && sp.y < Screen.height - 110f;
                     _ui.SetPin("h_" + s.Key, text, sp, show);

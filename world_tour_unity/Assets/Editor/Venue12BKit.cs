@@ -452,6 +452,9 @@ public static partial class V12B
         /// <summary>12.3 polish (POLB): the group's parts become objects of their own the follow camera can fade one by one ("Fade12_&lt;group&gt;_&lt;part&gt;", probe-lit):
         /// a sub-group (a booth, a cart) is one part, loose primitives are gathered by the 2.5 m cell they stand in.</summary>
         public void Solo(string group) { _solo.Add(group); }
+        readonly List<string> _soloParts = new List<string>();
+        /// <summary>VEN12D (close-camera clutter): every renderer whose name starts with one of the prefixes (a column, its base and its cap) becomes a Fade12_ object of its own, by the 2.5 m cell it stands in, wherever it sits.</summary>
+        public void SoloParts(params string[] prefixes) { _soloParts.AddRange(prefixes); }
         string SoloName(Transform t, Transform world, string group)
         {
             Transform c = t, top = null;
@@ -497,7 +500,8 @@ public static partial class V12B
                 bool box = mesh.name.StartsWith("tb_");
                 bool prim = Builtin(mesh) || box;
                 string group = GroupOf(r.transform, world);
-                if (_solo.Contains(group)) { group = SoloName(r.transform, world, group); if (!_opts.ContainsKey(group)) _opts[group] = (false, 0.3f); }
+                if (_soloParts.Count > 0 && _soloParts.Exists(p => r.name.StartsWith(p, StringComparison.Ordinal))) { Vector3 sp = r.transform.position; group = "Fade12_Part_" + Mathf.RoundToInt(sp.x / 2.5f) + "_" + Mathf.RoundToInt(sp.z / 2.5f); if (!_opts.ContainsKey(group)) _opts[group] = (false, 0.3f); }
+                else if (_solo.Contains(group)) { group = SoloName(r.transform, world, group); if (!_opts.ContainsKey(group)) _opts[group] = (false, 0.3f); }
                 if (!lit) { Left++; continue; }
                 bool scripted = HasScript(r.transform, world);
                 if (!prim)

@@ -47,7 +47,7 @@ public static partial class Arena12Builder
         mConcreteDark = P("ar_concrete_dark", "ashlar", "#3c4170", 3.2f, 1f, 0.45f);
         mFloor = Use(Pbr("v12c_ar_floor", "ashlar", Hex("#5560b0"), 3.0f, 0.35f, 1.0f, "asphalt_wet_mask"));
         mFloorB = Use(Pbr("v12c_ar_floor_b", "ashlar", Hex("#3c4796"), 3.0f, 0.35f, 1.0f, "asphalt_wet_mask"));
-        gLine = Glow("ar_line", "#7f88e8", new Color(0.45f, 0.5f, 1.3f));
+        gLine = Glow("ar_line", "#6a74c8", new Color(0.14f, 0.16f, 0.42f));   // VEN12D: the grid is toned down (dimmer, thinner lines)
         mSeat = C("ar_seat", "#2d3a8c", 0.55f); mSeatBack = C("ar_seat_back", "#1f2766", 0.55f);
         mRubber = C("ar_rubber", "#14163a", 0.35f);
         mPanelDark = C("ar_panel", "#0e0f24", 0.6f);
@@ -105,6 +105,7 @@ public static partial class Arena12Builder
         Stage(SceneRoot);
         Rig(SceneRoot);
         Props(SceneRoot, gp);
+        FloorLife(SceneRoot, gp);
         Entrance(SceneRoot, gp);
         gp.Flush();
         PeopleBuild(SceneRoot);
@@ -156,8 +157,8 @@ public static partial class Arena12Builder
         for (int ix = 0; ix < 8; ix++)
             for (int iz = 0; iz < 10; iz++)
                 if ((ix + iz) % 2 == 0) g[mFloorB].Box(V(-10.5f + ix * 3f, 0.004f, -12f + iz * 3f + 1.5f), V(2.94f, 0.008f, 2.94f), 0.01f, 0, 1);
-        for (float x = -12f; x <= 12.01f; x += 3f) g[gLine].Box(V(x, 0.008f, 4f), V(0.04f, 0.012f, 30f), 0f, 0, 0);
-        for (float z = -12f; z <= 18f; z += 3f) g[gLine].Box(V(0, 0.009f, z), V(24f, 0.012f, 0.04f), 0f, 0, 0);
+        for (float x = -12f; x <= 12.01f; x += 3f) g[gLine].Box(V(x, 0.008f, 4f), V(0.028f, 0.012f, 30f), 0f, 0, 0);
+        for (float z = -12f; z <= 18f; z += 3f) g[gLine].Box(V(0, 0.009f, z), V(24f, 0.012f, 0.028f), 0f, 0, 0);
         // runway lights up the middle, chevrons between them
         for (float z = -13f; z < 1.6f; z += 0.9f) { g[gCyan].Box(V(-2.1f, 0.03f, z), V(0.16f, 0.06f, 0.5f), 0.02f, 0, 1); g[gCyan].Box(V(2.1f, 0.03f, z), V(0.16f, 0.06f, 0.5f), 0.02f, 0, 1); }
         for (float z = -12f; z < 0f; z += 2.4f)

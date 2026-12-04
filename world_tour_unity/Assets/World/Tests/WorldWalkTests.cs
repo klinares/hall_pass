@@ -174,5 +174,19 @@ namespace WorldTour.World.Tests
             Assert.IsFalse(FollowCamera.IsCandidate(new Bounds(new Vector3(0, 2f, 0), new Vector3(100, 4, 4))), "the whole map");
             Assert.IsTrue(FollowCamera.IsCandidate(new Bounds(new Vector3(0, 2f, 0), new Vector3(0.3f, 4, 0.3f))), "lamp post");
         }
+
+        [Test]
+        public void InFrontStrip_TakesTheBollardAlongTheBottomEdge_NotOneBesideOrBehindHer()
+        {
+            // the hub at spawn: lens 6.1 m south of her
+            Vector3 cam = new Vector3(-2.1f, 4f, 1.1f), who = P(-2.1f, 7.2f);
+            Bounds Post(float x, float z) { return new Bounds(new Vector3(x, 0.5f, z), new Vector3(0.28f, 1.03f, 0.27f)); }
+            Assert.IsTrue(FollowCamera.InFrontStrip(Post(-0.48f, 5.69f), cam, who, 2.5f), "bollard 1.6 m off the line, in front of her");
+            Assert.IsTrue(FollowCamera.InFrontStrip(Post(-2.1f, 4f), cam, who, 2.5f), "on the line");
+            Assert.IsFalse(FollowCamera.InFrontStrip(Post(-0.48f, 7.2f), cam, who, 2.5f), "beside her");
+            Assert.IsFalse(FollowCamera.InFrontStrip(Post(-2.1f, 9f), cam, who, 2.5f), "behind her");
+            Assert.IsFalse(FollowCamera.InFrontStrip(Post(2.5f, 4f), cam, who, 2.5f), "4.6 m to the side");
+            Assert.IsFalse(FollowCamera.InFrontStrip(Post(-2.1f, 0f), cam, who, 2.5f), "behind the lens");
+        }
     }
 }

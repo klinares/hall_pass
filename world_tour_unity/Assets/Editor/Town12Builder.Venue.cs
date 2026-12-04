@@ -324,6 +324,14 @@ public static partial class Town12Builder
         if (File.ReadAllText(s_V.path).Contains("--- !u!115 ")) throw new Exception(s_V.path + " has an embedded MonoScript");
     }
 
+    /// <summary>lead (12P): one lamp post as an object of its own, Fade12_Lamp_&lt;where&gt;_NN, beside the group <paramref name="fx"/> (VEN12D's rec pattern).</summary>
+    static void SoloLamp(Group fx, Vector3 p, string where, int n)
+    {
+        var lg = new Group("lamp", fx.parent, false) { meshOut = fx.meshOut };
+        Lamp(lg, p);
+        lg.FlushAs("Fade12_Lamp_" + where + "_" + n.ToString("00"));
+    }
+
     /// <summary>Fade wiring like Hub12Wiring: the follow camera fades only the Fade12_ objects (trees, cars, kiosks), each with a transparent twin of its materials.</summary>
     static void VFade()
     {
@@ -491,13 +499,14 @@ public static partial class Town12Builder
         // ---- trees in pits, the three live spots ----
         foreach (var q in new[] { V(-13.2f, 0, -7.8f), V(13.4f, 0, -7.0f), V(-13.2f, 0, 1.2f) }) { TreePit(fx, q); Tree(fx, q, 0.66f, false, 12, SoloTree("Coffee")); }
         // ---- lamps, hydrant, bin, benches, planters, pots at the live blockers ----
-        foreach (float x in new[] { -12.3f, -4.2f, 4.3f, 12.3f }) Lamp(fx, V(x, 0, -0.8f));
+        // lead (12P, advisor 12-04 follow-up 1): each lamp post is its own Fade12_ object (as VEN12D did for rec), so it fades near the lens
+        { int lk = 0; foreach (float x in new[] { -12.3f, -4.2f, 4.3f, 12.3f }) SoloLamp(fx, V(x, 0, -0.8f), "Coffee", ++lk); }
         VHydrant(fx, V(-2.4f, 0, -0.8f)); Bin(fx, V(5.9f, 0, -0.8f));
         Bench(fx, V(-10.5f, 0, 1.2f), 180f);
         Bench(fx, V(-3.6f, 0, -9.8f), 90f); Bench(fx, V(3.6f, 0, -9.8f), -90f);
         foreach (var q in new[] { V(-2.4f, 0, -7.9f), V(2.4f, 0, -7.9f) }) Planter(fx, q, 1.5f, 0.9f);
         foreach (var q in new[] { V(-13f, 0, -2.4f), V(13f, 0, -2.4f) }) Pot(fx, q, 1.1f);
-        foreach (float sx in new[] { -9.2f, 9.2f }) { Lamp(fx, V(sx, 0, -9.4f)); Planter(fx, V(sx + (sx < 0 ? 0.8f : -0.8f), 0, -9.4f), 0.9f, 1.2f); }
+        foreach (float sx in new[] { -9.2f, 9.2f }) { SoloLamp(fx, V(sx, 0, -9.4f), "CoffeeBack", sx < 0 ? 1 : 2); Planter(fx, V(sx + (sx < 0 ? 0.8f : -0.8f), 0, -9.4f), 0.9f, 1.2f); }
         BikeRack(fx, V(-11.8f, 0, -2.9f), 0f, 3);
         Planter(fx, V(-0.9f, 0, 7.3f), 1.6f, 0.7f); Planter(fx, V(-5.1f, 0, 7.3f), 1.6f, 0.7f);
         SandwichBoard(fx, V(1.9f, 0, 6.3f)); SandwichBoard(fx, V(-5.2f, 0, 6.6f));
@@ -979,7 +988,8 @@ public static partial class Town12Builder
         vg.Flush();
         VBassCaseAndCat(fx, V(2.5f, 0, 9.3f), 12f);
         // the street: lamps, hydrant, dumpster, bin, benches, trees in planters, a bike rack, the sale table, cars
-        foreach (float x in new[] { -12.3f, -4.2f, 4.3f, 12.3f }) Lamp(fx, V(x, 0, -1.55f));
+        // lead (12P, advisor 12-04 follow-up 1): each lamp post is its own Fade12_ object (as VEN12D did for rec), so it fades near the lens
+        { int lk = 0; foreach (float x in new[] { -12.3f, -4.2f, 4.3f, 12.3f }) SoloLamp(fx, V(x, 0, -1.55f), "Records", ++lk); }
         VHydrant(fx, V(-1.9f, 0, -1.6f)); VDumpster(fx, V(13.0f, 0, 1.6f), -90f); Bin(fx, V(0.9f, 0, -1.6f));
         foreach (var q in new[] { V(-4.2f, 0, -9.6f), V(4.2f, 0, -9.6f), V(10.5f, 0, -12.2f) }) Bench(fx, q, 0f);
         foreach (var q in new[] { V(-11.8f, 0, -9.2f), V(11.8f, 0, -9.6f), V(-13f, 0, -12.8f), V(13f, 0, -12.4f) }) { Planter(fx, q, 1.6f, 1.6f); Tree(fx, q + V(0, 0.55f, 0), 0.55f, false, 12, SoloTree("Records")); }
@@ -1231,7 +1241,8 @@ public static partial class Town12Builder
         // benches facing the path, a bike rack, lamps, trees in pits, planters where the bushes were
         Bench(fx, V(-2.8f, 0, -4.0f), 90f); Bench(fx, V(2.8f, 0, -4.0f), -90f); Bench(fx, V(-3.4f, 0, -11.8f), 90f);
         BikeRack(fx, V(7.9f, 0, -5.2f), 0f, 3);
-        foreach (float x in new[] { -2.9f, 2.9f }) Lamp(fx, V(x, 0, -1.2f));
+        // VEN12D (close-camera clutter): each lamp post is an object of its own (Fade12_, probe-lit) so it fades when it stands between the lens and her
+        { int lk = 0; foreach (float x in new[] { -2.9f, 2.9f }) { var lg = new Group("lamp", fx.parent, false) { meshOut = fx.meshOut }; Lamp(lg, V(x, 0, -1.2f)); lg.FlushAs("Fade12_Lamp_Rec_" + (++lk).ToString("00")); } }
         foreach (var q in new[] { V(12.4f, 0, -3.2f), V(11.8f, 0, -13f), V(-13f, 0, -13.2f), V(13f, 0, 0.2f), V(3.8f, 0, -12.8f) }) { TreePit(fx, q); Tree(fx, q, 0.7f, false, 12, SoloTree("Rec")); }
         foreach (var q in new[] { V(5.2f, 0, -6.8f), V(9.4f, 0, -12.8f), V(-13f, 0, -5.0f), V(13f, 0, -7f) }) Planter(fx, q, 1.2f, 1.2f);
         for (int i = 0; i < 3; i++) StringLights(fx, V(-8.7f + i * 8.7f, 3.4f, -1.2f), V(-2.9f + i * 8.7f, 3.4f, -1.2f), 0.4f);

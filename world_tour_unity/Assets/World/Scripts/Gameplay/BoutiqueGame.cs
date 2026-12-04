@@ -216,7 +216,7 @@ namespace WorldTour.World.Gameplay
                 {
                     // only the nearest few name tags, and never two that would touch: nothing overlaps and nothing is cut off at the edge
                     Vector3 sp = cam.WorldToScreenPoint(s.T.position + Vector3.up * s.PinLift);
-                    string text = near ? s.Label + " - e " + s.Verb : s.Label;
+                    string text = near ? s.Label + " (press E)" : s.Label;
                     float w = Mathf.Clamp(40f + 14.5f * text.Length, 150f, 360f);
                     bool onScreen = sp.z > 0f && sp.x > w * 0.5f + 20f && sp.x < Screen.width - w * 0.5f - 20f && sp.y > 60f && sp.y < Screen.height - 110f;
                     bool show = onScreen && !s.NoTag && _shown.Count < MaxTags;

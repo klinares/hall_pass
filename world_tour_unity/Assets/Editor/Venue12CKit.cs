@@ -417,8 +417,9 @@ public static class V12C
 
     // ---------- flowers ----------
 
-    public static void Head(RMB r, Vector3 p, float s) { r.Lathe(p, new[] { V2(0, 0), V2(s, 0.3f * s), V2(0, 0.55f * s) }, 4); }
-    public static void Spike(RMB r, Vector3 p, float s) { r.Lathe(p, new[] { V2(0, 0), V2(0.4f * s, 0.25f * s), V2(0, 2.2f * s) }, 4); }
+    // VEN12D: close-camera blooms: a small round bud-and-petal dome (6 sides) instead of the old four-sided cone, and a short rounded bud instead of the tall spike
+    public static void Head(RMB r, Vector3 p, float s) { r.Lathe(p, new[] { V2(0, 0), V2(0.85f * s, 0.12f * s), V2(1.0f * s, 0.5f * s), V2(0.62f * s, 0.95f * s), V2(0, 1.1f * s) }, 6); }
+    public static void Spike(RMB r, Vector3 p, float s) { r.Lathe(p, new[] { V2(0, 0), V2(0.55f * s, 0.35f * s), V2(0.5f * s, 1.0f * s), V2(0, 1.5f * s) }, 6); }
     public static void Drift(Group g, Vector3 c, float rad, int n, Material col, bool spikes)
     {
         var r = g[col];

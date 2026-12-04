@@ -32,6 +32,7 @@ namespace WorldTour.World.Tests
         {
             ("Core/Meta/HomeCatalogue.cs", "riff", "the furniture category id (HomeCatalogue.Riff); its shown name is CategoryNames"),
             ("World/Scripts/FollowCamera.cs", "Riff", "the dog's GameObject name (the Riff prefab)"),
+            ("World/Scripts/Gameplay/Cam12CloseClear.cs", "Riff", "the dog's GameObject root name, skipped by the wardrobe close-up blocker test"),
             ("World/Scripts/Gameplay/WorldGame.cs", " riff=", "a ?wt_test log line for the browser tests"),
         };
 

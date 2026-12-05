@@ -64,7 +64,7 @@ namespace WorldTour.Core.Progress
             if (d == null || d.IsEmpty) return null;
             var o = JsonValue.Obj();
             var boxed = new List<JsonValue>();
-            foreach (HomePiece p in HomeCatalogue.All)
+            foreach (HomePiece p in HomeCatalogue.Every)
             {
                 int n = 0;
                 foreach (string x in d.Owned) if (x == p.Id) n++;

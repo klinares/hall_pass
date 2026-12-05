@@ -50,6 +50,10 @@ namespace WorldTour.Game.Show
         public long? Seed;
         /// <summary>The save; null = Boot.Store, or an unsaved fresh save if there is none (Main opened alone).</summary>
         public SaveStore Store;
+        /// <summary>12X: replaces the top bar's eyebrow (mode and venue) when set, e.g. a jam battle on the hub.</summary>
+        public string Eyebrow;
+        /// <summary>12X: when set, the song counter reads "word n" with no "of m", e.g. "answer 2".</summary>
+        public string SongWord;
     }
 
     /// <summary>What the ticket screen (2.6) needs when a show ends.</summary>
@@ -491,7 +495,7 @@ namespace WorldTour.Game.Show
             RectTransform eyebrowBox = ShowUi.Rect("Eyebrow", where);
             eyebrowBox.anchorMin = new Vector2(0, .5f); eyebrowBox.anchorMax = new Vector2(1, 1); eyebrowBox.offsetMin = eyebrowBox.offsetMax = Vector2.zero;
             string modeName = m != null ? m.Name : SubjectPlay.SubjectOf(Request.ModeId) != null ? SubjectRules.SubjectName(Request.ModeId) : Request.ModeId;
-            ShowUi.Label(eyebrowBox, "Text", modeName + (Request.Encore ? star + "encore" : "") + (SubjectPlay.SubjectOf(Request.ModeId) != null ? "" : star + v.Short),   // a lab or library round is on the hub, not at a venue
+            ShowUi.Label(eyebrowBox, "Text", !string.IsNullOrEmpty(Request.Eyebrow) ? Request.Eyebrow : modeName + (Request.Encore ? star + "encore" : "") + (SubjectPlay.SubjectOf(Request.ModeId) != null ? "" : star + v.Short),   // a lab or library round is on the hub, not at a venue
                 Tokens.Fs0, FontRole.BodyBold, ColorRole.Ink, TextAlignmentOptions.Left);
             RectTransform songBox = ShowUi.Rect("SongNo", where);
             songBox.anchorMin = new Vector2(0, 0); songBox.anchorMax = new Vector2(1, .55f); songBox.offsetMin = songBox.offsetMax = Vector2.zero;
@@ -569,6 +573,7 @@ namespace WorldTour.Game.Show
             _streak.SetLower(Engine.Streak.ToString(CultureInfo.InvariantCulture));
             if (_crowd != null) _crowd.SetFans(Engine.Fans);
             if (Engine.IsBonus) _songNo.SetLower("bonus song <size=60%>" + (char)0x2736 + " one more try</size>");
+            else if (!string.IsNullOrEmpty(Request.SongWord)) _songNo.SetLower(Request.SongWord + " " + Engine.SongNumber);
             else _songNo.SetLower("song " + Engine.SongNumber + " <size=60%>of " + Engine.SongCount + "</size>");
 
             while (_pipImages.Count < Engine.Queue.Count)

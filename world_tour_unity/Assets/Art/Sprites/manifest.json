@@ -300,6 +300,62 @@
       "sha256": "0c9b5a8b7270c528b2b1f71da9405308366ceed746870f09692dafedd303ba34"
     },
     {
+      "name": "xmas_star",
+      "group": "stickers",
+      "file": "stickers/xmas_star.png",
+      "w": 356,
+      "h": 340,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "box": [
+        0,
+        0,
+        356,
+        340
+      ],
+      "source": {
+        "module": "Assets/Editor/Gremlin12Builder.cs",
+        "fn": "BuildSticker",
+        "args": [
+          "xmas_star",
+          {
+            "small": false
+          }
+        ]
+      },
+      "sha256": "321f88eb8792ba804e2cee2329a521c0962600c01e8301484607bd6c40107e51"
+    },
+    {
+      "name": "xmas_star_sm",
+      "group": "stickers",
+      "file": "stickers/xmas_star_sm.png",
+      "w": 168,
+      "h": 160,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "box": [
+        0,
+        0,
+        168,
+        160
+      ],
+      "source": {
+        "module": "Assets/Editor/Gremlin12Builder.cs",
+        "fn": "BuildSticker",
+        "args": [
+          "xmas_star_sm",
+          {
+            "small": true
+          }
+        ]
+      },
+      "sha256": "f18963a76715f92553f366bd2f3c50c7695de02f40b77617bdda0adee461ab81"
+    },
+    {
       "name": "bus",
       "group": "stickers",
       "file": "stickers/bus.png",

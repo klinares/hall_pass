@@ -15,6 +15,10 @@ namespace WorldTour.Core.Tour
         public float X, Z;
         /// <summary>"place/Crew_1" for every crew member she has talked to.</summary>
         public List<string> MetCrew = new List<string>();
+        /// <summary>Stage 12X gremlins: which of the six tree ornaments are back, as a bitmask 0..63 (bit n-1 = ornament n). An older save has none: 0.</summary>
+        public int XmasOrnaments;
+        /// <summary>Stage 12X gremlins: all six ornaments came back and the star sticker and the tree topper were given. An older save: false.</summary>
+        public bool XmasStar;
 
         public bool Met(string place, string crew) { return MetCrew.Contains(place + "/" + crew); }
     }
@@ -46,6 +50,9 @@ namespace WorldTour.Core.Tour
             JsonValue met = w["metCrew"];
             if (met != null && met.Kind == JsonKind.Array)
                 foreach (JsonValue m in met.Items) if (m != null && m.Kind == JsonKind.String && !s.MetCrew.Contains(m.String)) s.MetCrew.Add(m.String);
+            if (IsNum(w["xmasOrnaments"])) s.XmasOrnaments = Math.Max(0, Math.Min(63, (int)w["xmasOrnaments"].Number));
+            JsonValue star = w["xmasStar"];
+            if (star != null && star.Kind == JsonKind.Bool) s.XmasStar = star.BoolValue;
             return s;
         }
 
@@ -60,6 +67,8 @@ namespace WorldTour.Core.Tour
             var met = new List<JsonValue>();
             foreach (string m in state.MetCrew) met.Add(JsonValue.Str(m));
             o.Set("metCrew", JsonValue.Arr(met));
+            if (state.XmasOrnaments != 0) o.Set("xmasOrnaments", JsonValue.Num(Math.Max(0, Math.Min(63, state.XmasOrnaments))));   // written only when set, so an old save round-trips as it was
+            if (state.XmasStar) o.Set("xmasStar", true);
             if (blob.Extra == null || blob.Extra.Kind != JsonKind.Object) blob.Extra = JsonValue.Obj();
             blob.Extra.Set(Key, o);
         }

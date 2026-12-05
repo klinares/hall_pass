@@ -19,6 +19,7 @@ namespace WorldTour.Game.Ui
         public const string SliderLog = "WT_SOUND_SLIDER";
         public const string AmbienceLabel = "music + ambience", EffectsLabel = "effects", GraphicsLabel = "graphics";
         public const string GfxLog = "WT_GFX_CHOICE";
+        public const string GremlinsLabel = "gremlins", GremlinsLog = "WT_GREM_SETTING";
         static readonly GraphicsMode[] GfxModes = { GraphicsMode.Auto, GraphicsMode.Pretty, GraphicsMode.Fast };
         const float Width = 280f, Pad = 14f, RowH = 64f, Gap = 4f, TrackH = 10f, Knob = 26f;
 
@@ -26,6 +27,7 @@ namespace WorldTour.Game.Ui
         Slider _ambience, _effects;
         TMP_Text _ambienceValue, _effectsValue, _gfxValue;
         readonly ThemeColor[] _gfxFace = new ThemeColor[3];
+        readonly ThemeColor[] _gremFace = new ThemeColor[2];   // stage 12X gremlins: on, off
         bool _painting;
 
         public bool IsOpen { get { return gameObject.activeSelf; } }
@@ -50,7 +52,7 @@ namespace WorldTour.Game.Ui
         public void Place(bool buttonAtBottomLeft)
         {
             if (_rt == null) return;
-            float h = 2 * Pad + 3 * RowH + 2 * Gap;
+            float h = 2 * Pad + 4 * RowH + 3 * Gap;
             _rt.sizeDelta = new Vector2(Width, h);
             if (buttonAtBottomLeft)
             {
@@ -91,6 +93,7 @@ namespace WorldTour.Game.Ui
             _ambience.onValueChanged.AddListener(v => Changed(true, v));
             _effects.onValueChanged.AddListener(v => Changed(false, v));
             GraphicsRow(2);
+            GremlinsRow(3);
             GraphicsPrefs.Changed += Refresh;
             Place(false);
         }
@@ -137,6 +140,53 @@ namespace WorldTour.Game.Ui
                 button.transition = Selectable.Transition.None;
                 button.onClick.AddListener(() => ChooseGraphics(mode));
             }
+        }
+
+        /// <summary>Stage 12X gremlins: "gremlins" with two buttons (on, off) in the same row style as graphics. Off means no gremlins and the Christmas tree fully lit; saved (settings.gremlinsOff).</summary>
+        void GremlinsRow(int index)
+        {
+            RectTransform row = Child(_rt, "Gremlins");
+            row.anchorMin = new Vector2(0f, 1f); row.anchorMax = new Vector2(1f, 1f); row.pivot = new Vector2(.5f, 1f);
+            row.offsetMin = new Vector2(Pad, 0f); row.offsetMax = new Vector2(-Pad, 0f);
+            row.sizeDelta = new Vector2(-2 * Pad, RowH);
+            row.anchoredPosition = new Vector2(0f, -(Pad + index * (RowH + Gap)));
+
+            TMP_Text text = Text(row, "Label", GremlinsLabel, 16f, TextAlignmentOptions.TopLeft);
+            RectTransform lt = text.rectTransform;
+            lt.anchorMin = new Vector2(0f, 1f); lt.anchorMax = new Vector2(1f, 1f); lt.pivot = new Vector2(0f, 1f);
+            lt.sizeDelta = new Vector2(0f, 22f); lt.anchoredPosition = Vector2.zero;
+
+            const float bh = 30f, gap = 6f;
+            string[] names = { "on", "off" };
+            for (int i = 0; i < 2; i++)
+            {
+                bool off = i == 1;
+                RectTransform b = Child(row, "Grem_" + names[i]);
+                b.anchorMin = new Vector2(i / 2f, 0f); b.anchorMax = new Vector2((i + 1) / 2f, 0f); b.pivot = new Vector2(.5f, 0f);
+                b.offsetMin = new Vector2(i == 0 ? 0f : gap / 2f, 0f); b.offsetMax = new Vector2(i == 1 ? 0f : -gap / 2f, bh);
+                var ring = b.gameObject.AddComponent<Image>();
+                ring.raycastTarget = true;
+                ThemeColor.Add(b.gameObject, ColorRole.Ink);
+                RectTransform face = Child(b, "Face");
+                Stretch(face, 2f);
+                var fi = face.gameObject.AddComponent<Image>();
+                fi.raycastTarget = false;
+                _gremFace[i] = ThemeColor.Add(face.gameObject, ColorRole.PaperDeep);
+                TMP_Text label = Text(face, "Label", names[i], 15f, TextAlignmentOptions.Center);
+                Stretch(label.rectTransform, 0f);
+                var button = b.gameObject.AddComponent<Button>();
+                button.targetGraphic = ring;
+                button.transition = Selectable.Transition.None;
+                button.onClick.AddListener(() => ChooseGremlins(off));
+            }
+        }
+
+        void ChooseGremlins(bool off)
+        {
+            Debug.Log(GremlinsLog + " off=" + (off ? 1 : 0));
+            GameSettings.GremlinsOff = off;
+            Sfx.Play(SfxId.Tap);
+            Refresh();
         }
 
         void ChooseGraphics(GraphicsMode mode)
@@ -258,6 +308,12 @@ namespace WorldTour.Game.Ui
             _painting = false;
             _ambienceValue.SetLower(Words(_ambience.value));
             _effectsValue.SetLower(Words(_effects.value));
+            for (int i = 0; i < _gremFace.Length; i++)
+            {
+                if (_gremFace[i] == null) continue;
+                _gremFace[i].role = (i == 1) == GameSettings.GremlinsOff ? ColorRole.Accent : ColorRole.PaperDeep;
+                _gremFace[i].Paint();
+            }
             if (_gfxValue != null)
             {
                 GraphicsMode choice = GraphicsPrefs.Choice;

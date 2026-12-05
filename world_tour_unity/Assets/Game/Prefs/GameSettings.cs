@@ -200,6 +200,16 @@ namespace WorldTour.Game.Prefs
             }
         }
 
+        /// <summary>
+        /// Stage 12X gremlins: the calm-session switch (the sound and settings card). True = the ornament thieves and every later gremlin stay away and the Christmas tree is fully lit.
+        /// Saved with her progress (settings.gremlinsOff, written only when true).
+        /// </summary>
+        public static bool GremlinsOff
+        {
+            get { return Data.GremlinsOff; }
+            set { Data.GremlinsOff = value; Commit(); }
+        }
+
         /// <summary>What the browser asks for: true, false, or null when it can't tell (always null outside the web player).</summary>
         public static bool? DevicePrefersReducedMotion
         {

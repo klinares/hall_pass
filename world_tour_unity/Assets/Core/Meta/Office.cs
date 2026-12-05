@@ -157,7 +157,8 @@ namespace WorldTour.Core.Meta
             {
                 Shows = real.Count, TotalSecs = totalSecs, Lifetime = s.Fans.Lifetime, Balance = s.Fans.Balance,
                 Best = s.Streak.Best, ReviewWords = s.Review.Words.Count, ReviewMath = s.Review.Math.Count,
-                Stickers = s.Journal.Stickers.Count, StickersTotal = Milestones.All.Count,
+                // the seasonal star is extra, not one of the milestones (12X)
+                Stickers = s.Journal.Stickers.Count - (s.Journal.Stickers.ContainsKey(JournalBook.XmasStarKey) ? 1 : 0), StickersTotal = Milestones.All.Count,
             };
 
             foreach (ModeInfo m in modes)

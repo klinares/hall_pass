@@ -1111,6 +1111,15 @@ namespace WorldTour.World.Gameplay
         /// <summary>Test hook (only with ?wt_test, stage 12X.1): "christmas" or "none" sets the season for the session, anything else lets season.json and the clock decide again. It applies on the next hub load.</summary>
         public void TestSeason(string kind) { if (TestMode) { Season12.SetTest(kind); Debug.Log("WT_SEASON_TEST kind=" + (kind ?? "")); } }
 
+        /// <summary>Test hook (only with ?wt_test, stage 12X gremlins): "reset", "all", "spot:n" or "where" for the ornament thieves (Gremlin12Hunt, through <see cref="Gremlin12Bridge"/>).</summary>
+        public void TestGrem(string cmd) { if (TestMode) Gremlin12Bridge.Test(cmd); }
+
+        /// <summary>Stage 12X gremlins: the world state the save keeps (the ornament bitmask and the star live in it). The gremlin code reads and writes it here and then calls <see cref="FlushWorld"/>.</summary>
+        public WorldState WorldData { get { return _world; } }
+
+        /// <summary>Stage 12X gremlins: writes the world state and the save now (the same flush the end of a gig does).</summary>
+        public void FlushWorld() { SaveWorld(); }
+
         /// <summary>Her home's scene (Assets/World/Scenes/Home.unity), reached from the coffee street door and from the tour map.</summary>
         public const string HomeScene = "Home";
         /// <summary>The boutique's scene (Assets/World/Scenes/Interior_Boutique.unity). Only one scene is loaded at a time, as for a travel.</summary>

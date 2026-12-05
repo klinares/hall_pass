@@ -55,6 +55,8 @@ namespace WorldTour.Core.Meta
         public const int PerPage = 10;
         public const int Cols = 5;
         public const string BoughtNote = "from backstage";
+        /// <summary>Stage 12X gremlins: the special sticker for the six ornaments (a key in journal.stickers, the star art for now, until the art worker adds its own).</summary>
+        public const string XmasStarKey = "xmas-star", XmasStarArt = "xmas_star", XmasStarName = "ornament star";
 
         /// <summary>The milestone pages (20 milestones, 10 to a page).</summary>
         public static int MilestonePages { get { return (Milestones.All.Count + PerPage - 1) / PerPage; } }
@@ -108,6 +110,20 @@ namespace WorldTour.Core.Meta
                     Page = page.Number, Index = n % PerPage, Home = Home(n),
                 };
                 slot.Spot = Placed(s, it.Id, slot.Home);
+                page.Slots.Add(slot);
+                n++;
+            }
+            // stage 12X gremlins: the special star sticker from the ornament thieves sits after the bought ones, on the last page, once it is earned (key kept in journal.stickers)
+            if (MetaRules.HasSticker(s, XmasStarKey))
+            {
+                JournalPage page = PageAt(pages, MilestonePages + n / PerPage, true);
+                var slot = new JournalSlot
+                {
+                    Key = XmasStarKey, Art = XmasStarArt, Name = XmasStarName, Note = "earned " + s.Journal.Stickers[XmasStarKey],
+                    Earned = true, Fresh = !seen.Contains(XmasStarKey),
+                    Page = page.Number, Index = n % PerPage, Home = Home(n),
+                };
+                slot.Spot = Placed(s, XmasStarKey, slot.Home);
                 page.Slots.Add(slot);
                 n++;
             }

@@ -67,6 +67,8 @@ namespace WorldTour.Core.Progress
         public bool GentleSpelling;
         /// <summary>Phase 7.1, the manager's office: the same for math. Written only when true.</summary>
         public bool GentleMath;
+        /// <summary>Stage 12X gremlins: the calm-session switch in the sound and settings card. True = no gremlins and the Christmas tree fully lit. Written only when true.</summary>
+        public bool GremlinsOff;
     }
 
     /// <summary>Balance is what she can spend backstage; lifetime only ever grows and unlocks venues.</summary>

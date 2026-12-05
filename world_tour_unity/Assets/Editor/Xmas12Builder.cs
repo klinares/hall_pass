@@ -1326,6 +1326,68 @@ public static class Xmas12Builder
     // =====================================================================================================================================================
     // THE BUILD
     // =====================================================================================================================================================
+    // =====================================================================================================================================================
+    // 12X gremlins (GREMART): the tree hook and the hiding spots
+    // =====================================================================================================================================================
+    static void TreeHook(GameObject tree)
+    {
+        var tl = tree.AddComponent<Xmas12TreeLights>();
+        tl.sections = new Transform[Xmas12TreeLights.Sections];
+        for (int i = 0; i < tl.sections.Length; i++) tl.sections[i] = tree.transform.Find("XmasTree_Section_" + (i + 1));
+        var halo = tree.transform.Find("XmasTree_Halo"); if (halo != null) tl.halo = halo.gameObject;
+        Debug.Log("WT_GREM12_TREEHOOK sections=" + tl.sections.Count(s => s != null) + " halo=" + (halo != null ? 1 : 0));
+    }
+
+    // nominal hiding places; each is moved to the nearest cell of Hub12's walk raster that is open (>= 0.9 m from anything solid) so she can walk up to it
+    static readonly (string what, float x, float z)[] SpotWish =
+    {
+        ("behind the cocoa stall", -28.0f, -2.5f),
+        ("by the snowman", -39.6f, -9.4f),
+        ("by the gazebo steps", -35.9f, -3.0f),
+        ("behind a market stall", 13.9f, -12.6f),
+        ("by the frozen pond", -31.0f, -20.2f),
+        ("near the sled mound", -45.0f, -16.0f),
+    };
+
+    static void GremlinSpots(Transform root, Scene hub)
+    {
+        Hub12Walk walk = null;
+        foreach (var go in hub.GetRootGameObjects()) { walk = go.GetComponentInChildren<Hub12Walk>(true); if (walk != null) break; }
+        byte[] b = walk != null && walk.data != null ? walk.data.bytes : null;
+        float Dist(float x, float z)
+        {
+            if (b == null) return 9f;
+            int i = Mathf.FloorToInt((x - walk.x0) / walk.cell), j = Mathf.FloorToInt((z - walk.z0) / walk.cell);
+            if (i < 0 || j < 0 || i >= walk.width || j >= walk.height) return 0f;
+            return b[i + j * walk.width] * 0.01f;
+        }
+        float Ground(float x, float z)
+        {
+            if (b == null) return 0f;
+            int i = Mathf.Clamp(Mathf.FloorToInt((x - walk.x0) / walk.cell), 0, walk.width - 1), j = Mathf.Clamp(Mathf.FloorToInt((z - walk.z0) / walk.cell), 0, walk.height - 1);
+            return b[walk.width * walk.height + i + j * walk.width] * 0.01f - 0.5f;
+        }
+        var holder = new GameObject("Xmas12GremlinSpots").transform; holder.SetParent(root, false);
+        var report = new List<string>();
+        for (int n = 0; n < SpotWish.Length; n++)
+        {
+            var w = SpotWish[n]; Vector2 best = new Vector2(w.x, w.z); float bd = float.MaxValue;
+            for (float dz = -4f; dz <= 4f; dz += 0.25f)
+                for (float dx = -4f; dx <= 4f; dx += 0.25f)
+                {
+                    float x = w.x + dx, z = w.z + dz;
+                    if (Dist(x, z) < 0.9f) continue;
+                    float d = dx * dx + dz * dz; if (d < bd) { bd = d; best = new Vector2(x, z); }
+                }
+            if (bd == float.MaxValue) Debug.LogWarning("XMAS12 gremlin spot " + (n + 1) + " (" + w.what + "): no open cell within 4 m, left at the wish");
+            var m = new GameObject("Xmas12_GremlinSpot_" + (n + 1)).transform; m.SetParent(holder, false);
+            m.position = new Vector3(best.x, Ground(best.x, best.y), best.y);
+            Vector3 toTree = TreeC - m.position; toTree.y = 0f; m.rotation = Quaternion.LookRotation(toTree.normalized, Vector3.up);
+            report.Add((n + 1) + "=" + best.x.ToString("F1") + "," + best.y.ToString("F1") + " (" + w.what + ", moved " + Mathf.Sqrt(bd == float.MaxValue ? 0f : bd).ToString("F1") + " m, clear " + Dist(best.x, best.y).ToString("F1") + " m)");
+        }
+        Debug.Log("WT_GREM12_SPOTS " + string.Join("; ", report));
+    }
+
     static void Build()
     {
         Folder(MatDir); Folder(MeshDir); Folder(FadeDir);
@@ -1396,7 +1458,8 @@ public static class Xmas12Builder
         overlay.hideInSeason = hide.ToArray();
 
         // ---- 3) the tree, the shops, the library, her home ----
-        BuildTree(root, lights);
+        var treeGo = BuildTree(root, lights);
+        TreeHook(treeGo);   // 12X gremlins (GREMART): Xmas12TreeLights on the tree
         var decor = new GameObject("Xmas12Decor").transform; decor.SetParent(root, false);
         var strings = new List<GameObject>();
         foreach (var s in Shops) ShopDecor(decor, s, strings);
@@ -1446,6 +1509,7 @@ public static class Xmas12Builder
 
         // ---- 6) markers other workers read ----
         var car = new GameObject("Xmas12Carolers"); car.transform.SetParent(root, false); car.transform.position = new Vector3(-39f, 0f, 1f);
+        GremlinSpots(root, hub);   // 12X gremlins (GREMART): Xmas12_GremlinSpot_1..6
 
         // ---- 7) lights, the fade bank, the overlay ----
         lights.Add(new Xmas12Twinkle.Light { material = mWarm, color = new Color(5.0f, 3.4f, 1.5f), speed = 0.6f, phase = 0f, depth = 0.4f, steady = true });

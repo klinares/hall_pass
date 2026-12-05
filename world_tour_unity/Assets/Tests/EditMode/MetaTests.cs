@@ -133,6 +133,16 @@ namespace WorldTour.Core.Tests
         }
 
         [Test]
+        public void Office_StickerCount_LeavesOutTheSeasonalStar_SoItNeverReads21Of20()
+        {
+            SaveBlob s = Fresh();
+            foreach (Milestone m in Milestones.All) s.Journal.Stickers[m.Id] = "2026-11-18";
+            s.Journal.Stickers[JournalBook.XmasStarKey] = "2026-12-05";
+            OfficeReport o = Office.Build(s, Modes, "2026-12-05");
+            Assert.AreEqual(o.StickersTotal, o.Stickers);
+        }
+
+        [Test]
         public void Office_Accuracy_MostMissedWords_Mistakes_And14DaysOfTime()
         {
             SaveBlob s = Fresh();

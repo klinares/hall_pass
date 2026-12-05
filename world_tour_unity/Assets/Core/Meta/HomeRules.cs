@@ -132,6 +132,7 @@ namespace WorldTour.Core.Meta
             List<HomePiece> all = HomeCatalogue.InCategory(category);
             foreach (HomePiece p in all) if (Boxed(s, p.Id) > 0) l.Add(p);
             foreach (HomePiece p in all) if (ForSale(s, p.Id)) l.Add(p);
+            foreach (HomePiece p in HomeCatalogue.Specials) if (p.Category == category && Boxed(s, p.Id) > 0) l.Insert(0, p);   // stage 12X: a special she was given (the tree topper) is shown first; it is never for sale
             return l;
         }
 

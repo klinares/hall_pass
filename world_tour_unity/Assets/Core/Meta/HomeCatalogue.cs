@@ -121,6 +121,19 @@ namespace WorldTour.Core.Meta
             P("neon_star", "neon star", Stage, 60, 3, 1, 2f, HomeLayer.Wall, false),
         };
 
+        /// <summary>
+        /// Stage 12X gremlins: special pieces she is given and cannot buy. They are not in <see cref="All"/> (so no store, no starter and no category list sells them) but <see cref="ById"/> finds them,
+        /// so <c>HomeRules.Grant</c>, the box, placing and the save treat them as any piece. The tree topper (a star, 1 x 1 cell) comes with the six ornaments back on the big tree.
+        /// </summary>
+        public const string TreeTopperId = "furn:tree_topper";
+        public static readonly IReadOnlyList<HomePiece> Specials = new[]
+        {
+            P("tree_topper", "tree topper", Decor, 0, 1, 1, 0.7f),
+        };
+
+        /// <summary>Every piece the save can hold: the catalogue then the specials (what the save writes and the box lists).</summary>
+        public static IEnumerable<HomePiece> Every { get { foreach (HomePiece p in All) yield return p; foreach (HomePiece p in Specials) yield return p; } }
+
         static Dictionary<string, HomePiece> _byId;
 
         public static HomePiece ById(string id)
@@ -130,6 +143,7 @@ namespace WorldTour.Core.Meta
             {
                 var d = new Dictionary<string, HomePiece>();
                 foreach (HomePiece p in All) d[p.Id] = p;
+                foreach (HomePiece p in Specials) d[p.Id] = p;
                 _byId = d;
             }
             HomePiece r;

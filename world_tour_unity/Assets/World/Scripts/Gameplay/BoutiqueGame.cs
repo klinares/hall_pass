@@ -317,7 +317,7 @@ namespace WorldTour.World.Gameplay
                 new DialogButton { Label = BoutiqueRules.Look, OnClick = () => OpenRack(_rack) },
                 new DialogButton { Label = "bye", Ghost = true, OnClick = _game.EndCard },
             };
-            _ui.OpenDialog(BoutiqueRules.Shopkeeper, _shop.Welcome, _shop.WelcomeLooking, buttons, null);
+            _ui.OpenDialog(BoutiqueRules.Shopkeeper, SeasonLines.ForShop(_shop.Id) ?? _shop.Welcome, _shop.WelcomeLooking, buttons, null);   // 12X.1: the season's line while the season is on
         }
 
         // ---------- the store: a rack, then its goods ----------

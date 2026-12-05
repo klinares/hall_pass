@@ -242,6 +242,7 @@ namespace WorldTour.World.Gameplay
         void OnSceneLoaded(Scene scene, LoadSceneMode loadMode)
         {
             if (_mode == Mode.Boot || _travelLoading) return;
+            if (loadMode == LoadSceneMode.Additive && scene.name == Season12.OverlayScene) return;   // 12X.1: the season overlay is not a new place (no re-Bind, she stays where she is)
             Bind();
         }
 
@@ -1107,6 +1108,9 @@ namespace WorldTour.World.Gameplay
                     _player.WalkTo(new Vector3(x, 0f, z));
             }
         }
+        /// <summary>Test hook (only with ?wt_test, stage 12X.1): "christmas" or "none" sets the season for the session, anything else lets season.json and the clock decide again. It applies on the next hub load.</summary>
+        public void TestSeason(string kind) { if (TestMode) { Season12.SetTest(kind); Debug.Log("WT_SEASON_TEST kind=" + (kind ?? "")); } }
+
         /// <summary>Her home's scene (Assets/World/Scenes/Home.unity), reached from the coffee street door and from the tour map.</summary>
         public const string HomeScene = "Home";
         /// <summary>The boutique's scene (Assets/World/Scenes/Interior_Boutique.unity). Only one scene is loaded at a time, as for a travel.</summary>

@@ -115,6 +115,83 @@ namespace WorldTour.World.Audio
             return d;
         }
 
+        // ---------------- carol (stage 12X.1) ----------------
+
+        /// <summary>
+        /// "Jingle Bells" (James Lord Pierpont, 1857: public domain), the chorus, played on a music-box tone by our own synth: no recording, no sample. MIDI note numbers (all
+        /// between middle C and the G above it) and lengths in beats; 16 bars of 4 beats.
+        /// </summary>
+        public static readonly int[] CarolMidi =
+        {
+            64, 64, 64,  64, 64, 64,  64, 67, 60, 62,  64,
+            65, 65, 65, 65,  65, 64, 64, 64, 64,  64, 62, 62, 64,  62, 67,
+            64, 64, 64,  64, 64, 64,  64, 67, 60, 62,  64,
+            65, 65, 65, 65,  65, 64, 64, 64, 64,  67, 67, 65, 62,  60,
+        };
+        public static readonly float[] CarolBeats =
+        {
+            1, 1, 2,  1, 1, 2,  1, 1, 1.5f, 0.5f,  4,
+            1, 1, 1.5f, 0.5f,  1, 1, 1, 0.5f, 0.5f,  1, 1, 1, 1,  2, 2,
+            1, 1, 2,  1, 1, 2,  1, 1, 1.5f, 0.5f,  4,
+            1, 1, 1, 1,  1, 1, 1, 0.5f, 0.5f,  1, 1, 1, 1,  4,
+        };
+        public const float CarolBpm = 116f;
+        /// <summary>A rest after the last bar so the loop breathes.</summary>
+        public const float CarolRestBeats = 3f;
+
+        /// <summary>The whole carol as mono samples (about 35 s at 22.05 kHz), peak exactly 1. Seeded by nothing: the same samples every time.</summary>
+        public static float[] Carol()
+        {
+            float beat = 60f / CarolBpm;
+            float total = CarolRestBeats;
+            for (int i = 0; i < CarolBeats.Length; i++) total += CarolBeats[i];
+            var d = new float[(int)(total * beat * SampleRate) + SampleRate];
+            float at = 0f;
+            for (int i = 0; i < CarolMidi.Length; i++)
+            {
+                Bell(d, at * beat, Hz(CarolMidi[i]), Math.Min(CarolBeats[i] * beat + 0.55f, 2.6f), 1f);
+                at += CarolBeats[i];
+            }
+            // a soft bass: the root on the first beat of a bar, the fifth on the third. C for the first four bars, F, C, G, G; then the same again
+            int[] roots = { 48, 48, 48, 48, 41, 41, 43, 43, 48, 48, 48, 48, 41, 41, 43, 48 };
+            int[] fifths = { 55, 55, 55, 55, 48, 48, 50, 50, 55, 55, 55, 55, 48, 48, 50, 55 };
+            for (int bar = 0; bar < 16; bar++)
+            {
+                Bell(d, bar * 4 * beat, Hz(roots[bar]), 1.1f, 0.34f);
+                Bell(d, (bar * 4 + 2) * beat, Hz(fifths[bar]), 0.9f, 0.22f);
+            }
+            Normalise(d, 1f);
+            return d;
+        }
+
+        /// <summary>The pitch of a MIDI note.</summary>
+        public static float Hz(int midi) { return 440f * (float)Math.Pow(2.0, (midi - 69) / 12.0); }
+
+        /// <summary>One music-box note added into d: three partials with a quick attack and an exponential ring. A recurrence for the sines (no Sin per sample).</summary>
+        static void Bell(float[] d, float startSeconds, float hz, float len, float gain)
+        {
+            int s0 = (int)(startSeconds * SampleRate), n = (int)(len * SampleRate);
+            double tau = Math.Min(0.9, 0.22 + len * 0.28);   // seconds to fall by 1/e
+            double decay = Math.Exp(-1.0 / (tau * SampleRate));
+            double[] mult = { 1.0, 2.0, 4.0 };
+            double[] amp = { 1.0, 0.32, 0.1 };
+            for (int p = 0; p < 3; p++)
+            {
+                double w = 2.0 * Math.PI * hz * mult[p] / SampleRate;
+                if (hz * mult[p] > SampleRate * 0.45) continue;
+                double c = 2.0 * Math.Cos(w), y1 = Math.Sin(-w), y2 = Math.Sin(-2.0 * w);
+                double env = 1.0;
+                int attack = (int)(0.004 * SampleRate);
+                for (int i = 0; i < n && s0 + i < d.Length; i++)
+                {
+                    double y = c * y1 - y2; y2 = y1; y1 = y;
+                    double a = i < attack ? i / (double)attack : 1.0;
+                    d[s0 + i] += (float)(y * env * a * amp[p] * gain * 0.5);
+                    env *= decay;
+                }
+            }
+        }
+
         // ---------------- applause ----------------
 
         /// <summary>About 2.4 s of applause: a loose wash of band-passed noise and many tiny claps (each a 10 to 20 ms noise burst), thickening then thinning. It fades itself in and out.</summary>

@@ -128,7 +128,7 @@ namespace WorldTour.World.Gameplay
             var buttons = new List<DialogButton> { new DialogButton { Label = "bye", OnClick = EndTalk, OnEscape = EndTalk } };
             Vector2? head = null;
             if (_game.Cam != null) { Vector3 s = _game.Cam.WorldToScreenPoint(t.transform.position + Vector3.up * 2.2f); if (s.z > 0f) head = new Vector2(s.x, s.y); }
-            _ui.OpenDialog(t.displayName, t.line, null, buttons, head);
+            _ui.OpenDialog(t.displayName, SeasonLines.ForFolk(t.displayName) ?? t.line, null, buttons, head);   // 12X.1: the season's line while the season is on
         }
 
         void EndTalk()

@@ -1,0 +1,28 @@
+{
+    "name": "WorldTour.World.Season.People.Tests",
+    "rootNamespace": "WorldTour.World.XmasPeople.Tests",
+    "references": [
+        "WorldTour.Core",
+        "WorldTour.World",
+        "WorldTour.World.Wardrobe",
+        "WorldTour.World.Characters12",
+        "WorldTour.World.Season.People",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

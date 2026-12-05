@@ -2,6 +2,31 @@
     "writer": "WorldTour.BuildWeb",
     "note": "written by BuildWeb.cs; Build/ keeps the current and the previous build only",
     "current": {
+        "builtAt": "2026-12-04T22:52:00-05:00",
+        "files": [
+            {
+                "path": "Build/4d893423e29f263a54fa9c9ca7551d3c.wasm.unityweb",
+                "size": 8680196
+            },
+            {
+                "path": "Build/5175a697a20af474bc4b0f3edc9a6773.data.unityweb",
+                "size": 78245765
+            },
+            {
+                "path": "Build/619fa8623786590824d8aff83aa96cf6.framework.js.unityweb",
+                "size": 92043
+            },
+            {
+                "path": "Build/cc79148401fabd3b2aaba3a391eacef3.loader.js",
+                "size": 47867
+            },
+            {
+                "path": "index.html",
+                "size": 9287
+            }
+        ]
+    },
+    "previous": {
         "builtAt": "2026-12-04T16:47:08-05:00",
         "files": [
             {
@@ -15,31 +40,6 @@
             {
                 "path": "Build/6d37d08c8cdec4e3739415ae5ae18aeb.wasm.unityweb",
                 "size": 8659832
-            },
-            {
-                "path": "Build/e00cd316808d6017693fb2b0dd2f1a5e.framework.js.unityweb",
-                "size": 92020
-            },
-            {
-                "path": "index.html",
-                "size": 9287
-            }
-        ]
-    },
-    "previous": {
-        "builtAt": "2026-12-04T08:50:56-05:00",
-        "files": [
-            {
-                "path": "Build/086a5a6920273884de546a9368842fd9.wasm.unityweb",
-                "size": 8658023
-            },
-            {
-                "path": "Build/910107ea8003df44f42871ce5352f4fc.data.unityweb",
-                "size": 71961715
-            },
-            {
-                "path": "Build/cd4df099dcc87b627fb47514be3a900a.loader.js",
-                "size": 47867
             },
             {
                 "path": "Build/e00cd316808d6017693fb2b0dd2f1a5e.framework.js.unityweb",

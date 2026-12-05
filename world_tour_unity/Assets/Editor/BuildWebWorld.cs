@@ -63,6 +63,8 @@ public static partial class BuildWeb
             bool hub12 = Hub12Mode != "off" && File.Exists(Hub12Wiring.ScenePath);
             if (File.Exists(PlaceHubBuilder.ScenePath) && !(hub12 && Hub12Mode == "on")) list.Add(PlaceHubBuilder.ScenePath);
             if (hub12) list.Add(Hub12Wiring.ScenePath);
+            // stage 12X.1 (XMASCODE): the Christmas overlay Season12 loads additively on Hub12 when the season is on; in the list only when it exists
+            if (hub12 && File.Exists(Season12OverlayPath)) list.Add(Season12OverlayPath);
             foreach (var shop in WorldTour.Core.Tour.HubRules.Shops)
             {
                 string path = "Assets/World/Scenes/" + shop.Scene + ".unity";
@@ -91,6 +93,8 @@ public static partial class BuildWeb
     /// overrides it for one build. Read only when the scene list is the default one (no -worldScenes).
     /// </summary>
     public const string Hub12Default = "on";
+    /// <summary>Stage 12X.1 (XMASCODE): the Christmas overlay scene (Season12 loads it additively on Hub12 when the season is on); added to the build list after Hub12 when the file exists.</summary>
+    public const string Season12OverlayPath = "Assets/World/Season/Christmas/Hub12_Xmas.unity";
     static string Hub12Mode
     {
         get

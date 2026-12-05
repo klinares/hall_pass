@@ -27,6 +27,10 @@ namespace WorldTour.World.Art12
         {
             _warm = true;
             yield return null;   // after Town12Lighting.Start
+            // 12X.1: in the season the town opens at an early winter dusk (SeasonDusk starts the clock in its night part and lifts it); off, nothing here changes
+            float seasonWait = 0f;
+            while (!Season12.Resolved && seasonWait < 2f) { seasonWait += Time.unscaledDeltaTime; yield return null; }
+            SeasonDusk.Begin(gameObject);
             float t0 = Time.realtimeSinceStartup;
             if (lighting != null)
                 foreach (string s in new[] { "night", "sunset", "day" })

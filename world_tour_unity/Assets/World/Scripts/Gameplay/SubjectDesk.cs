@@ -207,6 +207,8 @@ namespace WorldTour.World.Gameplay
 
         static string Hello(string subject)
         {
+            string season = SeasonLines.ForSubject(subject);   // 12X.1: the season's invitation while the season is on
+            if (season != null) return season;
             return subject == SubjectFiles.Science ? "want to try five science questions?" : "ready for five social studies questions?";
         }
 

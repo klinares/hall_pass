@@ -234,6 +234,13 @@ namespace WorldTour.Game.Show
                 if (mixed > 0) Debug.Log("WT_SHOW_MIX subjects=" + mixed + " of " + items.Count);
             }
 
+            // 12X.3: in season, about one in five of a math show's fresh songs is a seasonal math question of the show's skill, at her level or one away
+            if (fresh && subject == null && isMath && SubjectPlay.SeasonOn)
+            {
+                LevelPolicy mixPolicy = ProgressRules.PolicyFor(Save, skill, config);
+                SubjectPlay.MixMath(items, skill, mixPolicy.Effective(ProgressRules.SkillForShow(Save, skill, mixPolicy).Level), _random);
+            }
+
             // phase 7.1: the level rules for this skill (math_config.json, and the office's gentle switch); a skill nobody
             // has played starts at the policy's start level
             string skillId = isMath ? skill : subject != null ? SubjectFiles.PrefixFor(subject) : "spell:" + request.ModeId;
@@ -343,7 +350,9 @@ namespace WorldTour.Game.Show
             RectTransform area = ShowUi.Rect("Song " + (e.Index + 1), _play);
             ShowUi.Stretch(area);
             _song = new SongContext(this, e.Index, Engine, e.Slot, area, _random, buttonPrefab);
-            ISongMode mode = e.Slot.Item is SubjectItem ? area.gameObject.AddComponent<SubjectMode>() : ModeFor(Request.ModeId, area.gameObject);   // phase 11B
+            ISongMode mode = e.Slot.Item is SubjectItem ? area.gameObject.AddComponent<SubjectMode>()   // phase 11B
+                : e.Slot.Item is MathItem sm && WorldTour.Core.Maths.MathSeasonFile.IsSeasonal(sm.Prob) ? area.gameObject.AddComponent<SeasonMathMode>()   // 12X.3: a seasonal math question
+                : ModeFor(Request.ModeId, area.gameObject);
             mode.Render(_song);
             if (_fit != null) _fit.Restart();
         }

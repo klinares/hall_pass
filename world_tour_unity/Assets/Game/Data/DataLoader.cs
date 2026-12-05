@@ -40,6 +40,9 @@ namespace WorldTour.Game.Data
             (Weeks?.Findings ?? new List<Finding>()).Concat(Math?.Findings ?? new List<Finding>())
                 .Concat(Subjects != null ? Subjects.Findings : new List<Finding>()).Select(f => f.ToString()).ToList();
 
+        /// <summary>12X.3: math_season.json, the fixed seasonal math questions. Never null after <see cref="Load"/>; a missing or broken file gives no items.</summary>
+        public static WorldTour.Core.Maths.MathSeasonLoad MathSeason { get; private set; }
+
         /// <summary>Tests only: read math_config.json from this folder instead of StreamingAssets, so play-mode tests do not depend on the shipped config. Null in the game.</summary>
         public static string MathConfigFolder;
 
@@ -68,6 +71,12 @@ namespace WorldTour.Game.Data
                 e => new SubjectsLoad());
             Debug.Log("WT_SUBJECTS science=" + Count(Subjects.Science) + " social_studies=" + Count(Subjects.SocialStudies)
                 + " skipped=" + (Subjects.Science.Skipped.Count + Subjects.SocialStudies.Skipped.Count) + " config=" + (Subjects.ConfigDefaults ? "defaults" : "file"));
+
+            // 12X.3: the seasonal math questions; the file is optional (an older data folder has none), so a missing one is not a finding
+            string seasonText = null, seasonFail = null;
+            yield return Fetch(folder, WorldTour.Core.Maths.MathSeasonFile.FileName, (t, e) => { seasonText = t; seasonFail = e; });
+            MathSeason = Guard(() => seasonText != null ? WorldTour.Core.Maths.MathSeasonFile.Load(seasonText) : new WorldTour.Core.Maths.MathSeasonLoad(), e => new WorldTour.Core.Maths.MathSeasonLoad());
+            if (seasonText != null) foreach (Finding sf in MathSeason.Findings) Debug.LogWarning("[data] " + sf);
 
             WorldTour.Core.Maths.Gen.FracMul.DivisionEnabled = Math.Config.fmDivision;   // snack table: math_config.json fmDivision
             foreach (string m in Messages) Debug.LogWarning("[data] " + m);

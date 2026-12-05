@@ -26,6 +26,10 @@ namespace WorldTour.Core.Writing
         public List<string> Check = new List<string>();
         /// <summary>"science:matter" for an informative prompt, else null.</summary>
         public string Unit;
+        /// <summary>12X.3: "christmas" for a seasonal prompt (listed only while the season is on), else null.</summary>
+        public string Season;
+
+        public bool IsSeasonal { get { return Season != null; } }
 
         public bool IsLong { get { return Size == WritingFile.Long; } }
     }
@@ -40,10 +44,26 @@ namespace WorldTour.Core.Writing
         /// <summary>True when the top of the file is broken: no prompt is offered.</summary>
         public bool Refused = true;
 
+        /// <summary>12X.3: every prompt of the file, set by <see cref="ForSeason"/>, so a page she wrote on a seasonal prompt still opens when the season is over. Null otherwise.</summary>
+        List<WritingPrompt> _everything;
+
         public WritingPrompt ById(string id)
         {
             foreach (WritingPrompt p in Prompts) if (p.Id == id) return p;
+            if (_everything != null) foreach (WritingPrompt p in _everything) if (p.Id == id) return p;
             return null;
+        }
+
+        /// <summary>
+        /// 12X.3: the prompts the notebook lists. With the season on the seasonal prompts come first (the newest, on top of the list), then the usual ones in file
+        /// order; with it off the seasonal ones are left out and the list is exactly today's. A new load; this one is left alone.
+        /// </summary>
+        public WritingLoad ForSeason(bool seasonOn)
+        {
+            var l = new WritingLoad { Findings = Findings, SkippedIds = SkippedIds, Refused = Refused, _everything = _everything ?? Prompts };
+            if (seasonOn) foreach (WritingPrompt p in Prompts) if (p.IsSeasonal) l.Prompts.Add(p);
+            foreach (WritingPrompt p in Prompts) if (!p.IsSeasonal) l.Prompts.Add(p);
+            return l;
         }
     }
 
@@ -56,11 +76,13 @@ namespace WorldTour.Core.Writing
     public static class WritingFile
     {
         public const string FileName = "writing.json";
+        /// <summary>12X.3: the one value of a prompt's "season"; such a prompt is numbered wr.xmas.001.</summary>
+        public const string SeasonChristmas = "christmas";
         public const string Short = "short", Long = "long", Verse = "verse";
         public static readonly string[] Kinds = { "opinion", "informative", "narrative", "short" };
         public const int ShortMin = 40, ShortMax = 60, LongMin = 120, LongMax = 200, VerseMin = 20, VerseMax = 40;
         public const int TitleMax = 40, PromptMax = 240, PlanMax = 100, CheckMax = 70, PlanCount = 3, CheckMin = 4, CheckMaxCount = 5;
-        static readonly string[] PromptFields = { "id", "kind", "title", "prompt", "target", "plan", "check", "unit" };
+        static readonly string[] PromptFields = { "id", "kind", "title", "prompt", "target", "plan", "check", "unit", "season" };
         static readonly string[] TargetFields = { "size", "min", "max" };
         static readonly string[] SubjectUnits = { "science", "social_studies" };
         static readonly Regex IdShape = new Regex("^wr\\.([a-z]+)\\.([0-9]{3})$");
@@ -108,6 +130,12 @@ namespace WorldTour.Core.Writing
             Unknown(f, p, at, PromptFields);
             var w = new WritingPrompt();
             w.Kind = Text(f, at, "kind", p, 20);
+            JsonValue seasonV = p["season"];
+            if (seasonV != null)
+            {
+                if (seasonV.Kind != JsonKind.String || seasonV.String != SeasonChristmas) f.Add(Err(seasonV.Line, at + ": \"season\" should be \"" + SeasonChristmas + "\""));
+                else w.Season = seasonV.String;
+            }
             bool kindOk = w.Kind != null && Array.IndexOf(Kinds, w.Kind) >= 0;
             if (w.Kind != null && !kindOk) f.Add(Err(p["kind"].Line, at + ": \"kind\" should be one of " + string.Join(", ", Kinds) + ", but it is \"" + w.Kind + "\""));
             if (idV == null) f.Add(Err(p.Line, at + ": \"id\" is missing"));
@@ -116,6 +144,7 @@ namespace WorldTour.Core.Writing
             {
                 Match m = IdShape.Match(id);
                 if (!m.Success) f.Add(Err(idV.Line, at + ": the id should look like wr.opinion.001 (wr, the kind, three digits)"));
+                else if (seasonV != null) { if (m.Groups[1].Value != "xmas") f.Add(Err(idV.Line, at + ": a seasonal prompt is numbered wr.xmas.001")); }
                 else if (kindOk && m.Groups[1].Value != w.Kind) f.Add(Err(idV.Line, at + ": the id says \"" + m.Groups[1].Value + "\" but the kind is \"" + w.Kind + "\""));
                 if (!seen.Add(id)) f.Add(Err(idV.Line, at + ": this id is already used; every prompt needs its own id"));
             }

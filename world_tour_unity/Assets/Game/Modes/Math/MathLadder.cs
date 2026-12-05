@@ -79,7 +79,7 @@ namespace WorldTour.Game.Modes
                 Shown = 3;
                 Step(3);
                 string worked = _prob.Steps[2] + (_revealExtra.Length > 0 ? " " + _revealExtra : "");
-                _ctx.Reveal(_prob.Skill == "fm" ? MathLines.WorkedOnly(worked) : MathLines.ComeBackAfter(worked));
+                _ctx.Reveal(_prob.Skill == "fm" || WorldTour.Core.Maths.MathSeasonFile.IsSeasonal(_prob) ? MathLines.WorkedOnly(worked) : MathLines.ComeBackAfter(worked));
                 return true;
             }
             Shown = Math.Min(2, Math.Max(Shown, tries));

@@ -2041,6 +2041,272 @@
       ],
       "explanation": "gravity pulls the ball down the whole time, so its forward path bends toward the ground.",
       "source_note": "5-PS2-1"
+    },
+    {
+      "id": "sci.xmas.001",
+      "unit": "space",
+      "level": 0,
+      "kind": "fill_in",
+      "prompt": "the shortest day of the year in the north is the winter ___.",
+      "answer": [
+        "solstice"
+      ],
+      "hints": [
+        "it is the day with the least daylight.",
+        "it comes in late December, and the word starts with s."
+      ],
+      "explanation": "on the winter solstice, around December 21, the north has its shortest day and longest night.",
+      "source_note": "5-ESS1-2 (day length and seasons)",
+      "season": "christmas"
+    },
+    {
+      "id": "sci.xmas.002",
+      "unit": "space",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "why is it colder in winter?",
+      "answer": "Earth is tilted, so winter sunlight is weaker",
+      "wrong": [
+        {
+          "text": "Earth is farther from the sun in winter",
+          "why": "Earth is actually a little closer to the sun in January."
+        },
+        {
+          "text": "the sun gets smaller in winter",
+          "why": "the sun stays the same size all year long."
+        },
+        {
+          "text": "clouds cover the sun all winter",
+          "why": "clouds come and go, but every winter is cold."
+        }
+      ],
+      "hints": [
+        "winter is not about being close to or far from the sun.",
+        "think about how Earth leans as it goes around the sun."
+      ],
+      "explanation": "Earth is tilted, so in winter the sun's light hits the north at a low angle and the days are short.",
+      "source_note": "5-ESS1-2 (the tilt of Earth and seasons)",
+      "season": "christmas"
+    },
+    {
+      "id": "sci.xmas.003",
+      "unit": "space",
+      "level": 2,
+      "kind": "true_false_reason",
+      "prompt": "true or false: it is winter in the north because Earth is farther from the sun.",
+      "answer": {
+        "value": false,
+        "reason": "Earth's tilt makes sunlight reach the north at a low angle."
+      },
+      "wrong": [
+        {
+          "text": "the sun gives off less light in winter.",
+          "why": "the sun shines the same amount all year."
+        },
+        {
+          "text": "Earth stops spinning for part of the year.",
+          "why": "Earth spins once every day, all year long."
+        },
+        {
+          "text": "the moon covers part of the sun.",
+          "why": "the moon does not cause the seasons."
+        }
+      ],
+      "hints": [
+        "in early January Earth is a little closer to the sun than in July.",
+        "so something other than distance must change the sunlight."
+      ],
+      "explanation": "winter comes from Earth's tilt, not from distance, and Earth is a bit closer to the sun in January.",
+      "source_note": "5-ESS1-2 (seasons are caused by tilt)",
+      "season": "christmas"
+    },
+    {
+      "id": "sci.xmas.004",
+      "unit": "space",
+      "level": 3,
+      "kind": "order",
+      "prompt": "put the steps in order to show why the north has a cold winter.",
+      "answer": [
+        "Earth's axis stays tilted as it circles the sun",
+        "in December the north leans away from the sun",
+        "sunlight hits the north at a low angle and days are short",
+        "the north gets less heat and the weather turns cold"
+      ],
+      "mistake": "the tilt comes first, because it is the reason the sunlight is weaker.",
+      "hints": [
+        "the cause comes before the effect.",
+        "which fact about Earth stays the same all year?"
+      ],
+      "explanation": "the tilt leads to low, weak sunlight and short days, and that makes winter cold.",
+      "source_note": "5-ESS1-2 (cause and effect in the seasons)",
+      "season": "christmas"
+    },
+    {
+      "id": "sci.xmas.005",
+      "unit": "matter",
+      "level": 0,
+      "kind": "choice",
+      "prompt": "snow is water in which state of matter?",
+      "answer": "solid",
+      "wrong": [
+        {
+          "text": "liquid",
+          "why": "liquid water is rain or melted snow."
+        },
+        {
+          "text": "gas",
+          "why": "water vapor is a gas, but snow is not."
+        },
+        {
+          "text": "energy",
+          "why": "energy is not matter, and snow is."
+        }
+      ],
+      "hints": [
+        "snow is frozen, and it keeps its shape.",
+        "ice cubes are in the same state."
+      ],
+      "explanation": "snow is frozen water, so it is a solid with a shape of its own.",
+      "source_note": "5-PS1-1 (states of matter)",
+      "season": "christmas"
+    },
+    {
+      "id": "sci.xmas.006",
+      "unit": "ecosystems",
+      "level": 1,
+      "kind": "fill_in",
+      "prompt": "a groundhog sleeps through the winter to save energy. this is called ___.",
+      "answer": [
+        "hibernation",
+        "hibernating"
+      ],
+      "hints": [
+        "it is a very long, deep sleep.",
+        "the word starts with h."
+      ],
+      "explanation": "animals that hibernate slow their bodies down and live on stored fat while food is hard to find.",
+      "source_note": "5-LS2-1 (how animals live through winter)",
+      "season": "christmas"
+    },
+    {
+      "id": "sci.xmas.007",
+      "unit": "matter",
+      "level": 2,
+      "kind": "match",
+      "prompt": "match each change of water to what happens.",
+      "answer": [
+        {
+          "left": "melting",
+          "right": "ice turns into liquid water"
+        },
+        {
+          "left": "freezing",
+          "right": "liquid water turns into ice"
+        },
+        {
+          "left": "evaporating",
+          "right": "liquid water turns into a gas"
+        },
+        {
+          "left": "condensing",
+          "right": "water vapor turns into liquid drops"
+        }
+      ],
+      "mistake": "melting and freezing are opposites, and so are evaporating and condensing.",
+      "hints": [
+        "two of these changes start with liquid water.",
+        "think of a puddle on a warm day and a window that fogs up."
+      ],
+      "explanation": "water changes between solid, liquid and gas when heat is added or taken away.",
+      "source_note": "5-PS1-4 (changes of state)",
+      "season": "christmas"
+    },
+    {
+      "id": "sci.xmas.008",
+      "unit": "matter",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "why do workers spread salt on icy roads?",
+      "answer": "salty water freezes at a colder temperature than plain water",
+      "wrong": [
+        {
+          "text": "salt gives off heat that melts the ice",
+          "why": "salt is not a heat source; it changes the freezing point."
+        },
+        {
+          "text": "salt makes the road soak up more sunlight",
+          "why": "the road's color is not what melts the ice."
+        },
+        {
+          "text": "salt turns ice into a gas right away",
+          "why": "melting ice becomes liquid water, not a gas."
+        }
+      ],
+      "hints": [
+        "plain water freezes at 32 degrees Fahrenheit.",
+        "salt dissolved in water changes how cold it must get to freeze."
+      ],
+      "explanation": "salt mixes with the water on the ice and lowers its freezing point, so the ice melts even when it is cold.",
+      "source_note": "5-PS1-4 (dissolving and freezing point)",
+      "season": "christmas"
+    },
+    {
+      "id": "sci.xmas.009",
+      "unit": "ecosystems",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "why can many evergreen trees live through snowy winters?",
+      "answer": "their waxy needles lose little water and shed snow",
+      "wrong": [
+        {
+          "text": "they stop needing sunlight in winter",
+          "why": "evergreens still use sunlight to make food all year."
+        },
+        {
+          "text": "they drop all their needles each fall",
+          "why": "many other trees do that, but evergreens keep their needles."
+        },
+        {
+          "text": "they grow only where it never snows",
+          "why": "many evergreens live where winters are very snowy."
+        }
+      ],
+      "hints": [
+        "think about the shape and coat of a pine needle.",
+        "narrow needles let snow slide off."
+      ],
+      "explanation": "evergreens keep their narrow, waxy needles in winter, so they lose little water and can use sunlight all year.",
+      "source_note": "3-LS4-3 (traits that help living things survive)",
+      "season": "christmas"
+    },
+    {
+      "id": "sci.xmas.010",
+      "unit": "ecosystems",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "how does a snowshoe hare get ready for winter?",
+      "answer": "its brown fur turns white to blend in with the snow",
+      "wrong": [
+        {
+          "text": "it flies south to find warm weather",
+          "why": "hares cannot fly, and snowshoe hares stay in the cold."
+        },
+        {
+          "text": "it sleeps in a den until spring",
+          "why": "a snowshoe hare stays awake and active all winter."
+        },
+        {
+          "text": "it grows a hard shell",
+          "why": "mammals have fur, not shells, to stay warm."
+        }
+      ],
+      "hints": [
+        "the hare must hide from hungry animals on white ground.",
+        "think about its fur."
+      ],
+      "explanation": "a snowshoe hare's fur turns white in winter, which helps it hide from the animals that hunt it.",
+      "source_note": "3-LS4-3 (camouflage and winter)",
+      "season": "christmas"
     }
   ]
 }

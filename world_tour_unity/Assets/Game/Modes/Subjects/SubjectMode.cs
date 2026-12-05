@@ -114,6 +114,7 @@ namespace WorldTour.Game.Modes
                 Show(SubjectLines.HintLead(n) + h);
                 ctx.Later(LogPositions, .3f);   // 12.2 (HUB12b), test log: the hint line can move the buttons
                 ctx.Say(h, "think");
+                if (_field != null) ctx.Later(FocusFirst, .05f);   // 12X.3 (lead): back to the answer field after a hint, as LyricMode and StudioMode do, so a keyboard player can type at once
                 Debug.Log("WT_HINT mode=subject n=" + n + " counted=true");
                 return true;
             });

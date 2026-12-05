@@ -152,7 +152,7 @@ const startCoins = await coinsNow();
 
 /** Plays a round; plan[i] = 'right' | 'wrongright' | 'hint' | 'reveal'. Returns { kinds, earned, results }. */
 async function round(label, plan, mouse, shotKinds) {
-  const kinds = [], results = [];
+  const kinds = [], results = [], ids = [];
   let earned = 0, song = 0, main = 0;
   const seenIds = new Set();
   for (let guard = 0; guard < 14; guard++) {
@@ -169,7 +169,7 @@ async function round(label, plan, mouse, shotKinds) {
     if (!bonus) main++;
     const kind = /kind=(\w+)/.exec(q)[1];
     if (shotKinds && !kinds.includes(kind)) await shot(`11B_question_${kind}.png`);
-    kinds.push(kind);
+    kinds.push(kind); ids.push(id);
     let hintMark = null;
     if (step === 'hint') {
       if (mouse) {
@@ -211,7 +211,7 @@ async function round(label, plan, mouse, shotKinds) {
     if (mouse) { const np = xy(last(/^WT_NEXT/)); if (np) await click(np); else await key('Enter'); }
     else await key('Enter', 300);
   }
-  return { kinds, earned, results, songs: song };
+  return { kinds, earned, results, songs: song, ids };
 }
 
 // ---------------------------------------------------------------- science at the lab, keyboard alone
@@ -228,7 +228,9 @@ const sci = await round('science', ['right', 'wrongright', 'hint', 'right', 'rev
 const sciDone = await wait(/^WT_SUBJ_DONE subject=science/, 15000, mark);
 check(sciDone >= 0, 'the science round ends with the scientist\'s card');
 const sciCoins = sciDone >= 0 ? +/coins=(\d+)/.exec(lines[sciDone])[1] : -1;
-check(new Set(sci.kinds).size === 5, `the round asked all five kinds (${sci.kinds.join(', ')})`);
+// 12X.3 (lead): in season one song in five can be a seasonal question of another kind, so a round holding one may show four kinds
+const sciSeasonal = sci.ids.some(i => /\.xmas\./.test(i));
+check(new Set(sci.kinds).size === 5 || (sciSeasonal && new Set(sci.kinds).size >= 4), `the round asked all five kinds${sciSeasonal ? ' (or four, with a seasonal question)' : ''} (${sci.kinds.join(', ')})`);
 check(sciCoins === sci.earned, `science coins: ${sciCoins} = 4 first try, 2 hinted, 0 a miss (${sci.results.join(', ')} -> ${sci.earned})`);
 await sleep(600);
 await shot('science_done.png');

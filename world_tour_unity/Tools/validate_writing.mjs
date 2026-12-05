@@ -18,7 +18,7 @@ import { err, warn, get, blank, describe, unknown, expect, isWhole, hasErrors, a
 export const KINDS = ['opinion', 'informative', 'narrative', 'short'];
 /* a song verse is shorter than the other short pieces (advisor 2026-11-29: four to six lines, 20 to 40 words) */
 export const SIZES = { short: { min: 40, max: 60 }, long: { min: 120, max: 200 }, verse: { min: 20, max: 40 } };
-const PROMPT_FIELDS = ['id', 'kind', 'title', 'prompt', 'target', 'plan', 'check', 'unit'];
+const PROMPT_FIELDS = ['id', 'kind', 'title', 'prompt', 'target', 'plan', 'check', 'unit', 'season'];
 const TARGET_FIELDS = ['size', 'min', 'max'];
 const SUBJECT_UNITS = ['science', 'social_studies'];
 /* lengths the notebook screen shows without scrolling (characters), and the reading-level word guide */
@@ -87,7 +87,10 @@ function checkPrompt(f, file, p, i, units, seen, kinds) {
   else if (id === null) line(f, file, at, '"id"', idV, 30);
   else {
     const m = ID.exec(id);
+    const seasonV = get(p, 'season');
+    if (seasonV && !(seasonV.kind === 'string' && seasonV.text === 'christmas')) f.push(err(file, seasonV.line, `${at}: "season" should be "christmas"`));
     if (!m) f.push(err(file, idV.line, `${at}: the id should look like wr.opinion.001 (wr, the kind, three digits)`));
+    else if (seasonV) { if (m[1] !== 'xmas') f.push(err(file, idV.line, `${at}: a seasonal prompt is numbered wr.xmas.001`)); }
     else if (kind !== null && KINDS.includes(kind) && m[1] !== kind) f.push(err(file, idV.line, `${at}: the id says "${m[1]}" but the kind is "${kind}"`));
     if (seen.has(id)) f.push(err(file, idV.line, `${at}: this id is already used (line ${seen.get(id)}); every prompt needs its own id`));
     else seen.set(id, idV.line);

@@ -79,7 +79,7 @@ namespace WorldTour.World.Gameplay
                 _screen = NotebookScreen.Create(_ui.Assets != null ? _ui.Assets.buttonPrefab : null);
                 _screen.Closed += () => { if (_game != null) _game.EndCard(); };
             }
-            if (_prompts != null) _screen.Show(_prompts);
+            if (_prompts != null) _screen.Show(_prompts.ForSeason(WorldTour.Game.Show.SubjectPlay.SeasonOn));   // 12X.3: the season may have changed since the load
             else { _openWhenLoaded = true; if (!_loading) StartCoroutine(LoadPrompts()); }
             return true;
         }
@@ -102,8 +102,9 @@ namespace WorldTour.World.Gameplay
             foreach (var f in l.Findings) if (f.IsError) Debug.LogWarning("[notebook] writing.json: " + f);
             _prompts = l;
             _loading = false;
-            Debug.Log("WT_NOTE_PROMPTS count=" + l.Prompts.Count + " skipped=" + l.SkippedIds.Count + " refused=" + (l.Refused ? "true" : "false"));
-            if (_openWhenLoaded && _screen != null) { _openWhenLoaded = false; _screen.Show(_prompts); }
+            WritingLoad shown = l.ForSeason(WorldTour.Game.Show.SubjectPlay.SeasonOn);   // 12X.3: the seasonal prompts only while the season is on
+            Debug.Log("WT_NOTE_PROMPTS count=" + shown.Prompts.Count + " skipped=" + l.SkippedIds.Count + " refused=" + (l.Refused ? "true" : "false") + " seasonal=" + shown.Prompts.FindAll(p => p.IsSeasonal).Count);
+            if (_openWhenLoaded && _screen != null) { _openWhenLoaded = false; _screen.Show(shown); }
         }
 
         // ---------- tests ----------

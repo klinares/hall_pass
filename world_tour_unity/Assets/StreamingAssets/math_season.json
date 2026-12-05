@@ -1,0 +1,174 @@
+{
+  "items": [
+    {
+      "id": "math.xmas.001",
+      "season": "christmas",
+      "skill": "fm",
+      "level": 0,
+      "label": "[[1/4]] of 12",
+      "prompt": "a gift tin holds 12 cookies. [[1/4]] of them are gingerbread. how many gingerbread cookies are in the tin?",
+      "answer": {
+        "type": "int",
+        "value": 3
+      },
+      "steps": [
+        "[[1/4]] of 12 means: split 12 into 4 equal groups, then take one group.",
+        "taking [[1/4]] of a number is dividing it by 4. what times 4 makes 12?",
+        "12 ÷ 4 = 3, because 3 × 4 = 12. so [[1/4]] of 12 is 3."
+      ]
+    },
+    {
+      "id": "math.xmas.002",
+      "season": "christmas",
+      "skill": "fm",
+      "level": 1,
+      "label": "[[1/3]] of [[1/2]]",
+      "prompt": "[[1/2]] of the cookies are saved for gifts. the neighbors get [[1/3]] of those. what fraction of all the cookies is that?",
+      "answer": {
+        "type": "fraction",
+        "value": "1/6"
+      },
+      "steps": [
+        "this is a part of a part. the cookies are cut into halves, then one half is cut into 3 equal shares.",
+        "the picture cuts one half into 3 shares. every other half would be cut the same way. how many of these little shares would fill all the cookies?",
+        "[[1/3]] of [[1/2]] is [[1/2]] × [[1/3]]. tops: 1 × 1 = 1. bottoms: 2 × 3 = 6. so [[1/6]] of all the cookies."
+      ]
+    },
+    {
+      "id": "math.xmas.003",
+      "season": "christmas",
+      "skill": "fm",
+      "level": 2,
+      "label": "[[2/3]] of [[3/4]]",
+      "prompt": "a cookie recipe needs [[3/4]] cup of sugar. you make [[2/3]] of the recipe. how many cups of sugar do you need?",
+      "answer": {
+        "type": "fraction",
+        "value": "1/2"
+      },
+      "steps": [
+        "[[2/3]] of [[3/4]] means multiply: [[3/4]] × [[2/3]].",
+        "multiply the tops, then multiply the bottoms. tops: 3 × 2. bottoms: 4 × 3. then see if the fraction can be made simpler.",
+        "3 × 2 = 6 and 4 × 3 = 12, so [[6/12]], which is [[1/2]] cup in simplest form."
+      ]
+    },
+    {
+      "id": "math.xmas.004",
+      "season": "christmas",
+      "skill": "fm",
+      "level": 3,
+      "label": "[[2/3]] of [[2 1/4]]",
+      "prompt": "a gingerbread recipe needs [[2 1/4]] cups of flour. you make [[2/3]] of the recipe. how many cups of flour do you need?",
+      "answer": {
+        "type": "fraction",
+        "value": "3/2"
+      },
+      "steps": [
+        "turn [[2 1/4]] into one fraction first: 2 wholes is 8 fourths, plus 1 more fourth.",
+        "that makes [[9/4]]. now multiply [[9/4]] × [[2/3]]: tops, then bottoms.",
+        "[[9/4]] × [[2/3]] = [[18/12]] = [[3/2]], which is [[1 1/2]] cups of flour."
+      ]
+    },
+    {
+      "id": "math.xmas.005",
+      "season": "christmas",
+      "skill": "vol",
+      "level": 1,
+      "label": "gift stack",
+      "prompt": "a stack of wrapped gifts is 3 gifts across, 2 gifts deep and 2 layers high. every gift is 1 cubic unit. how many gifts are in the stack?",
+      "answer": {
+        "type": "int",
+        "value": 12
+      },
+      "steps": [
+        "count the gifts in the top layer, then count how many layers.",
+        "the top layer is 3 across and 2 deep. how many gifts is that? there are 2 layers.",
+        "3 × 2 = 6 gifts in a layer. 6 × 2 = <b>12</b> gifts, which is 12 cubic units."
+      ]
+    },
+    {
+      "id": "math.xmas.006",
+      "season": "christmas",
+      "skill": "vol",
+      "level": 2,
+      "label": "gift box",
+      "prompt": "a gift box is 5 inches long, 4 inches wide and 3 inches tall. what is its volume in cubic inches?",
+      "answer": {
+        "type": "int",
+        "value": 60
+      },
+      "steps": [
+        "volume is length × width × height.",
+        "first find the bottom layer: 5 × 4. then multiply by the height.",
+        "5 × 4 = 20 square inches on the bottom. 20 × 3 = <b>60</b> cubic inches."
+      ]
+    },
+    {
+      "id": "math.xmas.007",
+      "season": "christmas",
+      "skill": "md",
+      "level": 0,
+      "label": "tree ornaments",
+      "prompt": "a tree has 8 rows of ornaments with 6 ornaments in each row. how many ornaments are on the tree?",
+      "answer": {
+        "type": "int",
+        "value": 48
+      },
+      "steps": [
+        "there are 8 equal rows, so this is 8 groups of 6.",
+        "try counting by 6s, eight times. or think of 8 × 5 and add 8 more.",
+        "8 × 6 = <b>48</b> ornaments."
+      ]
+    },
+    {
+      "id": "math.xmas.008",
+      "season": "christmas",
+      "skill": "md",
+      "level": 0,
+      "label": "four trees",
+      "prompt": "each of 4 trees in the market has 30 ornaments. how many ornaments are on all 4 trees?",
+      "answer": {
+        "type": "int",
+        "value": 120
+      },
+      "steps": [
+        "there are 4 equal groups of 30, so multiply.",
+        "30 is 3 tens. what is 4 × 3 tens?",
+        "4 × 3 = 12, so 4 × 30 = <b>120</b> ornaments."
+      ]
+    },
+    {
+      "id": "math.xmas.009",
+      "season": "christmas",
+      "skill": "ops",
+      "level": 1,
+      "label": "5 × 6 − 10",
+      "prompt": "you save $5 each week for 6 weeks, then spend $10 on a gift. how many dollars do you have left?",
+      "answer": {
+        "type": "int",
+        "value": 20
+      },
+      "steps": [
+        "first work out how much you saved in all, then take away the gift.",
+        "saving $5 for 6 weeks is 5 × 6. do that before you subtract.",
+        "5 × 6 = 30, then 30 − 10 = <b>20</b> dollars left."
+      ]
+    },
+    {
+      "id": "math.xmas.010",
+      "season": "christmas",
+      "skill": "ops",
+      "level": 2,
+      "label": "60 − (2 × 15 + 6)",
+      "prompt": "your gift budget is $60. you buy 2 sweaters at $15 each and wrapping paper for $6. how many dollars are left in the budget?",
+      "answer": {
+        "type": "int",
+        "value": 24
+      },
+      "steps": [
+        "work out what you spent first. 2 sweaters at $15 each is a multiplication.",
+        "what you spent is 2 × 15 + 6. multiply before you add, then take it from 60.",
+        "2 × 15 = 30, then 30 + 6 = 36 spent. 60 − 36 = <b>24</b> dollars left."
+      ]
+    }
+  ]
+}

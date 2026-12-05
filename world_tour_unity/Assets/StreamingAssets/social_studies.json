@@ -1995,6 +1995,265 @@
       ],
       "explanation": "the store makes 50 cents on each snack, so 3 snacks bring a $1.50 profit.",
       "source_note": "economics: profit"
+    },
+    {
+      "id": "ss.xmas.001",
+      "unit": "economics",
+      "level": 0,
+      "kind": "choice",
+      "prompt": "which of these is a need, not just a want?",
+      "answer": "a warm coat in winter",
+      "wrong": [
+        {
+          "text": "a new video game",
+          "why": "a game is fun, but you can live without it."
+        },
+        {
+          "text": "a toy robot",
+          "why": "a toy is a want, because you can be safe and healthy without it."
+        },
+        {
+          "text": "a fancy party hat",
+          "why": "a hat is fun, but you can stay warm and safe without it."
+        }
+      ],
+      "hints": [
+        "a need is something people must have to stay safe and healthy.",
+        "ask yourself: can i live without it?"
+      ],
+      "explanation": "a need is something you must have to stay safe and healthy, and a warm coat in winter is one.",
+      "source_note": "economics: needs and wants",
+      "season": "christmas"
+    },
+    {
+      "id": "ss.xmas.002",
+      "unit": "economics",
+      "level": 1,
+      "kind": "fill_in",
+      "prompt": "money you keep to use later, instead of spending it now, is called ___.",
+      "answer": [
+        "savings",
+        "saving"
+      ],
+      "hints": [
+        "it is money you do not spend right away.",
+        "a piggy bank helps you do it."
+      ],
+      "explanation": "saving means keeping some money now so you can buy something bigger later.",
+      "source_note": "economics: saving",
+      "season": "christmas"
+    },
+    {
+      "id": "ss.xmas.003",
+      "unit": "economics",
+      "level": 2,
+      "kind": "order",
+      "prompt": "put the steps in order to buy a gift with a budget.",
+      "answer": [
+        "decide how much money you have to spend",
+        "list gift ideas and their prices",
+        "pick a gift that costs no more than your budget",
+        "pay for it and save any money left over"
+      ],
+      "mistake": "set your budget first, so every price you check has a limit to fit.",
+      "hints": [
+        "a budget sets a limit before you shop.",
+        "you pay last, after you choose."
+      ],
+      "explanation": "a budget tells you how much you can spend, so you choose a gift that fits it.",
+      "source_note": "economics: budgeting for gifts",
+      "season": "christmas"
+    },
+    {
+      "id": "ss.xmas.004",
+      "unit": "economics",
+      "level": 1,
+      "kind": "choice",
+      "prompt": "a baker sells cookies at the holiday market. who is the producer?",
+      "answer": "the baker who makes the cookies",
+      "wrong": [
+        {
+          "text": "the family that buys them",
+          "why": "people who buy are consumers, not producers."
+        },
+        {
+          "text": "the person who eats one",
+          "why": "someone who eats a cookie is a consumer."
+        },
+        {
+          "text": "the market stall",
+          "why": "a stall is a place, not a person who makes goods."
+        }
+      ],
+      "hints": [
+        "a producer makes goods or offers a service.",
+        "a consumer is the one who buys and uses them."
+      ],
+      "explanation": "a producer makes the goods, and consumers buy and use them.",
+      "source_note": "economics: producers and consumers at a market",
+      "season": "christmas"
+    },
+    {
+      "id": "ss.xmas.005",
+      "unit": "economics",
+      "level": 3,
+      "kind": "true_false_reason",
+      "prompt": "true or false: if the gifts you want cost more than your budget, you have to buy them anyway.",
+      "answer": {
+        "value": false,
+        "reason": "a budget is a limit, so you pick gifts that cost less or make one."
+      },
+      "wrong": [
+        {
+          "text": "stores always lower prices when you ask.",
+          "why": "stores set prices, so you cannot count on a lower one."
+        },
+        {
+          "text": "a budget is only a suggestion.",
+          "why": "a budget is a plan you follow so you do not spend more than you have."
+        },
+        {
+          "text": "a gift only counts if it costs money.",
+          "why": "a handmade gift can mean a lot and cost very little."
+        }
+      ],
+      "hints": [
+        "a budget is the amount you planned to spend.",
+        "what could you change if the price is too high?"
+      ],
+      "explanation": "a budget is a spending limit, so you can choose a cheaper gift or make one by hand.",
+      "source_note": "economics: budgets and choices",
+      "season": "christmas"
+    },
+    {
+      "id": "ss.xmas.006",
+      "unit": "geography",
+      "level": 1,
+      "kind": "match",
+      "prompt": "match each holiday to one way families celebrate it.",
+      "answer": [
+        {
+          "left": "Hanukkah",
+          "right": "a candle lit each night on a menorah"
+        },
+        {
+          "left": "Kwanzaa",
+          "right": "seven candles in a holder called a kinara"
+        },
+        {
+          "left": "Diwali",
+          "right": "small oil lamps called diyas"
+        },
+        {
+          "left": "Lunar New Year",
+          "right": "red envelopes and a big family dinner"
+        },
+        {
+          "left": "Christmas",
+          "right": "a tree, lights and gifts for many families"
+        }
+      ],
+      "mistake": "each holiday has its own customs; Hanukkah and Kwanzaa both use candles, in different holders.",
+      "hints": [
+        "think about lights: some holidays use candles and some use oil lamps.",
+        "red is a lucky color in Lunar New Year celebrations."
+      ],
+      "explanation": "families around the world have their own ways to celebrate, such as candles, lamps, gifts and family meals.",
+      "source_note": "geography: how places and families celebrate",
+      "season": "christmas"
+    },
+    {
+      "id": "ss.xmas.007",
+      "unit": "geography",
+      "level": 2,
+      "kind": "choice",
+      "prompt": "which holiday lasts for eight nights?",
+      "answer": "Hanukkah",
+      "wrong": [
+        {
+          "text": "Kwanzaa",
+          "why": "Kwanzaa lasts seven days, from December 26 to January 1."
+        },
+        {
+          "text": "Diwali",
+          "why": "Diwali is a festival of about five days."
+        },
+        {
+          "text": "Lunar New Year",
+          "why": "Lunar New Year celebrations last about two weeks."
+        }
+      ],
+      "hints": [
+        "it begins at sundown and families light one more candle each night.",
+        "it is celebrated by Jewish families, often in December."
+      ],
+      "explanation": "Hanukkah lasts eight nights, and families light one more candle on the menorah each night.",
+      "source_note": "geography: how places and families celebrate",
+      "season": "christmas"
+    },
+    {
+      "id": "ss.xmas.008",
+      "unit": "geography",
+      "level": 2,
+      "kind": "fill_in",
+      "prompt": "Kwanzaa starts on December 26 and ends on January 1, so it lasts ___ days.",
+      "answer": [
+        "seven",
+        "7"
+      ],
+      "hints": [
+        "count December 26, 27, 28, 29, 30 and 31.",
+        "now add January 1."
+      ],
+      "explanation": "Kwanzaa lasts seven days, from December 26 through January 1.",
+      "source_note": "geography: how places and families celebrate",
+      "season": "christmas"
+    },
+    {
+      "id": "ss.xmas.009",
+      "unit": "geography",
+      "level": 3,
+      "kind": "choice",
+      "prompt": "why is it summer in Australia when it is winter in the United States in December?",
+      "answer": "the southern half of Earth leans toward the sun then",
+      "wrong": [
+        {
+          "text": "Australia is much closer to the sun",
+          "why": "every place on Earth is about the same distance from the sun."
+        },
+        {
+          "text": "the moon warms the southern half",
+          "why": "the moon does not heat Earth; the tilt sets the seasons."
+        },
+        {
+          "text": "Australia is a larger country",
+          "why": "the size of a country does not change its seasons."
+        }
+      ],
+      "hints": [
+        "the seasons are opposite north and south of the equator.",
+        "think about the tilt of Earth's axis."
+      ],
+      "explanation": "Earth's tilt points the south toward the sun in December, so summer starts there while the north has winter.",
+      "source_note": "geography: hemispheres and seasons",
+      "season": "christmas"
+    },
+    {
+      "id": "ss.xmas.010",
+      "unit": "geography",
+      "level": 0,
+      "kind": "fill_in",
+      "prompt": "Lunar New Year dates are set by the cycles of the ___.",
+      "answer": [
+        "moon"
+      ],
+      "hints": [
+        "it shines at night and changes shape.",
+        "it goes from new to full about every month."
+      ],
+      "explanation": "the date of Lunar New Year follows the moon's cycles, so it falls on a different day each year.",
+      "source_note": "geography: how places and families celebrate",
+      "season": "christmas"
     }
   ]
 }

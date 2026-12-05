@@ -15,6 +15,9 @@ namespace WorldTour.Core.Data
         /// <summary>Phase 11B adds the science and social studies questions and their config, mirrored the same way; phase 11C adds the writing prompts.</summary>
         public static readonly string[] Files = { "weeks.json", "math_config.json", "science.json", "social_studies.json", "subjects_config.json", "writing.json" };
 
+        /// <summary>12X.3: files that are mirrored when the master folder has them and never required (math_season.json, the seasonal math questions). Not in <see cref="Files"/>, so an older world/StreamingAssets still builds.</summary>
+        public static readonly string[] Optional = { "math_season.json" };
+
         /// <summary>Copies each deployed file into projectDir when it differs. Throws if the deployed folder or a file is missing. Never writes deployedDir.</summary>
         public static List<string> SyncToProject(string deployedDir, string projectDir)
         {
@@ -28,6 +31,16 @@ namespace WorldTour.Core.Data
             foreach (var name in Files)
             {
                 byte[] src = File.ReadAllBytes(Path.Combine(deployedDir, name));
+                string dest = Path.Combine(projectDir, name);
+                bool same = File.Exists(dest) && Same(src, File.ReadAllBytes(dest));
+                if (!same) File.WriteAllBytes(dest, src);
+                log.Add("world/StreamingAssets/" + name + " -> Assets/StreamingAssets/" + name + (same ? " (already identical)" : " (copied)"));
+            }
+            foreach (var name in Optional)
+            {
+                string from = Path.Combine(deployedDir, name);
+                if (!File.Exists(from)) { log.Add("world/StreamingAssets/" + name + " (optional, not there)"); continue; }
+                byte[] src = File.ReadAllBytes(from);
                 string dest = Path.Combine(projectDir, name);
                 bool same = File.Exists(dest) && Same(src, File.ReadAllBytes(dest));
                 if (!same) File.WriteAllBytes(dest, src);

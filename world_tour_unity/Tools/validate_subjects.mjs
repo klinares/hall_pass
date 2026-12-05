@@ -17,7 +17,7 @@ export const SUBJECTS = [
   { subject: 'social_studies', file: 'social_studies.json', prefix: 'ss' },
 ];
 export const KINDS = ['choice', 'order', 'match', 'true_false_reason', 'fill_in'];
-const ITEM_FIELDS = ['id', 'unit', 'level', 'kind', 'prompt', 'answer', 'wrong', 'mistake', 'hints', 'explanation', 'source_note'];
+const ITEM_FIELDS = ['id', 'unit', 'level', 'kind', 'prompt', 'answer', 'wrong', 'mistake', 'hints', 'explanation', 'source_note', 'season'];
 const MIX_KEYS = ['math', 'words', 'science', 'social_studies'];
 const LEVEL_KEYS = ['MAX_LEVEL', 'START_LEVEL'];
 const LOWEST_LEVEL = 0, HIGHEST_LEVEL = 3, MAX_AFTER = 20;
@@ -120,9 +120,16 @@ function checkItem(f, file, spec, it, i, units, ids) {
   const id = text(f, file, at, 'id', it, 60);
   const unit = text(f, file, at, 'unit', it, 40);
   if (unit !== null && !units.has(unit)) f.push(err(file, it.line, `${at}: the unit "${unit}" is not in this file's "units" list (units: ${[...units.keys()].join(', ')})`));
+  // 12X.3: a seasonal item says "season": "christmas" and is numbered sci.xmas.001 (ss.xmas.001), still with one of the file's units
+  const seasonV = get(it, 'season');
+  const seasonal = !!seasonV;
+  if (seasonal && !(seasonV.kind === 'string' && seasonV.text === 'christmas')) f.push(err(file, seasonV.line, `${at}: "season" should be "christmas"`));
   if (id !== null) {
     ids.push({ id, line: it.line, file });
-    if (unit !== null && !new RegExp(`^${spec.prefix}\\.${unit}\\.[0-9]{3}$`).test(id))
+    if (seasonal) {
+      if (!new RegExp(`^${spec.prefix}\\.xmas\\.[0-9]{3}$`).test(id))
+        f.push(warn(file, it.line, `${at}: seasonal ids are written ${spec.prefix}.xmas.001, ${spec.prefix}.xmas.002 and so on`));
+    } else if (unit !== null && !new RegExp(`^${spec.prefix}\\.${unit}\\.[0-9]{3}$`).test(id))
       f.push(warn(file, it.line, `${at}: ids are written ${spec.prefix}.${unit}.001, ${spec.prefix}.${unit}.002 and so on`));
   }
 

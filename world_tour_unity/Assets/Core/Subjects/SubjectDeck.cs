@@ -16,6 +16,8 @@ namespace WorldTour.Core.Subjects
         public readonly SubjectBank Bank;
         public readonly SubjectsConfig Config;
         public readonly LevelPolicy Policy;
+        /// <summary>12X.3: the season is on, so <see cref="DrawSeasonal"/> may deal a seasonal question. Set by the creator (Core cannot see the season); off, no seasonal question is ever dealt.</summary>
+        public bool SeasonOn;
         readonly SaveBlob _save;
         readonly Func<double> _random;
         readonly List<SubjectUnit> _units = new List<SubjectUnit>();
@@ -37,7 +39,7 @@ namespace WorldTour.Core.Subjects
             foreach (SubjectUnit u in bank.Units)
             {
                 if (!Config.UnitOn(bank.Subject, u.Id)) continue;
-                if (bank.Items.Exists(q => q.Unit == u.Id)) _units.Add(u);
+                if (bank.Items.Exists(q => q.Unit == u.Id && !q.IsSeasonal)) _units.Add(u);
             }
         }
 
@@ -55,6 +57,18 @@ namespace WorldTour.Core.Subjects
             return _save != null ? ProgressRules.SkillForShow(_save, SubjectRules.SkillKey(Subject, unit), Policy) : null;
         }
 
+        /// <summary>12X.3: the season is on and some seasonal question of an open unit is at her level or one away, so a slot asking for one gets one.</summary>
+        public bool SeasonalAvailable
+        {
+            get
+            {
+                if (!SeasonOn || !Available) return false;
+                foreach (SubjectQuestion q in Bank.Items)
+                    if (q.IsSeasonal && _units.Exists(u => u.Id == q.Unit) && Math.Abs(q.Level - LevelOf(q.Unit)) <= 1) return true;
+                return false;
+            }
+        }
+
         /// <summary>The next question, or null when nothing is available.</summary>
         public SubjectQuestion Draw()
         {
@@ -62,7 +76,7 @@ namespace WorldTour.Core.Subjects
             // a kind plan (tests and shots only) asks for the kinds in turn, from units that have that kind
             SubjectKind? want = KindPlan != null && KindPlan.Count > 0 ? KindPlan[_draws % KindPlan.Count] : (SubjectKind?)null;
             _draws++;
-            List<SubjectUnit> units = want == null ? _units : _units.FindAll(u => Bank.Items.Exists(q => q.Unit == u.Id && q.Kind == want.Value));
+            List<SubjectUnit> units = want == null ? _units : _units.FindAll(u => Bank.Items.Exists(q => q.Unit == u.Id && !q.IsSeasonal && q.Kind == want.Value));
             if (units.Count == 0) { units = _units; want = null; }
             int least = int.MaxValue;
             foreach (SubjectUnit u in units) least = Math.Min(least, Drawn(u.Id));
@@ -70,7 +84,7 @@ namespace WorldTour.Core.Subjects
             SubjectUnit unit = pool[Pick(pool.Count)];
             _drawn[unit.Id] = Drawn(unit.Id) + 1;
 
-            List<SubjectQuestion> all = Bank.Items.FindAll(q => q.Unit == unit.Id && (want == null || q.Kind == want.Value));
+            List<SubjectQuestion> all = Bank.Items.FindAll(q => q.Unit == unit.Id && !q.IsSeasonal && (want == null || q.Kind == want.Value));
             List<SubjectQuestion> fresh = all.FindAll(q => !_used.Contains(q.Id));
             if (fresh.Count == 0) { foreach (SubjectQuestion q in all) _used.Remove(q.Id); fresh = all; }
             int level = LevelOf(unit.Id);
@@ -92,6 +106,30 @@ namespace WorldTour.Core.Subjects
             return any;
         }
 
+        /// <summary>
+        /// 12X.3: a seasonal question at her level for its unit or one level away (the nearest, at random among ties), not repeated until the seasonal ones run out.
+        /// Null with the season off, or when no seasonal question of an open unit is within one level: the caller then deals a normal question.
+        /// </summary>
+        public SubjectQuestion DrawSeasonal()
+        {
+            if (!SeasonOn || !Available) return null;
+            List<SubjectQuestion> all = Bank.Items.FindAll(q => q.IsSeasonal && _units.Exists(u => u.Id == q.Unit) && Math.Abs(q.Level - LevelOf(q.Unit)) <= 1);
+            if (all.Count == 0) return null;
+            List<SubjectQuestion> fresh = all.FindAll(q => !_used.Contains(q.Id));
+            if (fresh.Count == 0) { foreach (SubjectQuestion q in all) _used.Remove(q.Id); fresh = all; }
+            // 12X.3 (lead): under a kind plan (tests and shots) prefer a seasonal question of the kind this slot asks for; any seasonal one if none fits
+            SubjectKind? want = KindPlan != null && KindPlan.Count > 0 ? KindPlan[_draws % KindPlan.Count] : (SubjectKind?)null;
+            if (want != null) { List<SubjectQuestion> ofKind = fresh.FindAll(q => q.Kind == want.Value); if (ofKind.Count > 0) fresh = ofKind; }
+            int best = int.MaxValue;
+            foreach (SubjectQuestion q in fresh) best = Math.Min(best, Math.Abs(q.Level - LevelOf(q.Unit)));
+            List<SubjectQuestion> pool = fresh.FindAll(q => Math.Abs(q.Level - LevelOf(q.Unit)) == best);
+            SubjectQuestion pick = pool[Pick(pool.Count)];
+            _used.Add(pick.Id);
+            _drawn[pick.Unit] = Drawn(pick.Unit) + 1;
+            _draws++;
+            return pick;
+        }
+
         int Drawn(string unit) { int n; return _drawn.TryGetValue(unit, out n) ? n : 0; }
 
         int Pick(int n)
@@ -102,6 +140,9 @@ namespace WorldTour.Core.Subjects
 
         /// <summary>A fresh song slot for this deck: it draws its question when the show starts it.</summary>
         public SubjectItem NewItem(long seed) { return new SubjectItem(this, seed); }
+
+        /// <summary>12X.3: a slot that deals a seasonal question when it starts (when the season is on and one fits), else a normal one.</summary>
+        public SubjectItem NewItem(long seed, bool seasonal) { return new SubjectItem(this, seed) { Seasonal = seasonal }; }
     }
 
     /// <summary>
@@ -113,6 +154,8 @@ namespace WorldTour.Core.Subjects
         public readonly string Subject;
         public readonly long Seed;
         readonly SubjectDeck _deck;
+        /// <summary>12X.3: this slot asks for a seasonal question (<see cref="SubjectDeck.DrawSeasonal"/>) when it starts.</summary>
+        public bool Seasonal;
 
         public SubjectQuestion Question { get; private set; }
         public SkillRecord Record { get; private set; }
@@ -137,7 +180,7 @@ namespace WorldTour.Core.Subjects
 
         public void Prepare()
         {
-            if (Question == null && _deck != null) Question = _deck.Draw();
+            if (Question == null && _deck != null) Question = (Seasonal ? _deck.DrawSeasonal() : null) ?? _deck.Draw();
             if (Record == null && Question != null && _deck != null) Record = _deck.RecordFor(Question.Unit);
         }
 

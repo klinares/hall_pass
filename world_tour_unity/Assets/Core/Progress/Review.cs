@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using WorldTour.Core.Maths;
 using WorldTour.Core.Maths.Gen;
 using WorldTour.Core.Shows;
 
@@ -44,6 +45,7 @@ namespace WorldTour.Core.Progress
         public static List<ReviewEntry> Record(IReadOnlyList<ReviewEntry> list, string skill, MathItem v, bool clean, bool missed, bool keep = false)
         {
             if (v == null) throw new ArgumentNullException(nameof(v));
+            if (MathSeasonFile.IsSeasonal(v.Prob)) return new List<ReviewEntry>(list ?? new ReviewEntry[0]);   // 12X.3: a seasonal question is never saved for review (its mode only exists in the season)
             int level = v.Level ?? 0;
             var outList = new List<ReviewEntry>(list ?? new ReviewEntry[0]);
             ReviewEntry hit = outList.FirstOrDefault(r => Same(r, skill, level, v.Seed));

@@ -155,6 +155,7 @@ namespace WorldTour.World
             string kind = KindFor(s_Config, Now(), s_Test, out src);
             bool changed = kind != s_Kind;
             s_Kind = kind; s_Source = src;
+            WorldTour.Game.Show.SubjectPlay.SeasonOn = kind == KindChristmas;   // 12X.3: Core and Game cannot see the season; the seasonal questions and prompts follow this flag
             if (changed && Changed != null) Changed();
         }
 

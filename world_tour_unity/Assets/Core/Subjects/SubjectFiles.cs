@@ -61,9 +61,12 @@ namespace WorldTour.Core.Subjects
         public static readonly string[] Subjects = { Science, SocialStudies };
         public static readonly string[] Kinds = { "choice", "order", "match", "true_false_reason", "fill_in" };
 
+        /// <summary>12X.3: the one value of an item's "season".</summary>
+        public const string SeasonChristmas = "christmas";
+
         public const int PromptMax = 170, ChoiceMax = 70, LineMax = 120, ExplanationMax = 180, AcceptedMax = 40, PromptWords = 25;
         const int OrderMin = 3, OrderMax = 6, MatchMin = 3, MatchMax = 5, HintCount = 2, WrongCount = 3, MaxAfter = 20;
-        static readonly string[] ItemFields = { "id", "unit", "level", "kind", "prompt", "answer", "wrong", "mistake", "hints", "explanation", "source_note" };
+        static readonly string[] ItemFields = { "id", "unit", "level", "kind", "prompt", "answer", "wrong", "mistake", "hints", "explanation", "source_note", "season" };
         static readonly string[] British = { "colour", "favour", "neighbour", "centre", "metre", "litre", "theatre", "behaviour", "labour", "honour", "organise", "realise", "recognise", "travelled", "grey", "defence", "programme", "cosy" };
         static readonly Regex UnitId = new Regex("^[a-z][a-z_]*$");
         // 11A builder MEM: every pattern is built once. The static Regex.IsMatch / Replace calls (18 spelling words a line, the static cache holds 15)
@@ -219,7 +222,15 @@ namespace WorldTour.Core.Subjects
             q.Unit = Text(f, file, at, "unit", it, 40);
             if (q.Unit != null && !units.Contains(q.Unit))
                 f.Add(Err(file, it.Line, at + ": the unit \"" + q.Unit + "\" is not in this file's \"units\" list (units: " + string.Join(", ", units) + ")"));
-            if (q.Id != null && q.Unit != null && !IdFits(q.Id, PrefixFor(subject), q.Unit))
+            JsonValue sv = it["season"];
+            if (sv != null)
+            {
+                if (sv.Kind != JsonKind.String || sv.String != SeasonChristmas) f.Add(Err(file, sv.Line, at + ": \"season\" should be \"" + SeasonChristmas + "\""));
+                else q.Season = sv.String;
+            }
+            if (q.Id != null && q.Season != null && !IdFits(q.Id, PrefixFor(subject), "xmas"))
+                f.Add(Warn(file, it.Line, at + ": seasonal ids are written " + PrefixFor(subject) + ".xmas.001, " + PrefixFor(subject) + ".xmas.002 and so on"));
+            else if (q.Id != null && q.Season == null && q.Unit != null && !IdFits(q.Id, PrefixFor(subject), q.Unit))
                 f.Add(Warn(file, it.Line, at + ": ids are written " + PrefixFor(subject) + "." + q.Unit + ".001, " + PrefixFor(subject) + "." + q.Unit + ".002 and so on"));
 
             JsonValue lv = it["level"];

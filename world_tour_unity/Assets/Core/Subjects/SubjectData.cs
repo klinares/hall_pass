@@ -55,6 +55,10 @@ namespace WorldTour.Core.Subjects
         /// <summary>One sentence, shown after she answers.</summary>
         public string Explanation;
         public string SourceNote;
+        /// <summary>12X.3: "christmas" for a seasonal item (dealt only while the season is on, one in five), else null.</summary>
+        public string Season;
+
+        public bool IsSeasonal { get { return Season != null; } }
 
         public override string ToString() { return Id; }
     }

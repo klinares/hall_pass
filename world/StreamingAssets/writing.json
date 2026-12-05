@@ -305,6 +305,66 @@
       "target": { "size": "short", "min": 40, "max": 60 },
       "plan": ["What do you like best about the drawing?", "Where will you keep it?", "What do you want to tell the fan?"],
       "check": ["My main idea is clear", "I added one or two details", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.xmas.001",
+      "kind": "short",
+      "title": "A thank-you note for a gift",
+      "prompt": "Someone gave you a gift this winter. Write a thank-you note to that person.",
+      "season": "christmas",
+      "target": { "size": "short", "min": 40, "max": 60 },
+      "plan": ["Who gave you the gift, and what was it?", "What do you like about it, or how will you use it?", "How did the gift make you feel?"],
+      "check": ["I said thank you", "I named the gift and told why I like it", "I added one or two details", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.xmas.002",
+      "kind": "narrative",
+      "title": "Tour diary: a snowy day",
+      "prompt": "Write a tour diary entry about a snowy day on tour. What did you see, hear and feel? What did Bellatrix think of the snow?",
+      "season": "christmas",
+      "target": { "size": "long", "min": 120, "max": 200 },
+      "plan": ["Where were you on tour, and what did the snow look like?", "What did you hear, feel or smell?", "What happened that you want to remember?"],
+      "check": ["My story has a beginning, a middle and an end", "I used details so a reader can picture it", "I used time words like first, then and at last", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.xmas.003",
+      "kind": "short",
+      "title": "A letter to someone I miss",
+      "prompt": "Write a short letter to someone you miss this winter. Tell them what you have been doing and what you hope to share when you meet.",
+      "season": "christmas",
+      "target": { "size": "short", "min": 40, "max": 60 },
+      "plan": ["Who is the letter to, and why do you miss them?", "What have you been doing lately?", "What do you hope to share with them?"],
+      "check": ["I started with a greeting and ended with a closing", "My main idea is clear", "I added one or two details", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.xmas.004",
+      "kind": "narrative",
+      "title": "Getting ready for the holidays",
+      "prompt": "How does your family get ready for Christmas, or for another winter holiday? Tell what you do, in order, from the first plan to the big day.",
+      "season": "christmas",
+      "target": { "size": "long", "min": 120, "max": 200 },
+      "plan": ["What is the first thing your family does to get ready?", "What are two or three more things you do before the big day?", "How does the day itself begin?"],
+      "check": ["My piece has a beginning, a middle and an end", "I used details so a reader can picture it", "I used time words like first, next and finally", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.xmas.005",
+      "kind": "opinion",
+      "title": "The best gift is one you make",
+      "prompt": "Some people say the best gift is one you make yourself. Do you agree? Choose one side and explain your thinking.",
+      "season": "christmas",
+      "target": { "size": "long", "min": 120, "max": 200 },
+      "plan": ["Do you agree or disagree?", "What are two reasons, with an example for each?", "How will you sum up your opinion at the end?"],
+      "check": ["My claim is clear at the start", "I gave two reasons with details", "I used linking words like because, also and for example", "Every sentence starts with a capital and ends with an end mark", "I read it aloud to myself"]
+    },
+    {
+      "id": "wr.xmas.006",
+      "kind": "short",
+      "title": "A verse for a carol",
+      "prompt": "Write a new verse for a winter song in your own words. Sing it to the tune of Jingle Bells or Deck the Halls. Try four to six lines.",
+      "season": "christmas",
+      "target": { "size": "verse", "min": 20, "max": 40 },
+      "plan": ["What part of winter will your verse be about?", "Which two words will rhyme?", "How will the verse end?"],
+      "check": ["My verse has one clear idea", "Two of my lines rhyme", "Each line starts with a capital letter", "I read it aloud to myself"]
     }
   ]
 }

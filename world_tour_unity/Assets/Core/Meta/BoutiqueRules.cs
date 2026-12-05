@@ -38,22 +38,28 @@ namespace WorldTour.Core.Meta
             return i >= 0 ? AvatarCatalogue.SlotLabels[i] : slot;
         }
 
-        /// <summary>The items on a rack, in catalogue order (the "none" items of hats, glasses and bags stay: she can take a hat off).</summary>
-        public static List<AvatarItem> Rack(string slot) { return AvatarCatalogue.InSlot(slot); }
+        /// <summary>The items on a rack with the season off (today's racks), in catalogue order (the "none" items of hats, glasses and bags stay: she can take a hat off).</summary>
+        public static List<AvatarItem> Rack(string slot) { return AvatarCatalogue.InSlot(slot, false); }
 
-        /// <summary>How many of a rack's items she owns, and how many there are, as "3 of 14".</summary>
-        public static string Owned(SaveBlob s, string slot)
+        /// <summary>12X.2: the items on a rack now: today's, plus the season's wear while the season is on. Core cannot see the season, so the caller passes it in.</summary>
+        public static List<AvatarItem> Rack(string slot, bool seasonOn) { return AvatarCatalogue.InSlot(slot, seasonOn); }
+
+        /// <summary>How many of a rack's items she owns, and how many there are, as "3 of 14" (season off).</summary>
+        public static string Owned(SaveBlob s, string slot) { return Owned(s, slot, false); }
+
+        public static string Owned(SaveBlob s, string slot, bool seasonOn)
         {
             int own = 0, all = 0;
-            foreach (AvatarItem it in Rack(slot)) { all++; if (AvatarRules.Owns(s, it.Id)) own++; }
+            foreach (AvatarItem it in Rack(slot, seasonOn)) { all++; if (AvatarRules.Owns(s, it.Id)) own++; }
             return own + " of " + all;
         }
+
 
         /// <summary>The look she would see in the mirror: what she wears now with this item (in this colour and pattern) in its slot.</summary>
         public static AvatarLook TryLook(SaveBlob s, AvatarItem item, int color, int pattern)
         {
             AvatarLook l = AvatarRules.Look(s);
-            l.Set(item.Slot, new AvatarPick(item.Id, AvatarCatalogue.TakesColor(item.Slot) ? color : 0, AvatarCatalogue.TakesPattern(item.Slot) ? pattern : 0));
+            l.Set(item.Slot, new AvatarPick(item.Id, AvatarCatalogue.TakesColor(item.Slot) ? color : 0, AvatarCatalogue.ItemTakesPattern(item.Id) ? pattern : 0));
             if (item.Slot == AvatarCatalogue.Hair) l.HairColor = AvatarCatalogue.ClampColor(color);   // 11A sweep: hair is drawn in the look's hair colour, so the rack's "color" must set it (it did nothing before)
             return l;
         }

@@ -14,6 +14,11 @@ namespace WorldTour.Core.Meta
         /// <summary>In coins (the stores take coins). 0 = a free starter.</summary>
         public long Price;
         public bool StartsOwned;
+        /// <summary>12X.2 (XMASWEAR): null for everyday items; "christmas" for the season's wear, which is for sale only while that season is on (owned ones stay wearable all year).</summary>
+        public string Season;
+        public bool Seasonal { get { return Season != null; } }
+        /// <summary>12X.2: the palette colour the shop first shows a seasonal item in (the festive one), or -1 to keep the colour she was trying.</summary>
+        public int DefaultColor = -1;
     }
 
     /// <summary>
@@ -24,13 +29,17 @@ namespace WorldTour.Core.Meta
     public static class AvatarCatalogue
     {
         public const string Top = "top", Bottom = "bottom", Shoes = "shoes", Hair = "hair", Hat = "hat", Glasses = "glasses", Bag = "bag",
-            Guitar = "guitar", Dog = "dog", Lights = "lights", Face = "face";
+            Guitar = "guitar", Dog = "dog", Lights = "lights", Face = "face",
+            Extra = "extra";
+
+        /// <summary>12X.2: the season tag of the Christmas wear (<see cref="AvatarItem.Season"/>).</summary>
+        public const string Christmas = "christmas";
 
         /// <summary>The item slots, in the order the editor lists them. Hair colour and skin tone are indices in the look, not items.</summary>
-        public static readonly IReadOnlyList<string> Slots = new[] { Top, Bottom, Shoes, Hair, Hat, Glasses, Bag, Guitar, Dog, Lights, Face };
+        public static readonly IReadOnlyList<string> Slots = new[] { Top, Bottom, Shoes, Hair, Hat, Glasses, Bag, Guitar, Dog, Lights, Face, Extra };
 
         /// <summary>The slots that can be worn as nothing ("none" is a starter).</summary>
-        public static readonly IReadOnlyList<string> OptionalSlots = new[] { Hat, Glasses, Bag, Dog };
+        public static readonly IReadOnlyList<string> OptionalSlots = new[] { Hat, Glasses, Bag, Dog, Extra };
 
         /// <summary>The slots whose item takes a pattern (stripes, dots and so on).</summary>
         public static readonly IReadOnlyList<string> PatternSlots = new[] { Top, Bottom };
@@ -40,7 +49,16 @@ namespace WorldTour.Core.Meta
 
         public static bool TakesPattern(string slot) { return slot == Top || slot == Bottom; }
 
-        public static readonly IReadOnlyList<string> SlotLabels = new[] { "tops", "bottoms", "shoes", "hair", "hats", "glasses", "bags", "guitar", "bellatrix", "lights", "faces" };
+        /// <summary>12X.2: whether this item takes a pattern: a top or bottom does, except the Christmas sweaters, which are their own pattern.</summary>
+        public static bool ItemTakesPattern(string itemId)
+        {
+            AvatarItem it = ById(itemId);
+            if (it == null) return false;
+            if (!TakesPattern(it.Slot)) return false;
+            return !(it.Slot == Top && Key(it.Id).StartsWith("xmas_"));
+        }
+
+        public static readonly IReadOnlyList<string> SlotLabels = new[] { "tops", "bottoms", "shoes", "hair", "hats", "glasses", "bags", "guitar", "bellatrix", "lights", "faces", "scarves and mittens" };
 
         /// <summary>
         /// The 25 colours. Index 1 is peach, index 2 is navy (the tour poster pair); 18 chestnut and 23 black are the old hair colours. Phase 12.1 (CHAR12e) added
@@ -99,6 +117,18 @@ namespace WorldTour.Core.Meta
             return new AvatarItem { Id = slot + ":" + key, Slot = slot, Name = name, Price = price, StartsOwned = price == 0 };
         }
 
+        /// <summary>12X.2: a seasonal item (for sale only while the season is on).</summary>
+        static AvatarItem X(string slot, string key, string name, long price, int color)
+        {
+            AvatarItem i = I(slot, key, name, price);
+            i.Season = Christmas;
+            i.DefaultColor = color;
+            return i;
+        }
+
+        /// <summary>12X.2: the festive colour of an item (red for the Santa hat), or -1 when it has none.</summary>
+        public static int DefaultColorOf(string id) { AvatarItem it = ById(id); return it == null ? -1 : it.DefaultColor; }
+
         /// <summary>Every item, slot by slot.</summary>
         public static readonly IReadOnlyList<AvatarItem> All = new[]
         {
@@ -146,7 +176,30 @@ namespace WorldTour.Core.Meta
             I(Face, "happy", "happy eyes", 25), I(Face, "cheeky", "cheeky", 30), I(Face, "blush", "rosy cheeks", 40), I(Face, "starry", "star eyes", 60),
             // stage lights (the old ids, so old purchases carry over)
             I(Lights, "tour", "tour mix", 0), I(Lights, "pink", "hot pink", 40), I(Lights, "cyan", "ice blue", 60), I(Lights, "gold", "gold", 90), I(Lights, "violet", "violet", 110),
+            // 12X.2 (XMASWEAR): scarves and mittens, a new optional slot (a look from an old save has none: it wears "no scarf")
+            I(Extra, "none", "nothing extra", 0),
+            X(Extra, "scarf", "knitted scarf", 40, 4), X(Extra, "mittens", "mittens", 40, 4), X(Extra, "scarfmittens", "scarf and mittens", 70, 10),
+            // 12X.2: the Christmas wear, hers (seasonal: on the racks only while the season is on, hers for good once bought)
+            X(Hat, "santa", "santa hat", 60, 4), X(Hat, "elf", "elf hat", 60, 10), X(Hat, "antlers", "antlers headband", 50, 18), X(Hat, "earmuffs", "earmuffs", 45, 20),
+            X(Top, "xmas_snow", "snowflake sweater", 90, 14), X(Top, "xmas_tree", "tree sweater", 90, 4), X(Top, "xmas_deer", "reindeer sweater", 90, 5),
+            X(Top, "wintercoat", "winter coat", 150, 2), X(Top, "velvetdress", "red velvet dress", 150, 4),
+            X(Shoes, "snowboots", "snow boots", 80, 19),
+            // 12X.2: Bellatrix's
+            X(Dog, "redbow", "red bow collar", 40, 4), X(Dog, "antlers", "antlers", 45, 18), X(Dog, "sweater", "knitted sweater", 90, 10), X(Dog, "jingle", "jingle bell collar", 50, 4),
         };
+
+        /// <summary>
+        /// 12X.2: is this item on the racks and shelves now? Everyday items always; a seasonal one only while its season is on (the caller says; Core cannot see the season).
+        /// </summary>
+        public static bool OnSale(AvatarItem item, bool seasonOn) { return item != null && (item.Season == null || seasonOn); }
+
+        /// <summary>The items of a slot that are on the racks now (catalogue order). With the season off this is exactly the everyday items.</summary>
+        public static List<AvatarItem> InSlot(string slot, bool seasonOn)
+        {
+            var l = new List<AvatarItem>();
+            foreach (AvatarItem i in All) if (i.Slot == slot && OnSale(i, seasonOn)) l.Add(i);
+            return l;
+        }
 
         /// <summary>
         /// Phase 12 (advisor 2026-11-29 20:15): what a NEW save owns from the start on top of the free starters: the default look's items

@@ -124,6 +124,13 @@ let end1 = await walk(tree.x, tree.z - 4);
 check(!!end1 && Math.hypot(end1.x - tree.x, end1.z - (tree.z - 4)) < 4, 'she walks to the tree (' + JSON.stringify(end1) + ')' + (tm ? '' : ' (default spot: no WT_XMAS_TREE line)'));
 await sleep(1500);
 await shot('12X_season_on_tree.png');
+// 12X.2 (lead): she stops by the free present under the tree, so its card opens and she is not free; Escape is "later" (the present stays) and frees her for the gazebo walk
+for (let k = 0; k < 3; k++) {
+  const w = await where();
+  if (!w || w.free) break;
+  await page.keyboard.press('Escape'); await sleep(900);
+  if (k === 0) console.log('  note: a card was open by the tree (the gift); closed with Escape');
+}
 
 // the gazebo and the carol
 const gz = { x: -36, z: -0.5 };

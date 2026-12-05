@@ -1114,6 +1114,9 @@ namespace WorldTour.World.Gameplay
         /// <summary>Test hook (only with ?wt_test, stage 12X gremlins): "reset", "all", "spot:n" or "where" for the ornament thieves (Gremlin12Hunt, through <see cref="Gremlin12Bridge"/>).</summary>
         public void TestGrem(string cmd) { if (TestMode) Gremlin12Bridge.Test(cmd); }
 
+        /// <summary>Test hook (only with ?wt_test, stage 12X.2): "gift:reset", "gift:where", "gift:spot" or "buy:&lt;id&gt;" for the Christmas present and the season's wardrobe and home goods (Xmas12Gift, through <see cref="Xmas12Bridge"/>).</summary>
+        public void TestXmas(string cmd) { if (TestMode) Xmas12Bridge.Test(cmd); }
+
         /// <summary>Stage 12X gremlins: the world state the save keeps (the ornament bitmask and the star live in it). The gremlin code reads and writes it here and then calls <see cref="FlushWorld"/>.</summary>
         public WorldState WorldData { get { return _world; } }
 

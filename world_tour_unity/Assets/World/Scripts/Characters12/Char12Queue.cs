@@ -82,7 +82,7 @@ namespace WorldTour.World.Characters12
             if (dog) Pick(l.Dog);
             else
             {
-                Pick(l.Top); Pick(l.Bottom); Pick(l.Shoes); Pick(l.Hair); Pick(l.Hat); Pick(l.Face); Pick(l.Glasses); Pick(l.Bag);
+                Pick(l.Top); Pick(l.Bottom); Pick(l.Shoes); Pick(l.Hair); Pick(l.Hat); Pick(l.Face); Pick(l.Glasses); Pick(l.Bag); Pick(l.Extra);
                 if (guitar) Pick(l.Guitar);
                 s_Key.Append(l.Skin).Append(',').Append(l.HairColor).Append(guitar ? ",g" : "");
             }

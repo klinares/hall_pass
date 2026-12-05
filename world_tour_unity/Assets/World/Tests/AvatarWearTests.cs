@@ -103,7 +103,7 @@ namespace WorldTour.World.Tests
             Bounds sb = new Bounds(star.transform.position + Vector3.up * 0.95f, Vector3.zero);
             foreach (var r in star.GetComponentsInChildren<SkinnedMeshRenderer>(true)) sb.Encapsulate(r.bounds);
             foreach (string slot in new[] { "top", "bottom", "shoes", "hair", "hat", "glasses", "bag", "face" })
-                foreach (AvatarItem it in AvatarCatalogue.InSlot(slot))
+                foreach (AvatarItem it in AvatarCatalogue.InSlot(slot, false))
                 {
                     w.Apply(With(slot, it.Id, 7));
                     IReadOnlyList<GameObject> parts = w.PartsOf(slot);
@@ -206,7 +206,7 @@ namespace WorldTour.World.Tests
             GameObject star = Make(StarPath);
             StarWardrobe w = StarWardrobe.On(star);
             w.ShowGuitar(true);
-            foreach (AvatarItem it in AvatarCatalogue.InSlot("guitar"))
+            foreach (AvatarItem it in AvatarCatalogue.InSlot("guitar", false))
             {
                 w.Apply(With("guitar", it.Id, AvatarCatalogue.Peach));
                 Assert.IsNotNull(w.Guitar, it.Id);
@@ -223,7 +223,7 @@ namespace WorldTour.World.Tests
         {
             GameObject riff = Make(RiffPath);
             DogWardrobe d = DogWardrobe.On(riff);
-            foreach (AvatarItem it in AvatarCatalogue.InSlot("dog"))
+            foreach (AvatarItem it in AvatarCatalogue.InSlot("dog", false))
             {
                 d.Apply(new AvatarPick(it.Id, AvatarCatalogue.Navy));
                 Assert.AreEqual(it.Id, d.Shown);

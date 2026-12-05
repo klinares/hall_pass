@@ -27,6 +27,9 @@ namespace WorldTour.World.Characters12
             public Cloth Mat;
             /// <summary>Band and trim in the contrast colour (team jacket, sailor top) instead of a shade.</summary>
             public bool ContrastTrim;
+            /// <summary>12X.2: a dress (hides the bottom while worn), fur trim at neck and cuffs, and which Christmas motif a sweater has on its chest (0 none).</summary>
+            public bool Dress, Fur;
+            public int Motif;
         }
 
         public enum Leg { Full, Capri, Shorts, None }
@@ -52,6 +55,8 @@ namespace WorldTour.World.Characters12
             /// <summary>How far up the leg the shaft goes (fraction of the ankle-to-knee height; 0 = a low shoe).</summary>
             public float Shaft;
             public bool Socks, Glitter, Laces, WhiteSole, Bow, BareFoot;
+            /// <summary>12X.2: a fluffy white cuff at the top of the shaft (snow boots).</summary>
+            public bool Fur;
         }
 
         static bool Has(string key, string part) { return key != null && key.Contains(part); }
@@ -81,6 +86,13 @@ namespace WorldTour.World.Characters12
                 case "varsity": t.Hem = 0.5f; t.Band = true; t.Cuffs = true; t.Neck = Neck.Stand; t.Front = Front.Buttons; t.Patch = true; t.SleeveStripes = true; t.ContrastTrim = true; break;
                 case "stagecoat": t.Hem = 0.6f; t.Cuffs = true; t.Neck = Neck.Lapel; t.Front = Front.Buttons; t.Tails = true; t.Gold = true; t.Mat = Cloth.Satin; break;
                 case "sequin": t.Neck = Neck.Scoop; t.Mat = Cloth.Sequin; break;
+                // 12X.2 (XMASWEAR): the Christmas tops. Sweaters are knits with their own motif (the pattern picker does not apply); the coat is a long wool coat with a fur collar
+                // and cuffs; the dress is velvet, short-sleeved, and its skirt (the coat-skirt kit) hides the bottom while worn.
+                case "xmas_snow": t.Hem = 0.56f; t.Band = true; t.Cuffs = true; t.Mat = Cloth.Knit; t.Motif = 1; break;
+                case "xmas_tree": t.Hem = 0.56f; t.Band = true; t.Cuffs = true; t.Mat = Cloth.Knit; t.Motif = 2; break;
+                case "xmas_deer": t.Hem = 0.56f; t.Band = true; t.Cuffs = true; t.Mat = Cloth.Knit; t.Motif = 3; break;
+                case "wintercoat": t.Hem = 1.4f; t.Cuffs = true; t.Neck = Neck.Stand; t.Front = Front.Buttons; t.Pockets = Pock.Hip2; t.Fur = true; break;
+                case "velvetdress": t.Sleeve = AvatarParts.Sleeve.Short; t.Hem = 1.3f; t.Neck = Neck.Scoop; t.Mat = Cloth.Satin; t.Dress = true; t.Fur = true; break;
                 case "sweatshirt": t.Sleeve = AvatarParts.Sleeve.Long; t.Hem = 0.56f; t.Band = true; t.Cuffs = true; t.Mat = Cloth.Fleece; break;
                 default:
                     // a new default-look top (RENAME): a sweatshirt is a crew-neck fleece with a ribbed hem and cuffs
@@ -131,6 +143,7 @@ namespace WorldTour.World.Characters12
                 case "rainboots": s = new Shoe { Kind = ShoeKind.RainBoot, Shaft = 0.78f }; break;
                 case "platforms": s = new Shoe { Kind = ShoeKind.Platform }; break;
                 case "glitterboots": s = new Shoe { Kind = ShoeKind.GlitterBoot, Shaft = 0.5f, Glitter = true }; break;
+                case "snowboots": s = new Shoe { Kind = ShoeKind.Boot, Shaft = 0.5f, WhiteSole = true, Fur = true }; break;   // 12X.2
                 case "clogs": s = new Shoe { Kind = ShoeKind.Clog, Glitter = true }; break;   // the new-save sparkly clogs: open heel, bare feet (there is no socks slot)
                 default:
                     if (Has(key, "clog")) s = new Shoe { Kind = ShoeKind.Clog, Glitter = true };
@@ -159,5 +172,15 @@ namespace WorldTour.World.Characters12
             if (Has(key, "waist") || Has(key, "cross") || Has(key, "fanny") || Has(key, "sling")) return BagKind.CrossWaist;
             return key == null ? BagKind.None : BagKind.Backpack;
         }
+    }
+}
+
+namespace WorldTour.World.Characters12
+{
+    /// <summary>12X.2 (XMASWEAR): the scarf and mittens slot ("extra:scarf", "extra:mittens", "extra:scarfmittens"; "none" wears nothing).</summary>
+    public static class Extras12
+    {
+        public static bool Scarf(string key) { return key == "scarf" || key == "scarfmittens"; }
+        public static bool Mittens(string key) { return key == "mittens" || key == "scarfmittens"; }
     }
 }

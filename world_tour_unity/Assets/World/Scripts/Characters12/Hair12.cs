@@ -156,7 +156,7 @@ namespace WorldTour.World.Characters12
                     {
                         float a = i / 14f * Mathf.PI * 2f, x = Mathf.Cos(a), z = Mathf.Sin(a);
                         if (z > 0.55f) continue;   // the face
-                        if (hat == "headphones" && Mathf.Abs(x) > 0.75f && z > -0.3f) continue;
+                        if ((hat == "headphones" || hat == "earmuffs") && Mathf.Abs(x) > 0.75f && z > -0.3f) continue;
                         Ball(b, hc + V(x * rig.HeadR.x * 1.02f, -0.12f - 0.05f * (i % 2), z * rig.HeadR.z - 0.02f), 0.075f, mh, dark, light, false, 0.1f);
                     }
                     if (!top && !AvatarParts.RingHat(hat))
@@ -166,7 +166,7 @@ namespace WorldTour.World.Characters12
                     if (top || hat != "none")
                     {
                         // under any hat the big puff drops to the sides and back (the live rule): soft bulges there
-                        if (hat != "headphones") for (int s = -1; s <= 1; s += 2) Ball(b, hc + V(s * 0.34f, -0.04f, -0.08f), 0.17f, mh, dark, light, false, 0.06f);
+                        if (hat != "headphones" && hat != "earmuffs") for (int s = -1; s <= 1; s += 2) Ball(b, hc + V(s * 0.34f, -0.04f, -0.08f), 0.17f, mh, dark, light, false, 0.06f);
                         Ball(b, hc + V(0, -0.02f, -0.3f), 0.24f, mh, dark, light, false, 0.06f);
                     }
                     break;
@@ -470,6 +470,72 @@ namespace WorldTour.World.Characters12
                         Kit12.Sweep(b, s_R, 10);
                         Ball(b, bp + new Vector3(Mathf.Cos(th), 0f, Mathf.Sin(th)) * 0.018f + Vector3.down * 0.045f, 0.024f, gem, Color.clear, Color.clear, false, 0f);
                     }
+                    break;
+                }
+                case "santa":
+                {
+                    // 12X.2 (XMASWEAR): a generic red Santa hat in the picked colour: a snug crown, a fluffy white band, and a long cone that flops over the back with a white pom
+                    Shell(b, rig, (phiN, phi) => 0.07f - 0.05f * Kit12.Smooth(0.5f, 1f, phiN), (sx, phiN, phi, y) => R * 0.12f * Edge(sx, 0.86f) + 0.004f, mHat, hd, hl, 22, 64);
+                    Vector2 rr = RingAt(rig, 0.07f);
+                    Color white = Hex("#fbf8f2");
+                    Mat12 fluff = Mat12.Fur(white, 0.25f);
+                    Kit12.Torus(b, s_Tmp, new Vector3(0f, hc.y + R * 0.07f + 0.02f, hc.z), Vector3.up, Vector3.right, rr.x * 1.1f, rr.y * 1.1f, 0.045f, 0.06f, fluff, 40, 10);
+                    Vector3 c0 = hc + V(0f, R * 0.92f, -0.02f), c1 = hc + V(0f, R * 1.55f, -0.2f), c2 = hc + V(0.04f, R * 1.25f, -0.55f), c3 = hc + V(0.05f, R * 0.8f, -0.66f);
+                    s_R.Clear();
+                    Kit12.Path(s_R, new[] { c0, c1, c2, c3 }, 22, Vector3.right, t => { float r = Mathf.Lerp(rr.x * 0.74f, 0.035f, Mathf.Pow(t, 0.75f)); return new Vector2(r, r * 0.95f); }, mHat, false, true, 1f, null, 4);
+                    Kit12.Sweep(b, s_R, 28);
+                    Ball(b, c3 + V(0f, -0.02f, -0.01f), 0.075f, fluff, Color.clear, Color.clear, false, 0.12f);
+                    break;
+                }
+                case "elf":
+                {
+                    // a pointed elf hat in the picked colour: a tall bent cone, a zig-zag-free contrast band and a little gold bell on the tip
+                    Shell(b, rig, (phiN, phi) => 0.07f - 0.05f * Kit12.Smooth(0.5f, 1f, phiN), (sx, phiN, phi, y) => R * 0.1f * Edge(sx, 0.86f) + 0.004f, mHat, hd, hl, 22, 64);
+                    Vector2 rr = RingAt(rig, 0.07f);
+                    Kit12.Torus(b, s_Tmp, new Vector3(0f, hc.y + R * 0.07f + 0.02f, hc.z), Vector3.up, Vector3.right, rr.x * 1.1f, rr.y * 1.1f, 0.03f, 0.04f, Mat12.Cloth(pc), 40, 8);
+                    Vector3 c0 = hc + V(0f, R * 0.9f, -0.02f), c1 = hc + V(0f, R * 1.55f, -0.03f), c2 = hc + V(0.03f, R * 2.15f, -0.1f), c3 = hc + V(0.1f, R * 2.55f, -0.22f);
+                    s_R.Clear();
+                    Kit12.Path(s_R, new[] { c0, c1, c2, c3 }, 22, Vector3.right, t => { float r = Mathf.Lerp(rr.x * 0.8f, 0.012f, Mathf.Pow(t, 0.85f)); return new Vector2(r, r * 0.95f); }, mHat, false, true, 1f, null, 3);
+                    Kit12.Sweep(b, s_R, 28);
+                    Ball(b, c3 + V(0.01f, -0.015f, -0.01f), 0.045f, Mat12.Metal(Hex("#ffc533")), Color.clear, Color.clear, false, 0f);
+                    break;
+                }
+                case "antlers":
+                {
+                    // a reindeer antlers headband: a dark band and two antlers (a beam and two tines each) in the picked colour
+                    Band(b, rig, 0.5f, -0.4f, 0.022f, 0.022f, Mat12.Cloth(AvatarColors.Shade(hatC, 0.4f)));
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        Vector3 n;
+                        Vector3 p0 = HeadPoint(rig, 0.8f, Mathf.PI * 0.5f + s * 0.95f, out n);
+                        Vector3 dir = (n + V(s * 0.2f, 0.9f, -0.1f)).normalized;
+                        Mat12 ant = Mat12.Cloth(hatC, 0, 0.3f);
+                        Spike(b, p0, dir, 0.44f, 0.03f, 0.03f, ant, dk, lt);
+                        for (int k = 0; k < 2; k++)
+                        {
+                            float f = k == 0 ? 0.42f : 0.74f;
+                            Vector3 tb = p0 + dir * 0.44f * f;
+                            Vector3 td = (dir + V(s * 0.75f, 0.1f, k == 0 ? 0.9f : -0.6f)).normalized;
+                            Spike(b, tb, td, k == 0 ? 0.2f : 0.16f, 0.022f, 0.022f, ant, dk, lt);
+                        }
+                    }
+                    break;
+                }
+                case "earmuffs":
+                {
+                    // fluffy earmuffs: a thin band over the crown and a round fluffy cup on each ear, in the picked colour
+                    Mat12 band = Mat12.Shiny(AvatarColors.Shade(hatC, 0.45f));
+                    var pts = new Vector3[9];
+                    for (int i = 0; i < 9; i++)
+                    {
+                        float a = Mathf.Lerp(-1f, 1f, i / 8f) * Mathf.PI * 0.5f;
+                        pts[i] = hc + new Vector3(Mathf.Sin(a) * (rig.HeadR.x + 0.07f), Mathf.Cos(a) * (R + 0.06f) - 0.02f, -0.02f);
+                    }
+                    s_R.Clear();
+                    Kit12.Path(s_R, pts, 24, Vector3.forward, t => new Vector2(0.03f, 0.016f), band, true, true, 0.8f, null, 3);
+                    Kit12.Sweep(b, s_R, 12);
+                    for (int s = -1; s <= 1; s += 2)
+                        Ball(b, hc + new Vector3(s * (rig.HeadR.x + 0.075f), -0.06f, -0.02f), 0.125f, Mat12.Fur(hatC, 0.3f), Color.clear, Color.clear, false, 0.1f);
                     break;
                 }
                 default:

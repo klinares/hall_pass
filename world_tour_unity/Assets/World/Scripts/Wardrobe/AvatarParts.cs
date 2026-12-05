@@ -22,7 +22,7 @@ namespace WorldTour.World.Wardrobe
         {
             switch (key)
             {
-                case "tee": case "polo": case "overalls": return Sleeve.Short;
+                case "tee": case "polo": case "overalls": case "velvetdress": return Sleeve.Short;
                 case "tank": case "vest": case "sequin": return Sleeve.None;
             }
             return Sleeve.Long;
@@ -356,7 +356,7 @@ namespace WorldTour.World.Wardrobe
         /// cat ears, headphones, a party hat or a crown made her buns, pom poms and spikes vanish (the owner's "hair that does not load correctly").</summary>
         public static bool CrownHat(string hat)
         {
-            switch (hat) { case "beanie": case "cap": case "bucket": case "beret": case "sunhat": case "tophat": return true; }
+            switch (hat) { case "beanie": case "cap": case "bucket": case "beret": case "sunhat": case "tophat": case "santa": case "elf": return true; }
             return false;
         }
 
@@ -365,7 +365,7 @@ namespace WorldTour.World.Wardrobe
         public static bool TopHat(string hat) { return CrownHat(hat) || hat == "partyhat" || hat == "crown"; }
 
         /// <summary>A hat that rings her head at the hairline (headband, flower crown, cat ears band, headphones, crown): big curls up there would hide it.</summary>
-        public static bool RingHat(string hat) { return hat == "headband" || hat == "flowers" || hat == "catears" || hat == "headphones" || hat == "crown"; }
+        public static bool RingHat(string hat) { return hat == "headband" || hat == "flowers" || hat == "catears" || hat == "headphones" || hat == "crown" || hat == "antlers" || hat == "earmuffs"; }
 
         /// <summary>11A sweep: the colour hair parts are drawn in. The head's own hair is a painted palette cell (a gradient from a shade to a tint of the colour), so the parts take its middle
         /// tone; before, they wore the pure palette colour and looked like a brighter, separate piece stuck on her head.</summary>

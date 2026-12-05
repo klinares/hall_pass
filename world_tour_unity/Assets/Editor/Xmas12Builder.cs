@@ -1388,6 +1388,41 @@ public static class Xmas12Builder
         Debug.Log("WT_GREM12_SPOTS " + string.Join("; ", report));
     }
 
+    /// <summary>12X.2 (XMASHOME): the marker Xmas12_GiftSpot where the free present stands, at the edge of the big tree's skirt on the south side (clear of the gremlin spots), moved to the nearest open cell of the hub's walk raster.</summary>
+    static void GiftSpot(Transform root, Scene hub)
+    {
+        Hub12Walk walk = null;
+        foreach (var go in hub.GetRootGameObjects()) { walk = go.GetComponentInChildren<Hub12Walk>(true); if (walk != null) break; }
+        byte[] b = walk != null && walk.data != null ? walk.data.bytes : null;
+        float Dist(float x, float z)
+        {
+            if (b == null) return 9f;
+            int i = Mathf.FloorToInt((x - walk.x0) / walk.cell), j = Mathf.FloorToInt((z - walk.z0) / walk.cell);
+            if (i < 0 || j < 0 || i >= walk.width || j >= walk.height) return 0f;
+            return b[i + j * walk.width] * 0.01f;
+        }
+        float Ground(float x, float z)
+        {
+            if (b == null) return 0f;
+            int i = Mathf.Clamp(Mathf.FloorToInt((x - walk.x0) / walk.cell), 0, walk.width - 1), j = Mathf.Clamp(Mathf.FloorToInt((z - walk.z0) / walk.cell), 0, walk.height - 1);
+            return b[walk.width * walk.height + i + j * walk.width] * 0.01f - 0.5f;
+        }
+        Vector2 wish = new Vector2(TreeC.x, TreeC.z - 3.25f), best = wish; float bd = float.MaxValue;
+        for (float dz = -3f; dz <= 3f; dz += 0.25f)
+            for (float dx = -3f; dx <= 3f; dx += 0.25f)
+            {
+                float x = wish.x + dx, z = wish.y + dz;
+                if (Dist(x, z) < 0.9f) continue;
+                if (Vector2.Distance(new Vector2(x, z), new Vector2(TreeC.x, TreeC.z)) < 3.0f) continue;   // never inside the tree's solid ring (2.5 m) and its skirt (2.45 m)
+                float d = dx * dx + dz * dz; if (d < bd) { bd = d; best = new Vector2(x, z); }
+            }
+        if (bd == float.MaxValue) Debug.LogWarning("XMAS12 gift spot: no open cell within 3 m of the south edge of the tree, left at the wish");
+        var m = new GameObject("Xmas12_GiftSpot").transform; m.SetParent(root, false);
+        m.position = new Vector3(best.x, Ground(best.x, best.y), best.y);
+        Vector3 toTree = TreeC - m.position; toTree.y = 0f; m.rotation = Quaternion.LookRotation(toTree.normalized, Vector3.up);
+        Debug.Log("WT_XMAS12_GIFTSPOT at=" + best.x.ToString("F1") + "," + best.y.ToString("F1") + " clear=" + Dist(best.x, best.y).ToString("F1") + " fromTree=" + Vector2.Distance(best, new Vector2(TreeC.x, TreeC.z)).ToString("F1"));
+    }
+
     static void Build()
     {
         Folder(MatDir); Folder(MeshDir); Folder(FadeDir);
@@ -1510,6 +1545,7 @@ public static class Xmas12Builder
         // ---- 6) markers other workers read ----
         var car = new GameObject("Xmas12Carolers"); car.transform.SetParent(root, false); car.transform.position = new Vector3(-39f, 0f, 1f);
         GremlinSpots(root, hub);   // 12X gremlins (GREMART): Xmas12_GremlinSpot_1..6
+        GiftSpot(root, hub);   // 12X.2 (XMASHOME): Xmas12_GiftSpot, where Xmas12Gift stands the present
 
         // ---- 7) lights, the fade bank, the overlay ----
         lights.Add(new Xmas12Twinkle.Light { material = mWarm, color = new Color(5.0f, 3.4f, 1.5f), speed = 0.6f, phase = 0f, depth = 0.4f, steady = true });

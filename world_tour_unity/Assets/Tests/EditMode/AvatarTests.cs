@@ -64,6 +64,7 @@ namespace WorldTour.Core.Tests
                 Assert.IsTrue(AvatarCatalogue.Slots.Contains(i.Slot), i.Id);
                 Assert.AreSame(i, AvatarCatalogue.ById(i.Id));
                 Assert.AreEqual(i.Name.ToLowerInvariant(), i.Name, i.Id);
+                if (i.Seasonal) { Assert.IsTrue(i.Price >= 40 && i.Price <= 150, i.Id + " seasonal price " + i.Price); Assert.AreEqual(AvatarCatalogue.Christmas, i.Season, i.Id); continue; }   // 12X.2: the Christmas wear costs 40 to 150
                 Assert.IsTrue(i.Price == 0 || (i.Price >= 20 && i.Price <= 40) || (i.Price >= 60 && i.Price <= 120) || (i.Price >= 200 && i.Price <= 350), i.Id + " price " + i.Price);
                 Assert.AreEqual(i.Price == 0, i.StartsOwned, i.Id);
             }

@@ -1,0 +1,23 @@
+{
+    "name": "WorldTour.World.Season.Gift",
+    "rootNamespace": "WorldTour.World.Gift",
+    "references": [
+        "WorldTour.World",
+        "WorldTour.World.Audio",
+        "WorldTour.World.Gameplay",
+        "WorldTour.World.Season",
+        "WorldTour.World.Wardrobe",
+        "WorldTour.Game",
+        "WorldTour.Core",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

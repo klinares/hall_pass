@@ -26,7 +26,7 @@ namespace WorldTour.Core.Meta
     /// </summary>
     public sealed class AvatarLook
     {
-        public AvatarPick Top, Bottom, Shoes, Hair, Hat, Glasses, Bag, Guitar, Dog, Lights, Face;
+        public AvatarPick Top, Bottom, Shoes, Hair, Hat, Glasses, Bag, Guitar, Dog, Lights, Face, Extra;
         public int Skin;
         public int HairColor = AvatarCatalogue.Chestnut;
 
@@ -46,6 +46,7 @@ namespace WorldTour.Core.Meta
                 Dog = new AvatarPick("dog:none", 0),
                 Lights = new AvatarPick("lights:tour", 0),
                 Face = new AvatarPick("face:smile", 0),
+                Extra = new AvatarPick("extra:none", 0),   // 12X.2: no scarf or mittens (an old save's look has none)
                 Skin = 0,
                 HairColor = AvatarCatalogue.Chestnut,
             };
@@ -85,6 +86,7 @@ namespace WorldTour.Core.Meta
                 case AvatarCatalogue.Dog: return Dog;
                 case AvatarCatalogue.Lights: return Lights;
                 case AvatarCatalogue.Face: return Face;
+                case AvatarCatalogue.Extra: return Extra;
             }
             return null;
         }
@@ -104,6 +106,7 @@ namespace WorldTour.Core.Meta
                 case AvatarCatalogue.Dog: Dog = p; break;
                 case AvatarCatalogue.Lights: Lights = p; break;
                 case AvatarCatalogue.Face: Face = p; break;
+                case AvatarCatalogue.Extra: Extra = p; break;
             }
         }
 

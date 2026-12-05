@@ -41,7 +41,7 @@ namespace WorldTour.World.Tests
             w.ShowGuitar(slot == AvatarCatalogue.Guitar);
             var bad = new List<string>();
             int items = 0;
-            foreach (AvatarItem it in AvatarCatalogue.InSlot(slot))
+            foreach (AvatarItem it in AvatarCatalogue.InSlot(slot, false))
                 foreach (int[] v in Variants(slot))
                 {
                     AvatarLook l = AvatarLook.Default();
@@ -61,13 +61,13 @@ namespace WorldTour.World.Tests
         {
             StarWardrobe w = StarWardrobe.On(_star);
             var bad = new List<string>();
-            foreach (AvatarItem hair in AvatarCatalogue.InSlot(AvatarCatalogue.Hair))
+            foreach (AvatarItem hair in AvatarCatalogue.InSlot(AvatarCatalogue.Hair, false))
             {
                 AvatarLook bare = AvatarLook.Default();
                 bare.Hair = new AvatarPick(hair.Id, AvatarCatalogue.Chestnut, 0);
                 w.Apply(bare);
                 int n = AvatarSweepCheck.Renderers(w, AvatarCatalogue.Hair).Count;
-                foreach (AvatarItem hat in AvatarCatalogue.InSlot(AvatarCatalogue.Hat))
+                foreach (AvatarItem hat in AvatarCatalogue.InSlot(AvatarCatalogue.Hat, false))
                 {
                     AvatarLook l = bare.Clone();
                     l.Hat = new AvatarPick(hat.Id, AvatarCatalogue.Navy, 0);

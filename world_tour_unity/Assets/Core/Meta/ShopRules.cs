@@ -103,15 +103,44 @@ namespace WorldTour.Core.Meta
             return null;
         }
 
-        /// <summary>The goods on a rack, in catalogue order (a wear rack keeps its "none" item: she can take a hat off).</summary>
-        public static List<ShopGood> Goods(ShopRack rack)
+        /// <summary>12X.2: the extras rack (scarves and mittens), a boutique rack that exists only while the season is on.</summary>
+        public static readonly ShopRack ExtrasRack = new ShopRack { Key = AvatarCatalogue.Extra, Label = "scarves and mittens", Kind = GoodKind.Wear, Source = AvatarCatalogue.Extra };
+
+        /// <summary>
+        /// 12X.2: a shop's racks now. With the season off these are exactly <see cref="ShopInfo.Racks"/> (today's); with it on the boutique also has the extras rack.
+        /// Core cannot see the season, so the caller passes it in (the World assembly reads Season12.Active).
+        /// </summary>
+        public static IReadOnlyList<ShopRack> RacksFor(ShopInfo shop, bool seasonOn)
+        {
+            if (shop == null) return new List<ShopRack>();
+            if (!seasonOn || shop.Id != Boutique) return shop.Racks;
+            var l = new List<ShopRack>(shop.Racks);
+            l.Add(ExtrasRack);
+            return l;
+        }
+
+        /// <summary>12X.2: how many seasonal goods a shop has on its racks now (for the WT_XMAS rack log); 0 with the season off.</summary>
+        public static int SeasonalCount(ShopInfo shop, bool seasonOn)
+        {
+            int n = 0;
+            if (shop == null || !seasonOn) return 0;
+            foreach (ShopRack r in RacksFor(shop, true))
+                foreach (ShopGood g in Goods(r, true)) if (g.Item != null && g.Item.Seasonal) n++;
+            return n;
+        }
+
+        /// <summary>The goods on a rack, in catalogue order, with the season off (today's) (a wear rack keeps its "none" item: she can take a hat off).</summary>
+        public static List<ShopGood> Goods(ShopRack rack) { return Goods(rack, false); }
+
+        /// <summary>12X.2: the goods on a rack now; the season's wear only while <paramref name="seasonOn"/>.</summary>
+        public static List<ShopGood> Goods(ShopRack rack, bool seasonOn)
         {
             var l = new List<ShopGood>();
             if (rack == null) return l;
             if (rack.Kind == GoodKind.Wear)
-                foreach (AvatarItem it in AvatarCatalogue.InSlot(rack.Source)) l.Add(new ShopGood { Id = it.Id, Name = it.Name, Price = it.Price, Kind = GoodKind.Wear, Item = it });
+                foreach (AvatarItem it in AvatarCatalogue.InSlot(rack.Source, seasonOn)) l.Add(new ShopGood { Id = it.Id, Name = it.Name, Price = it.Price, Kind = GoodKind.Wear, Item = it });
             else
-                foreach (HomePiece p in HomeCatalogue.InCategory(rack.Source)) l.Add(new ShopGood { Id = p.Id, Name = p.Name, Price = p.Price, Kind = GoodKind.Home, Piece = p });
+                foreach (HomePiece p in HomeCatalogue.InCategory(rack.Source, seasonOn)) l.Add(new ShopGood { Id = p.Id, Name = p.Name, Price = p.Price, Kind = GoodKind.Home, Piece = p });
             return l;
         }
 

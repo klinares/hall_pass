@@ -91,6 +91,7 @@ namespace WorldTour.Core.Progress
             {
                 AvatarPick p = l.Get(slot);
                 if (p == null) continue;
+                if (slot == AvatarCatalogue.Extra && p.Id == "extra:none") continue;   // 12X.2: the new slot is written only when she wears something in it (an old save's text does not change)
                 o.Set(slot, p.Id + "|" + p.Color.ToString(CultureInfo.InvariantCulture) + "|" + p.Pattern.ToString(CultureInfo.InvariantCulture));
             }
             o.Set("skin", l.Skin).Set("hc", l.HairColor);

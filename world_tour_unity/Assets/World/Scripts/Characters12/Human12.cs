@@ -120,16 +120,20 @@ namespace WorldTour.World.Characters12
             string hairKey = AvatarCatalogue.Key(look.Hair.Id), hatKey = AvatarCatalogue.Key(look.Hat != null ? look.Hat.Id : "hat:none"), faceKey = AvatarCatalogue.Key(look.Face != null ? look.Face.Id : "face:smile");
             Items12.Top tp = Items12.TopOf(topKey);
             Items12.Bottom bt = Items12.BottomOf(botKey);
+            if (tp.Dress) bt = new Items12.Bottom { Length = Items12.Leg.None, Fit = Items12.Fit.Regular, Skirt = Items12.Skirt.None, Mat = Items12.Cloth.Cloth };   // 12X.2: a dress hides the bottom while it is worn
             Items12.Shoe sh = Items12.ShoeOf(shoeKey);
+            string extraKey = AvatarCatalogue.Key(look.Extra != null ? look.Extra.Id : "extra:none");
+            Color extraC = look.Extra != null ? AvatarColors.Palette(look.Extra.Color) : Color.white;
             Color topPick = AvatarColors.Palette(look.Top.Color);
             Color topC = tp.Bib ? AvatarColors.Tint(topPick, 0.7f) : topPick;   // overalls: a light shirt under the bib
             Color botC = AvatarColors.Palette(look.Bottom.Color), shoeC = AvatarColors.Palette(look.Shoes.Color);
 
             Mat12 mSkin = Mat12.Skin(skin);
-            Mat12 mTop = ClothMat(tp.Mat, topC, tp.Bib ? 0 : look.Top.Pattern);
+            int topPattern = tp.Bib || tp.Motif > 0 ? 0 : look.Top.Pattern;   // 12X.2: the Christmas sweaters are their own pattern
+            Mat12 mTop = ClothMat(tp.Mat, topC, topPattern);
             Color trimC = tp.ContrastTrim ? AvatarColors.Contrast(topPick) : (tp.Gold ? Hex("#ffc533") : AvatarColors.Shade(topC, 0.18f));
             Mat12 mTrim = tp.Gold ? Mat12.Metal(trimC) : (tp.Mat == Items12.Cloth.Knit || tp.Mat == Items12.Cloth.Fleece || tp.Band ? Mat12.Knitted(trimC) : ClothMat(tp.Mat, trimC, 0));
-            Mat12 mBot = ClothMat(bt.Mat, botC, look.Bottom.Pattern);
+            Mat12 mBot = tp.Dress ? mTop : ClothMat(bt.Mat, botC, look.Bottom.Pattern);
             Mat12 mBotTrim = bt.Mat == Items12.Cloth.Denim ? Mat12.Denim(AvatarColors.Tint(botC, 0.12f)) : Mat12.Cloth(AvatarColors.Shade(botC, 0.2f));
             Mat12 mInner = tp.Inner ? Mat12.Cloth(Hex("#f6f2ea")) : mSkin;
 
@@ -139,10 +143,11 @@ namespace WorldTour.World.Characters12
             {
                 Arm(b, rig, s, tp, mSkin, mTop, mTrim);
                 Hand(b, rig, s, mSkin);
+                if (Extras12.Mittens(extraKey)) Mitten(b, rig, s, extraC);
                 Leg(b, rig, s, bt, sh, mSkin, mBot, mBotTrim, shoeC, tp, mTop);
                 Shoe(b, rig, s, sh, shoeC, skin);
             }
-            TopExtras(b, rig, tp, topKey, mTop, mTrim, topPick, mInner, look.Top.Pattern);
+            TopExtras(b, rig, tp, topKey, mTop, mTrim, topPick, mInner, tp.Motif > 0 ? 0 : look.Top.Pattern);
             BottomExtras(b, rig, bt, mBot, mBotTrim, botC, tp);
 
             // the head, face, hair, hat and glasses in the head frame, then onto the body
@@ -155,6 +160,7 @@ namespace WorldTour.World.Characters12
             float chin = p.Chin + 0.01f * rig.H, low = p.NeckBase - 0.05f * rig.H;
             b.Blend(from, rig.Head, rig.Chest, q => Kit12.Smooth(chin, low, q.y));
 
+            if (Extras12.Scarf(extraKey)) Scarf(b, rig, tp, extraC);
             if (look.Bag != null) Gear12.Bag(b, rig, AvatarCatalogue.Key(look.Bag.Id), AvatarColors.Palette(look.Bag.Color));
             if (guitar && look.Guitar != null) Gear12.Guitar(b, rig, AvatarCatalogue.Key(look.Guitar.Id), AvatarColors.Palette(look.Guitar.Color));
         }
@@ -272,6 +278,7 @@ namespace WorldTour.World.Characters12
                 },
                 skin, true, true, 1f, splits.ToArray(), 5);
             Mat12 stripe = Mat12.Knitted(AvatarColors.Contrast(top.C));
+            if (tp.Fur && cuff) trim = Mat12.Fur(Hex("#fbf8f2"), 0.25f);   // 12X.2: the winter coat's fluffy cuffs
             for (int i = 0; i < s_R.Count; i++)
             {
                 Ring g = s_R[i];
@@ -323,6 +330,113 @@ namespace WorldTour.World.Characters12
             b.Skin(from, 0.05f * L, rig.Seg(rig.WR[s], rig.PWR[s] - dir * 0.1f * L, rig.PWR[s]), rig.Seg(rig.HD[s], rig.PHD[s] - dir * 0.1f * L, rig.PHD[s] + dir * 0.8f * L));
         }
 
+
+        // ---------------------------------------------------------------- 12X.2 (XMASWEAR): the season's wear
+
+        static readonly Color XmasWhite = new Color(0.98f, 0.97f, 0.95f), XmasGreen = new Color(0.17f, 0.55f, 0.29f), XmasGold = new Color(1f, 0.78f, 0.2f), XmasRed = new Color(0.86f, 0.16f, 0.2f), XmasBrown = new Color(0.55f, 0.35f, 0.2f);
+
+        static void Flake(Build12 b, Vector3 c, float x, float y, float r, float lift, Mat12 m, float tube)
+        {
+            for (int k = 0; k < 3; k++)
+            {
+                float a = k * Mathf.PI / 3f + 0.2f;
+                float dx = Mathf.Cos(a) * r, dy = Mathf.Sin(a) * r;
+                Rod(b, new[] { OnFront(y - dy, x - dx, lift), OnFront(y + dy, x + dx, lift) }, tube, m, 4);
+            }
+            Button(b, OnFront(y, x, lift + tube * 0.5f), V(0, 0, 1), tube * 2.2f, m);
+        }
+
+        /// <summary>The Christmas sweaters' motif on the chest: 1 snowflakes, 2 a tree with ornaments, 3 a reindeer face. Flat shapes on the knit, in their own colours.</summary>
+        static void XmasMotif(Build12 b, Rig rig, int motif, float g)
+        {
+            Prop12 p = rig.Pr;
+            float H = rig.H, cw = p.ChestW * H;
+            float yc = Mathf.Lerp(p.ChestY, p.WaistY, 0.42f), lift = g + 0.004f * H;
+            Mat12 white = Mat12.Knitted(XmasWhite), gold = Mat12.Metal(XmasGold), red = Mat12.Gloss(XmasRed, 0.6f), green = Mat12.Knitted(XmasGreen), brown = Mat12.Knitted(XmasBrown);
+            switch (motif)
+            {
+                case 1:
+                {
+                    float[] fx = { 0f, -0.55f, 0.55f, -0.3f, 0.3f }, fy = { 0.0f, 0.45f, 0.45f, -0.5f, -0.5f }, fr = { 0.2f, 0.1f, 0.1f, 0.09f, 0.09f };
+                    for (int i = 0; i < 5; i++) Flake(b, V(0, 0, 0), fx[i] * cw, yc + fy[i] * (p.ChestY - p.WaistY) * 0.5f, fr[i] * cw, lift, white, 0.0035f * H);
+                    break;
+                }
+                case 2:
+                {
+                    float hh = (p.ChestY - p.WaistY) * 0.2f;
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float y = yc + (0.55f - i * 0.5f) * hh * 1.6f, w = cw * (0.28f + 0.2f * i);
+                        Patch(b, OnFront(y, 0f, lift + 0.001f * H * i), FrontN(y, 0f), Vector3.up, w, hh * 0.85f, 0.004f * H, green, 0.5f);
+                    }
+                    Patch(b, OnFront(yc - 1.35f * hh * 1.6f * 0.5f - hh * 0.3f, 0f, lift), FrontN(yc, 0f), Vector3.up, cw * 0.07f, hh * 0.35f, 0.004f * H, brown, 0.6f);
+                    Gear12.Star(b, OnFront(yc + 0.55f * hh * 1.6f + hh * 0.95f, 0f, lift + 0.003f * H), FrontN(yc, 0f), 0.02f * H, 0.004f * H, gold);
+                    float[] ox = { -0.25f, 0.25f, 0.0f, -0.4f, 0.42f }, oy = { 0.45f, 0.45f, -0.05f, -0.55f, -0.55f };
+                    for (int i = 0; i < 5; i++) Button(b, OnFront(yc + oy[i] * hh * 1.6f, ox[i] * cw, lift + 0.006f * H), V(0, 0, 1), 0.0075f * H, i % 2 == 0 ? red : gold);
+                    break;
+                }
+                case 3:
+                {
+                    float r = cw * 0.34f;
+                    Patch(b, OnFront(yc - 0.01f * H, 0f, lift), FrontN(yc, 0f), Vector3.up, r, r * 1.1f, 0.006f * H, Mat12.Knitted(new Color(0.76f, 0.55f, 0.36f)), 0.8f);
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        Vector3 b0 = OnFront(yc + r * 0.95f, s * r * 0.45f, lift + 0.004f * H);
+                        Rod(b, new[] { b0, b0 + V(s * 0.015f * H, 0.045f * H, 0.002f * H), b0 + V(s * 0.04f * H, 0.085f * H, 0.002f * H) }, 0.004f * H, brown, 6);
+                        Rod(b, new[] { b0 + V(s * 0.012f * H, 0.035f * H, 0.002f * H), b0 + V(s * 0.04f * H, 0.05f * H, 0.002f * H) }, 0.003f * H, brown, 4);
+                        Button(b, OnFront(yc + r * 0.25f, s * r * 0.42f, lift + 0.007f * H), V(0, 0, 1), 0.006f * H, Mat12.Gloss(new Color(0.1f, 0.08f, 0.08f), 0.7f));
+                    }
+                    Button(b, OnFront(yc - r * 0.25f, 0f, lift + 0.01f * H), V(0, 0, 1), 0.0105f * H, red);
+                    break;
+                }
+            }
+        }
+
+        /// <summary>12X.2: mittens over the hand: a soft knitted mitt with a thumb and a contrast cuff at the wrist, in the picked colour.</summary>
+        static void Mitten(Build12 b, Rig rig, int s, Color c)
+        {
+            Prop12 p = rig.Pr;
+            float H = rig.H, L = p.Hand * H;
+            Vector3 w = rig.PWR[s], dir = V(Sx(s), 0, 0), fwd = Vector3.forward;
+            Mat12 knit = Mat12.Knitted(c), cuffM = Mat12.Knitted(AvatarColors.Contrast(c));
+            int from = b.Count;
+            s_R.Clear();
+            Kit12.Ellipsoid(s_R, w + dir * 0.56f * L + Vector3.down * 0.02f * L, dir, fwd, 0.62f * L, 0.3f * L, 0.2f * L, knit, 10);
+            Kit12.Sweep(b, s_R, 20);
+            Vector3 tb = Vector3.Lerp(w + dir * 0.02f * L, w + dir * 0.55f * L, 0.35f) + fwd * 0.15f * L + Vector3.down * 0.015f * L;
+            Vector3 td = (dir * 0.5f + fwd * 0.5f).normalized;
+            s_R.Clear();
+            Kit12.Ellipsoid(s_R, tb + td * 0.13f * L, td, Vector3.up, 0.2f * L, 0.1f * L, 0.1f * L, knit, 8);
+            Kit12.Sweep(b, s_R, 14);
+            Kit12.Torus(b, s_Tmp, w + dir * 0.04f * L, dir, fwd, p.WristR * H * 1.5f, p.WristR * H * 1.5f, 0.03f * L, 0.08f * L, cuffM, 24, 8);
+            b.Skin(from, 0.05f * L, rig.Seg(rig.WR[s], rig.PWR[s] - dir * 0.1f * L, rig.PWR[s]), rig.Seg(rig.HD[s], rig.PHD[s] - dir * 0.1f * L, rig.PHD[s] + dir * 0.8f * L));
+        }
+
+        /// <summary>12X.2: a knitted scarf in the picked colour: two wraps with a contrast stripe round the neck and a striped tail down the front.</summary>
+        static void Scarf(Build12 b, Rig rig, Items12.Top tp, Color c)
+        {
+            Prop12 p = rig.Pr;
+            float H = rig.H, nb = p.NeckBase, nr = p.NeckR * H;
+            Mat12 knit = Mat12.Knitted(c), stripe = Mat12.Knitted(AvatarColors.Contrast(c));
+            float k = tp.Neck == Items12.Neck.Stand ? 1.95f : (tp.Neck == Items12.Neck.Turtle ? 1.75f : (tp.Neck == Items12.Neck.Hood ? 1.55f : 1.4f));
+            int from = b.Count;
+            Vector3 t0 = TorsoAt(nb);
+            for (int i = 0; i < 3; i++)
+                Kit12.Torus(b, s_Tmp, V(0, nb + (0.006f + 0.012f * i) * H, t0.z), Vector3.up, Vector3.right, nr * k, nr * k * 0.96f, 0.0095f * H, 0.0095f * H, i == 1 ? stripe : knit, 32, 8);
+            float x0 = nr * 0.95f;
+            s_R.Clear();
+            Kit12.Path(s_R, new[] { OnFront(nb + 0.012f * H, x0, 0.018f * H), OnFront(nb - 0.07f * H, x0 * 1.1f, 0.018f * H), OnFront(nb - 0.15f * H, x0 * 1.15f, 0.015f * H), OnFront(nb - 0.23f * H, x0 * 1.15f, 0.013f * H) },
+                14, Vector3.right, t => new Vector2(0.03f * H, 0.0075f * H), knit, true, true, 0.6f, new[] { 0.7f, 0.77f, 0.86f, 0.93f }, 2);
+            for (int i = 0; i < s_R.Count; i++)
+            {
+                Ring g = s_R[i];
+                if ((g.T > 0.7f && g.T < 0.77f) || (g.T > 0.86f && g.T < 0.93f)) g.M = stripe;
+                s_R[i] = g;
+            }
+            Kit12.Sweep(b, s_R, 12);
+            b.Skin(from, 0.02f * H, rig.Seg(rig.Spine, rig.PSpine, rig.PChest), rig.Seg(rig.Chest, rig.PChest, V(0, nb, 0)), rig.Seg(rig.Head, rig.PHead, rig.PHead + V(0, 0.4f * p.HeadH, 0)));
+        }
+
         /// <summary>12.1 r5 (CHAR12e): where a long coat's skirt ends (raincoat), or a very low value when the top has none.</summary>
         static float CoatHemY(Prop12 p, Items12.Top tp) { return tp.Hem > 1.05f ? Mathf.Lerp(p.SeatY, p.KneeY, Mathf.Min(1f, tp.Hem - 1f)) : -1e6f; }
 
@@ -346,6 +460,8 @@ namespace WorldTour.World.Characters12
             if (tEnd > 0f) splits.Add(tEnd);
             if (tShaft < 1f) splits.Add(tShaft);
             if (tSock < 1f) splits.Add(tSock);
+            float tFur = sh.Fur && tShaft < 1f ? Mathf.Max(0f, tShaft - 0.085f) : 2f;   // 12X.2: snow boots' fluffy cuff, the top of the shaft
+            if (tFur < 1f) splits.Add(tFur);
             if (bt.Rolled && tEnd > 0f) splits.Add(tEnd - 0.04f);
             float rt = p.Thigh * H, rk = p.KneeR * H, rc = p.Calf * H, ran = p.AnkleR * H;
             float coatHem = tp.Hem > 1.05f ? CoatHemY(p, tp) - 0.012f * H : float.MaxValue;   // no long coat: nothing is over the legs; the lining runs 1.2% of her height under the hem
@@ -368,6 +484,7 @@ namespace WorldTour.World.Characters12
                     // no shorts or trousers show through or beside the coat, and the thigh mid-stride reads as the coat parting, not a hole
                     g.M = coat; float gc = 0.0015f * H + (g.T < tEnd ? 0.002f * H : 0f); g.Rs += gc; g.Ru += gc; s_R[i] = g; continue;
                 }
+                if (g.T > tFur && g.T <= tShaft) { g.M = Mat12.Fur(Hex("#fbf8f2"), 0.25f); g.Rs += 0.02f * H; g.Ru += 0.02f * H; s_R[i] = g; continue; }
                 if (g.T > tShaft) { g.M = boot; float gr = (0.009f + (g.T - tShaft) * 0.004f) * H + (sh.Kind == Items12.ShoeKind.RainBoot ? (1f - g.T) * 0.012f * H : 0f); g.Rs += gr; g.Ru += gr; }
                 else if (g.T < tEnd)
                 {
@@ -734,6 +851,24 @@ namespace WorldTour.World.Characters12
             {
                 float y = Mathf.Lerp(p.ChestY, nb, 0.1f), x = p.ChestW * H * 0.45f;
                 Gear12.Star(b, OnFront(y, x, g + 0.003f * H), FrontN(y, x), 0.024f * H, 0.004f * H, Mat12.Knitted(AvatarColors.Contrast(pick)));
+            }
+            if (tp.Motif > 0) XmasMotif(b, rig, tp.Motif, g);
+            if (tp.Fur && !tp.Dress)
+            {
+                // 12X.2: the winter coat's fur collar (over the stand collar) and a fur edge down the front
+                Mat12 fur = Mat12.Fur(Hex("#fbf8f2"), 0.25f);
+                Vector3 tn = TorsoAt(nb);
+                Kit12.Torus(b, s_Tmp, V(0, nb + 0.03f * H, tn.z), Vector3.up, Vector3.right, nr * 1.75f, nr * 1.7f, 0.017f * H, 0.02f * H, fur, 32, 8);
+                for (int s = -1; s <= 1; s += 2)
+                    Rod(b, new[] { OnFront(nb + 0.02f * H, s * nr * 1.7f, g + 0.01f * H), OnFront(nb - 0.08f * H, s * 0.012f * H, g + 0.012f * H), OnFront(yHem + 0.02f * H, s * 0.008f * H, g + 0.012f * H) }, 0.0075f * H, fur, 18);
+            }
+            if (tp.Dress)
+            {
+                // 12X.2: the velvet dress: a white fluffy band across the chest and a dark belt with a gold buckle at the waist
+                Mat12 fur = Mat12.Fur(Hex("#fbf8f2"), 0.25f);
+                TorsoRing(b, Mathf.Lerp(p.ChestY, nb, 0.28f), g + 0.002f * H, 0.012f * H, 0.016f * H, fur);
+                TorsoRing(b, p.WaistY, g + 0.003f * H, 0.01f * H, 0.014f * H, Mat12.Gloss(AvatarColors.Shade(pick, 0.55f), 0.7f));
+                Patch(b, OnFront(p.WaistY, 0f, g + 0.012f * H), V(0, 0, 1), Vector3.up, 0.02f * H, 0.016f * H, 0.004f * H, Mat12.Metal(Hex("#ffc533")), 0.6f);
             }
             if (b.Count > from)
                 b.Skin(from, 0.025f * H, rig.Seg(rig.Spine, rig.PSpine, rig.PChest), rig.Seg(rig.Chest, rig.PChest, V(0, p.NeckBase, 0)), rig.Seg(rig.Hips, rig.PHips, rig.PSpine));

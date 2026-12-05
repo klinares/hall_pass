@@ -103,7 +103,7 @@ namespace WorldTour.Core.Meta
                 if (it == null || it.Slot != slot || !Owns(s, it.Id)) { o.Set(slot, d.Get(slot).Clone()); continue; }
                 o.Set(slot, new AvatarPick(it.Id,
                     AvatarCatalogue.TakesColor(slot) ? AvatarCatalogue.ClampColor(p.Color) : 0,
-                    AvatarCatalogue.TakesPattern(slot) ? Clamp(p.Pattern, AvatarCatalogue.PatternNames.Count) : 0));
+                    AvatarCatalogue.ItemTakesPattern(it.Id) ? Clamp(p.Pattern, AvatarCatalogue.PatternNames.Count) : 0));
             }
             // hair colour is her own pick; the hair pick's colour follows it
             o.Hair.Color = o.HairColor;

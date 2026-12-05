@@ -17,7 +17,7 @@ namespace WorldTour.World.Characters12.Tests
     public class Char12Tests
     {
         static readonly string[] Slots = { AvatarCatalogue.Top, AvatarCatalogue.Bottom, AvatarCatalogue.Shoes, AvatarCatalogue.Hair, AvatarCatalogue.Hat,
-                                           AvatarCatalogue.Glasses, AvatarCatalogue.Bag, AvatarCatalogue.Guitar, AvatarCatalogue.Face };
+                                           AvatarCatalogue.Glasses, AvatarCatalogue.Bag, AvatarCatalogue.Guitar, AvatarCatalogue.Face, AvatarCatalogue.Extra };
         readonly List<UnityEngine.Object> _made = new List<UnityEngine.Object>();
 
         [TearDown]
@@ -361,6 +361,7 @@ namespace WorldTour.World.Characters12.Tests
             foreach (string slot in new[] { AvatarCatalogue.Top, AvatarCatalogue.Bottom })
                 foreach (AvatarItem it in AvatarCatalogue.InSlot(slot))
                 {
+                    if (!AvatarCatalogue.ItemTakesPattern(it.Id)) continue;   // 12X.2: the Christmas sweaters are their own pattern
                     AvatarLook l = AvatarLook.NewSave();
                     l.Set(slot, new AvatarPick(it.Id, 4, pattern));
                     Human12.Build(b, hr, l);

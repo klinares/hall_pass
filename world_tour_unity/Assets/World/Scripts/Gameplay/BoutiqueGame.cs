@@ -113,6 +113,7 @@ namespace WorldTour.World.Gameplay
             else if (_interior.Length == 0) FindDoors(placeId);
             Vector3 p = _game.Player != null ? _game.Player.transform.position : Vector3.zero;
             foreach (Spot s in _spots) if (s.Auto) s.Armed = Flat(p, s.T.position) > s.Range + 0.6f;   // never opens a door she arrived beside
+            if (_shop != null) Debug.Log("WT_XMAS rack seasonal=" + ShopRules.SeasonalCount(_shop, Season12.Active) + " shop=" + _shop.Id);
             Debug.Log("WT_BOUTIQUE_SPOTS place=" + placeId + " interior=" + (_interior.Length > 0 ? _interior : "none") + " spots=" + _spots.Count);
         }
 
@@ -167,9 +168,9 @@ namespace WorldTour.World.Gameplay
             }
             _preview = Find("Preview");
             _stock = UnityEngine.Object.FindFirstObjectByType<HomeStock>();
-            for (int i = 0; i < _shop.Racks.Count; i++)
+            for (int i = 0; i < Racks.Count; i++)
             {
-                ShopRack r = _shop.Racks[i];
+                ShopRack r = Racks[i];
                 Transform rack = Find("Rack_" + r.Key);
                 if (rack == null) continue;
                 int idx = i;
@@ -180,8 +181,8 @@ namespace WorldTour.World.Gameplay
         /// <summary>The rack the mirror opens: the one she was on if it is a thing to wear, else the first such rack.</summary>
         int MirrorRack()
         {
-            if (_rack < _shop.Racks.Count && _shop.Racks[_rack].Kind == GoodKind.Wear) return _rack;
-            for (int i = 0; i < _shop.Racks.Count; i++) if (_shop.Racks[i].Kind == GoodKind.Wear) return i;
+            if (_rack < Racks.Count && Racks[_rack].Kind == GoodKind.Wear) return _rack;
+            for (int i = 0; i < Racks.Count; i++) if (Racks[i].Kind == GoodKind.Wear) return i;
             return 0;
         }
 
@@ -322,12 +323,17 @@ namespace WorldTour.World.Gameplay
 
         // ---------- the store: a rack, then its goods ----------
 
-        ShopRack Rack { get { return _shop.Racks[_rack]; } }
+        ShopRack Rack { get { return Racks[_rack]; } }
+
+        /// <summary>12X.2: this shop's racks now (the boutique gains the scarves and mittens rack while the season is on).</summary>
+        string _colorFor;
+
+        IReadOnlyList<ShopRack> Racks { get { return ShopRules.RacksFor(_shop, Season12.Active); } }
 
         void OpenRack(int rackIndex)
         {
-            if (Blob == null || _shop == null || _shop.Racks.Count == 0) return;
-            _rack = Mathf.Clamp(rackIndex, 0, _shop.Racks.Count - 1);
+            if (Blob == null || _shop == null || Racks.Count == 0) return;
+            _rack = Mathf.Clamp(rackIndex, 0, Racks.Count - 1);
             if (!_trying) StartTrying();
             ShowRack();
         }
@@ -518,14 +524,14 @@ namespace WorldTour.World.Gameplay
             WorldShop.HoldGuitar = r.Kind == GoodKind.Wear && r.Source == AvatarCatalogue.Guitar;
             ClearPreview();
             ViewFor(r);
-            string owned = r.Kind == GoodKind.Wear ? BoutiqueRules.Owned(s, r.Source) + " yours" : OwnedHome(s, r);
+            string owned = r.Kind == GoodKind.Wear ? BoutiqueRules.Owned(s, r.Source, Season12.Active) + " yours" : OwnedHome(s, r);
             Debug.Log("WT_BOUTIQUE_RACK slot=" + r.Key + " shop=" + _shop.Id + " owned=" + owned);
             var buttons = new List<DialogButton>
             {
                 new DialogButton { Label = BoutiqueRules.Look, OnClick = OpenItems },
             };
-            if (_shop.Racks.Count > 1)
-                buttons.Add(new DialogButton { Label = BoutiqueRules.OtherRack, Ghost = true, Closes = false, OnClick = () => { _rack = (_rack + 1) % _shop.Racks.Count; ShowRack(); } });
+            if (Racks.Count > 1)
+                buttons.Add(new DialogButton { Label = BoutiqueRules.OtherRack, Ghost = true, Closes = false, OnClick = () => { _rack = (_rack + 1) % Racks.Count; ShowRack(); } });
             buttons.Add(new DialogButton { Label = BoutiqueRules.Done, Ghost = true, OnClick = Finish });
             _ui.OpenDialog(r.Label, ShopRules.RackLine(r), BoutiqueRules.Wallet(CoinRules.Coins(s)) + " - " + owned, buttons, null, true, 640f);
         }
@@ -541,8 +547,8 @@ namespace WorldTour.World.Gameplay
         {
             SaveBlob s = Blob;
             ShopRack r = Rack;
-            List<ShopGood> goods = ShopRules.Goods(r);
-            _item = 0; _color = 0; _pattern = 0;
+            List<ShopGood> goods = ShopRules.Goods(r, Season12.Active);
+            _item = 0; _color = 0; _pattern = 0; _colorFor = null;
             if (r.Kind == GoodKind.Wear)
             {
                 AvatarPick worn = AvatarRules.Look(s).Get(r.Source);
@@ -558,10 +564,16 @@ namespace WorldTour.World.Gameplay
         {
             SaveBlob s = Blob;
             ShopRack r = Rack;
-            List<ShopGood> goods = ShopRules.Goods(r);
+            List<ShopGood> goods = ShopRules.Goods(r, Season12.Active);
             if (goods.Count == 0) { ShowRack(); return; }
             _item = (_item % goods.Count + goods.Count) % goods.Count;
             ShopGood g = goods[_item];
+            if (g.Kind == GoodKind.Wear && g.Item != null && g.Item.DefaultColor >= 0 && g.Id != _colorFor)   // 12X.2: a seasonal item is first shown in its festive colour (hers, if she wears it)
+            {
+                AvatarPick w0 = AvatarRules.Look(s).Get(r.Source);
+                _color = w0 != null && w0.Id == g.Id ? w0.Color : g.Item.DefaultColor;
+            }
+            _colorFor = g.Id;
             ItemState st = ShopRules.StateOf(s, g);
             var buttons = new List<DialogButton>();
             string sub;
@@ -571,7 +583,7 @@ namespace WorldTour.World.Gameplay
             {
                 string slot = r.Source;
                 AvatarPick worn = AvatarRules.Look(s).Get(slot);
-                shown = new AvatarPick(g.Id, AvatarCatalogue.TakesColor(slot) ? _color : 0, AvatarCatalogue.TakesPattern(slot) ? _pattern : 0);
+                shown = new AvatarPick(g.Id, AvatarCatalogue.TakesColor(slot) ? _color : 0, AvatarCatalogue.ItemTakesPattern(g.Id) ? _pattern : 0);
                 if (_heapLog) Heap("beforeTryOn");
                 AvatarPreview.TryOn(BoutiqueRules.TryLook(s, g.Item, shown.Color, shown.Pattern));
                 if (_heapLog) Heap("afterTryOn");
@@ -600,7 +612,7 @@ namespace WorldTour.World.Gameplay
             bool none = AvatarCatalogue.Key(g.Id) == "none";
             if (wear && AvatarCatalogue.TakesColor(r.Source) && !none)
                 buttons.Add(new DialogButton { Label = BoutiqueRules.Colour, Ghost = true, Closes = false, OnClick = () => { _color = (_color + 1) % AvatarCatalogue.PaletteHex.Count; ShowItem(); } });
-            if (wear && AvatarCatalogue.TakesPattern(r.Source))
+            if (wear && AvatarCatalogue.ItemTakesPattern(g.Id))
                 buttons.Add(new DialogButton { Label = "pattern", Ghost = true, Closes = false, OnClick = () => { _pattern = (_pattern + 1) % AvatarCatalogue.PatternNames.Count; ShowItem(); } });
             buttons.Add(new DialogButton { Label = BoutiqueRules.Back, Ghost = true, OnClick = () => { _justBought = null; ShowRack(); } });
 
@@ -620,7 +632,7 @@ namespace WorldTour.World.Gameplay
             }
             else if (!none && AvatarCatalogue.TakesColor(r.Source))
             {
-                string pat = AvatarCatalogue.TakesPattern(r.Source) && shown.Pattern > 0 ? " " + AvatarCatalogue.PatternNames[shown.Pattern] : "";
+                string pat = AvatarCatalogue.ItemTakesPattern(g.Id) && shown.Pattern > 0 ? " " + AvatarCatalogue.PatternNames[shown.Pattern] : "";
                 sub += " - " + AvatarCatalogue.PaletteNames[shown.Color] + pat;
             }
             _ui.OpenDialog(r.Label, g.Name, sub, buttons, null, true, 820f);
@@ -686,7 +698,7 @@ namespace WorldTour.World.Gameplay
             else if (cmd == "out" && _shop != null && _game.IsFree) ShopDoors.Leave(_game);
             else if (cmd.StartsWith("rack:") && _shop != null && _game.IsFree)
             {
-                int i = new List<ShopRack>(_shop.Racks).FindIndex(r => r.Key == cmd.Substring(5));
+                int i = new List<ShopRack>(Racks).FindIndex(r => r.Key == cmd.Substring(5));
                 if (i >= 0) OpenRack(i);
             }
         }

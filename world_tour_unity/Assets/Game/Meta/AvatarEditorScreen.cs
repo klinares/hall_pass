@@ -221,6 +221,13 @@ namespace WorldTour.Game.Meta
             MetaUi.LogHits("avatar", _hitList);
         }
 
+        /// <summary>12X.2: does she own a scarf or mittens (so the editor has an extras tab)?</summary>
+        static bool OwnsExtra()
+        {
+            foreach (AvatarItem it in AvatarCatalogue.InSlot(AvatarCatalogue.Extra)) if (!it.StartsOwned && AvatarRules.Owns(Blob, it.Id)) return true;
+            return false;
+        }
+
         static string SlotOf(string tab)
         {
             if (tab == HairColorTab || tab == SkinTab) return AvatarCatalogue.Hair;
@@ -338,18 +345,26 @@ namespace WorldTour.Game.Meta
             TextMeshProUGUI title = MetaUi.Shout(_root, "Title", "wardrobe", Tokens.Fs3 * 1.3f, shout);
             UiKit.Place(title.rectTransform, new Vector2(gut + 160f, 22f), new Vector2(300f, 56f), UiKit.TopLeft);
 
-            // tabs in two rows
-            int perRow = 7;
+            // tabs in two rows (12X.2: the scarves and mittens tab joins them only once she owns something for it; then 8 and 7)
+            string[] tabs = Tabs, tabLabels = TabLabels;
+            if (OwnsExtra())
+            {
+                var tl = new List<string>(Tabs); var ll = new List<string>(TabLabels);
+                int at = tl.IndexOf("bag") + 1;
+                tl.Insert(at, AvatarCatalogue.Extra); ll.Insert(at, "extras");
+                tabs = tl.ToArray(); tabLabels = ll.ToArray();
+            }
+            int perRow = tabs.Length > Tabs.Length ? 8 : 7;
             int tabGroup = NewGroup(perRow);
             float tw = (pw - gap * (perRow - 1)) / perRow, ty = 90f;
-            for (int i = 0; i < Tabs.Length; i++)
+            for (int i = 0; i < tabs.Length; i++)
             {
                 int row = i / perRow, col = i % perRow;
-                bool on = Tabs[i] == _tab;
-                StickerButton b = MetaUi.Button(buttonPrefab, _root, "Tab_" + Tabs[i], TabLabels[i], on ? StickerButton.Style.Ink : StickerButton.Style.Ghost,
+                bool on = tabs[i] == _tab;
+                StickerButton b = MetaUi.Button(buttonPrefab, _root, "Tab_" + tabs[i], tabLabels[i], on ? StickerButton.Style.Ink : StickerButton.Style.Ghost,
                     Tokens.FontButtonSm * 0.9f, new Vector2(gut + col * (tw + gap), ty + row * 54f), 46f, tw);
                 if (b == null) continue;
-                string tab = Tabs[i];
+                string tab = tabs[i];
                 _styled.Add(new KeyValuePair<StickerButton, Func<bool>>(b, () => _tab == tab));
                 Reg(tabGroup, b, on);
                 b.PlaySound = false;
@@ -426,7 +441,7 @@ namespace WorldTour.Game.Meta
                 Heading("color", gut, y);
                 y += Swatches(gut, y + 38f, pw, AvatarCatalogue.PaletteHex, cur.Color, i => PickColor(slot, i), AvatarCatalogue.PaletteNames, 12, i => { AvatarPick c = _look.Get(slot); return c != null && c.Color == i; }) + 38f + 6f;
             }
-            if (AvatarCatalogue.TakesPattern(slot) && cur != null)
+            if (AvatarCatalogue.TakesPattern(slot) && cur != null && AvatarCatalogue.ItemTakesPattern(cur.Id))
             {
                 Heading("pattern", gut, y);
                 int patGroup = NewGroup(AvatarCatalogue.PatternNames.Count);

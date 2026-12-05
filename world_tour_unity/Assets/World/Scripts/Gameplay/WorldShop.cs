@@ -564,6 +564,22 @@ namespace WorldTour.World.Gameplay
                 }
                 Boot.Store.Save();
             }
+            string wear = QueryParam("wt_wear");   // 12X.2 test only: ?wt_wear=hat:santa@4,top:xmas_tree grants and puts on avatar items (@n = the palette colour, else the item's festive one)
+            if (!string.IsNullOrEmpty(wear))
+            {
+                foreach (string spec in wear.Split(','))
+                {
+                    string[] part = spec.Split('@');
+                    AvatarItem it = AvatarCatalogue.ById(part[0]);
+                    if (it == null) continue;
+                    int col;
+                    if (part.Length < 2 || !int.TryParse(part[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out col)) col = it.DefaultColor >= 0 ? it.DefaultColor : 0;
+                    AvatarRules.Grant(blob, it.Id);
+                    bool ok = BoutiqueRules.WearOwned(blob, it.Id, col, 0);
+                    Debug.Log("WT_WARDROBE_TEST wear " + it.Id + " color=" + col + " ok=" + ok);
+                }
+                Boot.Store.Save();
+            }
             string shop = QueryParam("wt_shop");
             if (!string.IsNullOrEmpty(shop)) { _testSelect = shop == "1" ? "" : shop; StartCoroutine(OpenSoon()); }
         }

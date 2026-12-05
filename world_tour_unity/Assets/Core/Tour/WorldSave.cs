@@ -19,6 +19,8 @@ namespace WorldTour.Core.Tour
         public int XmasOrnaments;
         /// <summary>Stage 12X gremlins: all six ornaments came back and the star sticker and the tree topper were given. An older save: false.</summary>
         public bool XmasStar;
+        /// <summary>Stage 12X.2: the Christmas present under the big tree has been opened (the Santa hat and Bellatrix's red bow were given). Once per save; an older save: false, so it gets the gift the first time it enters the town in the season.</summary>
+        public bool XmasGift;
 
         public bool Met(string place, string crew) { return MetCrew.Contains(place + "/" + crew); }
     }
@@ -53,6 +55,8 @@ namespace WorldTour.Core.Tour
             if (IsNum(w["xmasOrnaments"])) s.XmasOrnaments = Math.Max(0, Math.Min(63, (int)w["xmasOrnaments"].Number));
             JsonValue star = w["xmasStar"];
             if (star != null && star.Kind == JsonKind.Bool) s.XmasStar = star.BoolValue;
+            JsonValue gift = w["xmasGift"];
+            if (gift != null && gift.Kind == JsonKind.Bool) s.XmasGift = gift.BoolValue;
             return s;
         }
 
@@ -69,6 +73,7 @@ namespace WorldTour.Core.Tour
             o.Set("metCrew", JsonValue.Arr(met));
             if (state.XmasOrnaments != 0) o.Set("xmasOrnaments", JsonValue.Num(Math.Max(0, Math.Min(63, state.XmasOrnaments))));   // written only when set, so an old save round-trips as it was
             if (state.XmasStar) o.Set("xmasStar", true);
+            if (state.XmasGift) o.Set("xmasGift", true);   // 12X.2: written only when true, so an old save round-trips as it was
             if (blob.Extra == null || blob.Extra.Kind != JsonKind.Object) blob.Extra = JsonValue.Obj();
             blob.Extra.Set(Key, o);
         }

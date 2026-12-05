@@ -79,6 +79,8 @@ namespace WorldTour.World.Characters12
             new Vector3(-0.08f, 0.64f, 0.30f), new Vector3(-0.085f, 0.42f, 0.20f), new Vector3(-0.08f, 0.17f, 0.43f), new Vector3(-0.075f, 0.025f, 0.33f),
         };
 
+        static Vector3[] s_Bp; static float[] s_Bt, s_Brs, s_Bru;
+
         static Build12.Seg S(int b, Vector3 a, Vector3 c) { return new Build12.Seg(b, a, c); }
 
         /// <summary>Black with the tan only on her feet (ADVISOR 20:15 / 12.1 r3: "tan only on the paws and toes"): none above 0.11 (design units, the pastern), full on the paws.</summary>
@@ -105,6 +107,7 @@ namespace WorldTour.World.Characters12
             float[] bru = { 0.175f, 0.2475f, 0.2375f, 0.1675f, 0.12f, 0.13f, 0.112f };
             float[] brs = { 0.1f, 0.12f, 0.122f, 0.105f, 0.092f, 0.103f, 0.092f };
             Vector3[] bp = { X(0, 0.685f, -0.40f), X(0, 0.6775f, -0.30f), X(0, 0.6775f, -0.12f), X(0, 0.7275f, 0.06f), X(0, 0.755f, 0.20f), X(0, 0.735f, 0.33f), X(0, 0.705f, 0.42f) };
+            s_Bp = bp; s_Bt = bt; s_Brs = brs; s_Bru = bru;   // 12X.2: the knitted sweater follows the body's own path
             s_R.Clear();
             Kit12.Path(s_R, bp, 30, Vector3.right, t => new Vector2(Kit12.Key(bt, brs, t), Kit12.Key(bt, bru, t)), fur, true, true, 1f, null, 6);
             int from = Kit12.Sweep(b, s_R, 30, (ri, a, cs, sn) => 1f + 0.018f * Mathf.Sin(a * 6.2831853f * 11f + s_R[ri].T * 17f) * Kit12.Smooth(0.35f, 0f, s_R[ri].T));
@@ -341,6 +344,65 @@ namespace WorldTour.World.Characters12
                     }
                     break;
                 }
+                case "redbow":
+                {
+                    // 12X.2: a red collar with a big bow at her throat and two ribbon tails
+                    Kit12.Torus(b, s_Tmp, cc, axis, Vector3.right, nrs + 0.012f, nru + 0.012f, 0.011f, 0.022f, Mat12.Cloth(c), 44, 8);
+                    Vector3 down = (Vector3.down + fwd * 0.3f).normalized;
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        s_R.Clear();
+                        Kit12.Ellipsoid(s_R, throat + fwd * 0.035f + Vector3.right * s * 0.055f, (Vector3.right * s + fwd * 0.1f).normalized, axis, 0.058f, 0.045f, 0.02f, Mat12.Cloth(c), 9);
+                        Kit12.Sweep(b, s_R, 16);
+                        s_R.Clear();
+                        Kit12.Path(s_R, new[] { throat + fwd * 0.04f, throat + fwd * 0.04f + down * 0.05f + Vector3.right * s * 0.02f, throat + fwd * 0.04f + down * 0.1f + Vector3.right * s * 0.035f }, 6, Vector3.right, t => new Vector2(Mathf.Lerp(0.014f, 0.022f, t), 0.006f), Mat12.Cloth(dk), true, true, 1f, null, 2);
+                        Kit12.Sweep(b, s_R, 10);
+                    }
+                    s_R.Clear();
+                    Kit12.Ellipsoid(s_R, throat + fwd * 0.05f, fwd, Vector3.right, 0.02f, 0.024f, 0.026f, Mat12.Cloth(dk), 7);
+                    Kit12.Sweep(b, s_R, 12);
+                    break;
+                }
+                case "jingle":
+                {
+                    // 12X.2: a collar with five little gold bells hanging at the front and a bigger one at the throat
+                    Mat12 gold = Mat12.Metal(Hex("#ffc533"));
+                    Kit12.Torus(b, s_Tmp, cc, axis, Vector3.right, nrs + 0.012f, nru + 0.012f, 0.011f, 0.022f, Mat12.Leather(c), 44, 8);
+                    for (int i = 0; i < 5; i++)
+                    {
+                        float a = Mathf.Lerp(0.18f, 0.82f, i / 4f) * Mathf.PI;
+                        Vector3 dir = (Vector3.right * Mathf.Cos(a) + fwd * Mathf.Sin(a)).normalized;
+                        Vector3 pb = cc + Vector3.right * Mathf.Cos(a) * (nrs + 0.03f) + fwd * Mathf.Sin(a) * (nru + 0.03f) - axis * 0.012f;
+                        s_R.Clear();
+                        Kit12.Ellipsoid(s_R, pb, dir, axis, i == 2 ? 0.032f : 0.022f, i == 2 ? 0.032f : 0.022f, i == 2 ? 0.032f : 0.022f, gold, 9);
+                        Kit12.Sweep(b, s_R, 14);
+                        s_R.Clear();
+                        Kit12.Ellipsoid(s_R, pb + dir * (i == 2 ? 0.026f : 0.018f) - axis * 0.004f, dir, axis, 0.003f, i == 2 ? 0.02f : 0.014f, 0.003f, Mat12.Gloss(Hex("#3a2a1a"), 0.4f), 5);
+                        Kit12.Sweep(b, s_R, 8);
+                    }
+                    break;
+                }
+                case "sweater":
+                {
+                    // 12X.2: a knitted sweater over her chest and back (the body's own path, a little larger), a rolled collar, a ribbed hem and two stripes, in the picked colour
+                    if (s_Bp == null) { neck = false; break; }
+                    const float t0 = 0.05f, t1 = 0.62f;
+                    var pts = new Vector3[6];
+                    for (int i = 0; i < 6; i++) pts[i] = Kit12.Curve(s_Bp, Mathf.Lerp(t0, t1, i / 5f));
+                    Mat12 knit = Mat12.Knitted(c), rib = Mat12.Knitted(AvatarColors.Contrast(c)), cream = Mat12.Knitted(Hex("#fbf8f2"));
+                    s_R.Clear();
+                    Kit12.Path(s_R, pts, 24, Vector3.right, t => { float gt = Mathf.Lerp(t0, t1, t); return new Vector2(Kit12.Key(s_Bt, s_Brs, gt) * 1.1f + 0.01f, Kit12.Key(s_Bt, s_Bru, gt) * 1.07f + 0.01f); }, knit, false, false, 1f, new[] { 0.06f, 0.16f, 0.2f, 0.94f }, 2);
+                    for (int i = 0; i < s_R.Count; i++)
+                    {
+                        Ring g = s_R[i];
+                        if (g.T < 0.06f || g.T > 0.94f) g.M = rib;
+                        else if ((g.T > 0.16f && g.T < 0.2f)) g.M = cream;
+                        s_R[i] = g;
+                    }
+                    int sf = Kit12.Sweep(b, s_R, 28);
+                    b.Skin(sf, 0.06f, S(rig.Pelvis, rig.PPelvis, rig.PBack), S(rig.Back, rig.PBack, rig.PNeck));
+                    return;
+                }
                 default:
                     neck = false;
                     break;
@@ -388,6 +450,29 @@ namespace WorldTour.World.Characters12
                         s_R.Clear();
                         Kit12.Path(s_R, new[] { pb, pb + Vector3.up * 0.045f }, 4, Vector3.right, t => new Vector2(Mathf.Lerp(0.014f, 0.002f, t), Mathf.Lerp(0.008f, 0.002f, t)), gold, false, true, 1f, null, 2);
                         Kit12.Sweep(b, s_R, 8);
+                    }
+                    break;
+                }
+                case "antlers":
+                {
+                    // 12X.2: a little antlers headband between her ears: a thin band and two antlers (a beam and two tines each) in the picked colour
+                    Kit12.Torus(b, s_Tmp, crown + new Vector3(0f, -0.045f, 0.02f), Vector3.up, Vector3.right, 0.088f, 0.1f, 0.008f, 0.012f, Mat12.Cloth(dk), 32, 6);
+                    Mat12 ant = Mat12.Cloth(c, 0, 0.3f);
+                    for (int sd = -1; sd <= 1; sd += 2)
+                    {
+                        Vector3 b0 = crown + new Vector3(sd * 0.05f, -0.03f, 0.03f);
+                        Vector3 dir = new Vector3(sd * 0.4f, 1f, 0.1f).normalized;
+                        s_R.Clear();
+                        Kit12.Path(s_R, new[] { b0, b0 + dir * 0.14f + new Vector3(sd * 0.02f, 0f, 0f), b0 + dir * 0.27f + new Vector3(sd * 0.06f, 0f, -0.02f) }, 6, Vector3.forward, t => new Vector2(Mathf.Lerp(0.02f, 0.008f, t), Mathf.Lerp(0.02f, 0.008f, t)), ant, true, true, 1f, null, 2);
+                        Kit12.Sweep(b, s_R, 8);
+                        for (int k = 0; k < 2; k++)
+                        {
+                            Vector3 tb = b0 + dir * (k == 0 ? 0.1f : 0.18f) + new Vector3(sd * (k == 0 ? 0.012f : 0.032f), 0f, 0f);
+                            Vector3 td = (dir + new Vector3(sd * 0.8f, 0.1f, k == 0 ? 0.7f : -0.5f)).normalized;
+                            s_R.Clear();
+                            Kit12.Path(s_R, new[] { tb, tb + td * 0.1f }, 4, Vector3.forward, t => new Vector2(Mathf.Lerp(0.013f, 0.005f, t), Mathf.Lerp(0.013f, 0.005f, t)), ant, true, true, 1f, null, 2);
+                            Kit12.Sweep(b, s_R, 8);
+                        }
                     }
                     break;
                 }

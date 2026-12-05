@@ -107,7 +107,7 @@ namespace WorldTour.Core.Meta
         public static bool Buy(SaveBlob s, string id)
         {
             HomePiece p = HomeCatalogue.ById(id);
-            if (p == null || p.Price <= 0 || !CoinRules.TrySpend(s, p.Price)) return false;
+            if (p == null || p.Price <= 0 || (p.Seasonal && !HomeCatalogue.SeasonOn) || !CoinRules.TrySpend(s, p.Price)) return false;   // 12X.2: a seasonal piece is sold in season only
             return Grant(s, id);
         }
 
@@ -115,7 +115,7 @@ namespace WorldTour.Core.Meta
         public static bool ForSale(SaveBlob s, string id)
         {
             HomePiece p = HomeCatalogue.ById(id);
-            return p != null && !p.Starter && Boxed(s, id) <= 0;
+            return p != null && !p.Starter && Boxed(s, id) <= 0 && (!p.Seasonal || HomeCatalogue.SeasonOn);
         }
 
         /// <summary>How many more coins she needs for a piece (0 when she has enough).</summary>
@@ -130,7 +130,7 @@ namespace WorldTour.Core.Meta
         {
             var l = new List<HomePiece>();
             List<HomePiece> all = HomeCatalogue.InCategory(category);
-            foreach (HomePiece p in all) if (Boxed(s, p.Id) > 0) l.Add(p);
+            foreach (HomePiece p in HomeCatalogue.InCategoryAll(category)) if (Boxed(s, p.Id) > 0) l.Add(p);   // 12X.2: hers, seasonal ones too, all year
             foreach (HomePiece p in all) if (ForSale(s, p.Id)) l.Add(p);
             foreach (HomePiece p in HomeCatalogue.Specials) if (p.Category == category && Boxed(s, p.Id) > 0) l.Insert(0, p);   // stage 12X: a special she was given (the tree topper) is shown first; it is never for sale
             return l;

@@ -19,6 +19,9 @@ namespace WorldTour.Core.Meta
         /// <summary>Tall pieces stop her walking through them; rugs, posters and low things do not.</summary>
         public bool Blocks;
         public bool Starter { get { return Price == 0; } }
+        /// <summary>Stage 12X.2: "" for a piece that is always on the shelf, "christmas" for one that is sold only while the Christmas season is on (she keeps it forever once bought).</summary>
+        public string Season = "";
+        public bool Seasonal { get { return !string.IsNullOrEmpty(Season); } }
     }
 
     /// <summary>
@@ -131,8 +134,34 @@ namespace WorldTour.Core.Meta
             P("tree_topper", "tree topper", Decor, 0, 1, 1, 0.7f),
         };
 
-        /// <summary>Every piece the save can hold: the catalogue then the specials (what the save writes and the box lists).</summary>
-        public static IEnumerable<HomePiece> Every { get { foreach (HomePiece p in All) yield return p; foreach (HomePiece p in Specials) yield return p; } }
+        /// <summary>
+        /// Stage 12X.2 (XMASHOME): the Christmas pieces for her home, a small tree, a wreath and a string of lights. They are sold in the furniture shop's decor rack only while the season is on
+        /// (<see cref="SeasonOn"/>), and once bought they are hers all year (the box, placing and the save find them by <see cref="ById"/>). Not in <see cref="All"/>.
+        /// </summary>
+        public const string SeasonChristmas = "christmas";
+        public const string XmasTreeId = "furn:xmas_tree", XmasWreathId = "furn:xmas_wreath", XmasLightsId = "furn:xmas_lights";
+        public static readonly IReadOnlyList<HomePiece> Seasonal = new[]
+        {
+            Seasonal12("xmas_tree", "christmas tree", Decor, 70, 2, 2, 1.5f, HomeLayer.Floor),
+            Seasonal12("xmas_wreath", "wreath", Decor, 30, 2, 1, 1.0f, HomeLayer.Wall),
+            Seasonal12("xmas_lights", "string of lights", Decor, 40, 6, 1, 0.6f, HomeLayer.Wall),
+        };
+
+        static HomePiece Seasonal12(string key, string name, string cat, long price, int w, int d, float h, HomeLayer layer)
+        {
+            HomePiece p = P(key, name, cat, price, w, d, h, layer, true);
+            p.Season = SeasonChristmas;
+            return p;
+        }
+
+        /// <summary>
+        /// Core cannot see the season layer, so the game tells it (the Christmas gift code sets this from the season, see Xmas12Gift): while true the seasonal pieces are on the shelf
+        /// (<see cref="InCategory(string)"/>, <see cref="HomeRules.ForSale"/>, <see cref="HomeRules.Buy"/>). False is today's shelf, exactly.
+        /// </summary>
+        public static bool SeasonOn;
+
+        /// <summary>Every piece the save can hold: the catalogue, the specials, then the seasonal pieces (what the save writes and the box lists).</summary>
+        public static IEnumerable<HomePiece> Every { get { foreach (HomePiece p in All) yield return p; foreach (HomePiece p in Specials) yield return p; foreach (HomePiece p in Seasonal) yield return p; } }
 
         static Dictionary<string, HomePiece> _byId;
 
@@ -144,18 +173,27 @@ namespace WorldTour.Core.Meta
                 var d = new Dictionary<string, HomePiece>();
                 foreach (HomePiece p in All) d[p.Id] = p;
                 foreach (HomePiece p in Specials) d[p.Id] = p;
+                foreach (HomePiece p in Seasonal) d[p.Id] = p;
                 _byId = d;
             }
             HomePiece r;
             return _byId.TryGetValue(id, out r) ? r : null;
         }
 
-        public static List<HomePiece> InCategory(string cat)
+        /// <summary>What the shelf shows in a group: the catalogue, and the seasonal pieces while <see cref="SeasonOn"/>.</summary>
+        public static List<HomePiece> InCategory(string cat) { return InCategory(cat, SeasonOn); }
+
+        /// <summary>The shelf with the season told in (Core tests and callers that hold the season themselves).</summary>
+        public static List<HomePiece> InCategory(string cat, bool season)
         {
             var l = new List<HomePiece>();
             foreach (HomePiece p in All) if (p.Category == cat) l.Add(p);
+            if (season) foreach (HomePiece p in Seasonal) if (p.Category == cat) l.Add(p);
             return l;
         }
+
+        /// <summary>Every piece of a group whatever the season (what she may own and place: the shelf plus every seasonal piece).</summary>
+        public static List<HomePiece> InCategoryAll(string cat) { return InCategory(cat, true); }
 
         /// <summary>The free pieces she starts with: a bed, a rug, a lamp and Bellatrix's bed (id furn:riff_bed).</summary>
         public static readonly IReadOnlyList<string> Starters = new[] { "furn:bed_single", "furn:rug_round", "furn:lamp_floor", "furn:riff_bed" };

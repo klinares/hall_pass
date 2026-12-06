@@ -38,6 +38,9 @@ namespace WorldTour.World.Gremlins
         ShowScreen _screen;
         bool _opened, _finishing, _ended, _hadScreen;
         int _answers;
+        bool _framed;           // GREMFIX: lens in, thief scaled
+        Vector3 _scale0, _home;
+        float _frameH;
 
         static readonly Vector2[] ClearSides = { new Vector2(-1f, -1f), new Vector2(-0.5f, -1.1f), new Vector2(1f, -1f), new Vector2(-1.6f, -0.6f), new Vector2(-1f, -0.4f), new Vector2(0.6f, -1.2f), new Vector2(-1.4f, 0.3f), new Vector2(1.2f, 0.3f), new Vector2(0f, 1.2f) };
         Gremlin12View _view;
@@ -93,13 +96,45 @@ namespace WorldTour.World.Gremlins
                 Vector3 q = gp + dir * 1.8f; q.y = pp.y;
                 if (!WorldTour.World.Obstacle.IsBlocked(q, 0.35f)) { _game.Player.Place(q); placed = true; }
             }
-            if (placed && _game.Dog != null) { Vector3 dp = _game.Player.transform.position + new Vector3(-0.6f, 0f, -0.2f); dp.y = _game.Dog.transform.position.y; _game.Dog.transform.position = dp; }
+            if (placed && _game.Dog != null) { Vector3 dp = _game.Player.transform.position + new Vector3(-0.45f, 0f, -0.05f); dp.y = _game.Dog.transform.position.y; _game.Dog.transform.position = dp; }
             _game.Player.Face(gp);
             Debug.Log("WT_GREM battle start id=" + _g.Id);
+            BattleSkin.Untimed = true;   // GREMFIX: no quick-fire bar and no speed bonus in a jam battle
+            Frame();
             _g.Bounce();
             _view = new Gremlin12View(_game.Cam, _game.Player.transform, _game.Dog != null ? _game.Dog.transform : null, _g);
             _game.OpenHostedPanel(OpenRound);
             _opened = true;
+        }
+
+        /// <summary>GREMFIX: the same framing as the stage 13 everyday battle: the lens moves in, the thief is scaled to about half her height and hops to her right, facing her and Bellatrix.</summary>
+        void Frame()
+        {
+            float her = BattleFrame.HeightOf(_game.Player.transform), h = BattleFrame.HeightOf(_g.transform);
+            _scale0 = _g.transform.localScale;
+            float k = BattleFrame.Fit(h, her, BattleFrame.Fraction(0));
+            _g.transform.localScale = _scale0 * k;
+            _frameH = h > 0.05f ? h * k : BattleFrame.DefaultHeight * BattleFrame.Fraction(0);
+            _framed = true;
+            if (_game.Follow != null) { _game.Follow.BattleZoom = BattleFrame.CamZoom; _game.Follow.alsoClear.Clear(); _game.Follow.alsoClear.Add(_g.transform); if (_game.Dog != null) _game.Follow.alsoClear.Add(_game.Dog.transform); }
+            _home = _g.Position;
+            Vector3? spot = BattleFrame.SideSpot(_game.Player.transform.position, _game.Cam != null ? _game.Cam.transform.right : Vector3.right, v => WorldTour.World.Obstacle.IsBlocked(v, 0.35f));
+            if (spot.HasValue) _hunt.StartCoroutine(BattleFrame.Hop(_g.transform, spot.Value, _game.Player.transform, 0.55f));
+            else BattleFrame.Turn(_g.transform, _game.Player.transform);
+            Debug.Log("WT_GREM frame id=" + _g.Id + " scale=" + k.ToString("0.00", CultureInfo.InvariantCulture) + " height=" + _frameH.ToString("0.00", CultureInfo.InvariantCulture) + " her=" + her.ToString("0.00", CultureInfo.InvariantCulture) + " hop=" + (spot.HasValue ? 1 : 0));
+        }
+
+        /// <summary>GREMFIX: the lens goes back and the timer words are cleared; with <paramref name="restore"/> (she walked away or the battle was dropped) the thief is its size again and back where it was.</summary>
+        void Unframe(bool restore)
+        {
+            BattleSkin.Untimed = false;
+            if (!_framed) return;
+            _framed = false;
+            if (_game != null && _game.Follow != null) { _game.Follow.BattleZoom = 1f; _game.Follow.alsoClear.Clear(); }
+            if (!restore || _g == null || _g.Gone) return;
+            _g.transform.localScale = _scale0;
+            if (_hunt != null && _g.gameObject.activeInHierarchy) _hunt.StartCoroutine(BattleFrame.Hop(_g.transform, _home, _game.Player != null ? _game.Player.transform : null, 0.4f));
+            else _g.transform.position = _home;
         }
 
         void OpenRound() { OpenShow(false); }
@@ -157,7 +192,7 @@ namespace WorldTour.World.Gremlins
         void Chord(float strength)
         {
             if (_game.Player != null) AnimSafe.Trigger(_game.Player.animator, "Cheer");
-            Vector3 at = _g.Position + Vector3.up * 0.5f;
+            Vector3 at = _g.Position + Vector3.up * (_framed ? _frameH * 0.55f : 0.5f);
             Confetti.Burst(at, strength >= 1f ? 70 : 36);
             _hunt.StartCoroutine(Flash(at));
             _g.Hit(strength);
@@ -181,7 +216,7 @@ namespace WorldTour.World.Gremlins
             float waited = 0f;
             while (!_game.IsFree && waited < 5f) { waited += Time.unscaledDeltaTime; yield return null; }
             _ended = true;
-            EndView();
+            EndView(); Unframe(false);
             Gremlin12Reward r = _hunt.Finish(_g);
             Debug.Log("WT_GREM battle end id=" + _g.Id + " reason=won answers=" + _answers);
             Reward(r);
@@ -221,7 +256,7 @@ namespace WorldTour.World.Gremlins
             {
                 _ended = true;
                 Debug.Log("WT_GREM battle end id=" + _g.Id + " reason=walked hp=" + _g.HitsLeft + " answers=" + _answers);
-                EndView();
+                EndView(); Unframe(true);
                 _hunt.WalkedAway(_g);
             }
         }
@@ -231,7 +266,7 @@ namespace WorldTour.World.Gremlins
         {
             if (_ended) return;
             _ended = true;
-            EndView();
+            EndView(); if (_framed && _g != null && !_g.Gone) { _g.transform.localScale = _scale0; _g.transform.position = _home; } Unframe(false);
             if (_hadScreen && _screen != null && _ui != null && _ui.Stack != null) _ui.Stack.PopToRoot();
         }
     }

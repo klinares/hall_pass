@@ -169,7 +169,7 @@ public static partial class BuildWeb
     /// StreamingAssets/gremlins13.json). "off" = exactly today's game (the Christmas hunt included); "on" = the stage 13 battle system. It stays "off" until the advisor approves the gremlin look;
     /// the lead flips this one word at go-live (and copies gremlins13.json into world/StreamingAssets). -gremlins13 on|off overrides it for one build (BuildWebGremlins13.cs).
     /// </summary>
-    public const string Gremlins13Default = "off";
+    public const string Gremlins13Default = "on";
     static string Home12Mode
     {
         get

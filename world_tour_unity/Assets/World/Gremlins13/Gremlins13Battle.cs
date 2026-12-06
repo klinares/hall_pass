@@ -53,6 +53,9 @@ namespace WorldTour.World.Gremlins13
         ShowButton _barkButton;
         GameObject _prop;
         Vector3 _home;
+        bool _framed;           // GREMFIX: the everyday framing is on (lens in, gremlin scaled)
+        Vector3 _scale0;        // the gremlin's own root scale before the framing
+        float _frameH;          // its framed height in metres
 
         public bool Active { get { return !_ended; } }
         /// <summary>The last hit landed and the rewards were given.</summary>
@@ -119,10 +122,11 @@ namespace WorldTour.World.Gremlins13
             if (placed)
             {
                 _game.Player.Place(q);
-                if (_game.Dog != null) { Vector3 dp = _game.Player.transform.position + new Vector3(-0.6f, 0f, -0.2f); dp.y = _game.Dog.transform.position.y; _game.Dog.transform.position = dp; }
+                if (_game.Dog != null) { Vector3 dp = _game.Player.transform.position + (_l.IsBoss ? new Vector3(-0.6f, 0f, -0.2f) : new Vector3(-0.45f, 0f, -0.05f)); dp.y = _game.Dog.transform.position.y; _game.Dog.transform.position = dp; }
             }
             _home = gp;
             _game.Player.Face(gp);
+            if (!_l.IsBoss) Frame(g);
             Debug.Log("WT_GREM13 battle start id=" + Id + " hits=" + _hp + (_l.IsBoss ? " phases=" + _boss.Phases : " size=" + _l.Size + " kind=" + (_l.Wire ? "wire" : "fuzz")));
             g.Bounce();
             BattleSkin.Set(_l.Title, "Strum!");   // the panel's card label names the gremlin, the button reads Strum!
@@ -131,6 +135,38 @@ namespace WorldTour.World.Gremlins13
             _opened = true;
             if (_boss != null && _boss.Hidden) _hunt.StartCoroutine(HideRoutine());   // she came back while it was hiding
             BuildBarkButton();
+        }
+
+        /// <summary>
+        /// GREMFIX: frames an everyday gremlin's battle. The lens moves in, the gremlin is scaled to about half her height, and it hops to her right (the open side), facing her and Bellatrix,
+        /// who stand in the left third. Bosses keep their own framing (never called for them).
+        /// </summary>
+        void Frame(G13Body g)
+        {
+            float her = BattleFrame.HeightOf(_game.Player.transform), h = BattleFrame.HeightOf(g.transform);
+            _scale0 = g.transform.localScale;
+            float k = BattleFrame.Fit(h, her, BattleFrame.Fraction((int)_l.Size));
+            g.transform.localScale = _scale0 * k;
+            _frameH = h > 0.05f ? h * k : BattleFrame.DefaultHeight * BattleFrame.Fraction((int)_l.Size);
+            _framed = true;
+            if (_game.Follow != null) { _game.Follow.BattleZoom = BattleFrame.CamZoom; _game.Follow.alsoClear.Clear(); _game.Follow.alsoClear.Add(g.transform); if (_game.Dog != null) _game.Follow.alsoClear.Add(_game.Dog.transform); }
+            Vector3? spot = BattleFrame.SideSpot(_game.Player.transform.position, _game.Cam != null ? _game.Cam.transform.right : Vector3.right, v => Obstacle.IsBlocked(v, 0.35f));
+            if (spot.HasValue) _hunt.StartCoroutine(BattleFrame.Hop(g.transform, spot.Value, _game.Player.transform, 0.55f));
+            else BattleFrame.Turn(g.transform, _game.Player.transform);
+            Debug.Log("WT_GREM13 frame id=" + Id + " scale=" + k.ToString("0.00", CultureInfo.InvariantCulture) + " height=" + _frameH.ToString("0.00", CultureInfo.InvariantCulture) + " her=" + her.ToString("0.00", CultureInfo.InvariantCulture) + " hop=" + (spot.HasValue ? 1 : 0));
+        }
+
+        /// <summary>GREMFIX: the lens goes back; with <paramref name="restore"/> (she walked away or the battle was dropped) the gremlin is its size again and hops back to where it was.</summary>
+        void Unframe(bool restore)
+        {
+            if (!_framed) return;
+            _framed = false;
+            if (_game != null && _game.Follow != null) { _game.Follow.BattleZoom = 1f; _game.Follow.alsoClear.Clear(); }
+            if (!restore || _l.A == null || _l.A.Gone) return;
+            _l.A.transform.localScale = _scale0;
+            Vector3 home = _home;
+            if (_hunt != null && _l.A.gameObject.activeInHierarchy) _hunt.StartCoroutine(BattleFrame.Hop(_l.A.transform, home, _game.Player != null ? _game.Player.transform : null, 0.4f));
+            else _l.A.transform.position = home;
         }
 
         void OpenRound() { OpenShow(false); }
@@ -216,7 +252,7 @@ namespace WorldTour.World.Gremlins13
         void Chord(float strength)
         {
             if (_game.Player != null) AnimSafe.Trigger(_game.Player.animator, "Cheer");
-            Vector3 at = _l.A.Position + Vector3.up * 0.5f * (_l.IsBoss ? 2f : Gremlins13Rules.Scale(_l.Size));
+            Vector3 at = _l.A.Position + Vector3.up * (_l.IsBoss ? 1f : _framed ? _frameH * 0.55f : 0.5f * Gremlins13Rules.Scale(_l.Size));
             Confetti.Burst(at, strength >= 1f ? 70 : 36);
             _hunt.StartCoroutine(Flash(at));
             _l.A.Hit(strength);
@@ -373,7 +409,7 @@ namespace WorldTour.World.Gremlins13
             if (t == null) yield break;
             if (_l.A.Real) { Confetti.Burst(_l.A.Position + Vector3.up * 1.2f, 30); yield break; }   // the real look has its own stun animation
             Quaternion rot = t.rotation;
-            Vector3 at = _l.A.Position + Vector3.up * (0.9f * (_l.IsBoss ? 2f : Gremlins13Rules.Scale(_l.Size)));
+            Vector3 at = _l.A.Position + Vector3.up * (_framed && !_l.IsBoss ? _frameH * 0.9f : 0.9f * (_l.IsBoss ? 2f : Gremlins13Rules.Scale(_l.Size)));
             Confetti.Burst(at, 30);
             for (float s = 0f; s < 1.5f; s += Time.unscaledDeltaTime)
             {
@@ -395,6 +431,7 @@ namespace WorldTour.World.Gremlins13
             while (!_game.IsFree && waited < 5f) { waited += Time.unscaledDeltaTime; yield return null; }
             _ended = true;
             Cleanup();
+            Unframe(false);     // it pops where it stands; only the lens goes back
             G13Reward r; G13BossReward br;
             _hunt.Finish(_l, out r, out br);
             Finished = true;
@@ -466,7 +503,7 @@ namespace WorldTour.World.Gremlins13
             Keyboard kb = Keyboard.current;
             if (!_finishing && _ui != null && _game.Cam != null && _l.A != null)
             {
-                float h = (_l.IsBoss ? 2f : Gremlins13Rules.Scale(_l.Size)) * 1.35f + (_l.IsBoss ? 0.9f : 0f);
+                float h = _framed && !_l.IsBoss ? _frameH + 0.3f : (_l.IsBoss ? 2f : Gremlins13Rules.Scale(_l.Size)) * 1.35f + (_l.IsBoss ? 0.9f : 0f);
                 Vector3 anchor = _prop != null ? _prop.transform.position + Vector3.up * 1.4f : _l.A.Position + Vector3.up * h;
                 Vector3 sp = _game.Cam.WorldToScreenPoint(anchor);
                 _ui.SetPin("grem13_hp", PinText(), sp, sp.z > 0f && sp.x > 100f && sp.x < Screen.width - 100f);
@@ -480,6 +517,7 @@ namespace WorldTour.World.Gremlins13
             {
                 _ended = true;
                 Cleanup();
+                Unframe(true);
                 Debug.Log("WT_GREM13 battle end id=" + Id + " reason=walked hp=" + _hp + " answers=" + _answers);
                 _hunt.WalkedAway(_l);
             }
@@ -491,6 +529,8 @@ namespace WorldTour.World.Gremlins13
             if (_ended) return;
             _ended = true;
             Cleanup();
+            if (_framed && _l.A != null && !_l.A.Gone) { _l.A.transform.localScale = _scale0; _l.A.transform.position = _home; }
+            Unframe(false);
             if (_hadScreen && _screen != null && _ui != null && _ui.Stack != null) _ui.Stack.PopToRoot();
         }
     }

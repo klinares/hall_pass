@@ -31,7 +31,7 @@ namespace WorldTour.Game.Modes
         private ChoiceGrid _grid;
         private ShowButton _next;
         private float _t0;
-        private bool _outShown;
+        private bool _outShown, _untimed;
 
         public Problem Problem { get; private set; }
         public SoundcheckRound Round { get; private set; }
@@ -41,10 +41,13 @@ namespace WorldTour.Game.Modes
             _ctx = ctx;
             Problem p = Problem = ctx.Problem;
             var song = new BonusSong(new MathSongHost(ctx, "soundcheck", () => _desk), extra => ctx.Win(extra));
-            Round = new SoundcheckRound(p, song, this, ctx.Random, s => ctx.Next(s));
+            _untimed = BattleSkin.NoTimer;   // GREMFIX: a jam battle shows the same questions with no bar and no bonus
+            Round = new SoundcheckRound(p, song, this, ctx.Random, s => ctx.Next(s), _untimed);
 
             MathUi.Columns(ctx.Area, out RectTransform left, out RectTransform right);
             _desk = MathUi.Desk(left, SoundcheckLines.DeskTag);
+            if (!_untimed)
+            {
             // .meter: a rounded card-bordered track; the fill runs paper-deep to lilac to card
             RectTransform track = SpellingUi.Box("Meter", _desk, -1, 22);
             UiKit.Stretch(UiKit.Box(track, "Edge", ColorRole.Card).rectTransform);
@@ -56,6 +59,7 @@ namespace WorldTour.Game.Modes
             Gradient(_fill);
             RectTransform lb = SpellingUi.Box("MeterLabel", _desk, -1, 24);
             _label = ShowUi.Label(lb, "T", "", 13.6f, FontRole.Body, ColorRole.OnInk);
+            }
             RectTransform fact = SpellingUi.Box("Fact", _desk, -1, 96);
             TMP_Text ft = ShowUi.Label(fact, "T", "", 51.2f, FontRole.BodyBold, ColorRole.OnInk);
             ft.textWrappingMode = TextWrappingModes.NoWrap;
@@ -68,11 +72,11 @@ namespace WorldTour.Game.Modes
             for (int i = 0; i < _grid.Buttons.Count; i++) _grid.Buttons[i].Rect.localEulerAngles = new Vector3(0, 0, -SoundcheckLines.Tilts[i % 4]);
 
             _t0 = Time.unscaledTime;
-            PaintMeter();
+            if (!_untimed) PaintMeter();
             Debug.Log("WT_MATH mode=soundcheck kind=" + p.Kind + " level=" + p.Level + " seed=" + p.Seed + " answer=" + Answers.Show(p.Answer) + " right=" + (p.Choices != null ? p.Choices.FindIndex(c => c.Correct) : -1));
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
             ctx.Later(() => { if (_grid != null && EventSystem.current != null && !Round.Ladder.Over) EventSystem.current.SetSelectedGameObject(_grid.Buttons[0].Go); }, TypedRound.FocusDelay);
-            ctx.Later(() => _ctx.Say(SoundcheckLines.Intro, "idle"), .01f);
+            ctx.Later(() => _ctx.Say(_untimed ? SoundcheckLines.BattleIntro : SoundcheckLines.Intro, "idle"), .01f);
             ctx.Later(() => { if (_grid != null) _grid.LogPositions("WT_CHOICES"); }, .45f);
         }
 
@@ -85,7 +89,7 @@ namespace WorldTour.Game.Modes
 
         private void Update()
         {
-            if (Round == null || !Round.Meter.Running || _ctx == null) return;
+            if (_untimed || Round == null || !Round.Meter.Running || _ctx == null) return;
             if (!_ctx.Live) { Round.Meter.Stop(); return; }                    // the song is over (soundcheck.js:38)
             if (Round.Meter.Tick(Time.unscaledTime - _t0)) Debug.Log("WT_SOUNDCHECK_OUT");
             PaintMeter();

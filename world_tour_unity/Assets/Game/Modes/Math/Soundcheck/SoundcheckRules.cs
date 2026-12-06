@@ -20,6 +20,8 @@ namespace WorldTour.Game.Modes
         public static readonly string SecFor = " sec for +" + Bonus + " bonus fans";
         /// <summary>soundcheck.js:43 the meter ran out (it costs nothing).</summary>
         public const string Out = "no bonus this time. no rush.";
+        /// <summary>GREMFIX: the dog's first line in a jam battle, where there is no timer.</summary>
+        public const string BattleIntro = "take all the time you like. every right answer is a power chord.";
         /// <summary>soundcheck.js:66.</summary>
         public static readonly string Beat = "beat the meter. <b>+" + Bonus + "</b> bonus fans.";
         /// <summary>soundcheck.js:75 the dog's first line.</summary>
@@ -45,6 +47,16 @@ namespace WorldTour.Game.Modes
         public bool Running { get; private set; } = true;
 
         public SoundcheckMeter(double seconds) { Seconds = seconds; Left = seconds; }
+
+        /// <summary>GREMFIX: <paramref name="untimed"/> is a jam battle's meter: it never runs and never pays a bonus (no bar, no countdown; she takes as long as she likes).</summary>
+        public SoundcheckMeter(double seconds, bool untimed) : this(seconds)
+        {
+            Untimed = untimed;
+            if (untimed) { Running = false; Beatable = false; }
+        }
+
+        /// <summary>True in a jam battle: there is no timer and no speed bonus.</summary>
+        public bool Untimed { get; private set; }
 
         /// <summary>The meter's fill, 1 to 0.</summary>
         public double Fill { get { return Seconds > 0 ? Left / Seconds : 0; } }
@@ -122,11 +134,14 @@ namespace WorldTour.Game.Modes
         public readonly SoundcheckMeter Meter;
         public readonly MathLadder Ladder;
 
-        public SoundcheckRound(Problem p, BonusSong song, ISoundcheckView view, Func<double> random, Action<float> next)
+        public SoundcheckRound(Problem p, BonusSong song, ISoundcheckView view, Func<double> random, Action<float> next) : this(p, song, view, random, next, false) { }
+
+        /// <summary><paramref name="untimed"/>: a jam battle's round, with no timer and no bonus (GREMFIX).</summary>
+        public SoundcheckRound(Problem p, BonusSong song, ISoundcheckView view, Func<double> random, Action<float> next, bool untimed)
         {
             _p = p; _song = song; _view = view; _random = random; _next = next;
             _off = new bool[p.Choices.Count];
-            Meter = new SoundcheckMeter(p.Params["seconds"].Number);
+            Meter = new SoundcheckMeter(p.Params["seconds"].Number, untimed);
             Ladder = new MathLadder(song, p, Step);
         }
 

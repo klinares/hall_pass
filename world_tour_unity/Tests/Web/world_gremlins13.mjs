@@ -219,7 +219,7 @@ async function fight(k, endRe, from, o = {}) {
     step++;
     const r = await waitAny([hitRe, foundRe, endRe], 12000, hit.i + 1);
     if (!r) { await shot('g13_nohit_' + k.replace(/:/g, '_') + '.png'); console.log(lines.slice(-25).join(" | ")); check(false, `${k}: no hit after answering ${ans} for "${hit.text}"`); return { hits, hitLines, ok: false, founds, phases }; }
-    if (r.k === 0) { hits++; hitLines.push(r.text); m = r.i + 1; }
+    if (r.k === 0) { hits++; hitLines.push(r.text); m = r.i + 1; if (o.hitShot && hits === 1) { await sleep(160); await shot(o.hitShot); } }
     else if (r.k === 1) { founds++; m = r.i + 1; }
     else return { hits, hitLines, ok: true, endAt: r.i, founds, phases };
     phases = lines.filter(l => phaseRe.test(l)).length;
@@ -308,7 +308,7 @@ await sleep(1800);
 if (lines.slice(h.mark).some(l => /^WT_GREM13 battle start /.test(l))) { await key('Escape', 900); await sleep(1200); }
 let w0 = await where();
 for (let n = 1; n <= 4; n++) check(!!gPos(w0, 'hub:' + n), `hub gremlin ${n} is in the town: ${JSON.stringify(gPos(w0, 'hub:' + n))}`);
-const c1 = await clearOne('hub', 'hub:1', 'keyboard', { hits: 3, bark: true, barkShot: '13_bark.png', shotAt: '13_battle_hub.png', afterShot: '13_cleared_counter.png' });
+const c1 = await clearOne('hub', 'hub:1', 'keyboard', { hits: 3, bark: true, barkShot: '13_bark.png', hitShot: '13_battle_hit.png', shotAt: '13_battle_hub.png', afterShot: '13_cleared_counter.png' });
 check(!!c1 && cnt(await where(), 'cleared') === 1, 'hub: the static cleared counter is 1: ' + (await where()));
 const barks = lines.filter(l => /^WT_GREM13 bark id=hub:1 /.test(l));
 check(barks.length === 1, 'hub: exactly one bark in the battle: ' + barks.join(' | '));
@@ -530,6 +530,8 @@ console.log('subject mix');
 
 results.lines = lines.filter(l => /^WT_GREM13/.test(l) && !/^WT_GREM13_(TARGETS|WHERE)/.test(l)); results.errors = errs;
 const bad = errs.filter(e => !/ERROR: Shader/.test(e));
+// GREMFIX: a battle has no countdown and no speed bonus: no soundcheck meter ran out and no pick paid the +300
+check(!lines.some(l => /^WT_SOUNDCHECK_OUT/.test(l)) && !lines.some(l => /^WT_SOUNDCHECK_PICK .*bonus=[1-9]/.test(l)), 'no timer ran in any battle and no speed bonus was paid: ' + lines.filter(l => /^WT_SOUNDCHECK_(OUT|PICK)/.test(l)).slice(0, 3).join(' | '));
 check(bad.length === 0, 'no console errors' + (bad.length ? ': ' + bad.slice(0, 3).join(' | ') : ''));
 if (outFile) fs.writeFileSync(path.resolve(outFile), JSON.stringify(results, null, 1));
 await browser.close();

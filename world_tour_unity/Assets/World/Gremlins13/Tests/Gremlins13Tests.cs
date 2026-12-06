@@ -329,7 +329,7 @@ namespace WorldTour.World.Gremlins13.Tests
             Assert.AreEqual("", Gremlins13Rules.OffReason(true, false));
             Assert.IsNull(Gremlins13Hunt.Instance, "no hunt object exists with the switch off");
             Assert.IsNull(WorldTour.World.Gameplay.Gremlin13Bridge.TestHook, "and no test hook");
-            Assert.IsTrue(File.ReadAllText("Assets/Editor/BuildWebWorld.cs").Contains("Gremlins13Default = \"off\";"), "the build word stays off until the advisor approves the look");
+            Assert.IsTrue(File.ReadAllText("Assets/Editor/BuildWebWorld.cs").Contains("Gremlins13Default = \"on\";"), "the build word is on since the advisor approved the look (2026-12-06)");
         }
 
         // ---------- the data file ----------
@@ -437,6 +437,43 @@ namespace WorldTour.World.Gremlins13.Tests
                 Assert.IsTrue(d.SpotsOf(late).Any(s => s.Wire), late + " has a Wirehead");
             Assert.AreEqual(8, d.Bosses.Count);
             foreach (G13Boss b in d.Bosses) Assert.IsFalse(string.IsNullOrEmpty(b.Venue), b.Id + " names its venue");
+        }
+
+        [Test]
+        public void BattleSkin_NoTimer_OnlyInABattle()
+        {
+            WorldTour.Game.Show.BattleSkin.Clear();
+            Assert.IsFalse(WorldTour.Game.Show.BattleSkin.NoTimer, "a show keeps its timer");
+            WorldTour.Game.Show.BattleSkin.Set("Fuzzball", "Strum!");
+            try { Assert.IsTrue(WorldTour.Game.Show.BattleSkin.NoTimer, "a stage 13 battle has none"); }
+            finally { WorldTour.Game.Show.BattleSkin.Clear(); }
+            WorldTour.Game.Show.BattleSkin.Untimed = true;
+            try
+            {
+                Assert.IsTrue(WorldTour.Game.Show.BattleSkin.NoTimer, "nor has the Christmas battle");
+                Assert.IsFalse(WorldTour.Game.Show.BattleSkin.Active, "which keeps the show's words");
+            }
+            finally { WorldTour.Game.Show.BattleSkin.Clear(); }
+            Assert.IsFalse(WorldTour.Game.Show.BattleSkin.NoTimer, "and it is gone when the battle ends");
+        }
+
+        [Test]
+        public void BattleFrame_GremlinIsAboutHalfHerHeight_AndTheLensMovesIn()
+        {
+            // a small Fuzzball about 0.55 m tall is grown to half of her 1.7 m; a big one is shrunk to its share; nothing is scaled wildly
+            Assert.AreEqual(0.85f / 0.55f, WorldTour.World.Gameplay.BattleFrame.Fit(0.55f, 1.7f, WorldTour.World.Gameplay.BattleFrame.Fraction(0)), 1e-4f);
+            Assert.AreEqual(1.7f * 0.5f / 1.2f, WorldTour.World.Gameplay.BattleFrame.Fit(1.2f, 1.7f, WorldTour.World.Gameplay.BattleFrame.Fraction(2)), 1e-4f);
+            Assert.AreEqual(3f, WorldTour.World.Gameplay.BattleFrame.Fit(0.1f, 1.7f, 0.5f), "capped at 3 times");
+            Assert.AreEqual(1f, WorldTour.World.Gameplay.BattleFrame.Fit(0f, 1.7f, 0.5f), "nothing to measure: unchanged");
+            Assert.AreEqual(0.5f, WorldTour.World.Gameplay.BattleFrame.Fraction(0), 1e-6f);
+            Assert.Less(WorldTour.World.Gameplay.BattleFrame.CamZoom, 0.9f);
+            Assert.Greater(WorldTour.World.Gameplay.BattleFrame.CamZoom, 0.4f);
+            // the spot beside her is on the camera's right; blocked sides are skipped; all blocked = none
+            Vector3? s = WorldTour.World.Gameplay.BattleFrame.SideSpot(new Vector3(2f, 0f, 3f), Vector3.right, v => false);
+            Assert.IsTrue(s.HasValue); Assert.Greater(s.Value.x, 2.5f);
+            Vector3? s2 = WorldTour.World.Gameplay.BattleFrame.SideSpot(new Vector3(2f, 0f, 3f), Vector3.right, v => v.x < 2.8f);
+            Assert.IsTrue(s2.HasValue); Assert.AreEqual(2.9f, s2.Value.x, 1e-4f);
+            Assert.IsFalse(WorldTour.World.Gameplay.BattleFrame.SideSpot(Vector3.zero, Vector3.right, v => true).HasValue);
         }
 
         [Test]

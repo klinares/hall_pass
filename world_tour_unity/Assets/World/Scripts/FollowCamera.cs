@@ -98,7 +98,7 @@ namespace WorldTour.World
         bool C12Now { get { return _c12 && !Cam12Full; } }
 
         /// <summary>The offset the follow uses now: the scene's own, or (Cam12 on) that scaled for this place and for how fast she moves.</summary>
-        Vector3 BaseOffset { get { return C12Now ? Cam12.Scale(offset, _p12, _move) : offset; } }
+        Vector3 BaseOffset { get { return (C12Now ? Cam12.Scale(offset, _p12, _move) : offset) * _bz; } }
         /// <summary>The offset when she stands still.</summary>
         Vector3 RestOffset { get { return C12Now ? Cam12.Scale(offset, _p12, 0f) : offset; } }
         float TiltNow { get { return C12Now ? _p12.tilt : tiltUp; } }
@@ -128,6 +128,27 @@ namespace WorldTour.World
                 + " feetY=" + (a.y / c.pixelHeight).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " dist=" + a.z.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)
                 + " guard=" + _gs.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " move=" + _move.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " lift=" + _lift.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " hidden=" + _hiddenCount);
         }
+
+        /// <summary>GREMFIX round 2: more things (the gremlin, Bellatrix) the lens keeps clear, like her: a prop on the line from the lens to any of them fades too.</summary>
+        public readonly List<Transform> alsoClear = new List<Transform>();
+        bool BlocksExtra(Bounds b, Vector3 cam, float clr)
+        {
+            for (int k = 0; k < alsoClear.Count; k++)
+            {
+                Transform t = alsoClear[k];
+                if (t == null) continue;
+                Vector3 p = t.position;
+                if (Blocks(b, cam, p + Vector3.up * 0.45f, clr, 1.2f) || Blocks(b, cam, p + Vector3.up * 0.9f, clr, 1.2f)) return true;
+            }
+            return false;
+        }
+
+        // GREMFIX (stage 13): a jam battle moves the lens in. BattleZoom is the wanted share of the usual lens distance (1 = normal); the lens eases to it. Direction and tilt do not change.
+        /// <summary>The wanted share of the usual lens distance (1 = as always). Set by a gremlin battle, back to 1 when it ends.</summary>
+        public float BattleZoom = 1f;
+        float _bz = 1f, _bzVel;
+        /// <summary>The share of the lens distance in use now.</summary>
+        public float ZoomNow { get { return _bz; } }
 
         Vector3 CurrentOffset { get { return BaseOffset + new Vector3(0f, _lift, -_lift * 0.6f); } }
 
@@ -192,6 +213,7 @@ namespace WorldTour.World
             if (_c12) _move = Mathf.SmoothDamp(_move, _pc != null ? Mathf.Clamp01(_pc.planarSpeed / 4f) : 0f, ref _moveVel, 0.9f);
             if (LogFades) LogCam12();   // test page only
             leadNow = Vector3.SmoothDamp(leadNow, want, ref leadVel, 0.6f);
+            _bz = Mathf.SmoothDamp(_bz, BattleZoom, ref _bzVel, 0.45f, 10f, Time.unscaledDeltaTime);   // GREMFIX
             Vector3 off = CurrentOffset;
             if (_c12 && !Cam12Full)
             {
@@ -546,6 +568,7 @@ namespace WorldTour.World
                 // (a grown box can swallow her and so stop blocking, which a small one does not: so a hidden prop stays hidden while EITHER size blocks. Testing only the grown one made it come back, then hide, then come back, every 1.2 s)
                 bool block = Blocks(it.B, cam, chest, clr, 1.2f) || Blocks(it.B, cam, head, clr, 1.2f);
                 if (!block && it.Hidden) block = Blocks(it.B, cam, chest, clr + 0.35f, 1.2f) || Blocks(it.B, cam, head, clr + 0.35f, 1.2f);
+                if (!block && alsoClear.Count > 0) block = BlocksExtra(it.B, cam, it.Hidden ? clr + 0.35f : clr);   // GREMFIX
                 if (!block && fadeWhenUnder) block = Covers(it.B, cam, chest, it.Hidden ? 0.35f : 0f) || Covers(it.B, cam, head, it.Hidden ? 0.35f : 0f);
                 // 12 (HUB12D, advisor 12-04 follow-up 1): in the new places a small standing prop (a lamp post, post, bollard, bench, bin) within a few metres of the lens fades too,
                 // on the line to her or not: it would fill the edge of the picture

@@ -358,6 +358,30 @@ namespace WorldTour.Game.EditTests
         // ---------- small rules ----------
 
         [Test]
+        public void Soundcheck_InAJamBattle_HasNoTimerAndNoSpeedBonus_ButTheShowStillDoes()
+        {
+            // GREMFIX: a battle's meter never runs, never runs out and never pays; a show's meter is as before
+            var m = new SoundcheckMeter(8, true);
+            Assert.IsTrue(m.Untimed); Assert.IsFalse(m.Running); Assert.AreEqual(0, m.BonusNow);
+            Assert.IsFalse(m.Tick(20), "an untimed meter never runs out");
+            Assert.AreEqual(0, m.BonusNow);
+            var show = new SoundcheckMeter(8, false);
+            Assert.IsFalse(show.Untimed); Assert.IsTrue(show.Running); Assert.AreEqual(300, show.BonusNow);
+
+            Problem p = Fluency.Generate(1, 5);
+            var rec = new Rec();
+            var battle = new SoundcheckRound(p, new BonusSong(rec, x => rec.Ev.Add("win|" + x)), rec, new Rng(1).Next, s => { }, true);
+            Assert.AreEqual(SoundcheckPick.Right, battle.Pick(battle.RightIndex));
+            CollectionAssert.Contains(rec.Ev, "win|0");
+            Assert.IsFalse(rec.Ev.Any(e => e.StartsWith("say", StringComparison.Ordinal)), "no 'beat the meter' line either");
+
+            var rec2 = new Rec();
+            var show2 = new SoundcheckRound(p, new BonusSong(rec2, x => rec2.Ev.Add("win|" + x)), rec2, new Rng(1).Next, s => { });
+            Assert.AreEqual(SoundcheckPick.Right, show2.Pick(show2.RightIndex));
+            CollectionAssert.Contains(rec2.Ev, "win|300");
+        }
+
+        [Test]
         public void Soundcheck_Meter_OnlyDecidesTheBonus()
         {
             var m = new SoundcheckMeter(8);

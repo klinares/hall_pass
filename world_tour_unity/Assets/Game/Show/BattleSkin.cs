@@ -10,10 +10,16 @@ namespace WorldTour.Game.Show
         public static string Label;
         public static string Action;
 
+        /// <summary>GREMFIX: set by the Christmas hunt battle, whose panel keeps the show's own words but still has no timer.</summary>
+        public static bool Untimed;
+
         public static bool Active { get { return Label != null; } }
 
+        /// <summary>GREMFIX: true in any jam battle (stage 13 or the Christmas hunt): the quick-fire bar and its speed bonus are off. Soundcheck and every show read as before.</summary>
+        public static bool NoTimer { get { return Label != null || Untimed; } }
+
         public static void Set(string label, string action) { Label = label; Action = action; }
-        public static void Clear() { Label = null; Action = null; }
+        public static void Clear() { Label = null; Action = null; Untimed = false; }
 
         /// <summary>The label chip's text: the gremlin's name in a battle.</summary>
         public static string LabelOr(string label) { return Label != null ? Label : label; }

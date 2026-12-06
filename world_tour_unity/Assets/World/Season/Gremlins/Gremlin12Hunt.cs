@@ -400,6 +400,7 @@ namespace WorldTour.World.Gremlins
         {
             if (!TestMode || _game == null) return false;
             if (cmd == "where") { LogWhere(); return true; }
+            if (cmd == "vis") { Debug.Log(_battle != null && _battle.Active ? _battle.VisLine() : "WT_GREM_VIS none"); return true; }
             if (_game.Player == null || Boot.Store == null || World == null) return false;
             if (cmd == "reset")
             {

@@ -71,6 +71,7 @@ namespace WorldTour.Game.Modes
         /// <summary>parts.js:14-22 promptCard: the torn clue card with its label chip (.cluelbl) and the problem (.mathq p).</summary>
         public static RectTransform PromptCard(RectTransform parent, string text, string label, float maxTextHeight = 0f)
         {
+            label = BattleSkin.LabelOr(label);   // 13: a gremlin battle names the gremlin
             RectTransform card = ShowUi.Rect("Prompt", parent);
             TopPivot(card);
             ShowUi.Panel(card, ColorRole.Card, 1f, SpriteRole.PaperPanel);

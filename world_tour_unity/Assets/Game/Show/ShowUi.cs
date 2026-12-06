@@ -96,6 +96,7 @@ namespace WorldTour.Game.Show
         /// <summary>A button: the StickerButton prefab if given, else a plain one. <paramref name="onClick"/> runs once per accepted press.</summary>
         public static ShowButton Button(StickerButton prefab, RectTransform parent, string name, string text, bool ghost, Action onClick)
         {
+            if (BattleSkin.Action != null && (name == "Load" || name == "Play" || name == "Set" || name == "Check")) text = BattleSkin.Action;   // 13: the answer button of a gremlin battle
             if (prefab != null)
             {
                 StickerButton b = UnityEngine.Object.Instantiate(prefab, parent, false);

@@ -164,6 +164,12 @@ public static partial class BuildWeb
     /// builds only). The lead flips this one word at go-live, when every piece and the room are done; -home12 off|on|both|hub overrides it for one build.
     /// </summary>
     public const string Home12Default = "on";   // lead, 12.4 go-live 2026-12-05
+    /// <summary>
+    /// Stage 13 (BATTLE13): THE SWITCH for gremlins in the hub and the eight venues, the battle system, the bosses and their rewards (the code is in Assets/World/Gremlins13, the data in
+    /// StreamingAssets/gremlins13.json). "off" = exactly today's game (the Christmas hunt included); "on" = the stage 13 battle system. It stays "off" until the advisor approves the gremlin look;
+    /// the lead flips this one word at go-live (and copies gremlins13.json into world/StreamingAssets). -gremlins13 on|off overrides it for one build (BuildWebGremlins13.cs).
+    /// </summary>
+    public const string Gremlins13Default = "off";
     static string Home12Mode
     {
         get

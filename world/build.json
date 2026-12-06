@@ -2,6 +2,31 @@
     "writer": "WorldTour.BuildWeb",
     "note": "written by BuildWeb.cs; Build/ keeps the current and the previous build only",
     "current": {
+        "builtAt": "2026-12-06T01:07:36-05:00",
+        "files": [
+            {
+                "path": "Build/4070d5d18f1d4f22cb33a2181278c415.framework.js.unityweb",
+                "size": 92101
+            },
+            {
+                "path": "Build/a3b08fd0980d377936f3bb9a2e9b452a.loader.js",
+                "size": 47867
+            },
+            {
+                "path": "Build/d4a2cfe0b028b319302e60acd981b745.wasm.unityweb",
+                "size": 8765698
+            },
+            {
+                "path": "Build/ea935c8f3ef8915bee1ffb47373fbabb.data.unityweb",
+                "size": 84274540
+            },
+            {
+                "path": "index.html",
+                "size": 9287
+            }
+        ]
+    },
+    "previous": {
         "builtAt": "2026-12-05T17:19:04-05:00",
         "files": [
             {
@@ -19,31 +44,6 @@
             {
                 "path": "Build/f8e15f3ad587ca1cea004544e26ef8db.loader.js",
                 "size": 47867
-            },
-            {
-                "path": "index.html",
-                "size": 9287
-            }
-        ]
-    },
-    "previous": {
-        "builtAt": "2026-12-05T15:41:12-05:00",
-        "files": [
-            {
-                "path": "Build/4f6c781cad51ff3c2ec70e86424cae74.loader.js",
-                "size": 47867
-            },
-            {
-                "path": "Build/85581a680b2a806a48956efbb704c025.framework.js.unityweb",
-                "size": 92075
-            },
-            {
-                "path": "Build/8e69f314e43303f37f21ebde94a6faf2.data.unityweb",
-                "size": 78601764
-            },
-            {
-                "path": "Build/9e14bd355ff53c32bb859b8570800797.wasm.unityweb",
-                "size": 8728917
             }
         ]
     }

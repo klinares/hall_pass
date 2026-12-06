@@ -57,6 +57,11 @@ namespace WorldTour.Core.Meta
         public const string BoughtNote = "from backstage";
         /// <summary>Stage 12X gremlins: the special sticker for the six ornaments (a key in journal.stickers, the star art for now, until the art worker adds its own).</summary>
         public const string XmasStarKey = "xmas-star", XmasStarArt = "xmas_star", XmasStarName = "ornament star";
+        /// <summary>Stage 13 (BATTLE13): a venue boss sticker is a key "grem13-&lt;venue&gt;" in journal.stickers. Its name and art come from gremlins13.json (the gremlin code fills <see cref="BossStickers"/> when it loads; placeholder art for now). Sits on the last page after the bought ones and the ornament star.</summary>
+        public const string BossStickerPrefix = "grem13-";
+        public static readonly Dictionary<string, string[]> BossStickers = new Dictionary<string, string[]>();
+        public static bool IsBossSticker(string key) { return key != null && key.StartsWith(BossStickerPrefix, StringComparison.Ordinal); }
+        public static int BossStickerCount(SaveBlob s) { int n = 0; foreach (string k in s.Journal.Stickers.Keys) if (IsBossSticker(k)) n++; return n; }
 
         /// <summary>The milestone pages (20 milestones, 10 to a page).</summary>
         public static int MilestonePages { get { return (Milestones.All.Count + PerPage - 1) / PerPage; } }
@@ -124,6 +129,24 @@ namespace WorldTour.Core.Meta
                     Page = page.Number, Index = n % PerPage, Home = Home(n),
                 };
                 slot.Spot = Placed(s, XmasStarKey, slot.Home);
+                page.Slots.Add(slot);
+                n++;
+            }
+            // stage 13 (BATTLE13): the venue boss stickers (keys "grem13-<venue>"), after the ornament star, in venue order
+            var bossKeys = new List<string>();
+            foreach (string k in s.Journal.Stickers.Keys) if (IsBossSticker(k) && MetaRules.HasSticker(s, k)) bossKeys.Add(k);
+            bossKeys.Sort(StringComparer.Ordinal);
+            foreach (string bk in bossKeys)
+            {
+                string[] info; BossStickers.TryGetValue(bk, out info);
+                JournalPage page = PageAt(pages, MilestonePages + n / PerPage, true);
+                var slot = new JournalSlot
+                {
+                    Key = bk, Art = info != null && info.Length > 1 ? info[1] : XmasStarArt, Name = info != null && info.Length > 0 ? info[0] : "boss sticker", Note = "earned " + s.Journal.Stickers[bk],
+                    Earned = true, Fresh = !seen.Contains(bk),
+                    Page = page.Number, Index = n % PerPage, Home = Home(n),
+                };
+                slot.Spot = Placed(s, bk, slot.Home);
                 page.Slots.Add(slot);
                 n++;
             }

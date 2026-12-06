@@ -281,7 +281,9 @@ namespace WorldTour.Game.Meta
         Sprite JournalArt(string artId, bool small)
         {
             if (art == null || string.IsNullOrEmpty(artId)) return null;
-            return art.Get(SpriteName(artId, small));
+            Sprite sp = art.Get(SpriteName(artId, small));
+            if (sp == null && artId.StartsWith("boss_")) sp = art.Get(SpriteName("xmas_star", small));   // a boss sticker whose drawing is not in yet shows a star
+            return sp;
         }
 
         // ------------------------------------------------------------------ peel on (journal.js:110-113)

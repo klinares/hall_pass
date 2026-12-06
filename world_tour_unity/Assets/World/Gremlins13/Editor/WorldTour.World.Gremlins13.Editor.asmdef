@@ -1,0 +1,21 @@
+{
+    "name": "WorldTour.World.Gremlins13.Editor",
+    "rootNamespace": "WorldTour.World.Gremlins13.Editor",
+    "references": [
+        "WorldTour.World",
+        "WorldTour.World.Gameplay",
+        "WorldTour.World.Gremlins13",
+        "WorldTour.Core"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

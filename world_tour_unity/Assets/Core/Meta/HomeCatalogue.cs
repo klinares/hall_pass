@@ -129,9 +129,16 @@ namespace WorldTour.Core.Meta
         /// so <c>HomeRules.Grant</c>, the box, placing and the save treat them as any piece. The tree topper (a star, 1 x 1 cell) comes with the six ornaments back on the big tree.
         /// </summary>
         public const string TreeTopperId = "furn:tree_topper";
+        /// <summary>Stage 13: the boss trophies are "furn:trophy_&lt;venue&gt;".</summary>
+        public const string TrophyPrefix = "furn:trophy_";
         public static readonly IReadOnlyList<HomePiece> Specials = new[]
         {
             P("tree_topper", "tree topper", Decor, 0, 1, 1, 0.7f),
+            // stage 13 (BATTLE13): one trophy per venue boss, given once when the boss is beaten (placeholder look: the topper's gold stand-in; art request in QUESTIONS)
+            P("trophy_coffee", "coffee trophy", Decor, 0, 1, 1, 0.7f), P("trophy_records", "records trophy", Decor, 0, 1, 1, 0.7f),
+            P("trophy_rec", "rec room trophy", Decor, 0, 1, 1, 0.7f), P("trophy_rooftop", "rooftop trophy", Decor, 0, 1, 1, 0.7f),
+            P("trophy_club", "club trophy", Decor, 0, 1, 1, 0.7f), P("trophy_theater", "theater trophy", Decor, 0, 1, 1, 0.7f),
+            P("trophy_festival", "festival trophy", Decor, 0, 1, 1, 0.7f), P("trophy_arena", "arena trophy", Decor, 0, 1, 1, 0.7f),
         };
 
         /// <summary>

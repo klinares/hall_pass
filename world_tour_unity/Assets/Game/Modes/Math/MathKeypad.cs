@@ -173,7 +173,7 @@ namespace WorldTour.Game.Modes
                 MakeKey(grid, k, k == "back" || k == "/" ? KeyLook.Fn : KeyLook.Digit, -1f);
             }
             if (frac) MakeKey(keysRoot, " ", KeyLook.Wide, 44f);
-            MakeKey(keysRoot, "go", KeyLook.Go, 50f, checkLabel);
+            MakeKey(keysRoot, "go", KeyLook.Go, 50f, BattleSkin.ActionOr(checkLabel));   // 13: "Strum!" in a gremlin battle
         }
 
         private enum KeyLook { Digit, Fn, Wide, Go }

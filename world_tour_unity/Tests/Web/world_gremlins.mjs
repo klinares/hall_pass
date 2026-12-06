@@ -140,6 +140,17 @@ async function fight(n, plan, popRe, from) {
       if (ch) choices = [...ch.text.matchAll(/([0-9]+):([0-9]+)/g)].map(mm => [+mm[1], +mm[2]]);
     }
     const pick = async idx => { const c = choices[idx % choices.length]; await page.mouse.click(c[0], c[1]); };
+    if (step === 0 && !(results.vis && results.vis[n])) {
+      // round 2: her, Bellatrix and the gremlin each at least 80 percent visible (9 samples each: on screen, in the left half, no other character in front)
+      await sleep(500);
+      const mv = lines.length;
+      await grem('vis');
+      const vi = await wait(/^WT_GREM_VIS /, 3000, mv);
+      const vt = vi >= 0 ? lines[vi] : '';
+      const pv = id => { const m2 = new RegExp(' ' + id + '=(-?[0-9]+)').exec(vt); return m2 ? +m2[1] : -1; };
+      check(vi >= 0 && pv('player') >= 80 && pv('dog') >= 80 && pv('gremlin') >= 80, `spot ${n}: she, Bellatrix and the gremlin are each at least 80% visible: ${vt || 'no vis line'}`);
+      results.vis = results.vis || {}; results.vis[n] = vt;
+    }
     const how = plan[Math.min(step, plan.length - 1)];
     const before = lines.length;
     if (how === 'miss' && hits === 0 && step === 0) {
@@ -320,7 +331,7 @@ const mWalk = lines.length;
     const h = await wait(/^WT_GREM hit id=2 hp=2/, 12000, mWalk);
     check(h >= 0, 'walk-away: the first hit lands, hp=2: ' + (h >= 0 ? lines[h] : last(/^WT_GREM hit/)));
     await sleep(800);
-    await shot('12XG_battle.png');
+    await shot('12XG_battle.png'); await shot('13_xmas_battle_clear.png');
   }
 }
 await key('Escape', 900);

@@ -431,6 +431,16 @@ namespace WorldTour.Game.Show
             PaintHint();
         }
 
+        /// <summary>
+        /// Stage 13 (BATTLE13): Bellatrix's bark. Shows the current song's hint once, free: it is not counted as a hint (no hint is used up and the win stays "clean"), so a bark never
+        /// makes the hit weaker. False when this song has no hint to show (nothing is open yet, or the mode holds hints).
+        /// </summary>
+        public bool ShowFreeHint()
+        {
+            if (Engine == null || _hintApply == null || _hintBlocked || !Engine.CanHint) return false;
+            return _hintApply(Engine.Hints + 1);
+        }
+
         /// <summary>show.js paintHint: "hint (n)" while hints are left, off when none are or the mode holds it.</summary>
         internal void PaintHint()
         {

@@ -1,0 +1,29 @@
+{
+    "name": "WorldTour.World.Gremlins13.Tests",
+    "rootNamespace": "WorldTour.World.Gremlins13.Tests",
+    "references": [
+        "WorldTour.World",
+        "WorldTour.World.Gameplay",
+        "WorldTour.World.Gremlins13",
+        "WorldTour.World.Gremlins13.Editor",
+        "WorldTour.Game",
+        "WorldTour.Core",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

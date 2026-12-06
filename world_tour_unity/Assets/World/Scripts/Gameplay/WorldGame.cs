@@ -1114,6 +1114,9 @@ namespace WorldTour.World.Gameplay
         /// <summary>Test hook (only with ?wt_test, stage 12X gremlins): "reset", "all", "spot:n" or "where" for the ornament thieves (Gremlin12Hunt, through <see cref="Gremlin12Bridge"/>).</summary>
         public void TestGrem(string cmd) { if (TestMode) Gremlin12Bridge.Test(cmd); }
 
+        /// <summary>Test hook (only with ?wt_test, stage 13): "reset", "spot:&lt;place&gt;:&lt;n&gt;", "boss:&lt;venue&gt;", "day:+1" or "where" for the battle system (Gremlins13Hunt, through <see cref="Gremlin13Bridge"/>). Nothing happens with the stage 13 switch off.</summary>
+        public void TestGrem13(string cmd) { if (TestMode) Gremlin13Bridge.Test(cmd); }
+
         /// <summary>Test hook (only with ?wt_test, stage 12X.2): "gift:reset", "gift:where", "gift:spot" or "buy:&lt;id&gt;" for the Christmas present and the season's wardrobe and home goods (Xmas12Gift, through <see cref="Xmas12Bridge"/>).</summary>
         public void TestXmas(string cmd)
         {

@@ -39,6 +39,20 @@ namespace WorldTour.World.Gremlins
         bool _opened, _finishing, _ended, _hadScreen;
         int _answers;
 
+        static readonly Vector2[] ClearSides = { new Vector2(-1f, -1f), new Vector2(-0.5f, -1.1f), new Vector2(1f, -1f), new Vector2(-1.6f, -0.6f), new Vector2(-1f, -0.4f), new Vector2(0.6f, -1.2f), new Vector2(-1.4f, 0.3f), new Vector2(1.2f, 0.3f), new Vector2(0f, 1.2f) };
+        Gremlin12View _view;
+
+        /// <summary>Test line: how clearly her, Bellatrix and the gremlin show (percent of 9 samples each).</summary>
+        public string VisLine()
+        {
+            if (_view == null) return "WT_GREM_VIS id=" + _g.Id + " none";
+            Transform dog = _game.Dog != null ? _game.Dog.transform : null, ga = _g.transform, pl = _game.Player.transform;
+            string a = _view.Measure(pl, dog, ga).ToString("0") + "(" + _view.Why + ")";
+            return "WT_GREM_VIS id=" + _g.Id + " player=" + a + " dog=" + _view.Measure(dog, pl, ga).ToString("0") + " gremlin=" + _view.Measure(ga, pl, dog).ToString("0") + " aside=" + _view.HiddenNow;
+        }
+
+        void EndView() { if (_view != null) { _view.End(); _view = null; } }
+
         public bool Active { get { return !_ended; } }
         public Gremlin12Actor Gremlin { get { return _g; } }
 
@@ -65,14 +79,25 @@ namespace WorldTour.World.Gremlins
             Vector3 dir = pp - gp; dir.y = 0f;
             float d = dir.magnitude;
             dir = d > 0.01f ? dir / d : Vector3.back;
-            if (d < 1.3f || d > 2.6f)
+            // the clear view (round 2): she stands in front of the gremlin and a little toward the lens, Bellatrix to her left, so the three read side by side in the left half of the screen
+            const float want = 1.8f;
+            bool placed = false;
+            foreach (Vector2 c in ClearSides)
+            {
+                Vector3 t = gp + new Vector3(c.x * Mathf.Min(1.2f, want * 0.62f), 0f, c.y * want * 0.8f); t.y = pp.y;
+                if (WorldTour.World.Obstacle.IsBlocked(t, 0.35f)) continue;
+                _game.Player.Place(t); placed = true; break;
+            }
+            if (!placed && (d < 1.3f || d > 2.6f))
             {
                 Vector3 q = gp + dir * 1.8f; q.y = pp.y;
-                if (!WorldTour.World.Obstacle.IsBlocked(q, 0.35f)) _game.Player.Place(q);
+                if (!WorldTour.World.Obstacle.IsBlocked(q, 0.35f)) { _game.Player.Place(q); placed = true; }
             }
+            if (placed && _game.Dog != null) { Vector3 dp = _game.Player.transform.position + new Vector3(-0.6f, 0f, -0.2f); dp.y = _game.Dog.transform.position.y; _game.Dog.transform.position = dp; }
             _game.Player.Face(gp);
             Debug.Log("WT_GREM battle start id=" + _g.Id);
             _g.Bounce();
+            _view = new Gremlin12View(_game.Cam, _game.Player.transform, _game.Dog != null ? _game.Dog.transform : null, _g);
             _game.OpenHostedPanel(OpenRound);
             _opened = true;
         }
@@ -156,6 +181,7 @@ namespace WorldTour.World.Gremlins
             float waited = 0f;
             while (!_game.IsFree && waited < 5f) { waited += Time.unscaledDeltaTime; yield return null; }
             _ended = true;
+            EndView();
             Gremlin12Reward r = _hunt.Finish(_g);
             Debug.Log("WT_GREM battle end id=" + _g.Id + " reason=won answers=" + _answers);
             Reward(r);
@@ -186,6 +212,7 @@ namespace WorldTour.World.Gremlins
         public void Tick()
         {
             if (_ended || _finishing || !_opened) return;
+            if (_view != null) _view.Tick();
             Keyboard kb = Keyboard.current;
             if (kb != null && kb.escapeKey.wasPressedThisFrame && _hadScreen && _screen != null && !_ui.DialogOpen) { _ui.Stack.PopToRoot(); }
             if (!_hadScreen) return;
@@ -194,6 +221,7 @@ namespace WorldTour.World.Gremlins
             {
                 _ended = true;
                 Debug.Log("WT_GREM battle end id=" + _g.Id + " reason=walked hp=" + _g.HitsLeft + " answers=" + _answers);
+                EndView();
                 _hunt.WalkedAway(_g);
             }
         }
@@ -203,6 +231,7 @@ namespace WorldTour.World.Gremlins
         {
             if (_ended) return;
             _ended = true;
+            EndView();
             if (_hadScreen && _screen != null && _ui != null && _ui.Stack != null) _ui.Stack.PopToRoot();
         }
     }

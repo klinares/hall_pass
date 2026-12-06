@@ -34,7 +34,8 @@ namespace WorldTour.World.Gameplay
         /// <summary>A plain gold star (two crossed cubes on a little cone-free base) that stands in for a special piece with no prefab yet: a template far below the room that Instantiate copies.</summary>
         GameObject Fallback(string id)
         {
-            if (id != WorldTour.Core.Meta.HomeCatalogue.TreeTopperId) return null;
+            bool trophy = id != null && id.StartsWith(WorldTour.Core.Meta.HomeCatalogue.TrophyPrefix, StringComparison.Ordinal);   // 13: the boss trophies share this gold stand-in (a cup of cubes) until the art worker makes their own
+            if (id != WorldTour.Core.Meta.HomeCatalogue.TreeTopperId && !trophy) return null;
             Material donor = null;
             foreach (HomePrefab p in pieces)
             {
@@ -47,7 +48,7 @@ namespace WorldTour.World.Gameplay
             root.transform.position = new Vector3(0f, -1000f, 0f);   // an active template far below the room (Instantiate copies it; HomeGame poses the copy)
             Material gold = null;
             if (donor != null) { gold = new Material(donor) { name = "topper_gold (runtime)" }; if (gold.HasProperty("_BaseColor")) gold.SetColor("_BaseColor", new Color(1f, 0.82f, 0.28f)); if (gold.HasProperty("_Color")) gold.SetColor("_Color", new Color(1f, 0.82f, 0.28f)); }
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < (trophy ? 1 : 2); i++)
             {
                 GameObject c = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 Destroy(c.GetComponent<Collider>());

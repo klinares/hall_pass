@@ -21,6 +21,8 @@ namespace WorldTour.Core.Tour
         public bool XmasStar;
         /// <summary>Stage 12X.2: the Christmas present under the big tree has been opened (the Santa hat and Bellatrix's red bow were given). Once per save; an older save: false, so it gets the gift the first time it enters the town in the season.</summary>
         public bool XmasGift;
+        /// <summary>Stage 13 (BATTLE13): the everyday gremlins and the venue bosses (cleared spots with their day stamp, the per-place counter, bosses beaten, rewards given). An older save: empty.</summary>
+        public Grem13State Grem13 = new Grem13State();
 
         public bool Met(string place, string crew) { return MetCrew.Contains(place + "/" + crew); }
     }
@@ -57,6 +59,7 @@ namespace WorldTour.Core.Tour
             if (star != null && star.Kind == JsonKind.Bool) s.XmasStar = star.BoolValue;
             JsonValue gift = w["xmasGift"];
             if (gift != null && gift.Kind == JsonKind.Bool) s.XmasGift = gift.BoolValue;
+            s.Grem13 = Grem13State.Read(w["grem13"]);
             return s;
         }
 
@@ -74,6 +77,7 @@ namespace WorldTour.Core.Tour
             if (state.XmasOrnaments != 0) o.Set("xmasOrnaments", JsonValue.Num(Math.Max(0, Math.Min(63, state.XmasOrnaments))));   // written only when set, so an old save round-trips as it was
             if (state.XmasStar) o.Set("xmasStar", true);
             if (state.XmasGift) o.Set("xmasGift", true);   // 12X.2: written only when true, so an old save round-trips as it was
+            if (state.Grem13 != null && !state.Grem13.IsEmpty) o.Set("grem13", state.Grem13.ToJson());   // 13: written only when not empty
             if (blob.Extra == null || blob.Extra.Kind != JsonKind.Object) blob.Extra = JsonValue.Obj();
             blob.Extra.Set(Key, o);
         }

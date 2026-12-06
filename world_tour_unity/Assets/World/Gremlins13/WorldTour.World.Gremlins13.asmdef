@@ -1,0 +1,27 @@
+{
+    "name": "WorldTour.World.Gremlins13",
+    "rootNamespace": "WorldTour.World.Gremlins13",
+    "references": [
+        "WorldTour.World","WorldTour.World.Art13.Gremlins","WorldTour.World.Art12",
+        "WorldTour.World.Audio",
+        "WorldTour.World.Graphics",
+        "WorldTour.World.Gameplay",
+        "WorldTour.World.Season",
+        "WorldTour.World.Season.Gremlins",
+        "WorldTour.World.Season.Gremlins.Art",
+        "WorldTour.Game",
+        "WorldTour.Core",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

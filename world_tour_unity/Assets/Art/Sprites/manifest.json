@@ -356,6 +356,454 @@
       "sha256": "f18963a76715f92553f366bd2f3c50c7695de02f40b77617bdda0adee461ab81"
     },
     {
+      "name": "boss_coffee",
+      "group": "stickers",
+      "file": "stickers/boss_coffee.png",
+      "w": 356,
+      "h": 340,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "box": [
+        0,
+        0,
+        356,
+        340
+      ],
+      "source": {
+        "module": "Assets/World/Art13/Rewards/Tools~/boss_stickers.py",
+        "fn": "boss_coffee",
+        "args": [
+          "boss_coffee",
+          {
+            "small": false
+          }
+        ]
+      },
+      "sha256": "a7b3fad62adcf3332a9c9f68d22142c90daa3460bded88bbee59ee67536dd4a0"
+    },
+    {
+      "name": "boss_coffee_sm",
+      "group": "stickers",
+      "file": "stickers/boss_coffee_sm.png",
+      "w": 168,
+      "h": 160,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "box": [
+        0,
+        0,
+        168,
+        160
+      ],
+      "source": {
+        "module": "Assets/World/Art13/Rewards/Tools~/boss_stickers.py",
+        "fn": "boss_coffee",
+        "args": [
+          "boss_coffee_sm",
+          {
+            "small": true
+          }
+        ]
+      },
+      "sha256": "d5c3ed1c0cfdbfe40f739637acaeae8199eac3c21a1387f675a2151927b16996"
+    },
+    {
+      "name": "boss_records",
+      "group": "stickers",
+      "file": "stickers/boss_records.png",
+      "w": 356,
+      "h": 340,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "box": [
+        0,
+        0,
+        356,
+        340
+      ],
+      "source": {
+        "module": "Assets/World/Art13/Rewards/Tools~/boss_stickers.py",
+        "fn": "boss_records",
+        "args": [
+          "boss_records",
+          {
+            "small": false
+          }
+        ]
+      },
+      "sha256": "ce265629ea749ad8b6211f1e33ae5fc506a3e5d796cbb4d7828fe3cd01469bd4"
+    },
+    {
+      "name": "boss_records_sm",
+      "group": "stickers",
+      "file": "stickers/boss_records_sm.png",
+      "w": 168,
+      "h": 160,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "box": [
+        0,
+        0,
+        168,
+        160
+      ],
+      "source": {
+        "module": "Assets/World/Art13/Rewards/Tools~/boss_stickers.py",
+        "fn": "boss_records",
+        "args": [
+          "boss_records_sm",
+          {
+            "small": true
+          }
+        ]
+      },
+      "sha256": "a74f33d70c0c8f3d54951e49267b63d802dd9c1a62915bb45e7b1e7ab4cc295f"
+    },
+    {
+      "name": "boss_rec",
+      "group": "stickers",
+      "file": "stickers/boss_rec.png",
+      "w": 356,
+      "h": 340,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "box": [
+        0,
+        0,
+        356,
+        340
+      ],
+      "source": {
+        "module": "Assets/World/Art13/Rewards/Tools~/boss_stickers.py",
+        "fn": "boss_rec",
+        "args": [
+          "boss_rec",
+          {
+            "small": false
+          }
+        ]
+      },
+      "sha256": "3467706e58601dec1e7cb5854293f6ef1a4c03b8ae702a9089387b55cbe9912c"
+    },
+    {
+      "name": "boss_rec_sm",
+      "group": "stickers",
+      "file": "stickers/boss_rec_sm.png",
+      "w": 168,
+      "h": 160,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "box": [
+        0,
+        0,
+        168,
+        160
+      ],
+      "source": {
+        "module": "Assets/World/Art13/Rewards/Tools~/boss_stickers.py",
+        "fn": "boss_rec",
+        "args": [
+          "boss_rec_sm",
+          {
+            "small": true
+          }
+        ]
+      },
+      "sha256": "824b8f0cb450b5db045dfcdd4f7bfba0871eaac826bc15d69629fa7b9456609e"
+    },
+    {
+      "name": "boss_rooftop",
+      "group": "stickers",
+      "file": "stickers/boss_rooftop.png",
+      "w": 356,
+      "h": 340,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "box": [
+        0,
+        0,
+        356,
+        340
+      ],
+      "source": {
+        "module": "Assets/World/Art13/Rewards/Tools~/boss_stickers.py",
+        "fn": "boss_rooftop",
+        "args": [
+          "boss_rooftop",
+          {
+            "small": false
+          }
+        ]
+      },
+      "sha256": "68947d2893bdc38ed308a0562ce4c1a1473077d2dc83b81e43015d9c69171a98"
+    },
+    {
+      "name": "boss_rooftop_sm",
+      "group": "stickers",
+      "file": "stickers/boss_rooftop_sm.png",
+      "w": 168,
+      "h": 160,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "box": [
+        0,
+        0,
+        168,
+        160
+      ],
+      "source": {
+        "module": "Assets/World/Art13/Rewards/Tools~/boss_stickers.py",
+        "fn": "boss_rooftop",
+        "args": [
+          "boss_rooftop_sm",
+          {
+            "small": true
+          }
+        ]
+      },
+      "sha256": "f964a5423ce3b213075e3dbb1b124e83cbb76f15c8a9cbbb88653ed705e2edf0"
+    },
+    {
+      "name": "boss_club",
+      "group": "stickers",
+      "file": "stickers/boss_club.png",
+      "w": 356,
+      "h": 340,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "box": [
+        0,
+        0,
+        356,
+        340
+      ],
+      "source": {
+        "module": "Assets/World/Art13/Rewards/Tools~/boss_stickers.py",
+        "fn": "boss_club",
+        "args": [
+          "boss_club",
+          {
+            "small": false
+          }
+        ]
+      },
+      "sha256": "2a24677954d6eabf8f077761952f872b86848730343c8dda74cd80f207de94ba"
+    },
+    {
+      "name": "boss_club_sm",
+      "group": "stickers",
+      "file": "stickers/boss_club_sm.png",
+      "w": 168,
+      "h": 160,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "box": [
+        0,
+        0,
+        168,
+        160
+      ],
+      "source": {
+        "module": "Assets/World/Art13/Rewards/Tools~/boss_stickers.py",
+        "fn": "boss_club",
+        "args": [
+          "boss_club_sm",
+          {
+            "small": true
+          }
+        ]
+      },
+      "sha256": "14ac895f827ddd1a7a3423edbdd2bef342ce88943db436c23255f6b58683c8ce"
+    },
+    {
+      "name": "boss_theater",
+      "group": "stickers",
+      "file": "stickers/boss_theater.png",
+      "w": 356,
+      "h": 340,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "box": [
+        0,
+        0,
+        356,
+        340
+      ],
+      "source": {
+        "module": "Assets/World/Art13/Rewards/Tools~/boss_stickers.py",
+        "fn": "boss_theater",
+        "args": [
+          "boss_theater",
+          {
+            "small": false
+          }
+        ]
+      },
+      "sha256": "1a70118c879f7ff9c47de34baf9794f0d55098a5953bf74b4ed4e716221a12cb"
+    },
+    {
+      "name": "boss_theater_sm",
+      "group": "stickers",
+      "file": "stickers/boss_theater_sm.png",
+      "w": 168,
+      "h": 160,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "box": [
+        0,
+        0,
+        168,
+        160
+      ],
+      "source": {
+        "module": "Assets/World/Art13/Rewards/Tools~/boss_stickers.py",
+        "fn": "boss_theater",
+        "args": [
+          "boss_theater_sm",
+          {
+            "small": true
+          }
+        ]
+      },
+      "sha256": "451dd2ed188b64d7a5fccd24de258ce869ca987baac901977aedc0c7d4c3cad6"
+    },
+    {
+      "name": "boss_arena",
+      "group": "stickers",
+      "file": "stickers/boss_arena.png",
+      "w": 356,
+      "h": 340,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "box": [
+        0,
+        0,
+        356,
+        340
+      ],
+      "source": {
+        "module": "Assets/World/Art13/Rewards/Tools~/boss_stickers.py",
+        "fn": "boss_arena",
+        "args": [
+          "boss_arena",
+          {
+            "small": false
+          }
+        ]
+      },
+      "sha256": "d50a982ab4648a7d1b0ff3881e4ef7d3da450ec6cf4ab94026e1776fd0bfb1cb"
+    },
+    {
+      "name": "boss_arena_sm",
+      "group": "stickers",
+      "file": "stickers/boss_arena_sm.png",
+      "w": 168,
+      "h": 160,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "box": [
+        0,
+        0,
+        168,
+        160
+      ],
+      "source": {
+        "module": "Assets/World/Art13/Rewards/Tools~/boss_stickers.py",
+        "fn": "boss_arena",
+        "args": [
+          "boss_arena_sm",
+          {
+            "small": true
+          }
+        ]
+      },
+      "sha256": "71404deff766e8e0e8f64f5de90817de3fb4a939d0f63d0ab7e517711d23a69e"
+    },
+    {
+      "name": "boss_festival",
+      "group": "stickers",
+      "file": "stickers/boss_festival.png",
+      "w": 356,
+      "h": 340,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "box": [
+        0,
+        0,
+        356,
+        340
+      ],
+      "source": {
+        "module": "Assets/World/Art13/Rewards/Tools~/boss_stickers.py",
+        "fn": "boss_festival",
+        "args": [
+          "boss_festival",
+          {
+            "small": false
+          }
+        ]
+      },
+      "sha256": "8be4037cb00eecc0eb302edc94b5cba56ec70f5bc48c08209711f8670b4b66c4"
+    },
+    {
+      "name": "boss_festival_sm",
+      "group": "stickers",
+      "file": "stickers/boss_festival_sm.png",
+      "w": 168,
+      "h": 160,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "box": [
+        0,
+        0,
+        168,
+        160
+      ],
+      "source": {
+        "module": "Assets/World/Art13/Rewards/Tools~/boss_stickers.py",
+        "fn": "boss_festival",
+        "args": [
+          "boss_festival_sm",
+          {
+            "small": true
+          }
+        ]
+      },
+      "sha256": "28e809a27c806cf0ec8d29185f44376b645e5dc279bcdd24a0ae711a1152652e"
+    },
+    {
       "name": "bus",
       "group": "stickers",
       "file": "stickers/bus.png",

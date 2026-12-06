@@ -117,3 +117,12 @@ One font download, from the font's own folder in Google's official OFL repositor
 | Lilita One (already listed under 12.2 town round 6) | see above | SIL OFL 1.1 (`Art12/Town12/Fonts/OFL.txt`) | a second static SDF asset made from the same .ttf, `Assets/Fonts/VarelaRound/LilitaOne-UI SDF.asset`: labels, buttons, names and the counters of the new interface style |
 
 Made in code, no outside image and no AI: the rounded panel sprite, the coin and the heart icons of the counters (`Assets/Game/Ui/Ui12.cs`, drawn into 64 px textures at run time). Nothing from Quaternius.
+
+### 12.4 home room (HOMEROOM, 2026-12-05)
+No downloads. `Home12.unity` (made by `Assets/Editor/Home12Builder.cs`, output under `Assets/World/Art12/Home/Room/`) reuses the shared Art12 CC0 texture sets (ambientCG / Poly Haven, listed above under 12.2) and the Interiors stripe texture; everything else is built in code. Nothing from Quaternius, no AI-generated assets, no outside image.
+
+### 12.4 furniture A (FURNA, 2026-12-05)
+No downloads and no new texture from outside. The 28 pieces of seating, tables, beds, lamps, rugs and shelves (`Assets/Editor/Furn12BuilderA.cs`, output under `Assets/World/Art12/Home/Furniture/`: `Resources/Furn12/furn12_<key>.prefab`, `A/Meshes`, `A/Materials`) are our own meshes made in code (rounded boxes, lathes and balls from `Slice12Kit.RMB`). Wood grain, weave relief and roughness come from the project's existing CC0 sets (`wood_*`, `linen_*` under `Art12/Textures`, ambientCG / Poly Haven, listed above under 12.2); the fabric colours are flat tints over the linen relief. One 64 x 64 soft round falloff (`A/Textures/f12a_glow.png`) is drawn in code for the lamps' halo and floor pool. Nothing from Quaternius, no AI-generated assets, no outside image, no brands.
+
+### 12.4 furniture B (FURNB, 2026-12-05)
+No downloads. The 32 plant, poster, pet, decor and stage pieces (`Assets/Editor/Furn12BuilderB*.cs`, output under `Assets/World/Art12/Home/Furniture/B/` and `Resources/Furn12/`) use own meshes built in code and code-painted textures (own work, no outside source); the wood, linen, siding, shingle and plaster surfaces reuse the existing Poly Haven sets already listed above.

@@ -84,6 +84,15 @@ public static partial class BuildWeb
                     int at = list.IndexOf(live);
                     if (int12 == "on" && at >= 0) list[at] = twelve; else if (!list.Contains(twelve)) list.Add(twelve);
                 }
+            // phase 12.4 (HOMEROOM): her home in the new look (Home12Builder's Home12.unity); see Home12Default. "on": Home12 takes the live Home scene's place
+            // (Home12.SceneOf then opens it, and HomeStock looks for the Furn12 pieces first); "both" (scratch builds): both, the live one plays unless
+            // ?wt_test&wt_goto=home12 asks; "off": the live home only. A missing Home12.unity keeps the live one.
+            string home12 = Home12Mode;
+            if (home12 != "off" && File.Exists(Home12Builder.ScenePath))
+            {
+                int hat = list.IndexOf(InteriorHomeBuilder.ScenePath);
+                if (home12 == "on" && hat >= 0) list[hat] = Home12Builder.ScenePath; else if (!list.Contains(Home12Builder.ScenePath)) list.Add(Home12Builder.ScenePath);
+            }
             return list.ToArray();
         }
     }
@@ -145,6 +154,22 @@ public static partial class BuildWeb
         {
             string a = Arg("-int12");
             a = string.IsNullOrEmpty(a) ? Interior12Default : a.Trim().ToLowerInvariant();
+            if (a == "hub") a = Hub12Mode;
+            return a == "on" || a == "both" ? a : "off";
+        }
+    }
+    /// <summary>
+    /// Phase 12.4 (HOMEROOM): the switch for her home in the new look (Home12.unity) and its 55 new furniture pieces (Resources/Furn12). "hub" = the same word as the
+    /// hub switch; "off" (the default for this stage) = today's home and today's prefabs, byte for byte; "on" = Home12 instead of Home; "both" = both (scratch
+    /// builds only). The lead flips this one word at go-live, when every piece and the room are done; -home12 off|on|both|hub overrides it for one build.
+    /// </summary>
+    public const string Home12Default = "on";   // lead, 12.4 go-live 2026-12-05
+    static string Home12Mode
+    {
+        get
+        {
+            string a = Arg("-home12");
+            a = string.IsNullOrEmpty(a) ? Home12Default : a.Trim().ToLowerInvariant();
             if (a == "hub") a = Hub12Mode;
             return a == "on" || a == "both" ? a : "off";
         }

@@ -169,7 +169,7 @@ namespace WorldTour.World.Gameplay
             Debug.Log(ReadyLog + " place=" + _placeId + " crew=" + string.Join(",", _crew.Select(c => c.Mode))
                 + " fans=" + Fans() + " crowd=" + (_crowd != null ? _crowd.Count : 0));
             // test hook (only with ?wt_test): ?wt_goto=<venue id> travels straight to that place once the game is ready, so the browser tests can visit every place
-            string go = TestMode ? Venue12.TestGoto(QueryParam("wt_goto")) : null;   // 12.3: records12 etc. = that venue's new scene (Venue12)
+            string go = TestMode ? Home12.TestGoto(Venue12.TestGoto(QueryParam("wt_goto"))) : null;   /* 12.4: home12 = the new home (Home12) */   // 12.3: records12 etc. = that venue's new scene (Venue12)
             if (go == "home" && Application.CanStreamedLevelBeLoaded(HomeScene))
             {
                 Debug.Log("WT_WORLD_GOTO place=home");
@@ -1130,7 +1130,7 @@ namespace WorldTour.World.Gameplay
         public void FlushWorld() { SaveWorld(); }
 
         /// <summary>Her home's scene (Assets/World/Scenes/Home.unity), reached from the coffee street door and from the tour map.</summary>
-        public const string HomeScene = "Home";
+        public static string HomeScene { get { return Home12.SceneOf(Home12.LiveScene); } }   // 12.4 (HOMEROOM): Home12 when the build has it and it is chosen (Home12)
         /// <summary>The boutique's scene (Assets/World/Scenes/Interior_Boutique.unity). Only one scene is loaded at a time, as for a travel.</summary>
         public static string BoutiqueScene { get { return Interior12.SceneOf("Interior_Boutique"); } }   // 12.2 (INT12): Interior12_Boutique when the build has it and it is chosen (Interior12)
         public bool InInterior { get { return _interior.Length > 0; } }

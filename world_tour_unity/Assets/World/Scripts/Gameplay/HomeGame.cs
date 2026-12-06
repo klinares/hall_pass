@@ -127,6 +127,7 @@ namespace WorldTour.World.Gameplay
                 _room = 0;
                 ShowRoom(_room);
                 BuildUi();   // 11A: the decorate button is there the first time she walks in, not only after decorating once
+                Debug.Log("WT_HOME12 scene=" + (Home12.Active ? Home12.NewScene : Home12.LiveScene) + " furn12=" + (_stock != null ? _stock.Furn12Hits : 0) + " of " + (_stock != null ? _stock.Furn12Asked : 0));   // 12.4: once on entering the home
             }
             else if (interior == null || interior.Length == 0)
             {

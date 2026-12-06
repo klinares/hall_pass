@@ -66,8 +66,47 @@ namespace WorldTour.World.Gameplay
             return root;
         }
 
+        // ---- 12.4 (HOMEROOM): the new-look pieces. With the switch on (Home12.Active) a regular piece (one of the 55 of HomeCatalogue.All) is looked for first
+        // in Resources/Furn12/furn12_<key>.prefab; a missing one falls back to today's map and is logged once (WT_FURN12 missing=<key>).
+        readonly Dictionary<string, GameObject> _furn12 = new Dictionary<string, GameObject>();
+        static HashSet<string> s_Regular;
+        int _furn12Asked, _furn12Hits;
+        /// <summary>Where the new pieces live (Resources); a test points it at an empty folder to see the fall-back.</summary>
+        public string furn12Dir = Home12.FurnDir;
+
+        /// <summary>How many different regular pieces were asked for while the new look was on, and how many of them came from Furn12 (the WT_HOME12 log).</summary>
+        public int Furn12Asked { get { return _furn12Asked; } }
+        public int Furn12Hits { get { return _furn12Hits; } }
+
+        static bool IsRegular(string id)
+        {
+            if (s_Regular == null)
+            {
+                s_Regular = new HashSet<string>();
+                foreach (WorldTour.Core.Meta.HomePiece p in WorldTour.Core.Meta.HomeCatalogue.All) s_Regular.Add(p.Id);
+            }
+            return id != null && s_Regular.Contains(id);
+        }
+
+        GameObject Furn12(string id)
+        {
+            GameObject g;
+            if (_furn12.TryGetValue(id, out g)) return g;
+            g = Resources.Load<GameObject>(Home12.FurnPath(id, furn12Dir));
+            _furn12[id] = g;
+            _furn12Asked++;
+            if (g != null) _furn12Hits++;
+            else Debug.Log("WT_FURN12 missing=" + id.Substring(id.IndexOf(':') + 1));
+            return g;
+        }
+
         public GameObject PrefabOf(string id)
         {
+            if (id != null && Home12.Active && IsRegular(id))
+            {
+                GameObject n = Furn12(id);
+                if (n != null) return n;
+            }
             if (_map == null)
             {
                 _map = new Dictionary<string, GameObject>();

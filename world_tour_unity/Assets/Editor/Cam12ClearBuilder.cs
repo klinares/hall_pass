@@ -18,7 +18,7 @@ public static class Cam12ClearBuilder
 {
     static readonly string[] Scenes =
     {
-        "Hub12", "Place_Coffee12", "Place_Records12", "Place_Rec12", "Place_Rooftop12", "Place_Club12", "Place_Theater12", "Place_Festival12", "Place_Arena12",
+        "Hub12", "Place_Coffee12", "Place_Records12", "Place_Rec12", "Place_Rooftop12", "Place_Club12", "Place_Theater12", "Place_Festival12", "Place_Arena12", "Street125_coffee", "Street125_records", "Street125_rec", "Street125_rooftop", "Street125_club", "Street125_theater", "Street125_festival", "Street125_arena",
         "Interior12_Boutique", "Interior12_Furniture", "Interior12_Music", "Interior12_Pets", "Home",
     };
     const string Dir = "Assets/World/Scenes/";

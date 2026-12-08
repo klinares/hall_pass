@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "streets": [
+    { "venue": "club", "scene": "Street125_club", "label": "Neon Alley",
+      "gate":   { "x": -13.0, "z": -5.5, "yaw": 270 },
+      "back":   { "x": -10.1, "z": -6.3, "yaw": 90 },
+      "arrive": { "x": -16.5, "z": -0.5, "yaw": 90 },
+      "leave":  { "x": -19.8, "z": 0.6, "yaw": 270 } },
+    { "venue": "theater", "scene": "Street125_theater", "label": "Marquee Row",
+      "gate":   { "x": -12.5, "z": -3.5, "yaw": 270 },
+      "back":   { "x": -10.0, "z": -3.5, "yaw": 90 },
+      "arrive": { "x": -16.5, "z": -0.5, "yaw": 90 },
+      "leave":  { "x": -19.8, "z": 0.6, "yaw": 270 } },
+    { "venue": "arena", "scene": "Street125_arena", "label": "Gate Plaza",
+      "gate":   { "x": -11.0, "z": -12.0, "yaw": 180 },
+      "back":   { "x": -8.6, "z": -12.4, "yaw": 0 },
+      "arrive": { "x": -16.5, "z": -0.5, "yaw": 90 },
+      "leave":  { "x": -19.8, "z": 0.6, "yaw": 270 } },
+    { "venue": "festival", "scene": "Street125_festival", "label": "Market Lane",
+      "gate":   { "x": -12.0, "z": -10.0, "yaw": 270 },
+      "back":   { "x": -10.7, "z": -7.7, "yaw": 90 },
+      "arrive": { "x": -16.5, "z": -0.5, "yaw": 90 },
+      "leave":  { "x": -19.8, "z": 0.6, "yaw": 270 } }
+  ]
+}

@@ -150,6 +150,8 @@ namespace WorldTour.Core.Meta
                 page.Slots.Add(slot);
                 n++;
             }
+            // stage 12.5 (STICKERS): the hidden stickers' "found" pages, one per area, after all the others; no provider (the switch is off) = the pages above, exactly
+            if (JournalExtraPages.Provider != null) foreach (JournalPage ep in JournalExtraPages.Provider(s, pages.Count)) pages.Add(ep);
             return pages;
         }
 

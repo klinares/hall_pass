@@ -482,7 +482,7 @@ namespace WorldTour.World.Gameplay
             Crew seen = Nearest(p, TagRange);
             if (seen != null)
             {
-                string name = CrewLines.Role(seen.Index);
+                string name = (Streets125.CrewName(_interior, seen.Index) ?? CrewLines.Role(seen.Index));
                 bool close = FlatDist(p, seen.T.position) <= TalkRange;
                 _ui.ShowTag(_cam.WorldToScreenPoint(seen.T.position + Vector3.up * 2.6f), close ? name + " (press E)" : name);
             }
@@ -639,7 +639,7 @@ namespace WorldTour.World.Gameplay
                 line = CrewLines.Generic;
                 buttons.Add(new DialogButton { Label = "ok", OnClick = EndTalk });
             }
-            _ui.OpenDialog(CrewLines.Role(c.Index), line, sub, buttons, HeadScreen(c.T));
+            _ui.OpenDialog((Streets125.CrewName(_interior, c.Index) ?? CrewLines.Role(c.Index)), line, sub, buttons, HeadScreen(c.T));
         }
 
         void FaceEachOther(Crew c)
@@ -651,7 +651,7 @@ namespace WorldTour.World.Gameplay
         void Decline(Crew c)
         {
             var ok = new List<DialogButton> { new DialogButton { Label = "ok", OnClick = EndTalk } };
-            _ui.OpenDialog(CrewLines.Role(c.Index), CrewLines.Decline, null, ok, HeadScreen(c.T));
+            _ui.OpenDialog((Streets125.CrewName(_interior, c.Index) ?? CrewLines.Role(c.Index)), CrewLines.Decline, null, ok, HeadScreen(c.T));
         }
 
         void EndTalk()
@@ -1117,6 +1117,12 @@ namespace WorldTour.World.Gameplay
         /// <summary>Test hook (only with ?wt_test, stage 13): "reset", "spot:&lt;place&gt;:&lt;n&gt;", "boss:&lt;venue&gt;", "day:+1" or "where" for the battle system (Gremlins13Hunt, through <see cref="Gremlin13Bridge"/>). Nothing happens with the stage 13 switch off.</summary>
         public void TestGrem13(string cmd) { if (TestMode) Gremlin13Bridge.Test(cmd); }
 
+        /// <summary>Test hook (only with ?wt_test, stage 12.5): "reset", "where", "find:&lt;area&gt;:&lt;n&gt;", "stand:&lt;n&gt;" or "vis" for the hidden stickers (Stickers125Hunt, through <see cref="Stick125Bridge"/>). Nothing happens with the stage 12.5 switch off.</summary>
+        public void TestStick125(string cmd) { if (TestMode) Stick125Bridge.Test(cmd); }
+
+        /// <summary>Test hook (only with ?wt_test, stage 12.5 DOGS): "where", "pet:&lt;n&gt;", "tp:&lt;n&gt;", "visit", "sheet", "unsheet" or "reset" for the dogs in town (Dogs125Host, through <see cref="Dogs125Bridge"/>). Nothing happens with the dogs switch off.</summary>
+        public void TestDogs125(string cmd) { if (TestMode) Dogs125Bridge.Test(cmd); }
+
         /// <summary>Test hook (only with ?wt_test, stage 12X.2): "gift:reset", "gift:where", "gift:spot" or "buy:&lt;id&gt;" for the Christmas present and the season's wardrobe and home goods (Xmas12Gift, through <see cref="Xmas12Bridge"/>).</summary>
         public void TestXmas(string cmd)
         {
@@ -1267,6 +1273,9 @@ namespace WorldTour.World.Gameplay
             foreach (string line in AudioMeter.Report()) Debug.Log(line);
             Debug.Log("WT_AUDIO_PROBE_REPORT_DONE");
         }
+
+        /// <summary>Test hook (only with ?wt_test): "in" | "out" | "where" for the venue streets (Streets125Host.Test).</summary>
+        public void TestStreet125(string cmd) { if (TestMode) Streets125Host.Test(cmd); }
 
         /// <summary>Test hook (only with ?wt_test): the browser memory test travels place to place in one session by SendMessage("WorldGame","TestTravel","<venue id>").</summary>
         public void TestTravel(string id)

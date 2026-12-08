@@ -1,0 +1,329 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using WorldTour.Core.Data;
+using WorldTour.Core.Maths.Gen;
+using WorldTour.Core.Meta;
+using WorldTour.Core.Progress;
+using WorldTour.World.Stickers125.Editor;
+using WorldTour.World.Gremlins13;
+
+namespace WorldTour.World.Stickers125.Tests
+{
+    /// <summary>
+    /// Stage 12.5 (STICKERS): the data file (parses, ten per area, ids unique, designs and gifts exist), the plain rules (found once, coins once, the gift once per area), the save (an old save loads clean, the
+    /// key is written only when not empty), the book's pages, and the fair-view rule for every sticker against the real scenes (the same rule the data maker used: nothing solid between the lens and the quad).
+    /// </summary>
+    public class Stickers125Tests
+    {
+        const string Today = "2026-12-06";
+        const string DataPath = "Assets/StreamingAssets/stickers125.json";
+        static SaveBlob Fresh() { return SaveBlob.Defaults(Today); }
+        static SaveBlob Reload(SaveBlob s) { return SaveJson.Load(SaveJson.ToText(s), "2030-01-01").Blob; }
+        static Stickers125Data Data() { return Stickers125Data.Parse(File.ReadAllText(DataPath)); }
+
+        /// <summary>The book's seams are static: no test leaves them set (the journal tests in the same session must see today's pages).</summary>
+        [TearDown]
+        public void NothingStaysInstalled() { Stickers125Book.Install(null); Stickers125Switch.Use(false); }
+
+        // ---------- the data ----------
+
+        static readonly string[] Unfinished = { "st_coffee", "st_records", "st_rec", "st_rooftop" };
+        static bool Done(S125Area a) { return System.Array.IndexOf(Unfinished, a.Id) < 0; }
+
+        [Test]
+        public void Data_Parses_TenPerArea_IdsUnique()
+        {
+            Assert.IsTrue(File.Exists(DataPath), DataPath);
+            Stickers125Data d = Data();
+            Assert.AreEqual(0, d.Problems.Count, string.Join("; ", d.Problems));
+            string[] want = { "hub", "coffee", "records", "rec", "rooftop", "club", "theater", "festival", "arena" };
+            foreach (string id in want) Assert.IsNotNull(d.Area(id), "area " + id);
+            var designs = new HashSet<string>();
+            foreach (S125Area a in d.Areas)
+            {
+                if (!Done(a)) { }   // STREETA's four streets are not in the build and still have their round-4 counts; they get their own re-site before they go in
+                else if (a.Id.StartsWith("st_", System.StringComparison.Ordinal)) Assert.GreaterOrEqual(a.Stickers.Count, 9, a.Id + " has at least nine (the street scenes are tight)"); else Assert.AreEqual(Stickers125Data.PerArea, a.Stickers.Count, a.Id + " has ten");
+                var ns = new HashSet<int>();
+                foreach (S125Sticker s in a.Stickers)
+                {
+                    Assert.IsTrue(ns.Add(s.N), a.Id + " n=" + s.N + " is unique");
+                    Assert.IsTrue(designs.Add(s.Design), a.Id + " " + s.Design + ": a design id is used once in the whole file");
+                    Assert.IsFalse(float.IsNaN(s.X + s.Y + s.Z + s.Sx + s.Sz + s.Wx + s.Wz), "numbers");
+                    Assert.AreEqual(1f, Mathf.Sqrt(s.Nx * s.Nx + s.Nz * s.Nz + s.Ny * s.Ny), 0.01f, "the sticker's direction is a unit vector (a wall's, or up for one on the ground)");
+                    Assert.Greater(s.Y, 0.4f); Assert.Less(s.Y, 1.7f, "on the wall between knee and head height");
+                }
+            }
+            Assert.GreaterOrEqual(d.TotalStickers, 90);
+        }
+
+        [Test]
+        public void Data_EveryDesign_HasNameArtAndGift()
+        {
+            Stickers125Data d = Data();
+            foreach (S125Area a in d.Areas)
+            {
+                Assert.IsTrue(Stickers125Save.GiftExists(a.Gift), a.Id + " gift " + a.Gift + " exists in the catalogues");
+                Assert.IsNotEmpty(a.GiftName);
+                foreach (S125Sticker s in a.Stickers)
+                {
+                    Assert.IsTrue(File.Exists(Stickers125Setup.ArtDir + s.Design + ".png"), s.Design + ".png is in the art folder");
+                    Assert.AreNotEqual("sticker", d.NameOf(s.Design), s.Design + " has a name in the data");
+                }
+            }
+        }
+
+        [Test]
+        public void Designs_TableMatchesNames_TenEach()
+        {
+            Assert.AreEqual(9, Stickers125Designs.Themes.Length);
+            for (int k = 0; k < Stickers125Designs.Themes.Length; k++)
+            {
+                Assert.AreEqual(11, Stickers125Designs.Themes[k].Length, Stickers125Designs.Themes[k][0] + ": theme and ten designs");
+                Assert.AreEqual(10, Stickers125Designs.Names[k].Length, Stickers125Designs.Themes[k][0] + ": ten display names");
+                foreach (string id in Stickers125Designs.Ids(Stickers125Designs.Themes[k][0], false))
+                    Assert.IsTrue(File.Exists(Stickers125Setup.ArtDir + id + ".png"), id);
+            }
+            Assert.AreEqual(17, Stickers125Designs.Areas.Length);
+        }
+
+        [Test]
+        public void Data_BadFile_MeansNoStickers_NeverACrash()
+        {
+            Assert.AreEqual(0, Stickers125Data.Parse("{ nope").Areas.Count);
+            Assert.AreEqual(0, Stickers125Data.Parse("[]").Areas.Count);
+            Assert.Greater(Stickers125Data.Parse("{}").Problems.Count, 0);
+            Stickers125Data d = Stickers125Data.Parse("{\"areas\":[{\"id\":\"x\",\"stickers\":[{\"n\":3,\"x\":1,\"z\":2},{\"n\":3,\"x\":1,\"z\":2},{\"n\":11,\"x\":1,\"z\":2},{\"x\":1}]}]}");
+            Assert.AreEqual(1, d.Area("x").Stickers.Count, "a repeated n, an n out of range and a sticker without z are dropped");
+            Assert.Greater(d.Problems.Count, 0);
+        }
+
+        // ---------- found, once ----------
+
+        static Stickers125Data Tiny()
+        {
+            var d = new Stickers125Data();
+            var a = new S125Area { Id = "coffee", Name = "the coffee shop", Gift = "furn:menu", GiftName = "chalk board" };
+            for (int i = 1; i <= 10; i++) a.Stickers.Add(new S125Sticker { N = i, Design = "stk125_coffee_cup" });
+            d.Areas.Add(a);
+            return d;
+        }
+
+        [Test]
+        public void Find_IsNewOnce_CoinsOnce()
+        {
+            var st = new Stk125State(); Stickers125Data d = Tiny();
+            S125Found r = st.Find(d, "coffee", 4);
+            Assert.IsTrue(r.New); Assert.AreEqual(3, r.Coins); Assert.AreEqual(1, r.InArea);
+            S125Found again = st.Find(d, "coffee", 4);
+            Assert.IsFalse(again.New); Assert.AreEqual(0, again.Coins); Assert.IsFalse(again.GiftNow);
+            Assert.AreEqual(1, st.Count("coffee")); Assert.IsTrue(st.Has("coffee", 4)); Assert.IsFalse(st.Has("coffee", 5));
+            Assert.IsFalse(st.Find(d, "coffee", 11).New, "no such sticker"); Assert.IsFalse(st.Find(d, "nowhere", 1).New);
+        }
+
+        [Test]
+        public void Find_TenthGivesTheGiftOnce_AndNeverAgain()
+        {
+            var st = new Stk125State(); Stickers125Data d = Tiny();
+            for (int i = 1; i <= 9; i++) { S125Found r = st.Find(d, "coffee", i); Assert.IsFalse(r.AreaComplete, "not before ten"); Assert.IsFalse(r.GiftNow); }
+            S125Found last = st.Find(d, "coffee", 10);
+            Assert.IsTrue(last.AreaComplete); Assert.IsTrue(last.GiftNow); Assert.AreEqual(10, last.InArea);
+            Assert.IsFalse(st.Find(d, "coffee", 10).GiftNow, "asking again gives no second gift");
+            st.Found["coffee"] = 0; st.Find(d, "coffee", 1);   // even if she somehow lost some and found them again, the gift flag stays
+            for (int i = 2; i <= 10; i++) Assert.IsFalse(st.Find(d, "coffee", i).GiftNow);
+            Assert.AreEqual(10, st.Total);
+        }
+
+        [Test]
+        public void Take_AddsCoinsAndTheGiftToTheSave_Once()
+        {
+            SaveBlob blob = Fresh(); var st = new Stk125State(); Stickers125Data d = Tiny();
+            long coins0 = blob.Fans.Coins; int owned0 = blob.Home.Owned.Count(x => x == "furn:menu");
+            string gift;
+            for (int i = 1; i <= 9; i++) { Stickers125Save.Take(blob, st, d, "coffee", i, out gift); Assert.AreEqual("", gift); }
+            Stickers125Save.Take(blob, st, d, "coffee", 10, out gift);
+            Assert.AreEqual("furn:menu", gift);
+            Assert.AreEqual(coins0 + 30, blob.Fans.Coins);
+            Assert.AreEqual(owned0 + 1, blob.Home.Owned.Count(x => x == "furn:menu"), "the chalk board is in the box");
+            Stickers125Save.Take(blob, st, d, "coffee", 10, out gift);
+            Assert.AreEqual("", gift); Assert.AreEqual(coins0 + 30, blob.Fans.Coins); Assert.AreEqual(owned0 + 1, blob.Home.Owned.Count(x => x == "furn:menu"), "nothing twice");
+        }
+
+        [Test]
+        public void Take_WardrobeGift_AndUnknownGift()
+        {
+            SaveBlob blob = Fresh();
+            Assert.IsFalse(Stickers125Save.GiveGift(blob, "furn:no_such_thing"));
+            Assert.IsFalse(Stickers125Save.GiveGift(blob, "hat:no_such_hat"));
+            Assert.IsFalse(Stickers125Save.GiveGift(blob, ""));
+            Assert.IsTrue(Stickers125Save.GiveGift(blob, "hat:crown")); Assert.IsTrue(blob.Avatar.Owned.Contains("hat:crown"));
+            Assert.IsTrue(Stickers125Save.GiveGift(blob, "hat:crown"), "owning it already is fine"); Assert.AreEqual(1, blob.Avatar.Owned.Count(x => x == "hat:crown"));
+        }
+
+        // ---------- the save ----------
+
+        [Test]
+        public void Save_OldSaveLoadsClean_NothingWrittenWhenEmpty()
+        {
+            SaveBlob blob = Fresh();
+            Assert.IsTrue(Stickers125Save.Read(blob).IsEmpty, "an old save has nothing found");
+            blob.Extra = JsonValue.Obj().Set("world", JsonValue.Obj().Set("place", "hub"));
+            string before = SaveJson.ToText(blob);
+            Stickers125Save.Write(blob, new Stk125State());
+            Assert.AreEqual(before, SaveJson.ToText(blob), "an empty state writes nothing: the save is exactly as it was");
+            Assert.IsNull(blob.Extra["stick125"]);
+            Assert.IsTrue(Stickers125Save.Read(Reload(blob)).IsEmpty);
+            Assert.IsNotNull(Reload(blob).Extra["world"], "the world key is untouched");
+        }
+
+        [Test]
+        public void Save_RoundTrip_KeepsFoundAndGifts_AndOtherKeys()
+        {
+            SaveBlob blob = Fresh();
+            blob.Extra = JsonValue.Obj().Set("world", JsonValue.Obj().Set("place", "hub"));
+            var st = new Stk125State(); Stickers125Data d = Tiny();
+            st.Find(d, "coffee", 2); st.Find(d, "coffee", 9);
+            Stickers125Save.Write(blob, st);
+            SaveBlob back = Reload(blob);
+            Stk125State got = Stickers125Save.Read(back);
+            Assert.IsTrue(got.Has("coffee", 2)); Assert.IsTrue(got.Has("coffee", 9)); Assert.IsFalse(got.Has("coffee", 3)); Assert.AreEqual(2, got.Count("coffee"));
+            Assert.IsNotNull(back.Extra["world"], "the world key is still there");
+            for (int i = 1; i <= 10; i++) st.Find(d, "coffee", i);
+            Stickers125Save.Write(blob, st);
+            Assert.IsTrue(Stickers125Save.Read(Reload(blob)).Gifts.Contains("coffee"));
+            Stickers125Save.Reset(blob, st);
+            Assert.IsNull(blob.Extra["stick125"], "reset removes the key again"); Assert.IsNotNull(blob.Extra["world"]);
+        }
+
+        [Test]
+        public void Save_BadValues_AreIgnored()
+        {
+            Stk125State s = Stk125State.Read(StrictJson.Parse("{\"found\":{\"coffee\":99999,\"hub\":\"x\",\"\":3,\"rec\":5},\"gifts\":[1,\"hub\",\"\"]}"));
+            Assert.AreEqual(10, s.Count("coffee"), "a mask is held to ten bits");
+            Assert.AreEqual(2, s.Count("rec")); Assert.AreEqual(0, s.Count("hub"));
+            Assert.IsTrue(s.Gifts.Contains("hub")); Assert.AreEqual(1, s.Gifts.Count);
+            Assert.IsTrue(Stk125State.Read(null).IsEmpty);
+        }
+
+        // ---------- the book ----------
+
+        [Test]
+        public void Book_OnePagePerArea_TenSlots_GreyUntilFound_WithCounts()
+        {
+            Stickers125Data d = Data();
+            var keepExists = Stickers125Book.Exists; Stickers125Book.Exists = ar => Done(ar);   // the editor build has no street scenes: this test is about the page layout
+            try {
+            Stickers125Book.Install(d);
+            SaveBlob blob = Fresh();
+            List<JournalPage> pages = Stickers125Book.Pages(blob, 3);
+            int shownAreas = d.Areas.Count(Done); Assert.AreEqual(shownAreas, pages.Count); Assert.AreEqual(3, pages[0].Number); Assert.AreEqual(3 + shownAreas - 1, pages.Last().Number);
+            foreach (JournalPage p in pages) { Assert.GreaterOrEqual(p.Slots.Count, 9); Assert.LessOrEqual(p.Slots.Count, 10); foreach (JournalSlot sl in p.Slots) { Assert.IsFalse(sl.Earned, "greyed until found"); Assert.AreEqual("hidden sticker", sl.Name); StringAssert.StartsWith("hidden in ", sl.Note); Assert.IsFalse(sl.Fresh); } }
+            var st = new Stk125State(); st.Find(d, "coffee", 3); st.Find(d, "coffee", 7); st.Find(d, "hub", 1);
+            Stickers125Save.Write(blob, st);
+            pages = Stickers125Book.Pages(blob, 0);
+            JournalPage coffee = pages[d.Areas.FindIndex(a => a.Id == "coffee")];
+            Assert.AreEqual(2, coffee.Slots.Count(s => s.Earned)); Assert.IsTrue(coffee.Slots[2].Earned); Assert.IsTrue(coffee.Slots[6].Earned);
+            StringAssert.StartsWith("found in ", coffee.Slots[2].Note); Assert.AreNotEqual("hidden sticker", coffee.Slots[2].Name);
+            Assert.AreEqual(d.Area("coffee").ByN(3).Design, coffee.Slots[2].Art);
+            string title = Stickers125Book.Title(Stickers125Save.Read(blob), d.Area("coffee"), d);
+            StringAssert.Contains("2 of " + d.Area("coffee").Stickers.Count + " found", title); StringAssert.Contains("3 of " + d.Areas.Where(Done).Sum(a => a.Stickers.Count), title);
+            var keys = pages.SelectMany(p => p.Slots).Select(s => s.Key).ToList();
+            Assert.AreEqual(keys.Count, keys.Distinct().Count(), "every slot key is unique");
+            } finally { Stickers125Book.Exists = keepExists; }
+        }
+
+        [Test]
+        public void Book_HidesAreasNotInTheBuild_AndTotalsCountOnlyThoseThatExist()
+        {
+            Stickers125Data d = Data();
+            var keep = Stickers125Book.Exists;
+            try
+            {
+                Stickers125Book.Install(d);
+                Stickers125Book.Exists = a => !a.Id.StartsWith("st_", System.StringComparison.Ordinal) || a.Id == "st_club" || a.Id == "st_arena";   // only two of the eight streets are in this build
+                SaveBlob blob = Fresh();
+                List<JournalPage> pages = Stickers125Book.Pages(blob, 0);
+                int want = d.Areas.Count(a => !a.Id.StartsWith("st_", System.StringComparison.Ordinal)) + 2;
+                Assert.AreEqual(want, pages.Count, "one page per area that exists");
+                Assert.IsFalse(pages.SelectMany(p => p.Slots).Any(s => s.Key.StartsWith("stk125:st_coffee:")), "no slot of a street that is not in the build");
+                Assert.IsTrue(pages.SelectMany(p => p.Slots).Any(s => s.Key.StartsWith("stk125:st_club:")));
+                int total = d.Areas.Where(a => Stickers125Book.Exists(a)).Sum(a => a.Stickers.Count);
+                string title = Stickers125Book.Title(new Stk125State(), d.Area("hub"), d);
+                StringAssert.Contains("of " + total, title, "the total counts only the areas that exist");
+                Assert.Less(total, d.Areas.Sum(a => a.Stickers.Count));
+                // a sticker found in a street that is not in the build (an old save, or a later build) is not counted
+                var st = new Stk125State(); st.Find(d, "st_coffee", 1); st.Find(d, "hub", 1);
+                Stickers125Save.Write(blob, st);
+                StringAssert.Contains("all hidden stickers: 1 of " + total, Stickers125Book.Title(Stickers125Save.Read(blob), d.Area("hub"), d));
+            }
+            finally { Stickers125Book.Exists = keep; Stickers125Book.Install(null); }
+        }
+
+        [Test]
+        public void Book_WithoutData_AddsNoPages()
+        {
+            Stickers125Book.Install(null);
+            Assert.AreEqual(0, Stickers125Book.Pages(Fresh(), 0).Count);
+            Assert.IsNull(JournalExtraPages.Provider, "no data, no seam");
+        }
+
+        // ---------- the switch ----------
+
+        [Test]
+        public void Switch_IsOffByDefault_AndHasNoArtWithoutASet()
+        {
+            Stickers125Switch.Use(false);
+            Assert.IsFalse(Stickers125Switch.On); Assert.IsNull(Stickers125Switch.Art("stk125_coffee_cup"));
+        }
+
+        [Test]
+        public void SetAsset_HoldsEverySprite_AndTheDecalMaterial()
+        {
+            var set = UnityEditor.AssetDatabase.LoadAssetAtPath<Stickers125Set>(Stickers125Setup.SetPath);
+            Assert.IsNotNull(set, "Stickers125Live.asset (run Tools/Stickers125/Build set)");
+            Assert.IsNotNull(set.decal); Assert.GreaterOrEqual(set.sprites.Count, 90);
+            Stickers125Data d = Data();
+            var names = new HashSet<string>(set.sprites.Where(s => s != null).Select(s => s.name));
+            foreach (S125Area a in d.Areas) foreach (S125Sticker s in a.Stickers) Assert.IsTrue(names.Contains(s.Design), s.Design + " is in the set");
+        }
+    }
+
+    /// <summary>The fair-view rule for every sticker in the real scenes (opens each scene once, no change saved). Logs one WT_STICK125_VIS line per sticker.</summary>
+    public class Stickers125VisTests
+    {
+        [Test]
+        public void EverySticker_IsSeenFromItsWalkLinePoint_AndOffTheCrewAndGremlins()
+        {
+            Stickers125Data d = Stickers125Data.Parse(File.ReadAllText("Assets/StreamingAssets/stickers125.json"));
+            int total = 0, ok = 0;
+            var bad = new List<string>();
+            foreach (S125Area a in d.Areas)
+            {
+                Stickers125Designs.Area ar = Stickers125Designs.Areas.First(x => x.Id == a.Id);
+                if (!File.Exists(Stickers125Spots.ScenesDir + ar.Scene + ".unity")) continue;
+                Stickers125Spots.Load(ar, w =>
+                {
+                    foreach (S125Sticker s in a.Stickers)
+                    {
+                        total++;
+                        Vector3 q = new Vector3(s.X, s.Y, s.Z), n = s.Floor ? Vector3.up : new Vector3(s.Nx, 0f, s.Nz), walk = new Vector3(s.Wx, 0f, s.Wz);
+                        float seenStand = Stickers125Spots.Seen(w, walk, q, n, false, Stickers125Spots.Runtime), seenRun = Stickers125Spots.Seen(w, walk, q, n, true, Stickers125Spots.Runtime);   // the data maker used strict rules where it could and these (the lowest bar: standing at the nearest walk point, as the brief says) where an area was tight
+                        bool standOpen = w.Probe.Clearance(new Vector3(s.Sx, 0f, s.Sz)) >= 0.3f, reach = w.Probe.Reachable(new Vector3(s.Sx, 0f, s.Sz));
+                        float dc = float.MaxValue;
+                        foreach (Vector3 c in w.Probe.Crew) dc = Mathf.Min(dc, Vector3.Distance(new Vector3(q.x, 0f, q.z), new Vector3(c.x, 0f, c.z)));
+                        float dd = float.MaxValue;
+                        foreach (Vector3 dr in w.Doors) dd = Mathf.Min(dd, Vector3.Distance(new Vector3(q.x, 0f, q.z), dr));   // E must never take a door instead of the sticker
+                        bool good = seenStand >= 0.999f && standOpen && reach && dc >= 2.0f && dd >= 2.4f;
+                        if (good) ok++; else bad.Add(a.Id + ":" + s.N + " stand=" + seenStand + " run=" + seenRun + " open=" + standOpen + " reach=" + reach + " crew=" + dc + " door=" + dd);
+                        Debug.Log("WT_STICK125_VIS area=" + a.Id + " n=" + s.N + " stand=" + seenStand.ToString("0.00") + " run=" + seenRun.ToString("0.00") + " open=" + (standOpen ? 1 : 0) + " reach=" + (reach ? 1 : 0) + " ok=" + (good ? 1 : 0));
+                    }
+                });
+            }
+            Debug.Log("WT_STICK125_VIS_ALL total=" + total + " ok=" + ok + " pct=" + (total == 0 ? 0 : 100 * ok / total));
+            Assert.AreEqual(total, ok, "stickers not fair: " + string.Join(" | ", bad));
+            Assert.GreaterOrEqual(total, 90);
+        }
+    }
+}

@@ -58,6 +58,24 @@ namespace WorldTour.World.Gremlins13.Editor
             Debug.Log("WT_GREM13_SPOTS wrote " + outPath + " bytes=" + json.Length);
         }
 
+        /// <summary>Lead, 2026-12-07: logs the best reachable everyday candidates of one place (same rules as Propose, street gates included) as
+        /// "WT_GREM13_CAND place x z clear score", so a single spot can be replaced by hand without re-dealing the others. Run with -g13place &lt;place&gt;.</summary>
+        public static void DumpCandidates()
+        {
+            string place = "coffee";
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++) if (args[i] == "-g13place") place = args[i + 1];
+            Gremlins13Probe probe = Gremlins13Probe.Read(place);
+            int n = 0;
+            foreach (Cand c in Candidates(probe, place == "hub"))
+            {
+                if (n >= 300) break;
+                if (!probe.Reachable(c.P)) continue;
+                n++;
+                Debug.Log("WT_GREM13_CAND " + place + " " + N(c.P.x) + " " + N(c.P.z) + " " + N(c.Clear) + " " + N(c.Score) + " yaw=" + N(Yaw(c.P, probe.Spawn)));
+            }
+        }
+
         [MenuItem("Tools/Gremlins13/Propose spots (to the log)")]
         static void Menu() { Debug.Log(Build()); }
 
@@ -139,6 +157,7 @@ namespace WorldTour.World.Gremlins13.Editor
                     foreach (Vector3 cr in pr.Crew) if (Vector3.Distance(Flat(p), Flat(cr)) < 3f) bad = true;
                     if (pr.Stage.HasValue && Vector3.Distance(Flat(p), Flat(pr.Stage.Value)) < 3f) bad = true;
                     if (pr.Exit.HasValue && Vector3.Distance(Flat(p), Flat(pr.Exit.Value)) < 4f) bad = true;
+                    if (!hub && NearStreetDoor(pr.Place, p)) bad = true;
                     if (bad) continue;
                     if (pr.WalkLineDistance(p) < 2.2f) continue;
                     if (hub)
@@ -158,6 +177,35 @@ namespace WorldTour.World.Gremlins13.Editor
         }
 
         static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
+
+        /// <summary>12.5 (lead, 2026-12-06): a spot keeps 5 m from a street gate (both "press E" ranges are 2.4 m, so the prompts never overlap) and 3.5 m from the
+        /// spot she comes back to, read from Assets/StreamingAssets/streets125.json. The live gremlins13.json (2026-12-06) is NOT a fresh Propose: only the spots that broke this rule were replaced, each by a spot (coffee 1: from DumpCandidates, kept 6 m from the others and the boss)
+        /// from a fresh Propose, keeping its slot's id, size, kind and colour (a fresh run re-deals the sizes, and two old spots failed the battle-view and click checks at another size).</summary>
+        public const float StreetGateKeep = 5f, StreetBackKeep = 3.5f;
+        static Dictionary<string, Vector2[]> _streetDoors;
+        public static bool NearStreetDoor(string place, Vector3 p)
+        {
+            if (_streetDoors == null)
+            {
+                _streetDoors = new Dictionary<string, Vector2[]>();
+                string f = "Assets/StreamingAssets/streets125.json";
+                if (File.Exists(f))
+                {
+                    var data = JsonUtility.FromJson<StreetFile>(File.ReadAllText(f));
+                    if (data != null && data.streets != null)
+                        foreach (StreetDoor d in data.streets)
+                            if (d != null && d.gate != null && d.back != null)
+                                _streetDoors[d.venue] = new[] { new Vector2(d.gate.x, d.gate.z), new Vector2(d.back.x, d.back.z) };
+                }
+            }
+            Vector2[] v;
+            if (string.IsNullOrEmpty(place) || !_streetDoors.TryGetValue(place, out v)) return false;
+            var q = new Vector2(p.x, p.z);
+            return Vector2.Distance(q, v[0]) < StreetGateKeep || Vector2.Distance(q, v[1]) < StreetBackKeep;
+        }
+        [Serializable] class StreetXZ { public float x, z; }
+        [Serializable] class StreetDoor { public string venue; public StreetXZ gate, back; }
+        [Serializable] class StreetFile { public StreetDoor[] streets; }
 
         static List<Vector3> Pick(Gremlins13Probe pr, List<Cand> cands, int want, float apart, List<Vector3> others)
         {

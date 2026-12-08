@@ -93,6 +93,8 @@ public static partial class BuildWeb
                 int hat = list.IndexOf(InteriorHomeBuilder.ScenePath);
                 if (home12 == "on" && hat >= 0) list[hat] = Home12Builder.ScenePath; else if (!list.Contains(Home12Builder.ScenePath)) list.Add(Home12Builder.ScenePath);
             }
+            // phase 12.5 (STREETA/STREETB): the extra venue streets, see Streets125Default in BuildWebStreets125.cs ("off" adds nothing)
+            Streets125Scenes(list);
             return list.ToArray();
         }
     }

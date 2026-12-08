@@ -2,14 +2,10 @@
     "writer": "WorldTour.BuildWeb",
     "note": "written by BuildWeb.cs; Build/ keeps the current and the previous build only",
     "current": {
-        "builtAt": "2026-12-06T14:24:11-05:00",
+        "builtAt": "2026-12-07T23:08:32-05:00",
         "files": [
             {
-                "path": "Build/453d5a7a9c15e78ef2d1547d2a50e2ad.wasm.unityweb",
-                "size": 8832318
-            },
-            {
-                "path": "Build/7ec42747410a5b6702872b9a25a4da79.loader.js",
+                "path": "Build/1a37ff759ca26c8f16bf5a6d2a6c3b40.loader.js",
                 "size": 47867
             },
             {
@@ -17,8 +13,12 @@
                 "size": 92123
             },
             {
-                "path": "Build/a6276a39e94f919c4ea90ec5f1117ef0.data.unityweb",
-                "size": 84336792
+                "path": "Build/d37348b0b316260f40359a17409d30eb.data.unityweb",
+                "size": 88676110
+            },
+            {
+                "path": "Build/e0907b0ebc638954c0a602aebbe1d266.wasm.unityweb",
+                "size": 8834877
             },
             {
                 "path": "index.html",
@@ -27,23 +27,19 @@
         ]
     },
     "previous": {
-        "builtAt": "2026-12-06T01:07:36-05:00",
+        "builtAt": "2026-12-07T22:00:44-05:00",
         "files": [
             {
-                "path": "Build/4070d5d18f1d4f22cb33a2181278c415.framework.js.unityweb",
-                "size": 92101
-            },
-            {
-                "path": "Build/a3b08fd0980d377936f3bb9a2e9b452a.loader.js",
+                "path": "Build/1a37ff759ca26c8f16bf5a6d2a6c3b40.loader.js",
                 "size": 47867
             },
             {
-                "path": "Build/d4a2cfe0b028b319302e60acd981b745.wasm.unityweb",
-                "size": 8765698
+                "path": "Build/88174258be7d82555de3a54795d9b6ef.framework.js.unityweb",
+                "size": 92123
             },
             {
-                "path": "Build/ea935c8f3ef8915bee1ffb47373fbabb.data.unityweb",
-                "size": 84274540
+                "path": "Build/e0907b0ebc638954c0a602aebbe1d266.wasm.unityweb",
+                "size": 8834877
             }
         ]
     }

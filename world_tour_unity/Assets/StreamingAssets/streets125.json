@@ -1,0 +1,301 @@
+{
+ "version": 1,
+ "streets": [
+  {
+   "venue": "coffee",
+   "scene": "Street125_coffee",
+   "label": "Lantern Lane",
+   "gate": {
+    "x": -12.8,
+    "z": -9.6,
+    "yaw": 270
+   },
+   "back": {
+    "x": -10.6,
+    "z": -7.0,
+    "yaw": 45
+   },
+   "arrive": {
+    "x": 0.0,
+    "z": -15.5,
+    "yaw": 0
+   },
+   "leave": {
+    "x": 0.0,
+    "z": -19.0,
+    "yaw": 180
+   },
+   "spots": [
+    {
+     "kind": "poster",
+     "title": "Lantern Lane news",
+     "line": "today: fresh cinnamon rolls at the bakery!",
+     "x": -5.5,
+     "z": -6.5
+    },
+    {
+     "kind": "photo",
+     "title": "Photo pad",
+     "line": "stand on the pad and smile!",
+     "x": 0,
+     "z": -6.0
+    }
+   ],
+   "crew": [
+    "the baker",
+    "the barista"
+   ]
+  },
+  {
+   "venue": "records",
+   "scene": "Street125_records",
+   "label": "Vinyl Lane",
+   "gate": {
+    "x": 12.8,
+    "z": -7.8,
+    "yaw": 90
+   },
+   "back": {
+    "x": 10.4,
+    "z": -7.4,
+    "yaw": 270
+   },
+   "arrive": {
+    "x": 0.0,
+    "z": -15.5,
+    "yaw": 0
+   },
+   "leave": {
+    "x": 0.0,
+    "z": -19.0,
+    "yaw": 180
+   },
+   "spots": [
+    {
+     "kind": "poster",
+     "title": "Vinyl Lane news",
+     "line": "new records come in every Friday!",
+     "x": 5.5,
+     "z": -6.5
+    },
+    {
+     "kind": "photo",
+     "title": "Photo pad",
+     "line": "strike a pose by the big record!",
+     "x": 0,
+     "z": -6.0
+    }
+   ],
+   "crew": [
+    "the record clerk",
+    "the dj"
+   ]
+  },
+  {
+   "venue": "rec",
+   "scene": "Street125_rec",
+   "label": "Court Corner",
+   "gate": {
+    "x": -12.6,
+    "z": -9.0,
+    "yaw": 270
+   },
+   "back": {
+    "x": -10.0,
+    "z": -7.2,
+    "yaw": 90
+   },
+   "arrive": {
+    "x": 0.0,
+    "z": -15.5,
+    "yaw": 0
+   },
+   "leave": {
+    "x": 0.0,
+    "z": -19.0,
+    "yaw": 180
+   },
+   "spots": [
+    {
+     "kind": "poster",
+     "title": "Court Corner news",
+     "line": "pickup game at the court after school!",
+     "x": -5.5,
+     "z": -6.5
+    },
+    {
+     "kind": "photo",
+     "title": "Photo pad",
+     "line": "show your best slam dunk pose!",
+     "x": 0,
+     "z": -6.0
+    }
+   ],
+   "crew": [
+    "the coach",
+    "the ball kid"
+   ]
+  },
+  {
+   "venue": "rooftop",
+   "scene": "Street125_rooftop",
+   "label": "Sky Garden",
+   "gate": {
+    "x": -12.4,
+    "z": -5.2,
+    "yaw": 270
+   },
+   "back": {
+    "x": -9.2,
+    "z": -6.6,
+    "yaw": 90
+   },
+   "arrive": {
+    "x": 0.0,
+    "z": -15.5,
+    "yaw": 0
+   },
+   "leave": {
+    "x": 0.0,
+    "z": -19.0,
+    "yaw": 180
+   },
+   "spots": [
+    {
+     "kind": "poster",
+     "title": "Sky Garden news",
+     "line": "the tomatoes are growing so fast!",
+     "x": -5.5,
+     "z": -6.5
+    },
+    {
+     "kind": "photo",
+     "title": "Photo pad",
+     "line": "smile with the whole city behind you!",
+     "x": 0,
+     "z": -6.0
+    }
+   ],
+   "crew": [
+    "the gardener",
+    "the kite maker"
+   ]
+  },
+  {
+   "venue": "club",
+   "scene": "Street125_club",
+   "label": "Neon Alley",
+   "gate": {
+    "x": -13.0,
+    "z": -5.5,
+    "yaw": 270
+   },
+   "back": {
+    "x": -10.1,
+    "z": -6.3,
+    "yaw": 90
+   },
+   "arrive": {
+    "x": -16.5,
+    "z": -0.5,
+    "yaw": 90
+   },
+   "leave": {
+    "x": -19.8,
+    "z": 0.6,
+    "yaw": 270
+   },
+   "crew": [
+    "the glow artist",
+    "the dancer"
+   ]
+  },
+  {
+   "venue": "theater",
+   "scene": "Street125_theater",
+   "label": "Marquee Row",
+   "gate": {
+    "x": -12.5,
+    "z": -3.5,
+    "yaw": 270
+   },
+   "back": {
+    "x": -10.0,
+    "z": -3.5,
+    "yaw": 90
+   },
+   "arrive": {
+    "x": -16.5,
+    "z": -0.5,
+    "yaw": 90
+   },
+   "leave": {
+    "x": -19.8,
+    "z": 0.6,
+    "yaw": 270
+   },
+   "crew": [
+    "the usher",
+    "the ticket seller"
+   ]
+  },
+  {
+   "venue": "arena",
+   "scene": "Street125_arena",
+   "label": "Gate Plaza",
+   "gate": {
+    "x": -11.0,
+    "z": -12.0,
+    "yaw": 180
+   },
+   "back": {
+    "x": -8.6,
+    "z": -12.4,
+    "yaw": 0
+   },
+   "arrive": {
+    "x": -16.5,
+    "z": -0.5,
+    "yaw": 90
+   },
+   "leave": {
+    "x": -19.8,
+    "z": 0.6,
+    "yaw": 270
+   },
+   "crew": [
+    "the ticket taker",
+    "the mascot"
+   ]
+  },
+  {
+   "venue": "festival",
+   "scene": "Street125_festival",
+   "label": "Market Lane",
+   "gate": {
+    "x": -12.0,
+    "z": -10.0,
+    "yaw": 270
+   },
+   "back": {
+    "x": -10.7,
+    "z": -7.7,
+    "yaw": 90
+   },
+   "arrive": {
+    "x": -16.5,
+    "z": -0.5,
+    "yaw": 90
+   },
+   "leave": {
+    "x": -19.8,
+    "z": 0.6,
+    "yaw": 270
+   },
+   "crew": [
+    "the cook",
+    "the juggler"
+   ]
+  }
+ ]
+}

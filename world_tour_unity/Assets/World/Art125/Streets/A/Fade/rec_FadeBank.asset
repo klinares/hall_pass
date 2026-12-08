@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a2b3c4d5e6f40718293a4b5c6d7e8f2, type: 3}
+  m_Name: rec_FadeBank
+  m_EditorClassIdentifier: WorldTour.World::WorldTour.World.FadeBank
+  sources:
+  - {fileID: 2100000, guid: e6d6d2a5dcc850b49922a453af9e4fce, type: 2}
+  - {fileID: 2100000, guid: fcf91cb4412ffe34ca22976172ee1225, type: 2}
+  - {fileID: 2100000, guid: df3e9b3a8ff639d4fbcf2d75fbddd443, type: 2}
+  - {fileID: 2100000, guid: c5043ae29fd24f141ba651de2cb99b4c, type: 2}
+  - {fileID: 2100000, guid: e3f563b4aed729e4986a1ee35596c968, type: 2}
+  - {fileID: 2100000, guid: c75668f35d2143240871e7eb07819604, type: 2}
+  - {fileID: 2100000, guid: bf851187dde9b34479dfc698e09b980f, type: 2}
+  - {fileID: 2100000, guid: 7c2cb5c7b2185084799592bbc5ef5d87, type: 2}
+  twins:
+  - {fileID: 2100000, guid: 1b616bc667de63249823625c4d907a70, type: 2}
+  - {fileID: 2100000, guid: 8c923211a1ecbe14ca6459123baaba51, type: 2}
+  - {fileID: 2100000, guid: 0259f6baeb865e146833c53431a9df47, type: 2}
+  - {fileID: 2100000, guid: 83153df7cd4e6b94683a489b3b883133, type: 2}
+  - {fileID: 2100000, guid: 743b25c5ee5748448831ac2429c0f117, type: 2}
+  - {fileID: 2100000, guid: 49de862e62792bd4a873ed8a75529d93, type: 2}
+  - {fileID: 2100000, guid: f784ea45c7cc6b442a91f335946795e8, type: 2}
+  - {fileID: 2100000, guid: a2db46eaed9699d4080dc86026ef78a9, type: 2}

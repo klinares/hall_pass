@@ -1,0 +1,23 @@
+{
+    "name": "WorldTour.World.Stickers125.Editor",
+    "rootNamespace": "WorldTour.World.Stickers125.Editor",
+    "references": [
+        "WorldTour.World",
+        "WorldTour.World.Gameplay",
+        "WorldTour.World.Gremlins13",
+        "WorldTour.World.Gremlins13.Editor",
+        "WorldTour.World.Stickers125",
+        "WorldTour.Core"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -9,42 +9,42 @@
       { "x": -22, "z": -22, "yaw": 35, "size": "large", "color": 3 }
     ],
     "coffee": [
-      { "x": -10.5, "z": -7.5, "yaw": 90, "size": "small", "color": 1 },
+      { "x": -8, "z": -2, "yaw": 125, "size": "small", "color": 1 },
       { "x": -3.5, "z": 11.5, "yaw": 170, "size": "medium", "color": 2 },
       { "x": -7, "z": -12.5, "yaw": 55, "size": "large", "color": 3 }
     ],
     "records": [
       { "x": 4, "z": -4, "yaw": 250, "size": "small", "color": 2 },
-      { "x": 9, "z": -10, "yaw": 285, "size": "medium", "color": 3 },
+      { "x": 11, "z": -3, "yaw": 245, "size": "medium", "color": 3 },
       { "x": -11.5, "z": 7, "yaw": 140, "size": "large", "color": 4 }
     ],
     "rec": [
-      { "x": -12.5, "z": -11.5, "yaw": 75, "size": "small", "color": 3 },
+      { "x": -6, "z": -12.5, "yaw": 55, "size": "small", "color": 3 },
       { "x": -12, "z": 10.5, "yaw": 145, "size": "medium", "color": 4 },
       { "x": 10.5, "z": 12, "yaw": 205, "size": "large", "color": 5 }
     ],
     "rooftop": [
       { "x": -7.5, "z": -12, "yaw": 65, "size": "small", "color": 4 },
       { "x": -11.5, "z": 12.5, "yaw": 150, "size": "medium", "color": 5 },
-      { "x": -12.5, "z": -5, "yaw": 105, "size": "large", "kind": "wire", "color": 0 }
+      { "x": -2.5, "z": 11, "yaw": 175, "size": "large", "kind": "wire", "color": 0 }
     ],
     "club": [
-      { "x": -10.5, "z": -7.5, "yaw": 95, "size": "small", "color": 5 },
+      { "x": -10, "z": -10.5, "yaw": 80, "size": "small", "color": 5 },
       { "x": -11.5, "z": 1.5, "yaw": 130, "size": "medium", "color": 0 },
       { "x": 6, "z": -5.5, "yaw": 245, "size": "large", "kind": "wire", "color": 1 }
     ],
     "theater": [
       { "x": -12, "z": 10.5, "yaw": 150, "size": "small", "color": 0 },
       { "x": 10, "z": 12, "yaw": 205, "size": "medium", "color": 1 },
-      { "x": -12.5, "z": -5, "yaw": 115, "size": "large", "kind": "wire", "color": 2 }
+      { "x": -10.5, "z": -12.5, "yaw": 85, "size": "large", "kind": "wire", "color": 2 }
     ],
     "festival": [
       { "x": 12.5, "z": 11.5, "yaw": 210, "size": "small", "color": 1 },
-      { "x": -12, "z": -9.5, "yaw": 90, "size": "medium", "color": 2 },
+      { "x": 8, "z": 3, "yaw": 210, "size": "medium", "color": 2 },
       { "x": -12, "z": -3, "yaw": 120, "size": "large", "kind": "wire", "color": 3 }
     ],
     "arena": [
-      { "x": -12.5, "z": -11.5, "yaw": 85, "size": "small", "color": 2 },
+      { "x": -11.5, "z": 12.5, "yaw": 155, "size": "small", "color": 2 },
       { "x": 12.5, "z": 8.5, "yaw": 215, "size": "medium", "color": 3 },
       { "x": -12.5, "z": -5, "yaw": 115, "size": "large", "kind": "wire", "color": 4 }
     ]
@@ -52,7 +52,7 @@
   "bosses": [
     { "id": "twinkle_tangle", "venue": "coffee", "name": "Twinkle Tangle", "phases": 3, "answers": [3,3,2], "x": -10, "z": 12.5, "yaw": 155, "color": 0, "coins": 40, "sticker": { "id": "grem13-coffee", "name": "twinkle tangle", "art": "boss_coffee" }, "trophy": "furn:trophy_coffee", "wear": "hat:beret" },
     { "id": "skippy_scratch", "venue": "records", "name": "Skippy Scratch", "phases": 3, "answers": [3,3,2], "x": -11.5, "z": 12.5, "yaw": 150, "color": 1, "coins": 45, "sticker": { "id": "grem13-records", "name": "skippy scratch", "art": "boss_records" }, "trophy": "furn:trophy_records", "wear": "glasses:cateye" },
-    { "id": "woofer_wobbler", "venue": "rec", "name": "Woofer Wobbler", "phases": 3, "answers": [3,3,3], "x": -8.5, "z": -8.5, "yaw": 90, "color": 2, "coins": 50, "sticker": { "id": "grem13-rec", "name": "woofer wobbler", "art": "boss_rec" }, "trophy": "furn:trophy_rec", "wear": "bag:heartbag" },
+    { "id": "woofer_wobbler", "venue": "rec", "name": "Woofer Wobbler", "phases": 3, "answers": [3,3,3], "x": -6.5, "z": -8, "yaw": 90, "color": 2, "coins": 50, "sticker": { "id": "grem13-rec", "name": "woofer wobbler", "art": "boss_rec" }, "trophy": "furn:trophy_rec", "wear": "bag:heartbag" },
     { "id": "spotlight_sneak", "venue": "rooftop", "name": "Spotlight Sneak", "phases": 3, "answers": [3,3,3], "x": -3.5, "z": 7, "yaw": 165, "color": 3, "coins": 55, "sticker": { "id": "grem13-rooftop", "name": "spotlight sneak", "art": "boss_rooftop" }, "trophy": "furn:trophy_rooftop", "wear": "hat:headphones" },
     { "id": "feedback_fiend", "venue": "club", "name": "Feedback Fiend", "phases": 3, "answers": [3,3,3], "x": 7, "z": 1, "yaw": 215, "color": 4, "coins": 60, "sticker": { "id": "grem13-club", "name": "feedback fiend", "art": "boss_club" }, "trophy": "furn:trophy_club", "wear": "top:rockerjacket" },
     { "id": "curtain_creep", "venue": "theater", "name": "Curtain Creep", "phases": 3, "answers": [4,3,3], "x": 2.5, "z": 0, "yaw": 190, "color": 5, "coins": 65, "sticker": { "id": "grem13-theater", "name": "curtain creep", "art": "boss_theater" }, "trophy": "furn:trophy_theater", "wear": "hat:tophat" },

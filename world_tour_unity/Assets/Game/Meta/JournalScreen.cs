@@ -48,6 +48,7 @@ namespace WorldTour.Game.Meta
         JournalSticker _selected;
         readonly Dictionary<string, JournalSticker> _stickers = new Dictionary<string, JournalSticker>();
         Coroutine _peel, _hits;
+        bool _capTitled;   // 12.5 (STICKERS): the caption shows an extra page's count line
 
         /// <summary>The page shown, from 0.</summary>
         public int PageNumber { get { return _pageNo; } }
@@ -162,6 +163,11 @@ namespace WorldTour.Game.Meta
         {
             if (_cap == null) return;
             SaveBlob s = Blob;
+            if (_pages != null && _pageNo >= 0 && _pageNo < _pages.Count)
+            {
+                string extra = JournalExtraPages.TitleOf(s, _pages[_pageNo].Number);   // 12.5 (STICKERS): "the coffee shop: 4 of 10 found ... all hidden stickers: 17 of 90"
+                if (extra.Length > 0) { _cap.text = Lower.Of(extra); return; }
+            }
             bool any = false;
             foreach (JournalPage p in _pages) foreach (JournalSlot sl in p.Slots) any |= sl.Earned;
             // journal.js:28 the caption once there is a sticker; :34 the empty book's line; :43 the full book's line
@@ -205,6 +211,7 @@ namespace WorldTour.Game.Meta
             Tape(_pageRoot, "TapeR", art != null ? (art.Get("tape_c") ?? art.Get("tape_b")) : null, new Vector2(_pw - 14f - 48f, -10f + 13f), 7f);
 
             if (_pager != null) _pager.text = JournalText.PageOf(_pageNo, _pages.Count);
+            if (!string.IsNullOrEmpty(JournalExtraPages.TitleOf(Blob, page.Number)) || _capTitled) { _capTitled = !string.IsNullOrEmpty(JournalExtraPages.TitleOf(Blob, page.Number)); DefaultCaption(); }   // 12.5 (STICKERS): an extra page's caption is its count line
             if (_prev != null) _prev.interactable = _pageNo > 0;
             if (_next != null) _next.interactable = _pageNo < _pages.Count - 1;
             if (fresh.Count > 0) _peel = StartCoroutine(PeelOn(fresh));
@@ -237,7 +244,7 @@ namespace WorldTour.Game.Meta
             if (sp != null)
             {
                 string sn = SpriteName(sl.Art, true);
-                Image im = UiKit.Sticker(root, "Art", sp, art.Box(sn), new Vector2((w - 50f) * 0.5f, y), 50f);   // 50 (was 60): room for the 16 px how-to-earn line (polish 6.2E item 5)
+                Image im = UiKit.Sticker(root, "Art", sp, BoxFor(sl.Art, sn, sp), new Vector2((w - 50f) * 0.5f, y), 50f);   // 50 (was 60): room for the 16 px how-to-earn line (polish 6.2E item 5)
                 Greyscale.Set(im, true, GreyStyle.Unearned);
             }
             y += 56f;
@@ -264,11 +271,18 @@ namespace WorldTour.Game.Meta
             body.pivot = new Vector2(0.5f, 0.5f);
             body.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
             Sprite sp = JournalArt(sl.Art, false);
-            if (sp != null) UiKit.Sticker(body, "Art", sp, art.Box(SpriteName(sl.Art, false)), Vector2.zero, StickerSize);
+            if (sp != null) UiKit.Sticker(body, "Art", sp, BoxFor(sl.Art, SpriteName(sl.Art, false), sp), Vector2.zero, StickerSize);
             JournalSticker js = root.gameObject.AddComponent<JournalSticker>();
             js.Init(this, sl, body, hit);
             _stickers[sl.Key] = js;
             return js;
+        }
+
+        /// <summary>12.5 (STICKERS): a hidden sticker's sprite has no manifest box (it is not in the map art bank): the whole sprite is the box. Every other sticker keeps its manifest box.</summary>
+        SpriteBox BoxFor(string artId, string spriteName, Sprite sp)
+        {
+            if (sp != null && JournalExtraArt.Get(artId) == sp) return new SpriteBox { W = sp.rect.width, H = sp.rect.height, BoxX = 0f, BoxY = 0f, BoxW = sp.rect.width, BoxH = sp.rect.height };
+            return art.Box(spriteName);
         }
 
         static string SpriteName(string artId, bool small)
@@ -280,7 +294,10 @@ namespace WorldTour.Game.Meta
         /// <summary>sticker.js journalArt: a venue drawing for "venue:&lt;id&gt;", else the sticker (a guitar wears her skin).</summary>
         Sprite JournalArt(string artId, bool small)
         {
-            if (art == null || string.IsNullOrEmpty(artId)) return null;
+            if (string.IsNullOrEmpty(artId)) return null;
+            Sprite ext = JournalExtraArt.Get(artId);   // 12.5 (STICKERS): a hidden sticker's own sprite (not in the map art bank); null for every other id
+            if (ext != null) return ext;
+            if (art == null) return null;
             Sprite sp = art.Get(SpriteName(artId, small));
             if (sp == null && artId.StartsWith("boss_")) sp = art.Get(SpriteName("xmas_star", small));   // a boss sticker whose drawing is not in yet shows a star
             return sp;

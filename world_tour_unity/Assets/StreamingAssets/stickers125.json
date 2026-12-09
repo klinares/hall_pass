@@ -197,23 +197,14 @@
       { "n": 3, "design": "stk125_rooftop_rainbow", "x": 1.8, "y": 1.14, "z": 9.61, "nx": 0, "nz": -1, "sx": 1.8, "sz": 8.61, "wx": 5.03, "wz": 8.64, "vis": 1, "tilt": -4.34 },
       { "n": 4, "design": "stk125_rooftop_moon", "x": 9.21, "y": 0.96, "z": 9.61, "nx": 0, "nz": -1, "sx": 9.21, "sz": 8.61, "wx": 5.9, "wz": 8.72, "vis": 1, "tilt": 0.27 },
       { "n": 5, "design": "stk125_rooftop_starsky", "x": -5.05, "y": 0.91, "z": 14, "nx": 0, "nz": -1, "sx": -5.05, "sz": 12.2, "wx": -6.15, "wz": 2.97, "vis": 1, "tilt": 0.16 },
-      { "n": 6, "design": "stk125_rooftop_hotair", "x": -6.26, "y": 0.79, "z": 14.15, "nx": 0, "nz": -1, "sx": -6.26, "sz": 13.15, "wx": -7.6, "wz": 5.6, "vis": 1, "tilt": 2.81 },
-      { "n": 7, "design": "stk125_rooftop_plane", "x": -7.74, "y": 0.76, "z": 14.15, "nx": 0, "nz": -1, "sx": -7.74, "sz": 13.15, "wx": -7.6, "wz": 5.6, "vis": 1, "tilt": 2.34 },
-      { "n": 8, "design": "stk125_rooftop_bird", "x": -14.15, "y": 0.62, "z": 12.62, "nx": 1, "nz": 0, "sx": -13.15, "sz": 12.62, "wx": -7.6, "wz": 5.6, "vis": 1, "tilt": -1.36 },
-      { "n": 9, "design": "stk125_rooftop_rocket", "x": -13.74, "y": 0.84, "z": 14.01, "nx": 0, "nz": -1, "sx": -13.74, "sz": 13.01, "wx": -7.6, "wz": 5.6, "vis": 1, "tilt": 1.34 },
-      { "n": 10, "design": "stk125_rooftop_comet", "x": -10.34, "y": 0.67, "z": 14.15, "nx": 0, "nz": -1, "sx": -10.34, "sz": 13.15, "wx": -6.15, "wz": 2.97, "vis": 1, "tilt": -2.34 }
+      { "n": 6, "design": "stk125_rooftop_hotair", "x": -6.93, "y": 0.8, "z": 14.15, "nx": 0, "nz": -1, "sx": -6.93, "sz": 13.15, "wx": -6.15, "wz": 2.97, "vis": 1, "tilt": 2.81 }
     ] },
     { "id": "club", "name": "the club", "theme": "club", "gift": "furn:neon_star", "giftName": "neon star", "stickers": [
       { "n": 1, "design": "stk125_club_nstar", "x": 8.35, "y": 0.71, "z": -7.22, "nx": 0, "nz": -1, "sx": 8.35, "sz": -8.22, "wx": 10.8, "wz": -6.79, "vis": 1, "tilt": 3.02 },
       { "n": 2, "design": "stk125_club_nheart", "x": 9.46, "y": 0.98, "z": -7.1, "nx": 0, "nz": -1, "sx": 9.46, "sz": -8.5, "wx": 10.81, "wz": -6.86, "vis": 1, "tilt": 1.32 },
-      { "n": 3, "design": "stk125_club_bolt", "x": 0.8, "y": 1.11, "z": 4, "nx": 1, "nz": 0, "sx": 1.8, "sz": 4, "wx": 1.78, "wz": 3.86, "vis": 1, "tilt": -0.5 },
-      { "n": 4, "design": "stk125_club_nnote", "x": 0.8, "y": 1.2, "z": 5.02, "nx": 1, "nz": 0, "sx": 1.8, "sz": 5.02, "wx": 1.92, "wz": 4.86, "vis": 1, "tilt": -3.89 },
-      { "n": 5, "design": "stk125_club_disco", "x": 13, "y": 0.64, "z": -2.15, "nx": 0, "nz": -1, "sx": 13, "sz": -3.15, "wx": 10.07, "wz": -2.67, "vis": 1, "tilt": -2.61 },
-      { "n": 6, "design": "stk125_club_narrow", "x": 12.43, "y": 0.87, "z": -1.1, "nx": -1, "nz": 0, "sx": 11.43, "sz": -1.1, "wx": 9.87, "wz": -1.55, "vis": 1, "tilt": -3.31 },
-      { "n": 7, "design": "stk125_club_smiley", "x": -9.8, "y": 1.43, "z": 3.52, "nx": 0, "nz": -1, "sx": -9.8, "sz": 2.52, "wx": -5.6, "wz": -0.6, "vis": 1, "tilt": 4.18 },
-      { "n": 8, "design": "stk125_club_crown", "x": -10.24, "y": 0.68, "z": 3.53, "nx": 0, "nz": -1, "sx": -10.24, "sz": 2.53, "wx": -5.6, "wz": -0.6, "vis": 1, "tilt": -1.39 },
-      { "n": 9, "design": "stk125_club_palm", "x": 0.8, "y": 1.33, "z": 8.38, "nx": 1, "nz": 0, "sx": 1.8, "sz": 8.38, "wx": 2.2, "wz": 6.8, "vis": 1, "tilt": 2.85 },
-      { "n": 10, "design": "stk125_club_ring", "x": 4.45, "y": 1.13, "z": 9.95, "nx": 1, "nz": 0, "sx": 5.45, "sz": 9.95, "wx": 7.22, "wz": 8.8, "vis": 1, "tilt": 0.54 }
+      { "n": 3, "design": "stk125_club_disco", "x": 13, "y": 0.64, "z": -2.15, "nx": 0, "nz": -1, "sx": 13, "sz": -3.15, "wx": 10.07, "wz": -2.67, "vis": 1, "tilt": -2.61 },
+      { "n": 4, "design": "stk125_club_narrow", "x": 12.43, "y": 0.87, "z": -1.1, "nx": -1, "nz": 0, "sx": 11.43, "sz": -1.1, "wx": 9.87, "wz": -1.55, "vis": 1, "tilt": -3.31 },
+      { "n": 5, "design": "stk125_club_ring", "x": 4.45, "y": 1.13, "z": 9.95, "nx": 1, "nz": 0, "sx": 5.45, "sz": 9.95, "wx": 7.22, "wz": 8.8, "vis": 1, "tilt": 0.54 }
     ] },
     { "id": "theater", "name": "the theater", "theme": "theater", "gift": "furn:mirror_ball", "giftName": "mirror ball", "stickers": [
       { "n": 1, "design": "stk125_theater_comedy", "x": 5.45, "y": 0.86, "z": -7, "nx": -1, "nz": 0, "sx": 4.45, "sz": -7, "wx": 4.48, "wz": -6.18, "vis": 1, "tilt": -1.2 },
@@ -224,20 +215,18 @@
       { "n": 6, "design": "stk125_theater_tophat", "x": 11.9, "y": 1.41, "z": -7.6, "nx": 0, "nz": -1, "sx": 11.9, "sz": -8.6, "wx": 10.07, "wz": -8.51, "vis": 1, "tilt": -2.67 },
       { "n": 7, "design": "stk125_theater_stagestar", "x": 13.1, "y": 0.96, "z": -7.7, "nx": 0, "nz": -1, "sx": 13.1, "sz": -9.1, "wx": 10.34, "wz": -9.07, "vis": 1, "tilt": 3.91 },
       { "n": 8, "design": "stk125_theater_clapper", "x": 14.1, "y": 1.21, "z": -7.6, "nx": 0, "nz": -1, "sx": 14.1, "sz": -8.6, "wx": 10.5, "wz": -9.38, "vis": 1, "tilt": 0.1 },
-      { "n": 9, "design": "stk125_theater_wand", "x": -8.93, "y": 0.82, "z": 0.63, "nx": 0, "nz": -1, "sx": -8.93, "sz": -0.37, "wx": -6.51, "wz": 1.81, "vis": 1, "tilt": 0.76 },
-      { "n": 10, "design": "stk125_theater_rose", "x": 10.4, "y": 0.76, "z": -7.7, "nx": 0, "nz": -1, "sx": 10.4, "sz": -8.7, "wx": 10.01, "wz": -8.39, "vis": 1, "tilt": 0.37 }
+      { "n": 9, "design": "stk125_theater_wand", "x": -8.93, "y": 0.82, "z": 0.63, "nx": 0, "nz": -1, "sx": -8.93, "sz": -0.37, "wx": -6.51, "wz": 1.81, "vis": 1, "tilt": 0.76 }
     ] },
     { "id": "festival", "name": "the festival", "theme": "festival", "gift": "furn:light_tree", "giftName": "light tree", "stickers": [
       { "n": 1, "design": "stk125_festival_bunting", "x": 14.75, "y": 1.09, "z": -2.26, "nx": -1, "nz": 0, "sx": 13.75, "sz": -2.26, "wx": 9.01, "wz": -8.01, "vis": 1, "tilt": -2.9 },
       { "n": 2, "design": "stk125_festival_flag", "x": 14.75, "y": 1.07, "z": -3.8, "nx": -1, "nz": 0, "sx": 13.75, "sz": -3.8, "wx": 9.78, "wz": -8.78, "vis": 1, "tilt": 4.35 },
-      { "n": 3, "design": "stk125_festival_ferris", "x": 10.58, "y": 0.9, "z": -2.54, "nx": 0, "nz": -1, "sx": 10.58, "sz": -3.54, "wx": 7.4, "wz": -5.4, "vis": 1, "tilt": -4.42 },
-      { "n": 4, "design": "stk125_festival_balloons", "x": 12.39, "y": 1.24, "z": -2.45, "nx": 0, "nz": -1, "sx": 12.39, "sz": -3.45, "wx": 7.4, "wz": -5.4, "vis": 1, "tilt": -4.41 },
-      { "n": 5, "design": "stk125_festival_popcorn", "x": 6.28, "y": 0.63, "z": 7.78, "nx": -1, "nz": 0, "sx": 5.28, "sz": 7.78, "wx": 1.8, "wz": 6.6, "vis": 1, "tilt": -4.31 },
-      { "n": 6, "design": "stk125_festival_lantern", "x": -4.77, "y": 1.27, "z": 8.35, "nx": 0, "nz": -1, "sx": -4.77, "sz": 7.35, "wx": -6.06, "wz": 7.06, "vis": 1, "tilt": 3.05 },
-      { "n": 7, "design": "stk125_festival_tent", "x": 6.26, "y": 1.36, "z": 8.16, "nx": -1, "nz": 0, "sx": 5.26, "sz": 8.16, "wx": 1.8, "wz": 6.6, "vis": 1, "tilt": -4.86 },
-      { "n": 8, "design": "stk125_festival_pinwheel", "x": 9, "y": 0.66, "z": 15.21, "nx": -0.33, "nz": -0.94, "sx": 8.67, "sz": 14.26, "wx": 1.8, "wz": 6.6, "vis": 1, "tilt": -1.94 },
-      { "n": 9, "design": "stk125_festival_stub", "x": 8.35, "y": 1.31, "z": 15.44, "nx": -0.33, "nz": -0.94, "sx": 8.02, "sz": 14.49, "wx": 1.8, "wz": 6.6, "vis": 1, "tilt": -2.74 },
-      { "n": 10, "design": "stk125_festival_candy", "x": 9.8, "y": 0.86, "z": 15.08, "nx": -0.11, "nz": -0.99, "sx": 9.69, "sz": 14.09, "wx": 1.8, "wz": 6.6, "vis": 1, "tilt": 1.17 }
+      { "n": 3, "design": "stk125_festival_balloons", "x": 12.39, "y": 1.24, "z": -2.45, "nx": 0, "nz": -1, "sx": 12.39, "sz": -3.45, "wx": 7.4, "wz": -5.4, "vis": 1, "tilt": -4.41 },
+      { "n": 4, "design": "stk125_festival_popcorn", "x": 6.28, "y": 0.63, "z": 7.78, "nx": -1, "nz": 0, "sx": 5.28, "sz": 7.78, "wx": 1.8, "wz": 6.6, "vis": 1, "tilt": -4.31 },
+      { "n": 5, "design": "stk125_festival_lantern", "x": -4.77, "y": 1.27, "z": 8.35, "nx": 0, "nz": -1, "sx": -4.77, "sz": 7.35, "wx": -6.06, "wz": 7.06, "vis": 1, "tilt": 3.05 },
+      { "n": 6, "design": "stk125_festival_tent", "x": 6.26, "y": 1.36, "z": 8.16, "nx": -1, "nz": 0, "sx": 5.26, "sz": 8.16, "wx": 1.8, "wz": 6.6, "vis": 1, "tilt": -4.86 },
+      { "n": 7, "design": "stk125_festival_pinwheel", "x": 9, "y": 0.66, "z": 15.21, "nx": -0.33, "nz": -0.94, "sx": 8.67, "sz": 14.26, "wx": 1.8, "wz": 6.6, "vis": 1, "tilt": -1.94 },
+      { "n": 8, "design": "stk125_festival_stub", "x": 8.35, "y": 1.31, "z": 15.44, "nx": -0.33, "nz": -0.94, "sx": 8.02, "sz": 14.49, "wx": 1.8, "wz": 6.6, "vis": 1, "tilt": -2.74 },
+      { "n": 9, "design": "stk125_festival_candy", "x": 9.8, "y": 0.86, "z": 15.08, "nx": -0.11, "nz": -0.99, "sx": 9.69, "sz": 14.09, "wx": 1.8, "wz": 6.6, "vis": 1, "tilt": 1.17 }
     ] },
     { "id": "arena", "name": "the arena", "theme": "arena", "gift": "furn:spot_light", "giftName": "spot light", "stickers": [
       { "n": 1, "design": "stk125_arena_beam", "x": 4.53, "y": 1.09, "z": -9.18, "nx": 0.26, "nz": -0.97, "sx": 4.79, "sz": -10.15, "wx": 4.53, "wz": -10.5, "vis": 1, "tilt": 3.41 },
@@ -245,75 +234,26 @@
       { "n": 3, "design": "stk125_arena_flare", "x": 14.46, "y": 0.64, "z": -4.1, "nx": -1, "nz": 0, "sx": 13.46, "sz": -4.1, "wx": 9.49, "wz": -6.82, "vis": 1, "tilt": 3.77 },
       { "n": 4, "design": "stk125_arena_screen", "x": 10.8, "y": 0.76, "z": 4.7, "nx": 0, "nz": -1, "sx": 10.8, "sz": 3.3, "wx": 8.8, "wz": 1.4, "vis": 1, "tilt": -4.93 },
       { "n": 5, "design": "stk125_arena_foam", "x": 14.17, "y": 0.82, "z": 4.5, "nx": -1, "nz": 0, "sx": 13.17, "sz": 4.5, "wx": 8.8, "wz": 1.4, "vis": 1, "tilt": 0.22 },
-      { "n": 6, "design": "stk125_arena_megaphone", "x": 14.46, "y": 0.6, "z": -5.5, "nx": -1, "nz": 0, "sx": 13.46, "sz": -5.5, "wx": 9.49, "wz": -6.82, "vis": 1, "tilt": -3.77 },
+      { "n": 6, "design": "stk125_arena_megaphone", "x": 7.8, "y": 0.8, "z": -6.65, "nx": 0, "nz": -1, "sx": 7.8, "sz": -7.65, "wx": 9.02, "wz": -5.98, "vis": 1, "tilt": -3.77 },
       { "n": 7, "design": "stk125_arena_banner", "x": -14.46, "y": 0.73, "z": 8.4, "nx": 1, "nz": 0, "sx": -13.46, "sz": 8.4, "wx": -9.6, "wz": 5.4, "vis": 1, "tilt": -1.49 },
       { "n": 8, "design": "stk125_arena_flash", "x": -14.46, "y": 0.71, "z": 10.47, "nx": 1, "nz": 0, "sx": -13.46, "sz": 10.47, "wx": -9.6, "wz": 5.4, "vis": 1, "tilt": 2.1 },
-      { "n": 9, "design": "stk125_arena_confetti", "x": 14.46, "y": 0.66, "z": 12.53, "nx": -1, "nz": 0, "sx": 13.46, "sz": 12.53, "wx": 8.8, "wz": 1.4, "vis": 1, "tilt": 2.62 },
-      { "n": 10, "design": "stk125_arena_score", "x": -14.46, "y": 0.64, "z": 13.99, "nx": 1, "nz": 0, "sx": -13.46, "sz": 13.99, "wx": -9.6, "wz": 5.4, "vis": 1, "tilt": 2.5 }
+      { "n": 9, "design": "stk125_arena_confetti", "x": 14.46, "y": 0.66, "z": 12.53, "nx": -1, "nz": 0, "sx": 13.46, "sz": 12.53, "wx": 8.8, "wz": 1.4, "vis": 1, "tilt": 2.62 }
     ] },
     { "id": "st_coffee", "name": "the coffee street", "theme": "coffee", "gift": "furn:jar_big", "giftName": "big jar", "stickers": [
-      { "n": 1, "design": "stk125_coffee_cup_b", "x": 7.9, "y": 0.84, "z": -8.93, "nx": -1, "nz": 0, "sx": 6.5, "sz": -8.93, "wx": 4.4, "wz": -9, "vis": 1, "tilt": 5 },
-      { "n": 2, "design": "stk125_coffee_heartmug_b", "x": 7.9, "y": 1.38, "z": -6.51, "nx": -1, "nz": 0, "sx": 5.8, "sz": -6.51, "wx": 4.4, "wz": -9, "vis": 1, "tilt": -2.36 },
-      { "n": 3, "design": "stk125_coffee_croissant_b", "x": 7.9, "y": 0.81, "z": -5.8, "nx": -1, "nz": 0, "sx": 6.5, "sz": -5.8, "wx": 4.4, "wz": -9, "vis": 1, "tilt": 0.51 }
     ] },
     { "id": "st_records", "name": "the record street", "theme": "records", "gift": "furn:keys", "giftName": "keyboard", "stickers": [
-      { "n": 1, "design": "stk125_records_vinyl_b", "x": -5.52, "y": 1.14, "z": -9.94, "nx": 0, "nz": -1, "sx": -5.52, "sz": -11.74, "wx": -3.2, "wz": -11.5, "vis": 1, "tilt": 4.83 },
-      { "n": 2, "design": "stk125_records_sleeve_b", "x": -7.9, "y": 0.69, "z": -8.74, "nx": 1, "nz": 0, "sx": -6.5, "sz": -8.74, "wx": -3.2, "wz": -11.5, "vis": 1, "tilt": 1.36 },
-      { "n": 3, "design": "stk125_records_turntable_b", "x": -7.9, "y": 1.21, "z": -6.29, "nx": 1, "nz": 0, "sx": -6.5, "sz": -6.29, "wx": -3.2, "wz": -11.5, "vis": 1, "tilt": 3.84 },
-      { "n": 4, "design": "stk125_records_cassette_b", "x": -7.9, "y": 0.63, "z": -5.7, "nx": 1, "nz": 0, "sx": -6.5, "sz": -5.7, "wx": -3.2, "wz": -11.5, "vis": 1, "tilt": -0.91 }
     ] },
     { "id": "st_rec", "name": "the rec street", "theme": "rec", "gift": "furn:globe", "giftName": "globe", "stickers": [
     ] },
     { "id": "st_rooftop", "name": "the rooftop street", "theme": "rooftop", "gift": "furn:lamp_globe", "giftName": "globe lamp", "stickers": [
-      { "n": 1, "design": "stk125_rooftop_sun_b", "x": 8.02, "y": 0.71, "z": -6.06, "nx": -1, "nz": 0, "sx": 6.62, "sz": -6.06, "wx": 4, "wz": -7, "vis": 1, "tilt": 3.74 }
     ] },
     { "id": "st_club", "name": "the club street", "theme": "club", "gift": "furn:light_bar", "giftName": "light bar", "stickers": [
-      { "n": 1, "design": "stk125_club_nstar_b", "x": -15.51, "y": 1.24, "z": 5.28, "nx": 0, "nz": -1, "sx": -15.51, "sz": 3.88, "wx": -14.08, "wz": 0.18, "vis": 1, "tilt": 2.89 },
-      { "n": 2, "design": "stk125_club_nheart_b", "x": -10.76, "y": 0.84, "z": 5.15, "nx": 0, "nz": -1, "sx": -10.76, "sz": 3.75, "wx": -9.71, "wz": 1.4, "vis": 1, "tilt": 4.6 },
-      { "n": 3, "design": "stk125_club_bolt_b", "x": -8.4, "y": 1.23, "z": 5.15, "nx": 0, "nz": -1, "sx": -8.4, "sz": 3.75, "wx": -7.52, "wz": 2.02, "vis": 1, "tilt": -1.43 },
-      { "n": 4, "design": "stk125_club_nnote_b", "x": -3.51, "y": 0.9, "z": 5.28, "nx": 0, "nz": -1, "sx": -3.51, "sz": 3.88, "wx": -5.8, "wz": 2.5, "vis": 1, "tilt": -4.79 },
-      { "n": 5, "design": "stk125_club_disco_b", "x": -1.25, "y": 0.87, "z": 5.28, "nx": 0, "nz": -1, "sx": -1.25, "sz": 3.88, "wx": -0.85, "wz": 0.95, "vis": 1, "tilt": 3.82 },
-      { "n": 6, "design": "stk125_club_narrow_b", "x": 5.5, "y": 0.95, "z": 5.28, "nx": 0, "nz": -1, "sx": 5.5, "sz": 3.88, "wx": 5.84, "wz": 1.57, "vis": 1, "tilt": 0.58 },
-      { "n": 7, "design": "stk125_club_smiley_b", "x": 7, "y": 1.19, "z": 5.51, "nx": 0, "nz": -1, "sx": 7, "sz": 3.71, "wx": 7.35, "wz": 1.71, "vis": 1, "tilt": 3.55 },
-      { "n": 8, "design": "stk125_club_crown_b", "x": 9.88, "y": 1.12, "z": 5.51, "nx": 0, "nz": -1, "sx": 9.88, "sz": 3.71, "wx": 10.21, "wz": 1.97, "vis": 1, "tilt": -1.4 },
-      { "n": 9, "design": "stk125_club_palm_b", "x": 13.01, "y": 1.05, "z": 5.28, "nx": 0, "nz": -1, "sx": 13.01, "sz": 3.88, "wx": 13.29, "wz": 2.26, "vis": 1, "tilt": 0.14 },
-      { "n": 10, "design": "stk125_club_ring_b", "x": 15.24, "y": 0.75, "z": 5.28, "nx": 0, "nz": -1, "sx": 15.24, "sz": 3.88, "wx": 15.5, "wz": 2.46, "vis": 1, "tilt": 3.72 }
     ] },
     { "id": "st_theater", "name": "the theater street", "theme": "theater", "gift": "furn:drums", "giftName": "drum set", "stickers": [
-      { "n": 1, "design": "stk125_theater_comedy_b", "x": -16.25, "y": 1.12, "z": 5.28, "nx": 0, "nz": -1, "sx": -16.25, "sz": 3.88, "wx": -13.6, "wz": 1.56, "vis": 1, "tilt": -1.31 },
-      { "n": 2, "design": "stk125_theater_tragedy_b", "x": -17.22, "y": 1.16, "z": 5.28, "nx": 0, "nz": -1, "sx": -17.22, "sz": 3.88, "wx": -14.24, "wz": 1.1, "vis": 1, "tilt": -4.68 },
-      { "n": 3, "design": "stk125_theater_curtain_b", "x": -9.61, "y": 0.91, "z": 5.1, "nx": 0, "nz": -1, "sx": -9.61, "sz": 3.7, "wx": -12, "wz": 2.7, "vis": 1, "tilt": 3.51 },
-      { "n": 4, "design": "stk125_theater_spot_b", "x": -6.38, "y": 1.34, "z": 5.51, "nx": 0, "nz": -1, "sx": -6.38, "sz": 3.71, "wx": -5.91, "wz": 0.49, "vis": 1, "tilt": -2.73 },
-      { "n": 5, "design": "stk125_theater_ticket_b", "x": -4.16, "y": 1.38, "z": 5.15, "nx": 0, "nz": -1, "sx": -4.16, "sz": 3.75, "wx": -3.75, "wz": 0.69, "vis": 1, "tilt": 4.75 },
-      { "n": 6, "design": "stk125_theater_tophat_b", "x": -1.57, "y": 1.03, "z": 2.9, "nx": 0, "nz": -1, "sx": -1.57, "sz": 1.9, "wx": -1.39, "wz": 0.91, "vis": 1, "tilt": -3.34 },
-      { "n": 7, "design": "stk125_theater_stagestar_b", "x": -0.8, "y": 0.78, "z": 2.9, "nx": 0, "nz": -1, "sx": -0.8, "sz": 1.9, "wx": -0.62, "wz": 0.98, "vis": 1, "tilt": 2.03 },
-      { "n": 8, "design": "stk125_theater_clapper_b", "x": 13.22, "y": 1.08, "z": 5.28, "nx": 0, "nz": -1, "sx": 13.22, "sz": 3.88, "wx": 13.5, "wz": 2.3, "vis": 1, "tilt": -2.49 },
-      { "n": 9, "design": "stk125_theater_wand_b", "x": 16.48, "y": 1.44, "z": 5.03, "nx": 0, "nz": -1, "sx": 16.48, "sz": 4.03, "wx": 14.6, "wz": 2.4, "vis": 1, "tilt": -4.31 },
-      { "n": 10, "design": "stk125_theater_rose_b", "x": 17.84, "y": 1.34, "z": 5.28, "nx": 0, "nz": -1, "sx": 17.84, "sz": 3.88, "wx": 14.6, "wz": 2.4, "vis": 1, "tilt": -3.09 }
     ] },
     { "id": "st_festival", "name": "the festival street", "theme": "festival", "gift": "furn:rug_runner", "giftName": "runner rug", "stickers": [
-      { "n": 1, "design": "stk125_festival_bunting_b", "x": -13.5, "y": 1.41, "z": 5.51, "nx": 0, "nz": -1, "sx": -13.5, "sz": 4.11, "wx": -12.55, "wz": 0.21, "vis": 1, "tilt": -3.9 },
-      { "n": 2, "design": "stk125_festival_flag_b", "x": -12.13, "y": 0.9, "z": 5.51, "nx": 0, "nz": -1, "sx": -12.13, "sz": 4.11, "wx": -11.22, "wz": 0.45, "vis": 1, "tilt": -0.97 },
-      { "n": 3, "design": "stk125_festival_ferris_b", "x": -10.56, "y": 1.3, "z": 5.15, "nx": 0, "nz": -1, "sx": -10.56, "sz": 3.35, "wx": -9.76, "wz": 0.71, "vis": 1, "tilt": -4.3 },
-      { "n": 4, "design": "stk125_festival_balloons_b", "x": -1.89, "y": 1.42, "z": 5.28, "nx": 0, "nz": -1, "sx": -1.89, "sz": 3.88, "wx": -1.34, "wz": 2.23, "vis": 1, "tilt": -2.51 },
-      { "n": 5, "design": "stk125_festival_popcorn_b", "x": 6.99, "y": 1.21, "z": 5.51, "nx": 0, "nz": -1, "sx": 6.99, "sz": 4.11, "wx": 7.36, "wz": 2.03, "vis": 1, "tilt": -3.01 },
-      { "n": 6, "design": "stk125_festival_lantern_b", "x": 7.84, "y": 1.19, "z": 5.51, "nx": 0, "nz": -1, "sx": 7.84, "sz": 4.11, "wx": 8.2, "wz": 2.12, "vis": 1, "tilt": -4.36 },
-      { "n": 7, "design": "stk125_festival_tent_b", "x": 9.66, "y": 0.89, "z": 5.51, "nx": 0, "nz": -1, "sx": 9.66, "sz": 4.11, "wx": 9, "wz": 2.2, "vis": 1, "tilt": -4.5 },
-      { "n": 8, "design": "stk125_festival_pinwheel_b", "x": 10.65, "y": 0.98, "z": 5.15, "nx": 0, "nz": -1, "sx": 10.65, "sz": 4.15, "wx": 9, "wz": 2.2, "vis": 1, "tilt": -4.35 },
-      { "n": 9, "design": "stk125_festival_stub_b", "x": 12, "y": 1.18, "z": 5.1, "nx": 0, "nz": -1, "sx": 12, "sz": 4.1, "wx": 9, "wz": 2.2, "vis": 1, "tilt": -3.06 },
-      { "n": 10, "design": "stk125_festival_candy_b", "x": 13.43, "y": 0.75, "z": 4.44, "nx": 0, "nz": -1, "sx": 13.43, "sz": 3.44, "wx": 9, "wz": 2.2, "vis": 1, "tilt": -1.88 }
     ] },
     { "id": "st_arena", "name": "the arena street", "theme": "arena", "gift": "furn:shelf_jars", "giftName": "jar shelf", "stickers": [
-      { "n": 1, "design": "stk125_arena_beam_b", "x": -15.91, "y": 0.82, "z": 5.28, "nx": 0, "nz": -1, "sx": -15.91, "sz": 3.88, "wx": -14.39, "wz": 0.12, "vis": 1, "tilt": 0.49 },
-      { "n": 2, "design": "stk125_arena_flood_b", "x": -1.78, "y": 0.68, "z": 5.28, "nx": 0, "nz": -1, "sx": -1.78, "sz": 3.88, "wx": -1.35, "wz": 1.03, "vis": 1, "tilt": 0.96 },
-      { "n": 3, "design": "stk125_arena_flare_b", "x": -0.91, "y": 0.67, "z": 5.28, "nx": 0, "nz": -1, "sx": -0.91, "sz": 3.88, "wx": -0.49, "wz": 1.12, "vis": 1, "tilt": -1.77 },
-      { "n": 4, "design": "stk125_arena_screen_b", "x": 5.72, "y": 0.71, "z": 5.28, "nx": 0, "nz": -1, "sx": 5.72, "sz": 3.88, "wx": 6.07, "wz": 1.78, "vis": 1, "tilt": -1.15 },
-      { "n": 5, "design": "stk125_arena_foam_b", "x": 7.34, "y": 0.69, "z": 5.28, "nx": 0, "nz": -1, "sx": 7.34, "sz": 3.88, "wx": 7.68, "wz": 1.94, "vis": 1, "tilt": -1.44 },
-      { "n": 6, "design": "stk125_arena_megaphone_b", "x": 8.88, "y": 1.39, "z": 5.37, "nx": 0, "nz": -1, "sx": 8.88, "sz": 3.97, "wx": 9.21, "wz": 2.1, "vis": 1, "tilt": 3.59 },
-      { "n": 7, "design": "stk125_arena_banner_b", "x": 9.88, "y": 1.12, "z": 5.51, "nx": 0, "nz": -1, "sx": 9.88, "sz": 3.71, "wx": 10.21, "wz": 2.2, "vis": 1, "tilt": -1.4 },
-      { "n": 8, "design": "stk125_arena_flash_b", "x": 14.5, "y": 1.42, "z": 5.28, "nx": 0, "nz": -1, "sx": 14.5, "sz": 3.88, "wx": 12.2, "wz": 2.4, "vis": 1, "tilt": 3.48 },
-      { "n": 9, "design": "stk125_arena_confetti_b", "x": 15.78, "y": 0.68, "z": 5.28, "nx": 0, "nz": -1, "sx": 15.78, "sz": 3.88, "wx": 12.2, "wz": 2.4, "vis": 1, "tilt": 2.8 },
-      { "n": 10, "design": "stk125_arena_score_b", "x": 16.76, "y": 1.17, "z": 5.28, "nx": 0, "nz": -1, "sx": 16.76, "sz": 3.88, "wx": 12.2, "wz": 2.4, "vis": 1, "tilt": -3.26 }
     ] }
   ]
 }

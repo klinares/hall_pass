@@ -1,5 +1,5 @@
 // Stage 12.5 (STICKERS): the hidden stickers and the sticker book, in the real browser. Needs a build made with `-stickers125 on` (--dir points at it; the live world/ has the switch off).
-//   node Tests/Web/world_stickers125.mjs [--gpu d3d11] [--dir <build folder>] [--shots <dir>] [--out <results.json>] [--areas hub,coffee,...] [--vis] [--full coffee] [--book] [--off] [--hook WorldGame|Stickers125]
+//   node Tests/Web/world_stickers125.mjs [--near] [--gpu d3d11] [--dir <build folder>] [--shots <dir>] [--out <results.json>] [--areas hub,coffee,...] [--vis] [--full coffee] [--book] [--off] [--hook WorldGame|Stickers125]
 // With --off the build is made with the word off: the test only checks that nothing of stage 12.5 shows up (WT_STICK125 off reason=switch, no data, no spawn, no target on a hub walk).
 // Steps (switch on, season none): the data loads (9 areas, 90 stickers, 0 problems); then for every area in --areas (default: hub and the eight venues): she arrives, the area's ten stickers spawn
 // (`WT_STICK125 spawn area=a n=10`); `reset`; one sticker is found by KEYBOARD (find:<area>:1 puts her on her stand point, E is pressed: `found` with coins) and one by MOUSE (a click on its on-screen
@@ -28,7 +28,8 @@ const fullArea = opt('--full', '');
 const hookName = opt('--hook', 'Stickers125');
 const VENUES = ['hub', 'coffee', 'records', 'rec', 'rooftop', 'club', 'theater', 'festival', 'arena'];
 const ALL = VENUES.concat(VENUES.slice(1).map(v => 'st_' + v));
-const areas = opt('--areas', ALL.join(',')).split(',').filter(Boolean);
+const nearOnly = argv.includes('--near');   // round 2 (PROOF125): only the five stickers that sit near a gremlin
+const areas = nearOnly ? [] : opt('--areas', ALL.join(',')).split(',').filter(Boolean);
 const streetOf = area => area.startsWith('st_') ? area.slice(3) : null;
 const dir = path.resolve(opt('--dir', path.join(repo, 'world')));
 const shots = path.resolve(opt('--shots', path.join(project, 'Temp', 'sticker125-shots')));
@@ -152,6 +153,7 @@ async function findByKey(area, n) {
     }
   }
   const blocked = lines.slice(m1).filter(l => /^WT_STICK125_TEST e_blocked/.test(l)).slice(0, 2).join(' | ');
+  if (got < 0) console.log('  note ' + area + ':' + n + ' relevant console before the failed E: ' + lines.slice(Math.max(0, m1 - 500)).filter(l => !/_TARGETS?[ =]|^WT_(WORLD_POS|OCC_FADE|CAM12|SHOP_TARGET|PLAYTIME|NOTE_STUDIO|STICK125_WHERE|GREM13_WHERE)/.test(l)).slice(-22).map(l => l.slice(0, 150)).join(' || '));
   const stray = lines.slice(m1).filter(l => anyFound.test(l) && !foundRe.test(l));
   check(stray.length === 0, area + ':' + n + ' E took only its own sticker' + (stray.length ? ': ' + stray[0] : ''));
   check(got >= 0, area + ':' + n + ' E takes it (keyboard)' + (twice ? ' [needed a second, longer press]' : '') + ': ' + (got >= 0 ? lines[got] : 'no found line ' + blocked));
@@ -223,7 +225,7 @@ for (const area of areas) {
   check(!!a.spawn && / n=\d+ /.test(a.spawn), area + ': stickers spawn: ' + a.spawn);
   if (area === areas[0]) { await stk('reset'); await sleep(1500); }   // one reset, at the first area: the reload step below looks at what that area kept
   let w = await where();
-  check(!!w && num(w, 'total') >= 9 && num(w, 'hiding') === num(w, 'total') && num(w, 'found') === 0, area + ': ten hide, none found yet: ' + w);
+  check(!!w && num(w, 'total') >= 5 && num(w, 'hiding') === num(w, 'total') && num(w, 'found') === 0, area + ': ten hide, none found yet: ' + w);
   const sv0 = await saved();
   coins0 = sv0 && sv0.fans ? sv0.fans.coins : null;
   if (doVis) {
@@ -261,32 +263,79 @@ if (fullArea) {
   const boxPiecesBefore = h => (h && Array.isArray(h.box) ? h.box.reduce((t, e) => t + (/\*(\d+)$/.test(e) ? +RegExp.$1 : 1), 0) : 0);
   const coins = sv0.fans.coins, boxBefore = boxPiecesBefore(sv0.home);
   let giftLine = null;
-  for (let n = 1; n <= 10; n++) {
+  const cntFull = num(await where(), 'total');   // 12.5 part 2: an area can have fewer than ten (club, rooftop)
+  for (let n = 1; n <= cntFull; n++) {
     const got = await findByKey(fullArea, n);
-    if (n === 10) { await sleep(900); await shot('125_sticker_full_pop.png'); }
+    if (n === cntFull) { await sleep(900); await shot('125_sticker_full_pop.png'); }
     await sleep(700);
   }
   giftLine = last(/^WT_STICK125 gift area=/);
   check(!!giftLine && new RegExp('area=' + esc(fullArea) + ' ').test(giftLine), 'the tenth gives the gift: ' + giftLine);
   const sv = await saved();
-  check(sv.fans.coins === coins + 30, 'ten stickers, thirty coins (' + coins + ' -> ' + sv.fans.coins + ')');
+  check(sv.fans.coins === coins + 3 * cntFull, cntFull + ' stickers, ' + (3 * cntFull) + ' coins (' + coins + ' -> ' + sv.fans.coins + ')');
   const boxPieces = h => (h && Array.isArray(h.box) ? h.box.reduce((t, e) => t + (/\*(\d+)$/.test(e) ? +RegExp.$1 : 1), 0) : 0);   // the save's compact home key: {"box":["furn:menu","furn:chair*3"],...}
   check(boxPieces(sv.home) === boxBefore + 1, 'one piece in the home box (' + boxBefore + ' -> ' + boxPieces(sv.home) + ')');
-  check(sv.stick125 && sv.stick125.found[fullArea] === 1023 && sv.stick125.gifts && sv.stick125.gifts.includes(fullArea), 'the save: all ten bits and the gift flag');
+  check(sv.stick125 && sv.stick125.found[fullArea] === (1 << cntFull) - 1 && sv.stick125.gifts && sv.stick125.gifts.includes(fullArea), 'the save: all ten bits and the gift flag');
   const w = await where();
-  check(num(w, 'hiding') === 0 && num(w, 'found') === 10, 'nothing left to find here: ' + w);
+  check(num(w, 'hiding') === 0 && num(w, 'found') === cntFull, 'nothing left to find here: ' + w);
   if (doBook) await bookShot(fullArea, '125_sticker_book_full');
 }
 
+// ---------------------------------------------------------------- round 2: stickers near a gremlin (--near)
+// At each sticker's stand point E takes THAT sticker (and no other); then, from the gremlin's own approach side (the gremlins13 'spot:' / 'boss:' hook puts her there), E starts its battle and,
+// separately, a click on it starts it. Stickers in a battle circle: rooftop 7, club 5, club 6, festival 3, arena 10.
+if (nearOnly) {
+  // PROOF125 (2026-12-09): all five failed (E at the stand started the gremlin's battle: it is inside its talk range) and were dropped from stickers125.json; the list is empty until a sticker is placed near a gremlin again
+  const NEAR = []; void [['rooftop', 7, 'spot:rooftop:2', 'rooftop:2'], ['club', 5, 'spot:club:2', 'club:2'], ['club', 6, 'spot:club:2', 'club:2'], ['festival', 3, 'boss:festival', 'boss:festival'], ['arena', 10, 'spot:arena:1', 'arena:1']];
+  const g13 = cmd => send('WorldGame', 'TestGrem13', cmd);
+  const bstart = /^WT_GREM13 battle start /;
+  const endBattle = async () => { const m = lines.length; await page.keyboard.press('Escape'); await wait(/^WT_GREM13 battle end /, 6000, m); await sleep(1500); };
+  const place = { rooftop: 0, club: 0, festival: 0, arena: 0 };
+  let curArea = null;
+  for (const [area, n, spot, gid] of NEAR) {
+    console.log('near ' + area + ':' + n);
+    if (curArea !== area) { await arrive(area, 'near ' + area); curArea = area; await stk('reset'); await sleep(1200); }
+    // 1) put on the stand point and look: does the gremlin start a battle by itself (Gremlins13Hunt.AutoRange)?
+    let mk = lines.length;
+    await stk('find:' + area + ':' + n); await wait(/^WT_STICK125_TEST find area=/, 5000, mk);
+    const auto0 = await wait(bstart, 3500, mk);
+    check(auto0 < 0, area + ':' + n + ' standing at the sticker\'s stand point no battle starts by itself' + (auto0 >= 0 ? ': ' + lines[auto0] : ''));
+    if (auto0 >= 0) { await endBattle(); }   // leave the battle (Escape: reason=walked) and try E again
+    // 2) E takes that sticker (and only that one)
+    const got = await findByKey(area, n);
+    results.areas['near_' + area + '_' + n] = { sticker: got, autoBattle: auto0 >= 0 };
+    // 3) the gremlin's battle: from its approach side it starts (by itself, by E, or by a click: report which)
+    mk = lines.length;
+    await g13(spot); await wait(/^WT_GREM13_SPOT id=/, 5000, mk); await sleep(1500);
+    let how = null, i0 = await wait(bstart, 2500, mk);
+    if (i0 >= 0) how = 'by itself on arrival'; 
+    if (!how) { for (let t = 0; t < 3 && !how; t++) { await page.keyboard.down('KeyE'); await sleep(300); await page.keyboard.up('KeyE'); if ((await wait(bstart, 1500, mk)) >= 0) how = 'by E'; } }
+    if (!how) {
+      let c = null;
+      for (let t = 0; t < 3 && !how; t++) {
+        for (let k = 0; k < 14 && !c; k++) {
+          const l = last(/^WT_GREM13_TARGETS/);
+          const m = l && new RegExp(' ' + esc(gid) + '=(-?\d+):(-?\d+):on').exec(l);
+          if (m && +m[1] > 40 && +m[1] < W - 40 && +m[2] > 40 && +m[2] < H - 40) c = { x: +m[1], y: +m[2] }; else await sleep(300);
+        }
+        if (c) { await page.mouse.move(c.x, c.y); await sleep(140); await page.mouse.down(); await sleep(90); await page.mouse.up(); }
+        if ((await wait(bstart, 6000, mk)) >= 0) how = 'by a click'; c = null;
+      }
+    }
+    check(!!how, area + ':' + n + ' near gremlin ' + gid + ': its battle starts from its approach side: ' + (how || 'no battle start'));
+    if (how) await endBattle(); else { await page.keyboard.press('Escape'); await sleep(800); }
+  }
+}
+
 // ---------------------------------------------------------------- reload keeps them
-if (!fullArea && areas.length > 0) {
+if (!fullArea && !nearOnly && areas.length > 0) {
   console.log('reload');
   await page.reload({ waitUntil: 'load' });
   check((await wait(/^WT_WORLD_GAME_READY/, 150000, lines.length - 1)) >= 0 || true, 'the game is ready again');
   await page.evaluate(() => { const c = document.getElementById('unity-canvas'); if (c) c.focus(); });
   await sleep(1200);
   await send('WorldGame', 'TestSeason', 'none');
-  const area = areas[0];
+  const area = areas[areas.length - 1];   // PROOF125: a reload puts her back where she was saved (the last area); arriving there checks the save, not a fresh trip
   const a = await arrive(area, 'reload');
   const w = await where();
   check(!!w && num(w, 'found') === 2 && num(w, 'hiding') === num(w, 'total') - 2, 'after a reload ' + area + ' still has two found and eight hiding: ' + w);

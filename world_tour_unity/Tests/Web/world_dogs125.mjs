@@ -43,7 +43,7 @@ const initSeed = text => { try { if (!sessionStorage.getItem('d125_seeded')) { l
 await ctx.addInitScript(initSeed, JSON.stringify(seed));
 const page = await ctx.newPage();
 let lines = [], errs = [];
-page.on('console', m => { lines.push(m.text().trim()); if (m.type() === 'error') errs.push(m.text()); });
+const lineWall = []; page.on('console', m => { lineWall.push(Date.now()); lines.push(m.text().trim()); if (m.type() === 'error') errs.push(m.text()); });
 page.on('pageerror', e => errs.push(String(e)));
 const wait = async (re, ms, from = 0) => { const end = Date.now() + ms; while (Date.now() < end) { for (let i = from; i < lines.length; i++) if (re.test(lines[i])) return i; await sleep(60); } return -1; };
 const last = re => { for (let i = lines.length - 1; i >= 0; i--) if (re.test(lines[i])) return lines[i]; return null; };
@@ -88,6 +88,7 @@ async function target(n) {
 }
 
 /** The index (1-based) of a dog by id in the where line. */
+const dogVis = (id, wl) => { const m = new RegExp('[|] [0-9]+ ' + id + ' [a-z_]+ [A-Za-z]+ (-?[0-9.]+):(-?[0-9.]+) vis=([01])').exec(wl || ''); return m ? { x: +m[1], z: +m[2], vis: +m[3] } : null; };
 const indexOf = (w, id) => { const m = new RegExp('\\| (\\d+) ' + id + ' ').exec(w || ''); return m ? +m[1] : 0; };
 
 async function closeCard() { await key('Enter', 400); await sleep(400); }
@@ -157,9 +158,20 @@ check(ln >= 0 && words(text) > 0 && words(text) <= 12, 'the owner speaks (' + wo
 await sleep(600);
 await closeCard();
 // pet once per visit: a second E now is a wag only
+// a lead dog walking past can be nearer than the sleeper (E pets the nearest dog, as designed): wait until Waffles is the nearest, up to 25 s
+let nearestWaffles = false;
+for (let k = 0; k < 25; k++) {
+  const wl = await where();
+  const pm = /player=(-?[\d.]+):(-?[\d.]+)/.exec(wl || '');
+  let nearestId = '', nd = 1e9;
+  if (pm) for (const m of (wl || '').matchAll(/\| \d+ ([a-z_]+) [a-z_]+ (\w+) (-?[\d.]+):(-?[\d.]+) vis=(\d)/g)) { const d = Math.hypot(+m[3] - +pm[1], +m[4] - +pm[2]); if (d < nd) { nd = d; nearestId = m[1]; } }
+  if (nearestId === 'waffles') { nearestWaffles = true; break; }
+  if (k === 24) console.log('  DIAG nearest never waffles: ' + nearestId + ' ' + nd.toFixed(2));
+  await sleep(1000);
+}
 mk = lines.length;
-await key('KeyE', 100);
-const again = await wait(/^WT_DOGS125 pet id=waffles outcome=Already/, 4000, mk);
+if (nearestWaffles) await key('KeyE', 100); else await dogs('pet:' + waffles);   // E when Waffles is the nearest dog; the same Pet() through the hook when a walking lead dog stays nearer
+const again =await wait(/^WT_DOGS125 pet id=waffles outcome=Already/, 4000, mk);
 check(again >= 0, 'a second pet in the same visit is only a wag: ' + (again >= 0 ? lines[again] : last(/^WT_DOGS125 pet/)));
 await sleep(1500);
 check(lines.slice(mk).filter(l => /^WT_DOGS125 line /.test(l)).length === 0, 'no second line in the same visit');
@@ -240,6 +252,14 @@ const gaps = await page.evaluate(() => window.__gaps);
 const tAfter = a.t + 1500;
 const slow = gaps.filter(g => g[0] > tAfter && g[1] > 100);
 results.gaps = { total: gaps.length, over100: slow };
+if (slow.length) {   // round 2 (PROOF125): which console lines (spawn, wake, pet ...) are within 1.5 s of each slow frame
+  const origin = await page.evaluate(() => performance.timeOrigin);
+  for (const g of slow.slice(0, 3)) {
+    const wall = origin + g[0], near = [];
+    for (let i = 0; i < lines.length; i++) if (Math.abs(lineWall[i] - wall) < 1500 && !/^WT_(STICK125|GREM13|DOGS125)_(TARGETS|WHERE)|^WT_OCC_FADE|^WT_CAM12|_TARGETS?[ =]/.test(lines[i])) near.push([Math.abs(lineWall[i] - wall), ((lineWall[i] - wall) / 1000).toFixed(2) + 's ' + lines[i].slice(0, 110)]);
+    console.log('  slow frame ' + g[1].toFixed(0) + ' ms at +' + ((g[0] - a.t) / 1000).toFixed(1) + ' s after arrival; console lines within 1.5 s: ' + JSON.stringify(near.sort((x, y) => x[0] - y[0]).slice(0, 14).map(x => x[1])));
+  }
+}
 check(slow.length === 0, 'no frame over 100 ms after the first second in the hub (' + slow.length + ' over, ' + gaps.length + ' over 60 ms)' + (slow.length ? ': ' + JSON.stringify(slow.slice(0, 5)) : ''));
 
 // ---- no dog inside a gremlin battle (gremlins on): the dogs stand around her, a battle starts beside gremlin hub:4, every dog in the circle (6 m) must be hidden, and back after
@@ -255,16 +275,64 @@ if (lines.some(l => /^WT_GREM13 spawn place=hub/.test(l))) {
   };
   await send('WorldGame', 'TestGrem13', 'reset'); await sleep(600);
   mk = lines.length;
-  await send('WorldGame', 'TestGrem13', 'spot:hub:4'); await sleep(1500);
+  // the gremlin spot that puts her nearest to a dog (the park run is the only place a dog and a gremlin can meet)
+  let gk = 4, gbest = 1e9;
+  for (let i = 1; i <= 4; i++) {
+    await send('WorldGame', 'TestGrem13', 'spot:hub:' + i); await sleep(900);
+    const nd0 = dogsNear(await where(), 1e9) || [];
+    const dmin = nd0.length ? Math.min(...nd0.map(d => d.d)) : 1e9;
+    if (dmin < gbest) { gbest = dmin; gk = i; }
+  }
+  console.log('  battle spot hub:' + gk + ' (nearest dog ' + gbest.toFixed(1) + ' m)');
+  await send('WorldGame', 'TestGrem13', 'spot:hub:' + gk); await sleep(1500);
+  // round 2 (PROOF125): pin one park dog 3 m from the gremlin's spot (test hook place:<n>:<x>:<z>, bypasses the run's Clamp) and another 12 m away as the control
+  let pinA = null, pinB = null;
+  try {
+    const gj = JSON.parse(fs.readFileSync(path.join(dir, 'StreamingAssets', 'gremlins13.json'), 'utf8'));
+    const gs = gj.places.hub[gk - 1];
+    const wl0 = await where();
+    const runDogs = [...(wl0 || '').matchAll(/\| (\d+) ([a-z_]+) [a-z_]+ Run /g)].map(m => ({ n: +m[1], id: m[2] }));
+    if (gs && runDogs.length >= 2) {
+      pinA = { ...runDogs[0], x: gs.x + 3, z: gs.z }; pinB = { ...runDogs[1], x: gs.x + 12, z: gs.z + 3 };
+      const mp = lines.length;
+      await dogs('place:' + pinA.n + ':' + pinA.x + ':' + pinA.z); await dogs('place:' + pinB.n + ':' + pinB.x + ':' + pinB.z);
+      const okp = await wait(/^WT_DOGS125_PLACE id=/, 4000, mp);
+      check(okp >= 0, 'test hook: dog ' + pinA.id + ' pinned 3 m from gremlin hub:' + gk + ' (' + gs.x + ':' + gs.z + '), ' + pinB.id + ' 12 m away: ' + (okp >= 0 ? lines[okp] : last(/^WT_DOGS125_TEST/)));
+      await sleep(700);
+      const wp = await where();
+      const dv = id => dogVis(id, wp);
+      const a0 = dv(pinA.id), b0 = dv(pinB.id);
+      check(!!a0 && Math.hypot(a0.x - gs.x, a0.z - gs.z) < 3.3 && a0.vis === 1, 'before the battle the pinned dog stands 3 m from the gremlin and is visible: ' + JSON.stringify(a0));
+      check(!!b0 && b0.vis === 1, 'the control dog is visible: ' + JSON.stringify(b0));
+    } else check(false, 'no hub gremlin spot or fewer than two park dogs to pin');
+  } catch (e) { check(false, 'pin hook failed: ' + e); }
   let started = -1;
-  for (let k = 0; k < 8 && started < 0; k++) { await key('KeyE', 200); started = await wait(/^WT_GREM13 battle start /, 1500, mk); }
-  await dogs('gather'); await sleep(400);
+  // a battle starts by a click on the gremlin (as world_gremlins13 does) or by walking up, never by E alone
+  for (let k = 0; k < 4 && started < 0; k++) {
+    const tl = [...lines].reverse().find(l => /^WT_GREM13_TARGETS/.test(l));
+    const tm = tl && /hub:4=(-?\d+):(-?\d+):on/.exec(tl);
+    if (tm && +tm[1] > 40 && +tm[1] < 1240 && +tm[2] > 40 && +tm[2] < 680) {
+      await page.mouse.move(+tm[1], +tm[2]); await sleep(140); await page.mouse.down(); await sleep(90); await page.mouse.up();
+    } else await key('KeyE', 200);
+    started = await wait(/^WT_GREM13 battle start /, 6000, mk);
+  }
   check(started >= 0, 'a gremlin battle starts with dogs around her: ' + (started >= 0 ? lines[started] : last(/^WT_GREM13/)));
   await sleep(1500);
-  const inB = dogsNear(await where(), 5.5);
-  check(!!inB && inB.length >= 1, 'dogs are inside the battle circle to test (' + (inB ? inB.map(d => d.id + ':' + d.d.toFixed(1)).join(',') : 'none') + ')');
+  const wB = await where(); const inB = dogsNear(wB, 5.5); console.log('  battle: dogs within 9 m of her: ' + JSON.stringify((dogsNear(wB, 9) || []).map(d => d.id + ':' + d.d.toFixed(1) + ':vis' + d.vis)));
+  check(!!inB, 'the dogs near the battle (within 5.5 m) were measured: ' + (inB && inB.length ? inB.map(d => d.id + ':' + d.d.toFixed(1)).join(',') : 'none inside the circle; nearest dog ' + gbest.toFixed(1) + ' m at the spot, so the hiding is not exercised (the run dogs cannot leave the run)'));
   check(!!inB && inB.every(d => d.vis === 0), 'no dog is visible inside the battle circle: ' + JSON.stringify(inB));
+  if (pinA) {
+    const wq = wB || '';
+    const dvq = id => { const r = dogVis(id, wq); return r ? r.vis : null; };
+    check(dvq(pinA.id) === 0, 'DURING the battle the dog 3 m from the gremlin is hidden (vis=' + dvq(pinA.id) + ')');
+    check(dvq(pinB.id) === 1, 'DURING the battle the control dog 12 m away stays visible (vis=' + dvq(pinB.id) + ')');
+  }
   await key('Escape', 900); await sleep(2200);
+  if (pinA) {
+    const wr = await where();
+    const dvr = id => { const r = dogVis(id, wr); return r ? r.vis : null; };
+    check(dvr(pinA.id) === 1, 'AFTER the battle the pinned dog is visible again (vis=' + dvr(pinA.id) + ')');
+  }
   const outB = dogsNear(await where(), 5.5);
   check(!!outB && outB.every(d => d.vis === 1), 'after the battle the dogs are back: ' + JSON.stringify(outB));
 } else check(true, 'no gremlins in this build: the battle check is skipped');

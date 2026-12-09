@@ -28,9 +28,54 @@ namespace WorldTour.World.Stickers125.Tests
         [TearDown]
         public void NothingStaysInstalled() { Stickers125Book.Install(null); Stickers125Switch.Use(false); }
 
+        // ---------- the pick-up rule (12.5 part 2, STICKFIX) ----------
+
+        [Test]
+        public void Reach_E_TakesTheNearestInReach_TieGoesToLowerIndex()
+        {
+            var xs = new List<float> { 14.75f, 12.39f, 10.58f };
+            var zs = new List<float> { -2.26f, -2.45f, -2.54f };
+            Assert.AreEqual(0, Stickers125Reach.Nearest(xs, zs, 13.75f, -2.26f, 2.4f), "1.0 m beats 1.4 m");
+            Assert.AreEqual(1, Stickers125Reach.Nearest(xs, zs, 13.3f, -2.26f, 2.4f), "she really stands nearer the second");
+            Assert.AreEqual(-1, Stickers125Reach.Nearest(xs, zs, 0f, 0f, 2.4f), "none in reach");
+            Assert.AreEqual(-1, Stickers125Reach.Nearest(null, null, 0f, 0f, 2.4f));
+            // the P1: pushed 0.25 m off her stand point she is behind the wall decal of the stall beside her; E must still take the one she faces
+            var nx = new List<float> { -1f, 0f, 0f }; var nz = new List<float> { 0f, -1f, -1f };
+            Assert.AreEqual(0, Stickers125Reach.Nearest(xs, zs, nx, nz, 13.5f, -2.4f, 2.4f), "sticker 4 is behind her, sticker 1 in front");
+            Assert.AreEqual(1, Stickers125Reach.Nearest(xs, zs, nx, nz, 12.39f, -3.45f, 2.4f), "in front of sticker 4's own wall it is taken");
+            Assert.AreEqual(0, Stickers125Reach.Nearest(new List<float> { 1f, -1f }, new List<float> { 0f, 0f }, 0f, 0f, 2.4f), "a tie goes to the first");
+        }
+
+        [Test]
+        public void Reach_FromItsOwnStandPoint_TheNearestIsItself_AlsoWhenPushedBack()
+        {
+            Stickers125Data d = Data();
+            var bad = new List<string>();
+            foreach (S125Area a in d.Areas)
+            {
+                var xs = a.Stickers.Select(s => s.X).ToList(); var zs = a.Stickers.Select(s => s.Z).ToList();
+                var nxs = a.Stickers.Select(s => s.Floor ? 0f : s.Nx).ToList(); var nzs = a.Stickers.Select(s => s.Floor ? 0f : s.Nz).ToList();
+                for (int i = 0; i < a.Stickers.Count; i++)
+                {
+                    S125Sticker s = a.Stickers[i];
+                    int got = Stickers125Reach.Nearest(xs, zs, nxs, nzs, s.Sx, s.Sz, float.MaxValue);
+                    if (got != i) bad.Add(a.Id + ":" + s.N + " takes " + (got < 0 ? "nothing" : a.Stickers[got].N.ToString()));
+                    // and pushed 0.3 m back from the wall (the walk code does that to a stand point inside a keep-out margin)
+                    if (!s.Floor)
+                    {
+                        got = Stickers125Reach.Nearest(xs, zs, nxs, nzs, s.Sx + s.Nx * 0.3f, s.Sz + s.Nz * 0.3f, float.MaxValue);
+                        if (got < 0 || (got != i && (a.Stickers[got].Nx != s.Nx || a.Stickers[got].Nz != s.Nz))) bad.Add(a.Id + ":" + s.N + " pushed back takes " + (got < 0 ? "nothing" : a.Stickers[got].N.ToString()));
+                    }
+                }
+            }
+            Assert.AreEqual(0, bad.Count, "E at a stand point must take that sticker: " + string.Join(", ", bad));
+        }
+
         // ---------- the data ----------
 
-        static readonly string[] Unfinished = { "st_coffee", "st_records", "st_rec", "st_rooftop" };
+        static readonly string[] Unfinished = { "st_coffee", "st_records", "st_rec", "st_rooftop", "st_club", "st_theater", "st_festival", "st_arena" };   // 12.5 part 2 go-live: every street ships empty (venue stickers only); street stickers come in a later round
+        /// <summary>Club and rooftop have few fair wall sites (12.5 part 2): an area ships with fewer than ten, never fewer than this. PROOF125 dropped the stands inside a gremlin's E range (club 5 and 6, rooftop 7), so the club ships with 5.</summary>
+        const int MinPerVenue = 5;
         static bool Done(S125Area a) { return System.Array.IndexOf(Unfinished, a.Id) < 0; }
 
         [Test]
@@ -45,8 +90,9 @@ namespace WorldTour.World.Stickers125.Tests
             foreach (S125Area a in d.Areas)
             {
                 if (!Done(a)) { }   // STREETA's four streets are not in the build and still have their round-4 counts; they get their own re-site before they go in
-                else if (a.Id.StartsWith("st_", System.StringComparison.Ordinal)) Assert.GreaterOrEqual(a.Stickers.Count, 9, a.Id + " has at least nine (the street scenes are tight)"); else Assert.AreEqual(Stickers125Data.PerArea, a.Stickers.Count, a.Id + " has ten");
+                else if (a.Id.StartsWith("st_", System.StringComparison.Ordinal)) Assert.GreaterOrEqual(a.Stickers.Count, 9, a.Id + " has at least nine (the street scenes are tight)"); else Assert.IsTrue(a.Stickers.Count >= MinPerVenue && a.Stickers.Count <= Stickers125Data.PerArea, a.Id + " has " + a.Stickers.Count + ": between " + MinPerVenue + " and ten");
                 var ns = new HashSet<int>();
+                for (int k = 0; k < a.Stickers.Count; k++) Assert.AreEqual(k + 1, a.Stickers[k].N, a.Id + ": the numbers run 1..count with no gap (the book slot is n-1)");
                 foreach (S125Sticker s in a.Stickers)
                 {
                     Assert.IsTrue(ns.Add(s.N), a.Id + " n=" + s.N + " is unique");
@@ -56,7 +102,7 @@ namespace WorldTour.World.Stickers125.Tests
                     Assert.Greater(s.Y, 0.4f); Assert.Less(s.Y, 1.7f, "on the wall between knee and head height");
                 }
             }
-            Assert.GreaterOrEqual(d.TotalStickers, 90);
+            Assert.GreaterOrEqual(d.TotalStickers, 75);   // 78 at the 12.5 part 2 go-live (venues only; near-gremlin stands dropped)
         }
 
         [Test]
@@ -219,7 +265,7 @@ namespace WorldTour.World.Stickers125.Tests
             SaveBlob blob = Fresh();
             List<JournalPage> pages = Stickers125Book.Pages(blob, 3);
             int shownAreas = d.Areas.Count(Done); Assert.AreEqual(shownAreas, pages.Count); Assert.AreEqual(3, pages[0].Number); Assert.AreEqual(3 + shownAreas - 1, pages.Last().Number);
-            foreach (JournalPage p in pages) { Assert.GreaterOrEqual(p.Slots.Count, 9); Assert.LessOrEqual(p.Slots.Count, 10); foreach (JournalSlot sl in p.Slots) { Assert.IsFalse(sl.Earned, "greyed until found"); Assert.AreEqual("hidden sticker", sl.Name); StringAssert.StartsWith("hidden in ", sl.Note); Assert.IsFalse(sl.Fresh); } }
+            foreach (JournalPage p in pages) { Assert.GreaterOrEqual(p.Slots.Count, MinPerVenue); Assert.LessOrEqual(p.Slots.Count, 10); foreach (JournalSlot sl in p.Slots) { Assert.IsFalse(sl.Earned, "greyed until found"); Assert.AreEqual("hidden sticker", sl.Name); StringAssert.StartsWith("hidden in ", sl.Note); Assert.IsFalse(sl.Fresh); } }
             var st = new Stk125State(); st.Find(d, "coffee", 3); st.Find(d, "coffee", 7); st.Find(d, "hub", 1);
             Stickers125Save.Write(blob, st);
             pages = Stickers125Book.Pages(blob, 0);
@@ -237,7 +283,12 @@ namespace WorldTour.World.Stickers125.Tests
         [Test]
         public void Book_HidesAreasNotInTheBuild_AndTotalsCountOnlyThoseThatExist()
         {
-            Stickers125Data d = Data();
+            // 12.5 part 2 go-live: the shipped streets have no stickers yet, so this rule is checked on a small data set of its own (two venues, three streets)
+            const string row = "{{ \"n\": {0}, \"design\": \"{1}\", \"x\": 1, \"y\": 1, \"z\": 1, \"nx\": 0, \"nz\": -1, \"sx\": 1, \"sz\": 0, \"wx\": 1, \"wz\": -2, \"vis\": 1 }}";
+            System.Func<string, string> area = id => "{ \"id\": \"" + id + "\", \"name\": \"" + id + "\", \"theme\": \"" + id + "\", \"gift\": \"\", \"giftName\": \"\", \"stickers\": [ "
+                + string.Format(row, 1, "t_" + id + "_a") + ", " + string.Format(row, 2, "t_" + id + "_b") + " ] }";
+            Stickers125Data d = Stickers125Data.Parse("{ \"version\": 1, \"coins\": 3, \"designs\": {}, \"areas\": [ " + area("hub") + ", " + area("coffee") + ", " + area("st_club") + ", " + area("st_arena") + ", " + area("st_coffee") + " ] }");
+            Assert.AreEqual(0, d.Problems.Count, string.Join("; ", d.Problems));
             var keep = Stickers125Book.Exists;
             try
             {
@@ -323,7 +374,7 @@ namespace WorldTour.World.Stickers125.Tests
             }
             Debug.Log("WT_STICK125_VIS_ALL total=" + total + " ok=" + ok + " pct=" + (total == 0 ? 0 : 100 * ok / total));
             Assert.AreEqual(total, ok, "stickers not fair: " + string.Join(" | ", bad));
-            Assert.GreaterOrEqual(total, 90);
+            Assert.GreaterOrEqual(total, 75);   // 78 at the 12.5 part 2 go-live
         }
     }
 }

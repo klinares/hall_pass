@@ -112,6 +112,7 @@ namespace WorldTour.World.Gameplay
         void Forget()
         {
             if (_ui != null) _ui.SetPin("street125", "", Vector2.zero, false);
+            HideLabels();
             _root = null; _sign = null; _where = Where.None; _venue = ""; _target = ""; _going = false; _pending = false;
             _spotList.Clear(); _spotPending = null;
             if (_ui != null) _ui.SetPin("street125_spot", "", Vector2.zero, false);
@@ -248,22 +249,37 @@ namespace WorldTour.World.Gameplay
             }
         }
 
-        static void AddText(Transform board, string text)
+        // 12.5 part 2: one TextMeshPro per label text, made the first time and reused on every later visit (it hangs on this host, which lives across scenes; a label made per visit and
+        // destroyed with its scene left the GL buffer count rising in world_memory). Placed in world space on the board each time and hidden when the scene changes.
+        readonly Dictionary<string, TextMeshPro> _labels = new Dictionary<string, TextMeshPro>();
+
+        void HideLabels() { foreach (TextMeshPro t in _labels.Values) if (t != null) t.gameObject.SetActive(false); }
+
+        void AddText(Transform board, string text)
         {
-            var go = new GameObject("Text_Gate125");
-            go.transform.SetParent(board, false);
-            go.transform.localPosition = new Vector3(0f, 0f, -0.62f);
-            go.transform.localScale = new Vector3(1f / board.localScale.x, 1f / board.localScale.y, 1f / board.localScale.z);
-            var tmp = go.AddComponent<TextMeshPro>();
-            TMP_FontAsset font = Theme.Font(FontRole.Display);
-            if (font != null) tmp.font = font;
-            tmp.text = text;
-            tmp.fontSize = 3.6f;
-            tmp.enableAutoSizing = true; tmp.fontSizeMin = 1.5f; tmp.fontSizeMax = 4.2f;
-            tmp.alignment = TextAlignmentOptions.Center;
-            tmp.color = Color.white;
-            tmp.rectTransform.sizeDelta = new Vector2(1.9f, 0.55f);
-            tmp.textWrappingMode = TextWrappingModes.NoWrap;
+            TextMeshPro tmp;
+            if (!_labels.TryGetValue(text, out tmp) || tmp == null)
+            {
+                var go = new GameObject("Text_Gate125");
+                go.transform.SetParent(transform, false);
+                tmp = go.AddComponent<TextMeshPro>();
+                TMP_FontAsset font = Theme.Font(FontRole.Display);
+                if (font != null) tmp.font = font;
+                tmp.text = text;
+                tmp.fontSize = 3.6f;
+                tmp.enableAutoSizing = true; tmp.fontSizeMin = 1.5f; tmp.fontSizeMax = 4.2f;
+                tmp.alignment = TextAlignmentOptions.Center;
+                tmp.color = Color.white;
+                tmp.rectTransform.sizeDelta = new Vector2(1.9f, 0.55f);
+                tmp.textWrappingMode = TextWrappingModes.NoWrap;
+                _labels[text] = tmp;
+            }
+            Transform t = tmp.transform;
+            Vector3 ls = board.localScale, lo = board.lossyScale;
+            t.position = board.TransformPoint(new Vector3(0f, 0f, -0.62f));
+            t.rotation = board.rotation;
+            t.localScale = new Vector3(lo.x / ls.x, lo.y / ls.y, lo.z / ls.z);
+            tmp.gameObject.SetActive(true);
         }
 
         // ---------- near the gate ----------

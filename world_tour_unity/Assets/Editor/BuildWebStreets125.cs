@@ -13,7 +13,9 @@ public static partial class BuildWeb
     /// <summary>
     /// Stage 12.5 (STREETA/STREETB): the switch for the extra street at each venue: "off", "b" (STREETB's four only) or "on" (all eight); -streets125 on|off overrides it for one build.
     /// </summary>
-    public const string Streets125Default = "b";
+    public const string Streets125Default = "on";   // 12.5 part 2 go-live 2026-12-09: all eight streets
+    /// <summary>Stage 12.5 (STICKERS): the hidden stickers switch, read by name in BuildWebStickers125.cs. "on" since the 12.5 part 2 go-live (venue stickers only; the streets have none yet).</summary>
+    public const string Stickers125Default = "on";
     public static string Streets125Mode
     {
         get

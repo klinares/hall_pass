@@ -312,7 +312,7 @@ namespace WorldTour.World.Gremlins13
             Keyboard kb = Keyboard.current;
             bool e = kb != null && kb.eKey.wasPressedThisFrame;
             float reach = nearest.IsBoss ? 1.6f : 1f;
-            if (best <= TalkRange * reach && e) { Begin(nearest); return; }
+            if (best <= TalkRange * reach && e && !(WorldInput.StickerEDistance != null && WorldInput.StickerEDistance() < best)) { Begin(nearest); return; }   // 12.5 part 2: a nearer sticker takes E (festival sticker 2 inside the boss's range)
             if (best <= AutoRange * reach && nearest.Key != _blockKey && !_game.Player.HasTarget) { Begin(nearest); return; }
             if (_pending != null)
             {

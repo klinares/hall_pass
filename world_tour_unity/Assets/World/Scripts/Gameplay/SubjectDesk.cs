@@ -150,7 +150,7 @@ namespace WorldTour.World.Gameplay
                 _ui.SetPin("subj_" + i, text, sp, show);
             }
             Keyboard kb = Keyboard.current;
-            if (kb != null && kb.eKey.wasPressedThisFrame && nearest != null) { _pending = null; Talk(nearest); return; }
+            if (kb != null && kb.eKey.wasPressedThisFrame && nearest != null && !(WorldInput.StickerEDistance != null && WorldInput.StickerEDistance() < best)) { _pending = null; Talk(nearest); return; }   // 12.5 part 2: a nearer sticker takes E (hub sticker 5 by the scientist)
             if (_pending != null)
             {
                 float dp = Flat(p, _pending.Where);

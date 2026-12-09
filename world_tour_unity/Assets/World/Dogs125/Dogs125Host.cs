@@ -458,7 +458,7 @@ namespace WorldTour.World.Dogs125
                 _ui.SetPin("dogs125_near", nearest.Entry.name + " (press E)", sp, show);
             }
             Keyboard kb = Keyboard.current;
-            if (nearest != null && best <= PetRange && kb != null && kb.eKey.wasPressedThisFrame) { Pet(nearest); return; }
+            if (nearest != null && best <= PetRange && kb != null && kb.eKey.wasPressedThisFrame && !(WorldInput.StickerEDistance != null && WorldInput.StickerEDistance() < best)) { Pet(nearest); return; }   // 12.5 part 2: a nearer sticker takes E
             if (_pending != null)
             {
                 if (!_pending.gameObject.activeInHierarchy) _pending = null;
@@ -518,6 +518,7 @@ namespace WorldTour.World.Dogs125
                 if (dist < best) { best = dist; hit = d; }
             }
             if (hit == null) return false;
+            if (WorldInput.StickerClickDistance != null && WorldInput.StickerClickDistance(screen) < best) return false;   // 12.5 part 2: a nearer hidden sticker takes the click (Waffles naps under hub sticker 2)
             if (Flat(_game.Player.transform.position, hit.transform.position) <= PendingRange) { Pet(hit); return true; }
             _pending = hit;
             _game.Player.WalkTo(ApproachPoint(hit));
@@ -721,7 +722,7 @@ namespace WorldTour.World.Dogs125
                 if (_game != null && _game.Player != null)
                 {
                     Vector3 side = Vector3.Cross(Vector3.up, d.transform.forward).normalized;
-                    Vector3 spot = d.Kind == Dogs125Dog.Role.Window ? d.transform.position - Vector3.forward * 1.3f : d.transform.position + new Vector3(-1.0f, 0f, -1.25f);   // the window puppy: straight in front of the glass, where a click reaches it   // south-west of it: the camera looks north in the hub, so the dog is not hidden behind her
+                    Vector3 spot = d.Kind == Dogs125Dog.Role.Window ? d.transform.position + new Vector3(-1.1f, 0f, -1.3f) : d.transform.position + new Vector3(-1.0f, 0f, -1.25f);   // the window puppy: straight in front of the glass, where a click reaches it   // south-west of it: the camera looks north in the hub, so the dog is not hidden behind her
                     if (Obstacle.IsBlocked(spot, 0.3f)) spot = d.transform.position - Vector3.forward * 1.3f;
                     if (Obstacle.IsBlocked(spot, 0.3f)) spot = d.transform.position + side * 1.3f;
                     spot.y = 0f;
@@ -730,6 +731,18 @@ namespace WorldTour.World.Dogs125
                 }
                 if (cmd.StartsWith("pet:", StringComparison.Ordinal)) Pet(d);
                 else Debug.Log("WT_DOGS125_TP id=" + d.Entry.id + " at=" + F(d.transform.position.x) + ":" + F(d.transform.position.z));
+                return true;
+            }
+            if (cmd.StartsWith("place:", StringComparison.Ordinal))   // test only (PROOF125): place:<n>:<x>:<z> pins dog n at x,z. The run's Clamp is bypassed (Park = null, so the dog stays put) so a battle can start with a dog 3 m from a gremlin spot.
+            {
+                string[] a = cmd.Split(':');
+                int n; float px, pz;
+                if (!TestMode || a.Length != 4 || !int.TryParse(a[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out n) || n < 1 || n > _dogs.Count || _dogs[n - 1] == null
+                    || !float.TryParse(a[2], NumberStyles.Float, CultureInfo.InvariantCulture, out px) || !float.TryParse(a[3], NumberStyles.Float, CultureInfo.InvariantCulture, out pz)) { Debug.Log("WT_DOGS125_TEST none " + cmd); return false; }
+                Dogs125Dog d = _dogs[n - 1];
+                d.Park = null;
+                d.transform.position = new Vector3(px, d.transform.position.y, pz);
+                Debug.Log("WT_DOGS125_PLACE id=" + d.Entry.id + " at=" + F(px) + ":" + F(pz));
                 return true;
             }
             if (cmd == "gather")   // test: every dog that is free to roam (the park run dogs) stands around her, so a battle starts with dogs in the circle

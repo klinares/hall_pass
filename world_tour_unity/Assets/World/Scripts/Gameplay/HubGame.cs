@@ -82,7 +82,7 @@ namespace WorldTour.World.Gameplay
                 }
                 _ui.SetPin("t_" + i, text, sp, show);
             }
-            if (k != null && k.eKey.wasPressedThisFrame && nearest != null) { _pending = null; Talk(nearest); return; }
+            if (k != null && k.eKey.wasPressedThisFrame && nearest != null && !(WorldInput.StickerEDistance != null && WorldInput.StickerEDistance() < best)) { _pending = null; Talk(nearest); return; }   // 12.5 part 2: a nearer sticker takes E
             if (_pending != null)
             {
                 float dp = Flat(p, _pending.transform.position);

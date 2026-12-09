@@ -438,7 +438,8 @@ namespace WorldTour.World.Gameplay
             Crew near = Nearest(p, TalkRange);
             UpdateMarkers(p);
             bool talkKey = k != null && (k.eKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame);
-            if (talkKey && near != null) { StartTalk(near); return; }
+            bool stickerFirst = k != null && k.eKey.wasPressedThisFrame && near != null && WorldInput.StickerEDistance != null && WorldInput.StickerEDistance() < FlatDist(p, near.T.position);   // 12.5 part 2: a nearer sticker takes E (records sticker 2 by the crew)
+            if (talkKey && near != null && !stickerFirst) { StartTalk(near); return; }
 
             // a click on a crew member: she walks up, then they talk
             if (_pending != null)
@@ -561,6 +562,22 @@ namespace WorldTour.World.Gameplay
         }
 
         // ---------- clicking a crew member ----------
+
+        /// <summary>12.5 part 2: the screen distance from a click to the crew member OnWorldClick would pick (float.MaxValue when none). The stickers, whose click
+        /// handler runs first, leave a click to a crew member nearer than their own pick (records sticker 2 sits beside crew 3).</summary>
+        public float CrewClickDistance(Vector2 screen)
+        {
+            if (_mode != Mode.Free || _cam == null) return float.MaxValue;
+            float best = float.MaxValue, reach = Screen.height * 0.06f;
+            foreach (Crew c in _crew)
+            {
+                Vector3 feet = _cam.WorldToScreenPoint(c.T.position), head = _cam.WorldToScreenPoint(c.T.position + Vector3.up * 2f);
+                if (feet.z <= 0 || head.z <= 0) continue;
+                float d = DistanceToSegment(screen, feet, head);
+                if (d < reach && d < best) best = d;
+            }
+            return best;
+        }
 
         bool OnWorldClick(Vector2 screen)
         {

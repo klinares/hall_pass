@@ -18,8 +18,17 @@ namespace WorldTour.World
         /// <summary>Given the click position, true when the gameplay layer used the click itself (a click on a crew member).</summary>
         public static Func<Vector2, bool> ClickUsed;
 
+        /// <summary>12.5 part 2: given the click position, the screen distance to the nearest hidden sticker that a click would take (float.MaxValue when none).
+        /// A walker's click handler that runs before the stickers' (the dogs) leaves the click alone when a sticker is nearer than its own pick, so a sticker on a wall
+        /// above a napping dog is still the sticker's.</summary>
+        public static Func<Vector2, float> StickerClickDistance;
+
+        /// <summary>12.5 part 2: how far she is from the hidden sticker E would take now (float.MaxValue when none is in reach). The dogs leave E to a nearer sticker
+        /// (Waffles naps 1.4 m from hub sticker 1's stand point: one press took the sticker AND petted her).</summary>
+        public static Func<float> StickerEDistance;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reset() { Paused = false; ClickIsOnUi = null; ClickUsed = null; }
+        static void Reset() { Paused = false; ClickIsOnUi = null; ClickUsed = null; StickerClickDistance = null; StickerEDistance = null; }
     }
 
     /// <summary>Sets Animator parameters only when the controller really has them (the placeholder figures have no Animator at all).</summary>

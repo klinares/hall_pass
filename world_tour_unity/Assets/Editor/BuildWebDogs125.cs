@@ -15,7 +15,7 @@ public static partial class BuildWeb
     /// <summary>
     /// Stage 12.5 (DOGS): the switch for the dogs in town: "on" or "off"; -dogs125 on|off overrides it for one build.
     /// </summary>
-    public const string Dogs125Default = "off";
+    public const string Dogs125Default = "on";   // 12.5 part 2 go-live 2026-12-09
     public static string Dogs125Mode
     {
         get

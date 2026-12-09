@@ -94,6 +94,79 @@ namespace WorldTour.World.Stickers125.Editor
         }
 
 
+        // ---------- 12.5 part 2 (STICKFIX): every wall site that passes the runtime rule, written for hand picking ----------
+
+        /// <summary>-s125areas "theater,arena", -s125out file: one line per flat wall spot (0.25 m grid of floor she can stand on, 16 directions, three heights) that is seen by the Runtime rule from its nearest walk point on both lenses: q, normal, stand, walk, Margin result, and the distances to gremlin spots, crew, doors and stages. No spacing or avoid filter: the caller picks.</summary>
+        public static void Cands()
+        {
+            string outPath = null, only = null;
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++) { if (args[i] == "-s125out") outPath = args[i + 1]; if (args[i] == "-s125areas") only = args[i + 1]; }
+            var sb = new StringBuilder();
+            foreach (Stickers125Designs.Area da in AvailableAreas(only == null ? null : only.Split(',')))
+            {
+                Stickers125Designs.Area dd = da;
+                Load(dd, w =>
+                {
+                    WalkLines(w);
+                    Gremlins13Probe pr = w.Probe;
+                    float b = pr.Bounds - 0.3f; int count = 0; var seen = new HashSet<long>();
+                    Rules rl = Runtime;
+                    for (float x = -b; x <= b; x += 0.25f)
+                        for (float z = -b; z <= b; z += 0.25f)
+                        {
+                            var sp = new Vector3(x, 0f, z);
+                            if (pr.Clearance(sp) < 0.3f) continue;
+                            for (int k = 0; k < 16; k++)
+                            {
+                                float ang = k * 22.5f * Mathf.Deg2Rad;
+                                var dir = new Vector3(Mathf.Sin(ang), 0f, Mathf.Cos(ang));
+                                float t; Vector3 nrm;
+                                if (!w.World.Raycast(new Vector3(x, 1f, z), dir, 2.2f, out t, out nrm)) continue;
+                                if (t < 0.7f || Mathf.Abs(nrm.y) > 0.2f) continue;
+                                Vector3 n = Flat(nrm).normalized;
+                                if (Vector3.Dot(n, -dir) < 0.9f) continue;
+                                foreach (float hy in new[] { 0.8f, 1.1f, 1.4f })
+                                {
+                                    Vector3 q = new Vector3(x + dir.x * t, hy, z + dir.z * t);
+                                    long key = ((long)Mathf.RoundToInt(q.x * 4f) * 100000L + Mathf.RoundToInt(q.z * 4f)) * 16L + Mathf.RoundToInt(hy * 4f);
+                                    if (!seen.Add(key)) continue;
+                                    Vector3 right = Vector3.Cross(Vector3.up, n).normalized;
+                                    bool flat = true; float minTt = 0.7f;
+                                    foreach (Vector3 off in new[] { Vector3.zero, right * 0.27f + Vector3.up * 0.27f, -right * 0.27f + Vector3.up * 0.27f, right * 0.27f - Vector3.up * 0.27f, -right * 0.27f - Vector3.up * 0.27f })
+                                    {
+                                        Vector3 o = q + off + n * 0.7f; float tt; Vector3 nn;
+                                        if (!w.World.Raycast(o, -n, 1.0f, out tt, out nn) || Mathf.Abs(tt - 0.7f) > rl.FlatTol || Vector3.Dot(nn, n) < rl.FlatDot) { flat = false; break; }
+                                        minTt = Mathf.Min(minTt, tt);
+                                    }
+                                    if (!flat) continue;
+                                    q += n * (0.7f - minTt);
+                                    Vector3 stand;
+                                    if (!PickStand(w, q, n, rl, true, out stand)) continue;
+                                    Vector3 walk = NearestWalk(w, q);
+                                    float dw = Vector3.Distance(Flat(q), walk);
+                                    if (dw < rl.MinD || dw > rl.MaxD) continue;
+                                    float s0 = Seen(w, walk, q, n, false, rl), s1 = Seen(w, walk, q, n, true, rl);
+                                    if (s0 < 0.999f || s1 < 0.999f) continue;
+                                    float m0 = Seen(w, walk, q, n, false, Margin), m1 = Seen(w, walk, q, n, true, Margin);
+                                    float dg = 99f; foreach (Vector3 av in w.Avoid) dg = Mathf.Min(dg, Mathf.Min(Vector3.Distance(Flat(q), Flat(av)), Vector3.Distance(stand, Flat(av))));
+                                    float dc = 99f; foreach (Vector3 c in w.Crews) dc = Mathf.Min(dc, Mathf.Min(Vector3.Distance(Flat(walk), c), Vector3.Distance(stand, c)));
+                                    float dr = 99f; foreach (Vector3 d in w.Doors) dr = Mathf.Min(dr, Mathf.Min(Vector3.Distance(Flat(q), d), Vector3.Distance(stand, d)));
+                                    float dst = 99f; foreach (Vector3 d in w.Stages) dst = Mathf.Min(dst, Mathf.Min(Vector3.Distance(walk, d), Vector3.Distance(stand, d)));
+                                    sb.Append("{\"area\":\"").Append(dd.Id).Append("\",\"x\":").Append(N(q.x)).Append(",\"y\":").Append(N(q.y)).Append(",\"z\":").Append(N(q.z)).Append(",\"nx\":").Append(N(n.x)).Append(",\"nz\":").Append(N(n.z))
+                                      .Append(",\"sx\":").Append(N(stand.x)).Append(",\"sz\":").Append(N(stand.z)).Append(",\"wx\":").Append(N(walk.x)).Append(",\"wz\":").Append(N(walk.z)).Append(",\"margin\":").Append(N(Mathf.Min(m0, m1)))
+                                      .Append(",\"dg\":").Append(N(dg)).Append(",\"dc\":").Append(N(dc)).Append(",\"dr\":").Append(N(dr)).Append(",\"dst\":").Append(N(dst)).Append("}" + (char)10);
+                                    count++;
+                                }
+                            }
+                        }
+                    Debug.Log("WT_STICK125_CANDS area=" + dd.Id + " n=" + count + " lines=" + w.Lines.Count + " crews=" + w.Crews.Count + " avoid=" + w.Avoid.Count);
+                });
+            }
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outPath)));
+            File.WriteAllText(outPath, sb.ToString(), new UTF8Encoding(false));
+        }
+
         // ---------- round 6: re-site single stickers in an existing data file ----------
 
         static Site ToSite(S125Sticker k)

@@ -53,6 +53,8 @@ namespace WorldTour.World.Stickers125
         Transform _root;
         readonly List<Live> _live = new List<Live>();
         Live _pending;
+        readonly List<float> _rx = new List<float>(), _rz = new List<float>(), _rnx = new List<float>(), _rnz = new List<float>();
+        readonly List<Live> _rl = new List<Live>();
         bool _bound, _setupRunning, _dataTried, _busy;
         float _nextTargets, _lineUntil;
         Mesh _quad;
@@ -86,6 +88,8 @@ namespace WorldTour.World.Stickers125
         {
             if (Instance == this) Instance = null;
             if (Stick125Bridge.TestHook == (Func<string, bool>)TestCommand) Stick125Bridge.TestHook = null;
+            if (WorldInput.StickerClickDistance == (Func<Vector2, float>)ClickDistance) WorldInput.StickerClickDistance = null;
+            if (WorldInput.StickerEDistance == (Func<float>)EDistance) WorldInput.StickerEDistance = null;
         }
 
         static bool TestMode { get { return WorldGame.TestMode; } }
@@ -250,6 +254,8 @@ namespace WorldTour.World.Stickers125
             _bound = true;
             var prev = WorldInput.ClickUsed;
             WorldInput.ClickUsed = p => OnClick(p) || (prev != null && prev(p));
+            WorldInput.StickerClickDistance = ClickDistance;   // 12.5 part 2: a dog's click handler runs first; a nearer sticker wins
+            WorldInput.StickerEDistance = EDistance;
             return true;
         }
 
@@ -373,6 +379,7 @@ namespace WorldTour.World.Stickers125
         void Update()
         {
             if (_bookBtn != null && _bound) { PollBook(); PaintBookLabel(); }
+            _eBest = float.MaxValue;
             if (_root == null || !TryBind()) return;
             if (TestMode && Time.unscaledTime >= _nextTargets) { _nextTargets = Time.unscaledTime + 0.4f; LogTargets(); }
             foreach (Live l in _live) if (l.T != null && !l.Popping) Twinkle(l);
@@ -384,12 +391,15 @@ namespace WorldTour.World.Stickers125
             }
             Vector3 p = _game.Player.transform.position;
             Live nearest = null; float best = float.MaxValue;
+            _rx.Clear(); _rz.Clear(); _rnx.Clear(); _rnz.Clear(); _rl.Clear();
             foreach (Live l in _live)
             {
                 if (l.T == null || l.Popping) continue;
-                float d = Flat(p, l.T.position);
-                if (d < best) { best = d; nearest = l; }
+                _rx.Add(l.T.position.x); _rz.Add(l.T.position.z); _rnx.Add(l.S.Floor ? 0f : l.S.Nx); _rnz.Add(l.S.Floor ? 0f : l.S.Nz); _rl.Add(l);
             }
+            // the rule lives in Stickers125Reach (tested): the nearest decal she is in front of, from where she really stands
+            int ni = Stickers125Reach.Nearest(_rx, _rz, _rnx, _rnz, p.x, p.z, float.MaxValue);
+            if (ni >= 0) { nearest = _rl[ni]; best = Flat(p, nearest.T.position); }
             if (nearest == null) { _ui.SetPin("stk125_near", "", Vector2.zero, false); return; }
             Camera cam = _game.Cam;
             if (cam != null && best <= TalkRange + 0.6f)
@@ -400,6 +410,7 @@ namespace WorldTour.World.Stickers125
             }
             else _ui.SetPin("stk125_near", "", Vector2.zero, false);
             Keyboard kb = Keyboard.current;
+            if (best <= TalkRange) _eBest = best;
             if (best <= TalkRange && kb != null && kb.eKey.wasPressedThisFrame) { Take(nearest); return; }
             if (_pending != null)
             {
@@ -421,6 +432,27 @@ namespace WorldTour.World.Stickers125
             if (l.Glint != null) { l.Glint.localScale = new Vector3(s, s, 1f); l.Glint.localRotation = Quaternion.Euler(0f, 0f, t * 90f); }
         }
 
+        /// <summary>WorldInput.StickerEDistance: the distance to the sticker E would take, from the last Update (float.MaxValue when none). A frame old at most,
+        /// so a dog whose Update runs first in the frame of the press still sees the sticker that press takes.</summary>
+        float EDistance() { return _eBest; }
+        float _eBest = float.MaxValue;
+
+        /// <summary>The screen distance from a click to the sticker OnClick would take, or float.MaxValue when it would take none (WorldInput.StickerClickDistance).</summary>
+        float ClickDistance(Vector2 screen)
+        {
+            if (_root == null || _game == null || !_game.IsFree || _game.Cam == null || _game.Player == null || _busy) return float.MaxValue;
+            float best = float.MaxValue, reach = Screen.height * 0.055f;
+            foreach (Live l in _live)
+            {
+                if (l.T == null || l.Popping) continue;
+                Vector3 s0 = _game.Cam.WorldToScreenPoint(l.T.position);
+                if (s0.z <= 0f) continue;
+                float d = Vector2.Distance(screen, s0);
+                if (d < reach && d < best) best = d;
+            }
+            return best;
+        }
+
         bool OnClick(Vector2 screen)
         {
             if (_root == null || _game == null || !_game.IsFree || _game.Cam == null || _game.Player == null || _busy) return false;
@@ -435,6 +467,7 @@ namespace WorldTour.World.Stickers125
                 if (d < best) { best = d; hit = l; }
             }
             if (hit == null) return false;
+            if (_game.CrewClickDistance(screen) < best) return false;   // 12.5 part 2: a crew member nearer the click is theirs (records sticker 2 beside crew 3)
             if (Flat(_game.Player.transform.position, hit.T.position) <= PendingRange) { Take(hit); return true; }
             _pending = hit;
             _game.Player.WalkTo(new Vector3(hit.S.Sx, 0f, hit.S.Sz));
@@ -451,10 +484,11 @@ namespace WorldTour.World.Stickers125
             S125Found r = Stickers125Save.Take(Boot.Store.Blob, State, Data, AreaNow, l.S.N, out gift);
             if (!r.New) return;
             _game.FlushWorld();   // the same flush the world game uses: the world state and the save, now
-            Debug.Log("WT_STICK125 found area=" + AreaNow + " n=" + l.S.N + " design=" + l.S.Design + " count=" + r.InArea + " coins=" + r.Coins + " total=" + State.Total);
+            Vector3 pp = _game.Player != null ? _game.Player.transform.position : Vector3.zero;
+            Debug.Log("WT_STICK125 found area=" + AreaNow + " n=" + l.S.N + " design=" + l.S.Design + " count=" + r.InArea + " coins=" + r.Coins + " total=" + State.Total + " player=" + F(pp.x) + ":" + F(pp.z) + " d=" + F(Flat(pp, l.T.position)));
             if (r.Coins > 0) CoinChip.Notify(r.Coins);
             string line = "sticker " + r.InArea + " of " + Data.Area(AreaNow).Stickers.Count + "!  +" + r.Coins + " coins";
-            if (r.AreaComplete) { line = "all ten here!"; if (gift.Length > 0) { line += "  " + GiftLine(gift) + " is in your box"; Debug.Log("WT_STICK125 gift area=" + AreaNow + " id=" + gift); } }
+            if (r.AreaComplete) { int cnt = Data.Area(AreaNow).Stickers.Count; line = cnt >= Stickers125Data.PerArea ? "all ten here!" : "all " + cnt + " here!"; if (gift.Length > 0) { line += "  " + GiftLine(gift) + " is in your box"; Debug.Log("WT_STICK125 gift area=" + AreaNow + " id=" + gift); } }
             Sfx.Play(r.AreaComplete ? SfxId.StrumBig : SfxId.Pop);
             StartCoroutine(PopRoutine(l, line, r.AreaComplete ? 5f : 3f));
         }

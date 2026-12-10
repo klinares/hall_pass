@@ -294,9 +294,15 @@ namespace WorldTour.World.Gameplay
             ShowPin(d);
             Keyboard kb = Keyboard.current;
             bool e = kb != null && kb.eKey.wasPressedThisFrame;
+            if (d <= TalkRange)
+            {
+                Camera c0 = _game.Cam;
+                Vector3 a0 = c0 != null ? c0.WorldToScreenPoint(_gate + Vector3.up * 3.2f) : Vector3.zero;
+                WorldInput.OfferE("gate", d, _where == Where.Venue ? "go to " + _label : "go back", new Vector2(a0.x, a0.y), false);   // 12.5 part 3: the one E arbiter
+            }
             if (UpdateSpots(p, e)) return;
             if (!_armed && d > AutoRange + 1.2f) _armed = true;
-            if (d <= TalkRange && e) { Go(); return; }
+            if (d <= TalkRange && e && WorldInput.EWins("gate")) { Go(); return; }
             if (_armed && d <= AutoRange) { Go(); return; }
             if (_pending && !_game.Player.HasTarget) { _pending = false; if (d <= TalkRange + 1.0f) Go(); }
         }
@@ -314,8 +320,9 @@ namespace WorldTour.World.Gameplay
             if (near == null || cam == null || best > 7f) { _ui.SetPin("street125_spot", "", Vector2.zero, false); _spotPending = null; return false; }
             Vector3 sp = cam.WorldToScreenPoint(near.Position + Vector3.up * 2.9f);
             bool show = sp.z > 0f && sp.x > 120f && sp.x < Screen.width - 120f && sp.y > 60f && sp.y < Screen.height - 110f;
-            _ui.SetPin("street125_spot", best <= TalkRange ? near.title + " (press E)" : near.title, sp, show);
-            if (best <= TalkRange && e) { OpenSpot(near); return true; }
+            if (best <= TalkRange) WorldInput.OfferE("spot", best, near.kind == "photo" ? "take photo" : "read notice", new Vector2(sp.x, sp.y), false);   // 12.5 part 3: the one E arbiter
+            _ui.SetPin("street125_spot", best <= TalkRange ? WorldInput.EText("spot", near.title) : near.title, sp, show);
+            if (best <= TalkRange && e && WorldInput.EWins("spot")) { OpenSpot(near); return true; }
             if (_spotPending != null)
             {
                 float dp = Flat(p, _spotPending.Position);
@@ -375,7 +382,7 @@ namespace WorldTour.World.Gameplay
             Vector3 sp = cam.WorldToScreenPoint(_gate + Vector3.up * 3.2f);
             bool show = sp.z > 0f && sp.x > 120f && sp.x < Screen.width - 120f && sp.y > 60f && sp.y < Screen.height - 110f;
             string name = _where == Where.Venue ? _label : "back";
-            _ui.SetPin("street125", d <= TalkRange ? name + " (press E)" : name, sp, show);
+            _ui.SetPin("street125", d <= TalkRange ? WorldInput.EText("gate", name) : name, sp, show);
         }
 
         bool OnClick(Vector2 screen)

@@ -91,6 +91,7 @@ namespace WorldTour.World.Art12
             if (Held()) return;
             float dt = Time.deltaTime;
             bool moving = true;
+            if (_rest > 0f && WorldTour.World.WorldInput.InLane(transform.position)) _rest = 0f;   // 12.5 part 3: nobody rests between her and a dog she faces (the Pip click)
             if (_rest > 0f) { _rest -= dt; moving = false; }
             else
             {

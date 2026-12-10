@@ -63,14 +63,19 @@ namespace WorldTour.World.Gameplay
             _order.Clear(); _order.AddRange(_folk);
             _order.Sort((a, b) => Flat(p, a.transform.position).CompareTo(Flat(p, b.transform.position)));
             _shown.Clear();
+            if (_order.Count > 0 && Flat(p, _order[0].transform.position) <= TalkRange) { nearest = _order[0]; best = Flat(p, nearest.transform.position); }
+            if (nearest != null)
+            {
+                Vector3 a0 = cam != null ? cam.WorldToScreenPoint(nearest.transform.position + Vector3.up * 2.35f) : Vector3.zero;
+                WorldInput.OfferE("folk", best, "talk", new Vector2(a0.x, a0.y), false);   // 12.5 part 3: the one E arbiter
+            }
             foreach (Townsperson t in _order)
             {
                 float d = Flat(p, t.transform.position);
-                if (d <= TalkRange && d < best) { best = d; nearest = t; }
                 int i = _folk.IndexOf(t);
                 bool show = false;
                 Vector3 sp = Vector3.zero;
-                string text = d <= TalkRange ? t.displayName + " (press E)" : t.displayName;
+                string text = t == nearest ? WorldInput.EText("folk", t.displayName) : t.displayName;
                 if (cam != null && d < Townsperson.TagRange)   // 11A look review: only within a few steps
                 {
                     // the nearest few tags only, never two that touch, never cut off at the edge (as the shop tags)
@@ -82,7 +87,7 @@ namespace WorldTour.World.Gameplay
                 }
                 _ui.SetPin("t_" + i, text, sp, show);
             }
-            if (k != null && k.eKey.wasPressedThisFrame && nearest != null && !(WorldInput.StickerEDistance != null && WorldInput.StickerEDistance() < best)) { _pending = null; Talk(nearest); return; }   // 12.5 part 2: a nearer sticker takes E
+            if (k != null && k.eKey.wasPressedThisFrame && nearest != null && WorldInput.EWins("folk")) { _pending = null; Talk(nearest); return; }   // 12.5 part 3: the one E arbiter
             if (_pending != null)
             {
                 float dp = Flat(p, _pending.transform.position);

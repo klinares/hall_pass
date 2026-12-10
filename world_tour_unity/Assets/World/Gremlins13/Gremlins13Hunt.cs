@@ -308,12 +308,17 @@ namespace WorldTour.World.Gremlins13
                 if (l.Key == _blockKey && d > 3.6f + (l.IsBoss ? 1.5f : 0f)) _blockKey = "";
             }
             if (nearest == null) { HidePins(); return; }
+            float reach = nearest.IsBoss ? 1.6f : 1f;
+            if (best <= TalkRange * reach)
+            {
+                Vector3 a0 = _game.Cam != null ? _game.Cam.WorldToScreenPoint(nearest.Position + Vector3.up * 1.35f) : Vector3.zero;
+                WorldInput.OfferE("grem13", best, "jam battle", new Vector2(a0.x, a0.y), true);   // 12.5 part 3: a battle loses a tie within 0.5 m to any other target
+            }
             ShowPins(nearest, best);
             Keyboard kb = Keyboard.current;
             bool e = kb != null && kb.eKey.wasPressedThisFrame;
-            float reach = nearest.IsBoss ? 1.6f : 1f;
-            if (best <= TalkRange * reach && e && !(WorldInput.StickerEDistance != null && WorldInput.StickerEDistance() < best)) { Begin(nearest); return; }   // 12.5 part 2: a nearer sticker takes E (festival sticker 2 inside the boss's range)
-            if (best <= AutoRange * reach && nearest.Key != _blockKey && !_game.Player.HasTarget) { Begin(nearest); return; }
+            if (best <= TalkRange * reach && e && WorldInput.EWins("grem13")) { Begin(nearest); return; }   // 12.5 part 3: the one E arbiter
+            if (best <= AutoRange * reach && nearest.Key != _blockKey && !_game.Player.HasTarget && !WorldInput.EOtherWithin("grem13", best)) { Begin(nearest); return; }   // never by accident: not while another E target is within 0.5 m
             if (_pending != null)
             {
                 float dp = Flat(p, _pending.Position);
@@ -340,7 +345,7 @@ namespace WorldTour.World.Gremlins13
             Vector3 sp = cam.WorldToScreenPoint(nearest.Position + Vector3.up * h);
             bool show = sp.z > 0f && sp.x > 120f && sp.x < Screen.width - 120f && sp.y > 60f && sp.y < Screen.height - 110f;
             string name = nearest.IsBoss ? nearest.Boss.Name : "gremlin";
-            _ui.SetPin("grem13_near", d <= TalkRange * (nearest.IsBoss ? 1.6f : 1f) ? name + " (press E)" : name, sp, show);
+            _ui.SetPin("grem13_near", d <= TalkRange * (nearest.IsBoss ? 1.6f : 1f) ? WorldInput.EText("grem13", name) : name, sp, show);
         }
 
         bool OnClick(Vector2 screen)
@@ -530,11 +535,13 @@ namespace WorldTour.World.Gremlins13
             {
                 string[] a = cmd.Split(':');
                 int n;
-                if (a.Length != 3 || !int.TryParse(a[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out n)) return false;
+                float sd = 3.0f;   // test only (EPROMPT): spot:<place>:<n>:<dist> stands her exactly that far from it when the ground is free
+                if ((a.Length != 3 && a.Length != 4) || !int.TryParse(a[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out n)) return false;
+                if (a.Length == 4 && !float.TryParse(a[3], NumberStyles.Float, CultureInfo.InvariantCulture, out sd)) return false;
                 Live l = _live.FirstOrDefault(x => !x.IsBoss && x.Spot == n - 1);
                 if (a[1] != _game.PlaceId || l == null || !_game.IsFree) { Debug.Log("WT_GREM13_TEST spot=" + a[1] + ":" + n + " missing=1 here=" + _game.PlaceId + " free=" + (_game.IsFree ? 1 : 0)); return false; }
                 _blockKey = "";
-                PlaceBeside(l, 3.0f);
+                PlaceBeside(l, sd);
                 return true;
             }
             return false;

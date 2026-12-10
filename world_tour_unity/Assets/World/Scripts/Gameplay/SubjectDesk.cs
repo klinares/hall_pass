@@ -140,8 +140,19 @@ namespace WorldTour.World.Gameplay
                 if (k == null) continue;
                 float d = Flat(p, k.Where);
                 if (d <= TalkRange && d < best) { best = d; nearest = k; }
+            }
+            if (nearest != null)
+            {
+                Vector3 a0 = cam != null ? cam.WorldToScreenPoint(nearest.Where + Vector3.up * 2.35f) : Vector3.zero;
+                WorldInput.OfferE("desk", best, "talk", new Vector2(a0.x, a0.y), false);   // 12.5 part 3: the one E arbiter
+            }
+            for (int i = 0; i < _keepers.Count; i++)
+            {
+                SubjectKeeper k = _keepers[i];
+                if (k == null) continue;
+                float d = Flat(p, k.Where);
                 bool show = false; Vector3 sp = Vector3.zero;
-                string text = d <= TalkRange ? k.displayName + " (press E)" : k.displayName;
+                string text = k == nearest ? WorldInput.EText("desk", k.displayName) : k.displayName;
                 if (cam != null && d < 10f)
                 {
                     sp = cam.WorldToScreenPoint(k.Where + Vector3.up * 2.35f);
@@ -150,7 +161,7 @@ namespace WorldTour.World.Gameplay
                 _ui.SetPin("subj_" + i, text, sp, show);
             }
             Keyboard kb = Keyboard.current;
-            if (kb != null && kb.eKey.wasPressedThisFrame && nearest != null && !(WorldInput.StickerEDistance != null && WorldInput.StickerEDistance() < best)) { _pending = null; Talk(nearest); return; }   // 12.5 part 2: a nearer sticker takes E (hub sticker 5 by the scientist)
+            if (kb != null && kb.eKey.wasPressedThisFrame && nearest != null && WorldInput.EWins("desk")) { _pending = null; Talk(nearest); return; }   // 12.5 part 3: the one E arbiter
             if (_pending != null)
             {
                 float dp = Flat(p, _pending.Where);

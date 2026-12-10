@@ -88,8 +88,7 @@ namespace WorldTour.World.Stickers125
         {
             if (Instance == this) Instance = null;
             if (Stick125Bridge.TestHook == (Func<string, bool>)TestCommand) Stick125Bridge.TestHook = null;
-            if (WorldInput.StickerClickDistance == (Func<Vector2, float>)ClickDistance) WorldInput.StickerClickDistance = null;
-            if (WorldInput.StickerEDistance == (Func<float>)EDistance) WorldInput.StickerEDistance = null;
+            WorldInput.SetClickProbe("sticker", null);
         }
 
         static bool TestMode { get { return WorldGame.TestMode; } }
@@ -191,15 +190,18 @@ namespace WorldTour.World.Stickers125
                     img.color = Color.white;
                     ((RectTransform)ic).sizeDelta = new Vector2(36f, 36f);
                 }
-                var lrt = new GameObject("Count", typeof(RectTransform)).GetComponent<RectTransform>();
-                lrt.SetParent(rt, false);
-                lrt.anchorMin = lrt.anchorMax = lrt.pivot = new Vector2(1f, .5f);
-                lrt.anchoredPosition = new Vector2(-Tokens.Tap - 6f, 0f);
-                lrt.sizeDelta = new Vector2(260f, 36f);
+                // 12.5 part 3 (adviser): the count sits on a card-coloured pill, as the gremlin counter does; bare ink was unreadable on a dark sky.
+                RectTransform pill = WorldTour.Game.Show.ShowUi.Rect("CountPill", rt);
+                pill.anchorMin = pill.anchorMax = pill.pivot = new Vector2(1f, .5f);
+                pill.anchoredPosition = new Vector2(-Tokens.Tap - 6f, 0f);
+                pill.sizeDelta = new Vector2(176f, 36f);
+                WorldTour.Game.Show.ShowUi.Panel(pill, ColorRole.Card, 0.92f);
+                var lrt = WorldTour.Game.Show.ShowUi.Rect("Count", pill);
+                WorldTour.Game.Show.ShowUi.Stretch(lrt, 4f);
                 _bookLbl = lrt.gameObject.AddComponent<TextMeshProUGUI>();
                 Theme.ApplyFont(_bookLbl, FontRole.BodyBold);
                 _bookLbl.fontSize = 22f;
-                _bookLbl.alignment = TextAlignmentOptions.MidlineRight;
+                _bookLbl.alignment = TextAlignmentOptions.Midline;
                 _bookLbl.textWrappingMode = TextWrappingModes.NoWrap;
                 _bookLbl.raycastTarget = false;
                 ThemeColor.Add(lrt.gameObject, ColorRole.Ink);
@@ -209,11 +211,17 @@ namespace WorldTour.World.Stickers125
             if (show) PaintBookLabel();
         }
 
+        /// <summary>12.5 part 3: the counter (and its button) exist only in an area that has stickers.</summary>
+        public static bool HasCounter(S125Area a) { return a != null && a.Stickers != null && a.Stickers.Count > 0; }
+
+        /// <summary>12.5 part 3: the counter's text, empty for an area with no stickers.</summary>
+        public static string CounterText(S125Area a, int found) { return HasCounter(a) ? "stickers " + found + "/" + a.Stickers.Count : ""; }
+
         void PaintBookLabel()
         {
             if (_bookLbl == null || Data == null) return;
             S125Area a = Data.Area(AreaNow);
-            string t = a == null ? "" : "stickers " + State.Count(a.Id) + "/" + a.Stickers.Count;
+            string t = CounterText(a, a == null ? 0 : State.Count(a.Id));
             if (t == _bookLblText) return;
             _bookLblText = t; _bookLbl.text = t;
         }
@@ -254,8 +262,7 @@ namespace WorldTour.World.Stickers125
             _bound = true;
             var prev = WorldInput.ClickUsed;
             WorldInput.ClickUsed = p => OnClick(p) || (prev != null && prev(p));
-            WorldInput.StickerClickDistance = ClickDistance;   // 12.5 part 2: a dog's click handler runs first; a nearer sticker wins
-            WorldInput.StickerEDistance = EDistance;
+            WorldInput.SetClickProbe("sticker", ClickDistance);   // 12.5 part 2: a dog's click handler runs first; a nearer sticker wins (E goes through the arbiter, part 3)
             return true;
         }
 
@@ -275,13 +282,13 @@ namespace WorldTour.World.Stickers125
 
         void Apply(Scene scene)
         {
-            if (!TryBind() || Data == null) return;
+            if (!TryBind() || Data == null) { ShowBook(false); return; }   // 12.5 part 3: no data (switch off) means no counter either
             ClearLive();
             ReloadState();
             string area = AreaOf(scene);
             AreaNow = area;
             S125Area a = area.Length > 0 ? Data.Area(area) : null;
-            ShowBook(a != null);
+            ShowBook(HasCounter(a));   // 12.5 part 3: an area with no stickers shows no "stickers 0/0"
             if (a == null) return;
             if (Stickers125Switch.Set == null || Stickers125Switch.Set.decal == null) { Debug.LogWarning("[stickers125] no sticker set or decal material in this build"); return; }
             var r = new GameObject("Stickers125Root");
@@ -379,7 +386,6 @@ namespace WorldTour.World.Stickers125
         void Update()
         {
             if (_bookBtn != null && _bound) { PollBook(); PaintBookLabel(); }
-            _eBest = float.MaxValue;
             if (_root == null || !TryBind()) return;
             if (TestMode && Time.unscaledTime >= _nextTargets) { _nextTargets = Time.unscaledTime + 0.4f; LogTargets(); }
             foreach (Live l in _live) if (l.T != null && !l.Popping) Twinkle(l);
@@ -406,12 +412,12 @@ namespace WorldTour.World.Stickers125
             {
                 Vector3 sp = cam.WorldToScreenPoint(nearest.T.position + Vector3.up * 0.4f);
                 bool show = best <= TalkRange && sp.z > 0f && sp.x > 100f && sp.x < Screen.width - 100f && sp.y > 60f && sp.y < Screen.height - 110f;
-                _ui.SetPin("stk125_near", "sticker! (press E)", sp, show);
+                if (best <= TalkRange) WorldInput.OfferE("sticker", best, "take sticker", new Vector2(sp.x, sp.y), false);   // 12.5 part 3: the one E arbiter
+                _ui.SetPin("stk125_near", WorldInput.EText("sticker", "sticker!"), sp, show);
             }
             else _ui.SetPin("stk125_near", "", Vector2.zero, false);
             Keyboard kb = Keyboard.current;
-            if (best <= TalkRange) _eBest = best;
-            if (best <= TalkRange && kb != null && kb.eKey.wasPressedThisFrame) { Take(nearest); return; }
+            if (best <= TalkRange && kb != null && kb.eKey.wasPressedThisFrame && WorldInput.EWins("sticker")) { Take(nearest); return; }
             if (_pending != null)
             {
                 if (_pending.T == null || _pending.Popping) _pending = null;
@@ -432,12 +438,7 @@ namespace WorldTour.World.Stickers125
             if (l.Glint != null) { l.Glint.localScale = new Vector3(s, s, 1f); l.Glint.localRotation = Quaternion.Euler(0f, 0f, t * 90f); }
         }
 
-        /// <summary>WorldInput.StickerEDistance: the distance to the sticker E would take, from the last Update (float.MaxValue when none). A frame old at most,
-        /// so a dog whose Update runs first in the frame of the press still sees the sticker that press takes.</summary>
-        float EDistance() { return _eBest; }
-        float _eBest = float.MaxValue;
-
-        /// <summary>The screen distance from a click to the sticker OnClick would take, or float.MaxValue when it would take none (WorldInput.StickerClickDistance).</summary>
+        /// <summary>The screen distance from a click to the sticker OnClick would take, or float.MaxValue when it would take none (the "sticker" click probe in WorldInput).</summary>
         float ClickDistance(Vector2 screen)
         {
             if (_root == null || _game == null || !_game.IsFree || _game.Cam == null || _game.Player == null || _busy) return float.MaxValue;

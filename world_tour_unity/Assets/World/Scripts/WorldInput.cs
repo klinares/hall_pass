@@ -18,17 +18,45 @@ namespace WorldTour.World
         /// <summary>Given the click position, true when the gameplay layer used the click itself (a click on a crew member).</summary>
         public static Func<Vector2, bool> ClickUsed;
 
-        /// <summary>12.5 part 2: given the click position, the screen distance to the nearest hidden sticker that a click would take (float.MaxValue when none).
-        /// A walker's click handler that runs before the stickers' (the dogs) leaves the click alone when a sticker is nearer than its own pick, so a sticker on a wall
-        /// above a napping dog is still the sticker's.</summary>
-        public static Func<Vector2, float> StickerClickDistance;
+        /// <summary>12.5 part 2 (kept as a generic seam in part 3): a source whose click can be taken registers a probe, given the click position, returning the screen
+        /// distance to what its click would take (float.MaxValue when none). A handler that runs earlier leaves the click alone when another source's probe is nearer
+        /// than its own pick (a sticker on a wall above a napping dog is still the sticker's).</summary>
+        static readonly System.Collections.Generic.Dictionary<string, Func<Vector2, float>> ClickProbes = new System.Collections.Generic.Dictionary<string, Func<Vector2, float>>();
+        public static void SetClickProbe(string id, Func<Vector2, float> probe) { if (probe == null) ClickProbes.Remove(id); else ClickProbes[id] = probe; }
+        /// <summary>The nearest click distance of any registered source except <paramref name="exceptId"/>.</summary>
+        public static float NearestClickOf(Vector2 screen, string exceptId)
+        {
+            float best = float.MaxValue;
+            foreach (var kv in ClickProbes) { if (kv.Key == exceptId) continue; float d = kv.Value(screen); if (d < best) best = d; }
+            return best;
+        }
 
-        /// <summary>12.5 part 2: how far she is from the hidden sticker E would take now (float.MaxValue when none is in reach). The dogs leave E to a nearer sticker
-        /// (Waffles naps 1.4 m from hub sticker 1's stand point: one press took the sticker AND petted her).</summary>
-        public static Func<float> StickerEDistance;
+        /// <summary>12.5 part 3: the one E arbiter. Each E source calls <see cref="OfferE"/> every frame it has a target in reach, acts on a press only when
+        /// <see cref="EWins"/> says it won the last completed frame, and draws <see cref="EText"/> over its target.</summary>
+        public static readonly EArbiter E = new EArbiter();
+
+        public static void OfferE(string id, float dist, string verb, Vector2 anchor, bool battle) { E.Offer(Time.frameCount, id, dist, verb, anchor, battle); }
+        public static bool EWins(string id) { return E.Wins(Time.frameCount, id); }
+        public static string EText(string id, string plain) { return E.Text(Time.frameCount, id, plain); }
+        public static bool EOtherWithin(string id, float dist) { return E.OtherWithin(Time.frameCount, id, dist); }
+
+        // ---- 12.5 part 3 (EPROMPT): the keep-out lane between her and the dog she faces within talk range (set each frame by Dogs125Host). A walker (Townsperson,
+        // Town12Walker) inside it does not rest or wait for her: it walks on, so nobody parks between her and the dog she is about to pet or click (the Pip click).
+        static Vector3 _laneA, _laneB; static float _laneW; static int _laneFrame = -100;
+        public static void SetLane(Vector3 a, Vector3 b, float halfWidth) { _laneA = a; _laneB = b; _laneW = halfWidth; _laneFrame = Time.frameCount; }
+        public static void ClearLane() { _laneFrame = -100; }
+        /// <summary>True when <paramref name="p"/> lies in the lane set this frame or the last.</summary>
+        public static bool InLane(Vector3 p)
+        {
+            if (Time.frameCount - _laneFrame > 2) return false;
+            Vector2 a = new Vector2(_laneA.x, _laneA.z), b = new Vector2(_laneB.x, _laneB.z), q = new Vector2(p.x, p.z), ab = b - a;
+            float l2 = ab.sqrMagnitude;
+            float t = l2 > 1e-6f ? Mathf.Clamp01(Vector2.Dot(q - a, ab) / l2) : 0f;
+            return (q - (a + ab * t)).sqrMagnitude <= _laneW * _laneW;
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reset() { Paused = false; ClickIsOnUi = null; ClickUsed = null; StickerClickDistance = null; StickerEDistance = null; }
+        static void Reset() { Paused = false; ClickIsOnUi = null; ClickUsed = null; ClickProbes.Clear(); E.Clear(); E.WinnerChanged = null; }
     }
 
     /// <summary>Sets Animator parameters only when the controller really has them (the placeholder figures have no Animator at all).</summary>

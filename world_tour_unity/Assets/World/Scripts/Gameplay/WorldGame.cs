@@ -125,6 +125,7 @@ namespace WorldTour.World.Gameplay
             string url = Application.absoluteURL ?? "";
             TestMode = url.IndexOf("wt_test", StringComparison.OrdinalIgnoreCase) >= 0;
             FollowCamera.LogFades = TestMode;
+            if (TestMode) WorldInput.E.WinnerChanged = w => Debug.Log("WT_EPROMPT winner=" + w);   // 12.5 part 3: each change of the E winner (id|verb|distance), test only
         }
 
         IEnumerator Start()
@@ -437,9 +438,13 @@ namespace WorldTour.World.Gameplay
 
             Crew near = Nearest(p, TalkRange);
             UpdateMarkers(p);
-            bool talkKey = k != null && (k.eKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame);
-            bool stickerFirst = k != null && k.eKey.wasPressedThisFrame && near != null && WorldInput.StickerEDistance != null && WorldInput.StickerEDistance() < FlatDist(p, near.T.position);   // 12.5 part 2: a nearer sticker takes E (records sticker 2 by the crew)
-            if (talkKey && near != null && !stickerFirst) { StartTalk(near); return; }
+            if (near != null)
+            {
+                Vector3 a0 = _cam != null ? _cam.WorldToScreenPoint(near.T.position + Vector3.up * 2.6f) : Vector3.zero;
+                WorldInput.OfferE("crew", FlatDist(p, near.T.position), "talk", new Vector2(a0.x, a0.y), false);   // 12.5 part 3: the one E arbiter (Space still talks)
+            }
+            bool talkKey = k != null && ((k.eKey.wasPressedThisFrame && WorldInput.EWins("crew")) || k.spaceKey.wasPressedThisFrame);
+            if (talkKey && near != null) { StartTalk(near); return; }
 
             // a click on a crew member: she walks up, then they talk
             if (_pending != null)
@@ -485,7 +490,7 @@ namespace WorldTour.World.Gameplay
             {
                 string name = (Streets125.CrewName(_interior, seen.Index) ?? CrewLines.Role(seen.Index));
                 bool close = FlatDist(p, seen.T.position) <= TalkRange;
-                _ui.ShowTag(_cam.WorldToScreenPoint(seen.T.position + Vector3.up * 2.6f), close ? name + " (press E)" : name);
+                _ui.ShowTag(_cam.WorldToScreenPoint(seen.T.position + Vector3.up * 2.6f), close ? WorldInput.EText("crew", name) : name);
             }
             else _ui.HideTag();
 
@@ -1139,6 +1144,17 @@ namespace WorldTour.World.Gameplay
 
         /// <summary>Test hook (only with ?wt_test, stage 12.5 DOGS): "where", "pet:&lt;n&gt;", "tp:&lt;n&gt;", "visit", "sheet", "unsheet" or "reset" for the dogs in town (Dogs125Host, through <see cref="Dogs125Bridge"/>). Nothing happens with the dogs switch off.</summary>
         public void TestDogs125(string cmd) { if (TestMode) Dogs125Bridge.Test(cmd); }
+
+        /// <summary>Test hook (only with ?wt_test, 12.5 part 3): "state" logs <c>WT_EPROMPT state winner=&lt;id&gt; verb=&lt;verb&gt; d=&lt;m&gt; shown=&lt;n&gt; texts=&lt;a|b&gt;</c>: the E winner of the last completed frame and every "E:" prompt now on screen (never more than one).</summary>
+        public void TestEPrompt(string cmd)
+        {
+            if (!TestMode || cmd != "state") return;
+            EArbiter.Entry e;
+            bool has = WorldInput.E.Winner(Time.frameCount + 1, out e);
+            var sb = new System.Text.StringBuilder();
+            int n = _ui != null ? _ui.EPrompts(sb) : 0;
+            Debug.Log("WT_EPROMPT state winner=" + (has ? e.Id : "none") + " verb=" + (has ? e.Verb.Replace(' ', '_') : "none") + " d=" + (has ? e.Dist.ToString("0.00", CultureInfo.InvariantCulture) : "-") + " shown=" + n + " texts=" + (sb.Length > 0 ? sb.ToString() : "none"));
+        }
 
         /// <summary>Test hook (only with ?wt_test, stage 12X.2): "gift:reset", "gift:where", "gift:spot" or "buy:&lt;id&gt;" for the Christmas present and the season's wardrobe and home goods (Xmas12Gift, through <see cref="Xmas12Bridge"/>).</summary>
         public void TestXmas(string cmd)

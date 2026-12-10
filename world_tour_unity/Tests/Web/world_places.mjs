@@ -314,14 +314,50 @@ async function placeTour(env, only) {
         const st = target('stage');
         if (!st) { gfail('no stage position'); continue; }
         m0 = mark();
-        await page.mouse.click(Math.min(Math.max(st.x, 40), h.vw - 40), Math.min(Math.max(st.y, 40), h.vh - 40));
-        let offer = await waitLine(/^WT_WORLD_STAGE_OFFER/, 35000, m0);
-        if (!offer) {   // the stage may be off screen from here: walk toward it with the keys
-          await page.keyboard.down('KeyW'); await sleep(3000); await page.keyboard.up('KeyW');
+        // 12.5 part 3 (OLDFAIL): at the close camera the stage is often off screen from where she stands (the crew 1 talk leaves her 13 m away), and a click at the clamped screen edge walks
+        // somewhere else. Click the stage when it is on screen, else the game's own on-screen route point toward it (WT_WORLD_ROUTE click_stage, as world_smoke does), and repeat.
+        const onScr = t => !!t && t.x > 60 && t.x < h.vw - 60 && t.y > 110 && t.y < h.vh - 90;
+        const lines = h.lines;
+        const routeStage = () => {
+          for (let i = lines.length - 1; i >= 0; i--) if (lines[i].text.startsWith('WT_WORLD_ROUTE')) {
+            const mm = / click_stage=(-?\d+):(-?\d+)/.exec(lines[i].text);
+            return mm ? { x: +mm[1], y: +mm[2] } : null;
+          }
+          return null;
+        };
+        let offer = null;
+        const endStage = Date.now() + 60000;
+        let battles = 0;
+        while (!offer && Date.now() < endStage) {
+          // the venue's gremlin may sit on the walk (theater: Curtain Creep at 2.5:0 on the way to the stage) and a walk that passes it starts its battle, as for a real player: walk away from it (Escape), then go on
+          const bs = lines.slice(m0).filter(l => /^WT_GREM13 battle start /.test(l.text)).length, be = lines.slice(m0).filter(l => /^WT_GREM13 battle end /.test(l.text)).length;
+          if (bs > be && battles < 6) { battles++; step('a gremlin battle opened on the way to the stage; walking away from it'); await page.keyboard.press('Escape'); await sleep(1500); }
+          // a crew member she walks past opens their talk card (club: the sound tech by the carpet): "not now", then ok, and carry on
+          let lastMode = ''; for (let q = lines.length - 1; q >= m0; q--) { const mm = /^WT_WORLD_MODE mode=(\w+)/.exec(lines[q].text); if (mm) { lastMode = mm[1]; break; } }
+          if (lastMode === 'Dialog') { step('a talk card opened on the way to the stage; "not now"'); await page.keyboard.press('Escape'); await sleep(700); await page.keyboard.press('Enter'); await sleep(900);
+            // the route click point can sit on that crew member (festival: the roadie), so a second click there only talks again: walk on with the keys along the game's own path points (WT_WORLD_ROUTE stage=ok;x:z,...)
+            let wp = null; for (let q = lines.length - 1; q >= 0; q--) if (lines[q].text.startsWith('WT_WORLD_ROUTE')) { const mm = / stage=\w+;(\S+)/.exec(lines[q].text); if (mm) wp = mm[1].split(',').map(v => v.split(':').map(Number)); break; }
+            const sp0 = h.star();
+            if (wp && sp0) {
+              const to = wp.find(w => Math.hypot(w[0] - sp0.x, w[1] - sp0.z) > 2.5) || wp[wp.length - 1];
+              const downK = new Set(); const setK = async (c, on) => { if (on && !downK.has(c)) { downK.add(c); await page.keyboard.down(c); } else if (!on && downK.has(c)) { downK.delete(c); await page.keyboard.up(c); } };
+              const tEnd = Date.now() + 3500;
+              try {
+                while (Date.now() < tEnd) {
+                  const sp = h.star(); if (!sp) { await sleep(120); continue; }
+                  const dx = to[0] - sp.x, dz = to[1] - sp.z;
+                  if (Math.hypot(dx, dz) < 1.0) break;
+                  await setK('KeyD', dx > 0.5); await setK('KeyA', dx < -0.5); await setK('KeyW', dz > 0.5); await setK('KeyS', dz < -0.5);
+                  await sleep(120);
+                }
+              } finally { for (const c of [...downK]) await setK(c, false); }
+            }
+          }
           await h.settle();
-          const st2 = target('stage');
-          if (st2) await page.mouse.click(Math.min(Math.max(st2.x, 40), h.vw - 40), Math.min(Math.max(st2.y, 40), h.vh - 40));
-          offer = await waitLine(/^WT_WORLD_STAGE_OFFER/, 35000, m0);
+          const t = target('stage');
+          const pt = onScr(t) ? t : routeStage();
+          if (pt) await page.mouse.click(pt.x, pt.y);
+          offer = await waitLine(/^WT_WORLD_STAGE_OFFER/, onScr(t) ? 7000 : 4000, m0);
         }
         if (!offer) { gfail('walking onto the stage never offered the show'); await shot('stage_missing'); continue; }
         await sleep(500);

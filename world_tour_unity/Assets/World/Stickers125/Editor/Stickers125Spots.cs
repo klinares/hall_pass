@@ -97,6 +97,8 @@ namespace WorldTour.World.Stickers125.Editor
         // ---------- 12.5 part 2 (STICKFIX): every wall site that passes the runtime rule, written for hand picking ----------
 
         /// <summary>-s125areas "theater,arena", -s125out file: one line per flat wall spot (0.25 m grid of floor she can stand on, 16 directions, three heights) that is seen by the Runtime rule from its nearest walk point on both lenses: q, normal, stand, walk, Margin result, and the distances to gremlin spots, crew, doors and stages. No spacing or avoid filter: the caller picks.</summary>
+        static float ArgF(string[] a, string k, float d) { for (int i = 0; i < a.Length - 1; i++) if (a[i] == k) return float.Parse(a[i + 1], CultureInfo.InvariantCulture); return d; }
+
         public static void Cands()
         {
             string outPath = null, only = null;
@@ -160,6 +162,34 @@ namespace WorldTour.World.Stickers125.Editor
                                 }
                             }
                         }
+                    if (Array.IndexOf(args, "-s125floor") >= 0)   // 12.5 part 3 (STICK3): decals lying on open ground (streets whose walls are out of her reach)
+                    {
+                        float fstep = ArgF(args, "-s125fstep", 0.5f), fdw = ArgF(args, "-s125fdw", 2f), fclr = ArgF(args, "-s125fclr", 0.7f);
+                        for (float fx = -b; fx <= b; fx += fstep)
+                            for (float fz = -b; fz <= b; fz += fstep)
+                            {
+                                var g = new Vector3(fx, 0f, fz);
+                                if (pr.Clearance(g) < fclr || !pr.Reachable(g)) continue;
+                                float ft; Vector3 fn;
+                                if (!w.World.Raycast(new Vector3(fx, 2f, fz), Vector3.down, 4f, out ft, out fn) || fn.y < 0.97f) continue;
+                                float gy = 2f - ft;
+                                if (gy < -0.3f || gy > 0.4f) continue;
+                                var q = new Vector3(fx, gy, fz);
+                                Vector3 walk = NearestWalk(w, q);
+                                float dw = Vector3.Distance(g, walk);
+                                if (dw < fdw || dw > 12f) continue;
+                                float f0 = Seen(w, walk, q, Vector3.up, false, FloorRule), f1 = Seen(w, walk, q, Vector3.up, true, FloorRule);
+                                if (f0 < 0.999f || f1 < 0.999f) continue;
+                                float dg = 99f; foreach (Vector3 av in w.Avoid) dg = Mathf.Min(dg, Vector3.Distance(g, Flat(av)));
+                                float dc = 99f; foreach (Vector3 c in w.Crews) dc = Mathf.Min(dc, Mathf.Min(Vector3.Distance(Flat(walk), c), Vector3.Distance(g, c)));
+                                float dr = 99f; foreach (Vector3 d in w.Doors) dr = Mathf.Min(dr, Vector3.Distance(g, d));
+                                float dst = 99f; foreach (Vector3 d in w.Stages) dst = Mathf.Min(dst, Mathf.Min(Vector3.Distance(walk, d), Vector3.Distance(g, d)));
+                                sb.Append("{\"area\":\"").Append(dd.Id).Append("\",\"floor\":1,\"x\":").Append(N(q.x)).Append(",\"y\":").Append(N(q.y)).Append(",\"z\":").Append(N(q.z)).Append(",\"nx\":0,\"nz\":0")
+                                  .Append(",\"sx\":").Append(N(g.x)).Append(",\"sz\":").Append(N(g.z)).Append(",\"wx\":").Append(N(walk.x)).Append(",\"wz\":").Append(N(walk.z)).Append(",\"margin\":").Append(N(Mathf.Min(f0, f1)))
+                                  .Append(",\"dg\":").Append(N(dg)).Append(",\"dc\":").Append(N(dc)).Append(",\"dr\":").Append(N(dr)).Append(",\"dst\":").Append(N(dst)).Append("}" + (char)10);
+                                count++;
+                            }
+                    }
                     Debug.Log("WT_STICK125_CANDS area=" + dd.Id + " n=" + count + " lines=" + w.Lines.Count + " crews=" + w.Crews.Count + " avoid=" + w.Avoid.Count);
                 });
             }

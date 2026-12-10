@@ -211,10 +211,15 @@ namespace WorldTour.World.Gift
             Vector3 p = _game.Player.transform.position;
             float d = Flat(p, _presentBase);
             if (_block && d > 3.2f) _block = false;
+            if (d <= TalkRange)
+            {
+                Vector3 a0 = _game.Cam != null ? _game.Cam.WorldToScreenPoint(_presentBase + Vector3.up * 1.1f) : Vector3.zero;
+                WorldInput.OfferE("present", d, "open present", new Vector2(a0.x, a0.y), false);   // 12.5 part 3: the one E arbiter
+            }
             ShowPin(d);
             Keyboard kb = Keyboard.current;
             bool e = kb != null && kb.eKey.wasPressedThisFrame;
-            if (d <= TalkRange && e) { OpenCard(); return; }
+            if (d <= TalkRange && e && WorldInput.EWins("present")) { OpenCard(); return; }
             if (d <= AutoRange && !_block && !_game.Player.HasTarget) { OpenCard(); return; }
             if (_pending)
             {
@@ -253,7 +258,7 @@ namespace WorldTour.World.Gift
             if (cam == null || d > 10f) { HidePin(); return; }
             Vector3 sp = cam.WorldToScreenPoint(_presentBase + Vector3.up * 1.1f);
             bool show = sp.z > 0f && sp.x > 120f && sp.x < Screen.width - 120f && sp.y > 60f && sp.y < Screen.height - 110f;
-            _ui.SetPin("xmas_gift", d <= TalkRange ? XmasGiftRules.PinTag : XmasGiftRules.PinFar, sp, show);
+            _ui.SetPin("xmas_gift", d <= TalkRange ? WorldInput.EText("present", XmasGiftRules.PinFar) : XmasGiftRules.PinFar, sp, show);
         }
 
         bool OnClick(Vector2 screen)

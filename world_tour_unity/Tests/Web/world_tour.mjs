@@ -6,6 +6,8 @@
 // Starts in --from (a fresh save with ?wt_fans=N, or the localStorage saved in --state by the previous leg), visits each place up to and including --to, and travels
 // to the next through the exit card (the tour map). In each place (forward): talks to all three crew, plays one typed gig to the end, opens the wardrobe editor and puts a color
 // on her top, walks to the stage and starts the show: song 1 right, song 2 a deliberate miss then right, song 3 with a hint then right, then quits (or plays all ten with --fullshow).
+// 12.5 part 3 (OLDFAIL): fail fast instead of hanging. --step-limit <s> (default 420): if nothing is logged by the tour and the game logs no talk, mode change or song result for that
+// long, the run says which step it was in, writes the results file and exits 3. Each walk (approach) also stops after --approach-limit <s> (default 150) with its own failure.
 // With --dir back it only walks place to place through the exits, towards coffee. All WT_AUDIO lines are collected. After each leg the save is written to --state.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -32,8 +34,11 @@ const site = path.resolve(opt('--site', path.join(repo, 'world')));
 fs.mkdirSync(shotsDir, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const res = { from, to, dir, size: `${vw}x${vh}`, places: {}, audio: [], failures: [], errors: [] };
-const fail = m => { res.failures.push(m); console.log('FAIL ' + m); };
-const log = m => console.log(m);
+const fail = m => { progress('FAIL ' + m); res.failures.push(m); console.log('FAIL ' + m); };
+let lastProgress = Date.now(), lastWhat = 'start';
+const progress = w => { lastProgress = Date.now(); if (w) lastWhat = w; };
+const log = m => { progress(m); console.log(m); };
+const STEP_LIMIT_S = +opt('--step-limit', '420'), APPROACH_LIMIT_S = +opt('--approach-limit', '150');
 
 const launch = gpu === 'd3d11'
   ? { headless: true, args: ['--use-gl=angle', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--enable-webgl'] }
@@ -46,7 +51,7 @@ const saved = stateFile && fs.existsSync(stateFile) && !argv.includes('--fresh')
 if (saved) await ctx.addInitScript(s => { try { if (!localStorage.getItem('worldtour.v1')) localStorage.setItem('worldtour.v1', s); } catch (e) {} }, saved);
 const page = await ctx.newPage();
 const lines = [];
-page.on('console', m => { const text = m.text(); lines.push({ t: Date.now(), text }); if (m.type() === 'error') res.errors.push(text); if (text.startsWith('WT_AUDIO')) res.audio.push(text); });
+page.on('console', m => { const text = m.text(); lines.push({ t: Date.now(), text }); if (/^WT_(WORLD_TALK|WORLD_MODE|SONG_RESULT|GIG_START|GIG_DONE|SHOW_START|WARDROBE_OPEN|WARDROBE_CLOSE|WORLD_ARRIVED|WORLD_STAGE_OFFER|WORLD_MAP)/.test(text)) progress('game: ' + text.slice(0, 80)); if (m.type() === 'error') res.errors.push(text); if (text.startsWith('WT_AUDIO')) res.audio.push(text); });
 page.on('pageerror', e => res.errors.push('pageerror: ' + e.message));
 const mark = () => lines.length;
 const waitAny = async (rs, ms, f = 0) => { const end = Date.now() + ms; for (;;) { for (let i = f; i < lines.length; i++) if (rs.some(r => r.test(lines[i].text))) return { i, text: lines[i].text }; if (Date.now() > end) return null; await sleep(40); } };
@@ -141,11 +146,25 @@ async function approach(name, doneRe, label, tries = 150) {   // 8.4: 90 tries (
   const set = async (code, on) => { if (on && !down.has(code)) { down.add(code); await page.keyboard.down(code); } else if (!on && down.has(code)) { down.delete(code); await page.keyboard.up(code); } };
   let lastDismiss = 0, lastLook = null, lastClick = 0, lastPos = null, lastMove = Date.now(), escapeUntil = 0, escapeDir = [0, 0];
   await focus();
+  let battleEscapes = 0;
+  const approachEnd = Date.now() + APPROACH_LIMIT_S * 1000;
   try {
-    for (let n = 0; n < tries; n++) {
+    for (let n = 0; n < tries && Date.now() < approachEnd; n++) {
       const m0 = mark();
       const t = target(name);
       if (process.env.WT_DEBUG && n % 5 === 0) log(`    [approach ${name}] n=${n} t=${t ? t.x + ':' + t.y : 'none'} star=${JSON.stringify(starNow())} mode=${modeNow()} last=${lines.slice(-40).map(l => l.text).filter(x => /^WT_/.test(x)).slice(-3).join(' | ').slice(0, 300)}`);
+      // 12.5 part 3 (OLDFAIL): the stage 13 gremlins (a boss sits near the rec trunk and on the theater's walk to the stage) open their battle panel when she walks up; a real player walks away
+      // from it (Escape = "walked", the gremlin stays blocked while she is near). Without this the tour waited in the panel for ever (the old "rec trunk" hang).
+      if (modeNow() === 'Panel') {
+        let bs = -1, be = -1;
+        for (let q = lines.length - 1; q >= 0 && (bs < 0 || be < 0); q--) { const tx = lines[q].text; if (be < 0 && tx.startsWith('WT_GREM13 battle end ')) be = q; if (bs < 0 && tx.startsWith('WT_GREM13 battle start ')) bs = q; }
+        if (bs > be && battleEscapes < 8) {
+          battleEscapes++; log(`  ${curPlace}: a gremlin battle opened while walking to ${name}; walking away from it (Escape)`);
+          for (const c of [...down]) await set(c, false);
+          await key('Escape', 1200); await focus();
+          continue;
+        }
+      }
       if (!t) { await sleep(300); continue; }
       // 8.4: walking past a crew member opens their talk card; a walk to somewhere else must close it ("not now") or it waits there for ever
       if (modeNow() === 'Dialog' && name.startsWith('crew')) {
@@ -201,7 +220,7 @@ async function approach(name, doneRe, label, tries = 150) {   // 8.4: 90 tries (
       if (hit) return hit;
     }
   } finally { for (const c of [...down]) await set(c, false); }
-  fail(`${label}: never got ${doneRe} by walking toward ${name}`);
+  fail(`${label}: never got ${doneRe} by walking toward ${name}` + (Date.now() >= approachEnd ? ` (stopped after the ${APPROACH_LIMIT_S} s walk limit)` : ''));
   await shot('tour_stuck_' + label.replace(/\W+/g, '_'));
   return null;
 }
@@ -441,8 +460,19 @@ async function go() {
   res.save = j ? { fans: j.fans, world: j.world, unlocked: j.venues && j.venues.unlocked, inventory: j.inventory } : null;
 }
 
+const dog = setInterval(async () => {
+  if (Date.now() - lastProgress < STEP_LIMIT_S * 1000) return;
+  clearInterval(dog);
+  const msg = `TOUR HANG: nothing logged for ${STEP_LIMIT_S} s; last progress: "${lastWhat}" (place ${curPlace}). Stopping the run.`;
+  res.failures.push(msg); console.log('FAIL ' + msg);
+  try { res.lines = lines.map(l => l.text).filter(t => /^WT_|^\[/.test(t)).slice(-4000); fs.mkdirSync(path.dirname(outFile), { recursive: true }); fs.writeFileSync(outFile, JSON.stringify(res, null, 2)); } catch (e) {}
+  try { await Promise.race([browser.close(), sleep(5000)]); } catch (e) {}
+  console.log(`FAILED (${res.failures.length}); results in ${outFile}`);
+  process.exit(3);
+}, 5000);
 try { await go(); } catch (e) { fail('runner: ' + (e && e.stack || e)); }
 finally {
+  clearInterval(dog);
   res.lines = lines.map(l => l.text).filter(t => /^WT_|^\[/.test(t)).slice(-4000);
   await browser.close().catch(() => {}); await server.close().catch(() => {});
   if (res.errors.length) fail(`${res.errors.length} console error(s): ${res.errors.slice(0, 3).join(' | ').slice(0, 300)}`);

@@ -22,6 +22,7 @@ const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 && i + 1 < argv
 const gpu = opt('--gpu', 'swiftshader') === 'd3d11';
 const offBuild = argv.includes('--off');
 const noShots = argv.includes('--noshots');
+const pipOnly = argv.includes('--pip-only');   // 12.5 part 3: only the Pip click (arrive, reset, click Pip), for the 5-run proof
 const dir = path.resolve(opt('--dir', path.join(repo, 'world')));
 const shots = path.resolve(opt('--shots', path.join(project, 'Temp', 'dogs125-shots')));
 const outFile = opt('--out', '');
@@ -143,10 +144,12 @@ const coins0 = sv0 && sv0.fans ? sv0.fans.coins : null;
 // ---- the sleeping dog by KEYBOARD
 const waffles = indexOf(w, 'waffles');
 check(waffles > 0, 'Waffles (asleep by the bakery) is in the list: ' + waffles);
+let mk = lines.length;
+if (!pipOnly) {
 await dogs('tp:' + waffles);
 await sleep(1600);
 await shot('125_dogs_bakery_sleep.png');
-let mk = lines.length;
+mk = lines.length;
 await key('KeyE', 100);
 let pet = await wait(/^WT_DOGS125 pet id=waffles outcome=First/, 6000, mk);
 check(pet >= 0, 'E pets Waffles: ' + (pet >= 0 ? lines[pet] : last(/^WT_DOGS125 pet/)));
@@ -178,14 +181,21 @@ check(lines.slice(mk).filter(l => /^WT_DOGS125 line /.test(l)).length === 0, 'no
 let svA = await saved();
 check(!!svA && !!svA.dogs125 && svA.dogs125.petted && svA.dogs125.petted.length === 1 && svA.dogs125.petted[0] === 'waffles', 'the save holds waffles: ' + JSON.stringify(svA && svA.dogs125));
 
+}   // end of the Waffles part (skipped with --pip-only)
 // ---- the puppy in the pet shop window by MOUSE
 await closeCardIfOpen();
 const pip = indexOf(w, 'pip');
 await dogs('tp:' + pip);
 await sleep(1800);
-const tg = await target(pip);
+let tg = await target(pip);
 check(!!tg, 'the puppy is on screen: ' + JSON.stringify(tg));
 if (tg) {
+  // 12.5 part 3: wait (up to 25 s) until no townsperson stands between the camera and Pip on screen, so a passer-by cannot take the click
+  const blockedBy = (x, y) => { const l = last(/^WT_HUB_TARGETS/) || ''; return [...l.matchAll(/folk\d+=(-?\d+):(-?\d+):[-\d.]+:[-\d.]+:on/g)].filter(m => Math.hypot(+m[1] - x, +m[2] - y) < 140).length; };
+  const tClear = Date.now();
+  let clearRun = 0;
+  while (Date.now() - tClear < 25000 && clearRun < 6) { const t2 = await target(pip); if (t2) tg = t2; if (blockedBy(tg.x, tg.y) === 0) clearRun++; else clearRun = 0; await sleep(250); }   // clear for 6 samples in a row (1.5 s)
+  console.log('  the line to Pip is ' + (clearRun >= 6 ? 'clear' : 'NOT clear') + ' after ' + ((Date.now() - tClear) / 1000).toFixed(1) + ' s');
   mk = lines.length;
   await page.mouse.move(tg.x, tg.y); await sleep(160); await page.mouse.down(); await sleep(90); await page.mouse.up();
   const got = await wait(/^WT_DOGS125 pet id=pip outcome=First/, 20000, mk);
@@ -193,6 +203,13 @@ if (tg) {
   await sleep(1200);
   await shot('125_dogs_window_puppy.png');
   await closeCard();
+}
+if (pipOnly) {
+  const bad1 = errs.filter(e => !/ERROR: Shader/.test(e));
+  check(bad1.length === 0, 'no console errors' + (bad1.length ? ': ' + bad1.slice(0, 3).join(' | ') : ''));
+  await browser.close(); world.close();
+  console.log(fails.length ? 'world_dogs125 --pip-only: ' + fails.length + ' FAILED\n  ' + fails.join('\n  ') : 'world_dogs125 --pip-only: all passed');
+  process.exit(fails.length ? 1 : 0);
 }
 
 // ---- a new visit: the line again, nothing new counted

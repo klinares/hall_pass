@@ -160,10 +160,11 @@ namespace WorldTour.World.Gameplay
             {
                 Vector3 sp = cam.WorldToScreenPoint(_booth.position + Vector3.up * 2.4f);
                 bool show = near && sp.z > 0f && sp.x > 140f && sp.x < Screen.width - 140f && sp.y > 60f && sp.y < Screen.height - 110f;
-                _ui.SetPin("note_studio", "writing studio (press E)", sp, show);   // only in range: the painted sign already names it (advisor 19:40, tags)
+                if (near) WorldInput.OfferE("studio", d, "open studio", new Vector2(sp.x, sp.y), false);   // 12.5 part 3: the one E arbiter
+                _ui.SetPin("note_studio", WorldInput.EText("studio", "writing studio"), sp, show);   // only in range: the painted sign already names it (advisor 19:40, tags)
             }
             Keyboard k = Keyboard.current;
-            if (near && k != null && k.eKey.wasPressedThisFrame) { _pending = false; Open(); return; }
+            if (near && k != null && k.eKey.wasPressedThisFrame && WorldInput.EWins("studio")) { _pending = false; Open(); return; }
             if (_pending)
             {
                 if (d <= Range - 0.2f) { _pending = false; Open(); }

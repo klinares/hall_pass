@@ -450,15 +450,19 @@ namespace WorldTour.World.Dogs125
             // a lead dog's owner waits while she is by it (the walker is paused, its Speed set to 0)
             foreach (Dogs125Dog d in _dogs) if (d != null && d.Kind == Dogs125Dog.Role.Lead) HoldOwner(d, d == nearest && best < 3.2f);
             Camera cam = _game.Cam;
+            Vector2 anchor = Vector2.zero;
             if (nearest == null || cam == null || best > PetRange + 0.8f) { _ui.SetPin("dogs125_near", "", Vector2.zero, false); }
             else
             {
                 Vector3 sp = cam.WorldToScreenPoint(nearest.transform.position + Vector3.up * (nearest.Model.Look.H + 0.35f));
+                anchor = sp;
                 bool show = best <= PetRange && sp.z > 0f && sp.x > 100f && sp.x < Screen.width - 100f && sp.y > 60f && sp.y < Screen.height - 110f;
-                _ui.SetPin("dogs125_near", nearest.Entry.name + " (press E)", sp, show);
+                _ui.SetPin("dogs125_near", WorldInput.EText("dog", nearest.Entry.name), sp, show);   // 12.5 part 3: "E: pet <name>" only while E would pet this dog
             }
+            if (nearest != null && best <= PetRange) WorldInput.OfferE("dog", best, "pet " + nearest.Entry.name, anchor, false);
+            UpdatePipLane(p);
             Keyboard kb = Keyboard.current;
-            if (nearest != null && best <= PetRange && kb != null && kb.eKey.wasPressedThisFrame && !(WorldInput.StickerEDistance != null && WorldInput.StickerEDistance() < best)) { Pet(nearest); return; }   // 12.5 part 2: a nearer sticker takes E
+            if (nearest != null && best <= PetRange && kb != null && kb.eKey.wasPressedThisFrame && WorldInput.EWins("dog")) { Pet(nearest); return; }   // 12.5 part 3: the one E arbiter
             if (_pending != null)
             {
                 if (!_pending.gameObject.activeInHierarchy) _pending = null;
@@ -474,6 +478,26 @@ namespace WorldTour.World.Dogs125
                     }
                 }
             }
+        }
+
+        /// <summary>12.5 part 3 (the Pip click): a keep-out lane from her to the dog she is facing within talk range. A townsperson resting on a path end inside the lane walks on
+        /// (WorldInput.InLane), so nobody parks between her and the dog she is about to pet or click. Cleared when she faces no dog.</summary>
+        void UpdatePipLane(Vector3 p)
+        {
+            Dogs125Dog face = null; float fd = float.MaxValue;
+            if (_game.Player != null)
+            {
+                Vector3 fwd = _game.Player.transform.forward; fwd.y = 0f; fwd.Normalize();
+                foreach (Dogs125Dog d in _dogs)
+                {
+                    if (d == null || !d.gameObject.activeInHierarchy || d.Hidden) continue;
+                    Vector3 to = d.transform.position - p; to.y = 0f;
+                    float dd = to.magnitude;
+                    if (dd > PetRange + 1.0f || dd < 0.05f || Vector3.Dot(fwd, to / dd) < 0.5f) continue;
+                    if (dd < fd) { fd = dd; face = d; }
+                }
+            }
+            if (face != null) WorldInput.SetLane(p, face.transform.position, 1.0f); else WorldInput.ClearLane();
         }
 
         Vector3 ApproachPoint(Dogs125Dog d)
@@ -518,7 +542,7 @@ namespace WorldTour.World.Dogs125
                 if (dist < best) { best = dist; hit = d; }
             }
             if (hit == null) return false;
-            if (WorldInput.StickerClickDistance != null && WorldInput.StickerClickDistance(screen) < best) return false;   // 12.5 part 2: a nearer hidden sticker takes the click (Waffles naps under hub sticker 2)
+            if (WorldInput.NearestClickOf(screen, "dog") < best) return false;   // 12.5 part 2: a nearer hidden sticker takes the click (Waffles naps under hub sticker 2)
             if (Flat(_game.Player.transform.position, hit.transform.position) <= PendingRange) { Pet(hit); return true; }
             _pending = hit;
             _game.Player.WalkTo(ApproachPoint(hit));

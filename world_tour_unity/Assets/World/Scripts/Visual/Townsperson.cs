@@ -67,10 +67,11 @@ namespace WorldTour.World
             {
                 Vector3 goal = path[_next];
                 Vector3 to = goal - p; to.y = 0f;
+                bool inLane = WorldInput.InLane(p);   // 12.5 part 3: never rest or wait between her and a dog she faces (the Pip click)
                 if (to.magnitude < 0.15f)
                 {
                     _wait -= dt;
-                    if (_wait <= 0f) { _next = (_next + 1) % path.Length; _wait = pause * Random.Range(0.6f, 1.4f); }
+                    if (_wait <= 0f || inLane) { _next = (_next + 1) % path.Length; _wait = pause * Random.Range(0.6f, 1.4f); }
                 }
                 else
                 {
@@ -78,7 +79,7 @@ namespace WorldTour.World
                     if (_player != null)
                     {
                         Vector3 toPlayer = _player.position - p; toPlayer.y = 0f;
-                        blocked = toPlayer.magnitude < 1.3f && Vector3.Dot(toPlayer.normalized, to.normalized) > 0.3f;   // she is right in front: wait for her
+                        blocked = !inLane && toPlayer.magnitude < 1.3f && Vector3.Dot(toPlayer.normalized, to.normalized) > 0.3f;   // she is right in front: wait for her
                     }
                     if (!blocked)
                     {

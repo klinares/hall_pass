@@ -256,11 +256,12 @@ namespace WorldTour.World.Gameplay
             {
                 Vector3 sp = cam.WorldToScreenPoint(_spot + new Vector3(0f, 2.65f, 0.3f));
                 bool onScreen = sp.z > 0f && sp.x > 60f && sp.x < Screen.width - 60f && sp.y > 60f && sp.y < Screen.height - 60f;
-                _ui.SetPin("wardrobe", near ? "wardrobe (press E)" : "wardrobe", sp, onScreen && d <= TagRange);   // 11A look review: only within a few steps
+                if (near) WorldInput.OfferE("wardrobe", d, "wardrobe", new Vector2(sp.x, sp.y), false);   // 12.5 part 3: the one E arbiter
+                _ui.SetPin("wardrobe", near ? WorldInput.EText("wardrobe", "wardrobe") : "wardrobe", sp, onScreen && d <= TagRange);   // 11A look review: only within a few steps
             }
             Keyboard k = Keyboard.current;
             bool eKey = k != null && k.eKey.wasPressedThisFrame;
-            if ((near && eKey) || (_pendingOpen && near))
+            if ((near && eKey && WorldInput.EWins("wardrobe")) || (_pendingOpen && near))
             {
                 _pendingOpen = false;
                 Open(null);

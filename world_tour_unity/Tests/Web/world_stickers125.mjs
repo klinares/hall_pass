@@ -225,7 +225,7 @@ for (const area of areas) {
   check(!!a.spawn && / n=\d+ /.test(a.spawn), area + ': stickers spawn: ' + a.spawn);
   if (area === areas[0]) { await stk('reset'); await sleep(1500); }   // one reset, at the first area: the reload step below looks at what that area kept
   let w = await where();
-  check(!!w && num(w, 'total') >= 5 && num(w, 'hiding') === num(w, 'total') && num(w, 'found') === 0, area + ': ten hide, none found yet: ' + w);
+  check(!!w && num(w, 'total') >= (streetOf(area) ? 6 : (area === 'club' || area === 'rooftop') ? 8 : 9) && num(w, 'hiding') === num(w, 'total') && num(w, 'found') === 0, area + ': ten hide, none found yet: ' + w);
   const sv0 = await saved();
   coins0 = sv0 && sv0.fans ? sv0.fans.coins : null;
   if (doVis) {

@@ -79,11 +79,12 @@ namespace WorldTour.World.Gameplay
             Vector3 sp = _game.Cam.WorldToScreenPoint(spot + new Vector3(0f, 2.6f, 0f));
             bool onScreen = sp.z > 0f && sp.x > 60f && sp.x < Screen.width - 60f && sp.y > 60f && sp.y < Screen.height - 60f;
             bool show = onScreen && d <= TagRange;
-            _ui.SetPin("stall125", near ? _mark.label + " (press E)" : _mark.label, sp, show);
+            if (near) WorldInput.OfferE("stall", d, "open stall", new Vector2(sp.x, sp.y), false);   // 12.5 part 3: the one E arbiter
+            _ui.SetPin("stall125", near ? WorldInput.EText("stall", _mark.label) : _mark.label, sp, show);
             _pinOn = show;
             Keyboard k = Keyboard.current;
             bool eKey = k != null && k.eKey.wasPressedThisFrame;
-            if ((near && eKey) || (_pending && near)) { _pending = false; Open(); }
+            if ((near && eKey && WorldInput.EWins("stall")) || (_pending && near)) { _pending = false; Open(); }
             else if (_pending && !_game.Player.HasTarget) _pending = false;
         }
 

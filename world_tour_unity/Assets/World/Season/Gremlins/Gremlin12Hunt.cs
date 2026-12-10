@@ -232,11 +232,16 @@ namespace WorldTour.World.Gremlins
                 if (n == _blockId && d > 3.6f) _blockId = 0;
             }
             if (nearest == null) { HidePins(); return; }
+            if (best <= TalkRange)
+            {
+                Vector3 a0 = _game.Cam != null ? _game.Cam.WorldToScreenPoint(nearest.Position + Vector3.up * 1.35f) : Vector3.zero;
+                WorldInput.OfferE("grem12", best, "jam battle", new Vector2(a0.x, a0.y), true);   // 12.5 part 3: a battle loses a tie within 0.5 m to any other target
+            }
             ShowPins(nearest, best);
             Keyboard kb = Keyboard.current;
             bool e = kb != null && kb.eKey.wasPressedThisFrame;
-            if (best <= TalkRange && e) { Begin(nearest); return; }
-            if (best <= AutoRange && nearest.Id != _blockId && !_game.Player.HasTarget) { Begin(nearest); return; }
+            if (best <= TalkRange && e && WorldInput.EWins("grem12")) { Begin(nearest); return; }
+            if (best <= AutoRange && nearest.Id != _blockId && !_game.Player.HasTarget && !WorldInput.EOtherWithin("grem12", best)) { Begin(nearest); return; }
             if (_pending != null)
             {
                 float dp = Flat(p, _pending.Position);
@@ -263,7 +268,7 @@ namespace WorldTour.World.Gremlins
                 if (a == null || a != nearest || cam == null || d > 10f || a.Gone) { _ui.SetPin("grem_" + i, "", Vector2.zero, false); continue; }
                 Vector3 sp = cam.WorldToScreenPoint(a.Position + Vector3.up * 1.35f);
                 bool show = sp.z > 0f && sp.x > 120f && sp.x < Screen.width - 120f && sp.y > 60f && sp.y < Screen.height - 110f;
-                _ui.SetPin("grem_" + i, d <= TalkRange ? "gremlin (press E)" : "gremlin", sp, show);
+                _ui.SetPin("grem_" + i, d <= TalkRange ? WorldInput.EText("grem12", "gremlin") : "gremlin", sp, show);
             }
         }
 

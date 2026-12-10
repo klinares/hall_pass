@@ -240,6 +240,16 @@ namespace WorldTour.World.Gameplay
             p.Rt.anchoredPosition = pos;
         }
 
+        /// <summary>12.5 part 3 (test hook): how many "E: verb" prompts are on screen now (the pins and the crew tag), their texts joined with "|" into <paramref name="texts"/>.</summary>
+        public int EPrompts(System.Text.StringBuilder texts)
+        {
+            int n = 0;
+            foreach (var kv in _pins)
+                if (kv.Value.Rt != null && kv.Value.Rt.gameObject.activeSelf && kv.Value.Text.text.StartsWith("e:", StringComparison.OrdinalIgnoreCase)) { n++; if (texts != null) { if (texts.Length > 0) texts.Append('|'); texts.Append(kv.Value.Text.text.Replace(' ', '_')); } }
+            if (_tag != null && _tag.gameObject.activeSelf && _tagText.text.StartsWith("e:", StringComparison.OrdinalIgnoreCase)) { n++; if (texts != null) { if (texts.Length > 0) texts.Append('|'); texts.Append(_tagText.text.Replace(' ', '_')); } }
+            return n;
+        }
+
         public void HidePins()
         {
             foreach (var kv in _pins) if (kv.Value.Rt.gameObject.activeSelf) kv.Value.Rt.gameObject.SetActive(false);

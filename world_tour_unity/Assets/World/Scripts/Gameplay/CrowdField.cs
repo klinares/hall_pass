@@ -64,7 +64,7 @@ namespace WorldTour.World.Gameplay
         /// <summary>Grows the crowd to match lifetime fans (never shrinks it).</summary>
         public void SetFans(long lifetimeFans)
         {
-            _wanted = Mathf.Max(_wanted, CrowdRules.CountFor(lifetimeFans, _placeId));
+            _wanted = Mathf.Max(_wanted, Mathf.CeilToInt(CrowdRules.CountFor(lifetimeFans, _placeId) * LiteLevel.CrowdScale));   // Lite: half the figures
             while (_figures.Count < _wanted) Add();
         }
 

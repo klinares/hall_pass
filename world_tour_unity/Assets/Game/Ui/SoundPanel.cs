@@ -11,7 +11,7 @@ namespace WorldTour.Game.Ui
     /// Phase 10A: what the sound button opens. A small card with two sliders, "music + ambience" (the birds and the guitar) and "effects" (footsteps, taps, applause), each from off
     /// to full in ten steps. They are saved with her progress (<see cref="GameSettings.Ambience"/>, <see cref="GameSettings.Effects"/>); music + ambience starts at 40 percent.
     /// The button toggles the card; a press anywhere else, or Escape, closes it. Built entirely in code by <see cref="Create"/>. Logs "WT_SOUND_SLIDER ambience=40 effects=100".
-    /// Phase 11A: a third row, "graphics", with three buttons auto / pretty / fast (<see cref="GraphicsPrefs"/>, kept on the device, not in the save);
+    /// Phase 11A: a third row, "graphics", with buttons auto / pretty / fast / lite (stage 18) (<see cref="GraphicsPrefs"/>, kept on the device, not in the save);
     /// with auto the value says the level in effect ("now pretty"). Logs "WT_GFX_CHOICE auto|pretty|fast".
     /// </summary>
     public sealed class SoundPanel : MonoBehaviour
@@ -20,13 +20,13 @@ namespace WorldTour.Game.Ui
         public const string AmbienceLabel = "music + ambience", EffectsLabel = "effects", GraphicsLabel = "graphics";
         public const string GfxLog = "WT_GFX_CHOICE";
         public const string GremlinsLabel = "gremlins", GremlinsLog = "WT_GREM_SETTING";
-        static readonly GraphicsMode[] GfxModes = { GraphicsMode.Auto, GraphicsMode.Pretty, GraphicsMode.Fast };
+        static readonly GraphicsMode[] GfxModes = { GraphicsMode.Auto, GraphicsMode.Pretty, GraphicsMode.Fast, GraphicsMode.Lite };
         const float Width = 280f, Pad = 14f, RowH = 64f, Gap = 4f, TrackH = 10f, Knob = 26f;
 
         RectTransform _rt, _button;
         Slider _ambience, _effects;
         TMP_Text _ambienceValue, _effectsValue, _gfxValue;
-        readonly ThemeColor[] _gfxFace = new ThemeColor[3];
+        readonly ThemeColor[] _gfxFace = new ThemeColor[4];
         readonly ThemeColor[] _gremFace = new ThemeColor[2];   // stage 12X gremlins: on, off
         bool _painting;
 
@@ -123,8 +123,8 @@ namespace WorldTour.Game.Ui
             {
                 GraphicsMode mode = GfxModes[i];
                 RectTransform b = Child(row, "Gfx_" + GraphicsPrefs.ToText(mode));
-                b.anchorMin = new Vector2(i / 3f, 0f); b.anchorMax = new Vector2((i + 1) / 3f, 0f); b.pivot = new Vector2(.5f, 0f);
-                b.offsetMin = new Vector2(i == 0 ? 0f : gap / 2f, 0f); b.offsetMax = new Vector2(i == 2 ? 0f : -gap / 2f, bh);
+                b.anchorMin = new Vector2(i / (float)GfxModes.Length, 0f); b.anchorMax = new Vector2((i + 1) / (float)GfxModes.Length, 0f); b.pivot = new Vector2(.5f, 0f);
+                b.offsetMin = new Vector2(i == 0 ? 0f : gap / 2f, 0f); b.offsetMax = new Vector2(i == GfxModes.Length - 1 ? 0f : -gap / 2f, bh);
                 var ring = b.gameObject.AddComponent<Image>();
                 ring.raycastTarget = true;
                 ThemeColor.Add(b.gameObject, ColorRole.Ink);
@@ -317,7 +317,7 @@ namespace WorldTour.Game.Ui
             if (_gfxValue != null)
             {
                 GraphicsMode choice = GraphicsPrefs.Choice;
-                _gfxValue.SetLower(choice == GraphicsMode.Auto ? "now " + (GraphicsPrefs.Fast ? "fast" : "pretty") : "");
+                _gfxValue.SetLower(choice == GraphicsMode.Auto ? "now " + GraphicsPrefs.LevelText : "");
                 for (int i = 0; i < GfxModes.Length; i++)
                 {
                     if (_gfxFace[i] == null) continue;

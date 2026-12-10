@@ -64,7 +64,7 @@ namespace WorldTour.World
         public void Step(float dt)
         {
             if (R == null || !Busy) return;
-            _alpha = _twin == null ? Target : Mathf.MoveTowards(_alpha, Target, dt / _seconds);
+            _alpha = _twin == null || LiteLevel.On ? Target : Mathf.MoveTowards(_alpha, Target, dt / _seconds);
             Apply();
         }
 

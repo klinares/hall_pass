@@ -135,7 +135,7 @@ namespace WorldTour.World.Art12
             if (sun != null) sun.gameObject.SetActive(!_night);
             if (moon != null) moon.gameObject.SetActive(_night);
             Light key = _night ? moon : sun;
-            if (key != null) { RenderSettings.sun = key; key.shadows = _fast ? LightShadows.Hard : LightShadows.Soft; }
+            if (key != null) { RenderSettings.sun = key; key.shadows = GfxQuality.SunShadows; }
             foreach (GameObject g in onlyMorning) if (g != null) g.SetActive(!_night);
             foreach (GameObject g in onlyNight) if (g != null) g.SetActive(_night);
             if (post != null) post.sharedProfile = _night && postNight != null ? postNight : postMorning;
@@ -180,9 +180,9 @@ namespace WorldTour.World.Art12
         {
             if (_urp == null) return;
             // GfxQuality owns these values: give back the ones for the level in effect (GfxQuality.ApplyPipeline)
-            _urp.mainLightShadowmapResolution = GfxQuality.Fast ? 512 : 1024;
+            _urp.mainLightShadowmapResolution = GfxQuality.ShadowMap;
             _urp.shadowCascadeCount = GfxQuality.Fast ? 1 : 2;
-            _urp.shadowDistance = GfxQuality.Fast ? 22f : 35f;
+            _urp.shadowDistance = GfxQuality.ShadowDistance;
             _urp = null;
         }
 

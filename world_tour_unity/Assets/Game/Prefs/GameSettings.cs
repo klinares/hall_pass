@@ -42,12 +42,12 @@ namespace WorldTour.Game.Prefs
         }
     }
 
-    /// <summary>Phase 11A: the graphics setting. Auto picks from the first seconds of frame time; Pretty and Fast are her choice.</summary>
-    public enum GraphicsMode { Auto, Pretty, Fast }
+    /// <summary>Phase 11A: the graphics setting. Auto picks from the first seconds of frame time; Pretty, Fast and (stage 18) Lite are her choice.</summary>
+    public enum GraphicsMode { Auto, Pretty, Fast, Lite }
 
     /// <summary>
     /// Phase 11A: the graphics quality choice. It belongs to the device, not to her progress (a laptop and a tablet differ), so it is
-    /// kept in PlayerPrefs ("wt.graphics" = "auto" | "pretty" | "fast"), never in the save; old saves are untouched. The graphics code
+    /// kept in PlayerPrefs ("wt.graphics" = "auto" | "pretty" | "fast" | "lite"; an old save never has lite, and an unknown word reads as auto), never in the save; old saves are untouched. The graphics code
     /// (WorldTour.World.Graphics.GfxQuality) reads <see cref="Choice"/>, decides the level in effect and reports it back through
     /// <see cref="Report"/> so the settings card can show it. Storage blocked: the choice lasts for the session.
     /// </summary>
@@ -55,22 +55,23 @@ namespace WorldTour.Game.Prefs
     {
         public const string Key = "wt.graphics";
         static GraphicsMode? s_Choice;
-        static bool s_Fast;
+        static int s_Level;     // 0 pretty, 1 fast, 2 lite
 
         /// <summary>Raised when the choice or the level in effect changes.</summary>
         public static event Action Changed;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { s_Choice = null; s_Fast = false; Changed = null; }
+        static void ResetStatics() { s_Choice = null; s_Level = 0; Changed = null; }
 
         public static GraphicsMode Parse(string s)
         {
             if (s == "pretty") return GraphicsMode.Pretty;
             if (s == "fast") return GraphicsMode.Fast;
+            if (s == "lite") return GraphicsMode.Lite;
             return GraphicsMode.Auto;
         }
 
-        public static string ToText(GraphicsMode m) { return m == GraphicsMode.Pretty ? "pretty" : (m == GraphicsMode.Fast ? "fast" : "auto"); }
+        public static string ToText(GraphicsMode m) { return m == GraphicsMode.Pretty ? "pretty" : (m == GraphicsMode.Fast ? "fast" : (m == GraphicsMode.Lite ? "lite" : "auto")); }
 
         /// <summary>What she chose (Auto until she picks).</summary>
         public static GraphicsMode Choice
@@ -93,14 +94,20 @@ namespace WorldTour.Game.Prefs
             }
         }
 
-        /// <summary>The level in effect right now (true = fast), as the graphics code last reported it.</summary>
-        public static bool Fast { get { return s_Fast; } }
+        /// <summary>The level in effect right now (true = fast or lite), as the graphics code last reported it.</summary>
+        public static bool Fast { get { return s_Level >= 1; } }
 
-        /// <summary>Called by the graphics code when the level in effect changes.</summary>
-        public static void Report(bool fast)
+        /// <summary>Stage 18: the level in effect, 0 pretty, 1 fast, 2 lite.</summary>
+        public static int Level { get { return s_Level; } }
+
+        /// <summary>The level in effect as a word (pretty, fast, lite).</summary>
+        public static string LevelText { get { return s_Level == 2 ? "lite" : (s_Level == 1 ? "fast" : "pretty"); } }
+
+        /// <summary>Called by the graphics code when the level in effect changes (0 pretty, 1 fast, 2 lite).</summary>
+        public static void Report(int level)
         {
-            if (s_Fast == fast) return;
-            s_Fast = fast;
+            if (s_Level == level) return;
+            s_Level = level;
             Changed?.Invoke();
         }
     }

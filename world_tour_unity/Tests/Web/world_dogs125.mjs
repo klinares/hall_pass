@@ -228,15 +228,24 @@ await dogs('tp:' + biscuit);
 await sleep(2500);
 await shot('125_dogs_main_street.png');
 const coco = indexOf(w, 'coco');
+// 12.5 part 3 (BOSSMOVE): the day's gremlin set may send Bellatrix off to bark at a gremlin ("woof! over there!") when this step needs her beside the dog. Switch the gremlin hunt off
+// for the step (the settings card's own call, the TestGrem13 hook; it also covers the Christmas gremlins) and back on after it, so the test does not depend on the day.
+if (!offBuild) await send('WorldGame', 'TestGrem13', 'setting:off');
+await sleep(500);
 await dogs('greetnow');
 await dogs('tp:' + coco);
 await sleep(3000);
+// Bellatrix comes along with the teleport (the hook), but the hub's gate trail can leave her behind; place her beside the dog again (up to 3 times) until she is within 4 m of her
+const belDist = () => { const l = last(/^WT_HUB12_DOGPOS /); const m = l && /star=(-?[\d.]+):(-?[\d.]+) dog=(-?[\d.]+):(-?[\d.]+)/.exec(l); return m ? Math.hypot(+m[1] - +m[3], +m[2] - +m[4]) : null; };
+for (let k = 0; k < 3 && !(belDist() !== null && belDist() < 4); k++) { console.log('  note: Bellatrix is ' + (belDist() === null ? '?' : belDist().toFixed(1)) + ' m from her after the teleport; placing her again (' + (k + 1) + ')'); await dogs('greetnow'); await dogs('tp:' + coco); await sleep(2500); }
 await shot('125_dogs_park_run.png');
 const gr = await wait(/^WT_DOGS125 greet id=/, 25000, mk);
 check(gr >= 0, 'Bellatrix greets a dog in the run: ' + (gr >= 0 ? lines[gr] : 'no greet line'));
+if (gr < 0) console.log('  greet debug: ' + lines.slice(mk).filter(l => /^WT_DOGS125_TP|HUB12_DOGPOS|GREETDBG|WT_DOGS125 greet|WT_GREM/.test(l) && !/_TARGETS/.test(l)).filter((l, i, a) => i < 6 || i > a.length - 10).map(l => l.slice(0, 170)).join('\n    '));
 await sleep(3200);
 await shot('125_dogs_bellatrix_greet_v2.png');
 await sleep(3500);
+if (!offBuild) { await send('WorldGame', 'TestGrem13', 'setting:on'); await sleep(800); }   // the gremlins come back for the checks below
 
 // ---- the rest through the hook; the last one gives the sticker once
 const ids = [...(w || '').matchAll(/\| (\d+) ([a-z_]+) /g)].map(m => ({ n: +m[1], id: m[2] }));

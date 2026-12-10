@@ -98,6 +98,7 @@ namespace WorldTour.World
             if (_ps == null) return;
             int max; float rate;
             Budget(GfxQuality.Fast, out max, out rate);
+            if (GfxQuality.Lite) { rate *= 0.5f; max = Mathf.CeilToInt(rate * Life) + 10; }     // stage 18: Lite, half of Fast's snow (a quarter of Pretty's, like every particle)
             var main = _ps.main;
             main.maxParticles = max;
             var em = _ps.emission;

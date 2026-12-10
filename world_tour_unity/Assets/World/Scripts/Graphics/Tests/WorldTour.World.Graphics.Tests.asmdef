@@ -1,0 +1,26 @@
+{
+    "name": "WorldTour.World.Graphics.Tests",
+    "rootNamespace": "WorldTour.World.Graphics.Tests",
+    "references": [
+        "WorldTour.World",
+        "WorldTour.World.Graphics",
+        "WorldTour.Game",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

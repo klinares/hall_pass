@@ -25,6 +25,7 @@ Shader "WorldTour/Char12"
             float _PatternScale;
         CBUFFER_END
         TEXTURE2D(_DetailAtlas); SAMPLER(sampler_DetailAtlas);
+        float _WT_Lite;     // stage 18: 1 in the Lite graphics level (GfxQuality sets it), 0 otherwise
         ENDHLSL
 
         Pass
@@ -124,19 +125,22 @@ Shader "WorldTour/Char12"
                 float tileRaw = round(i.mat.x);
                 float glit = step(3.5, tileRaw);          // 12.1 r5: tile 4 = a weave that glitters (the pattern channel stays the look's pattern)
                 float tile = tileRaw - 4.0 * glit;
-                float2 cell = float2(fmod(tile, 2.0), floor(tile * 0.5)) * 0.5;
-                float2 suv = cell + 0.008 + frac(uvd) * 0.484;
-                float2 gx = ddx(uvd) * 0.484, gy = ddy(uvd) * 0.484;
-                half4 ns = SAMPLE_TEXTURE2D_GRAD(_DetailAtlas, sampler_DetailAtlas, suv, gx, gy);
-                half3 nts = UnpackNormalScale(ns, i.mat.y);
-                float3 dp1 = ddx(i.positionWS), dp2 = ddy(i.positionWS);
-                float2 du1 = ddx(uvd), du2 = ddy(uvd);
-                float3 dp2perp = cross(dp2, N), dp1perp = cross(N, dp1);
-                float3 T = dp2perp * du1.x + dp1perp * du2.x;
-                float3 B = dp2perp * du1.y + dp1perp * du2.y;
-                float inv = rsqrt(max(max(dot(T, T), dot(B, B)), 1e-20));
-                float3 Nd = normalize(T * inv * nts.x + B * inv * nts.y + N * nts.z);
-                N = i.mat.y > 0.001 ? Nd : N;
+                // stage 18: the Lite level (_WT_Lite = 1) skips the detail normal altogether (one texture read and the tangent maths less per pixel)
+                if (_WT_Lite < 0.5 && i.mat.y > 0.001)
+                {
+                    float2 cell = float2(fmod(tile, 2.0), floor(tile * 0.5)) * 0.5;
+                    float2 suv = cell + 0.008 + frac(uvd) * 0.484;
+                    float2 gx = ddx(uvd) * 0.484, gy = ddy(uvd) * 0.484;
+                    half4 ns = SAMPLE_TEXTURE2D_GRAD(_DetailAtlas, sampler_DetailAtlas, suv, gx, gy);
+                    half3 nts = UnpackNormalScale(ns, i.mat.y);
+                    float3 dp1 = ddx(i.positionWS), dp2 = ddy(i.positionWS);
+                    float2 du1 = ddx(uvd), du2 = ddy(uvd);
+                    float3 dp2perp = cross(dp2, N), dp1perp = cross(N, dp1);
+                    float3 T = dp2perp * du1.x + dp1perp * du2.x;
+                    float3 B = dp2perp * du1.y + dp1perp * du2.y;
+                    float inv = rsqrt(max(max(dot(T, T), dot(B, B)), 1e-20));
+                    N = normalize(T * inv * nts.x + B * inv * nts.y + N * nts.z);
+                }
 
                 // albedo: sRGB vertex colour, the pattern mixed in sRGB like the old fabric tiles, then to linear
                 half3 baseC = i.color.rgb;

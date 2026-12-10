@@ -359,7 +359,7 @@ namespace WorldTour.World.Gremlins13
                 float sc = l.IsBoss ? 2f : Gremlins13Rules.Scale(l.Size);
                 Vector3 s0 = cam.WorldToScreenPoint(l.Position + Vector3.up * 0.25f * sc), s1 = cam.WorldToScreenPoint(l.Position + Vector3.up * 0.7f * sc);
                 if (s0.z <= 0f) continue;
-                float d = Mathf.Min(Vector2.Distance(screen, s0), Vector2.Distance(screen, s1));
+                float d = SegDist(screen, s0, s1);   // 12.5 part 3 (adviser): anywhere on the body, feet to head (two end points missed a click on a boss's middle at close range)
                 if (d < best) { best = d; hit = l; }
             }
             if (hit == null) return false;
@@ -371,6 +371,13 @@ namespace WorldTour.World.Gremlins13
             Vector3 dir = from - to; dir.y = 0f; dir = dir.sqrMagnitude > 0.01f ? dir.normalized : Vector3.back;
             _game.Player.WalkTo(to + dir * 1.5f * reach);
             return true;
+        }
+
+        static float SegDist(Vector2 p, Vector3 a3, Vector3 b3)
+        {
+            Vector2 a = a3, b = b3, ab = b - a;
+            float t = ab.sqrMagnitude > 1e-4f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
+            return Vector2.Distance(p, a + ab * t);
         }
 
         // ---------- Bellatrix: the sniff ----------

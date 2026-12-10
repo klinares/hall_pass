@@ -40,6 +40,8 @@ namespace WorldTour.World.Graphics
         string _fixedTime;
         TicketScreen _ticket;
         bool _waitTicket;
+        bool _liteBlobs;
+        float _nextLitePoll;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { s_Sway.Clear(); s_Instance = null; }
@@ -82,6 +84,17 @@ namespace WorldTour.World.Graphics
         void Update()
         {
             GfxQuality.Tick();
+            GfxQuality.CheckScreen();
+            if (GfxQuality.Lite)
+            {
+                if (!_liteBlobs)
+                {
+                    _liteBlobs = true;      // Lite has no sun shadows: contact shadows under her, Riff, the crew and the townspeople take over (also for places already loaded)
+                    for (int i = 0; i < SceneManager.sceneCount; i++) { Scene sc = SceneManager.GetSceneAt(i); if (sc.isLoaded) StartCoroutine(AttachBlobs(sc)); }
+                }
+                if (Time.unscaledTime >= _nextLitePoll) { _nextLitePoll = Time.unscaledTime + 2f; GfxLite.Poll(false); }
+            }
+            else _liteBlobs = false;
             if (_waitTicket && (_ticket == null || !_ticket.gameObject.activeInHierarchy))
             {
                 _waitTicket = false; _ticket = null;
@@ -226,6 +239,7 @@ namespace WorldTour.World.Graphics
                 foreach (var np in cycle.nightOnly) if (np != null) np.StartCoroutine(np.Prewarm());
             }
             GfxQuality.OnPlaceLoaded();
+            if (GfxQuality.Lite) GfxLite.Poll(true);
             Debug.Log(DressLog + " scene=" + scene.name + " sway=" + sway + " water=" + water + " lamps=" + lamps + " windows=" + windows
                 + " particles=" + parts + " daycycle=" + (cycle != null ? "on" : "off") + " ms=" + ((work + Time.realtimeSinceStartup - t0) * 1000f).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));
         }
@@ -234,7 +248,7 @@ namespace WorldTour.World.Graphics
         {
             // KNOWN ISSUE (11A): in the web build these discs are made and reported drawn (isVisible) but nothing shows, while the same disc made
             // later from the TestBlobs hook does show. Off until that is understood; the code stays for the fix. ?wt_test&wt_blobs=1 turns it on to debug.
-            if (!BlobsOn) yield break;
+            if (!BlobsOn && !GfxQuality.Lite) yield break;
             yield return new WaitForSecondsRealtime(1.2f);
             if (!scene.IsValid() || !scene.isLoaded) yield break;
             int blobs = 0;

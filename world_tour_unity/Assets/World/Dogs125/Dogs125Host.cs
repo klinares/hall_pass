@@ -289,6 +289,7 @@ namespace WorldTour.World.Dogs125
             foreach (Town12Walker w in UnityEngine.Object.FindObjectsByType<Town12Walker>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (w == null || w.path == null || w.path.Length < 2 || w.GetComponent<Town12Pose>() != null) continue;
+                if (WorldTour.World.LiteLevel.On && !w.gameObject.activeInHierarchy) continue;   // Lite hides every second walker: no dog on a hidden owner
                 Char12Body body = w.GetComponentInChildren<Char12Body>(true);
                 if (body == null || body.kind != Char12Body.Kind.Human) continue;
                 float len = 0f; bool onStreet = true;

@@ -53,9 +53,9 @@ namespace WorldTour.World.Art12
             GfxQuality.Changed -= OnGfx;
             if (_urp != null)
             {
-                _urp.mainLightShadowmapResolution = GfxQuality.Fast ? 512 : 1024;
+                _urp.mainLightShadowmapResolution = GfxQuality.ShadowMap;
                 _urp.shadowCascadeCount = GfxQuality.Fast ? 1 : 2;
-                _urp.shadowDistance = GfxQuality.Fast ? 22f : 35f;
+                _urp.shadowDistance = GfxQuality.ShadowDistance;
                 _urp = null;
             }
         }
@@ -71,7 +71,7 @@ namespace WorldTour.World.Art12
             if (probe != null) probe.enabled = !_fast;
             if (_reflect != null) { RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom; RenderSettings.customReflectionTexture = _reflect; }
             RenderSettings.reflectionIntensity = _fast ? 0f : 1f;
-            if (sun != null) sun.shadows = _fast ? LightShadows.Hard : LightShadows.Soft;
+            if (sun != null) sun.shadows = GfxQuality.SunShadows;
             int swaps = 0;
             for (int k = 0; k < _renderers.Count; k++)
             {

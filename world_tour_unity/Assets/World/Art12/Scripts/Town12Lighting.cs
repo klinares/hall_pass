@@ -152,7 +152,7 @@ namespace WorldTour.World.Art12
             {
                 ts.key.gameObject.SetActive(true);
                 RenderSettings.sun = ts.key;
-                ts.key.shadows = _fast ? LightShadows.Hard : LightShadows.Soft;
+                ts.key.shadows = GfxQuality.SunShadows;
             }
             foreach (TimeSet o in times) foreach (GameObject g in o.only) if (g != null) g.SetActive(false);
             foreach (GameObject g in ts.only) if (g != null) g.SetActive(true);
@@ -189,9 +189,9 @@ namespace WorldTour.World.Art12
         void RestorePipeline()
         {
             if (_urp == null) return;
-            _urp.mainLightShadowmapResolution = GfxQuality.Fast ? 512 : 1024;
+            _urp.mainLightShadowmapResolution = GfxQuality.ShadowMap;
             _urp.shadowCascadeCount = GfxQuality.Fast ? 1 : 2;
-            _urp.shadowDistance = GfxQuality.Fast ? 22f : 35f;
+            _urp.shadowDistance = GfxQuality.ShadowDistance;
             _urp = null;
         }
 

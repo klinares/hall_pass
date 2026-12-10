@@ -26,6 +26,7 @@ Shader "WorldTour/PondWater"
         float4 _WT_SkyReflect;      // set by the day cycle (alpha 0 elsewhere: use _SkyTint)
         float4 _WT_MoonDir;
         float _WT_Night;
+        float _WT_Lite;             // stage 18: 1 in the Lite graphics level (GfxQuality): flat tinted water, no waves, glint or reflection
         ENDHLSL
 
         Pass
@@ -66,6 +67,13 @@ Shader "WorldTour/PondWater"
 
             half4 frag(Varyings i) : SV_Target
             {
+                if (_WT_Lite > 0.5)
+                {
+                    half3 flatBody = lerp(_Shallow.rgb, _Deep.rgb, 0.4);
+                    Light FL = GetMainLight();
+                    half3 flatC = flatBody * (SampleSH(half3(0, 1, 0)) + FL.color * saturate(FL.direction.y) * 0.4);
+                    return half4(MixFog(flatC, i.fogFactor), 1);
+                }
                 float t = _Time.y * _WaveSpeed;
                 half3 n = WaveNormal(i.positionWS.xz * _WaveScale, t * 2.0);
                 half3 v = GetWorldSpaceNormalizeViewDir(i.positionWS);

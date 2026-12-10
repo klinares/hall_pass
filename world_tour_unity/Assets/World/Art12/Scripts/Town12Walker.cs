@@ -44,7 +44,7 @@ namespace WorldTour.World.Art12
         /// <summary>True while it moves (not resting).</summary>
         public bool Moving { get { return _moving; } }
 
-        void Awake() { Measure(); }
+        void Awake() { Measure(); WorldTour.World.LiteLevel.Walkers.Add(gameObject); }
 
         void Start()
         {

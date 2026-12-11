@@ -18,3 +18,7 @@ node_modules/
 
 # Unity team working channel (kept on disk, not tracked; phase 9)
 unity_team/
+
+# Asset Store packs (licence: not redistributable as source). Never commit.
+world_tour_unity/Assets/ThirdParty/
+world_tour_unity/Assets/ThirdParty.meta

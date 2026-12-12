@@ -217,6 +217,29 @@ namespace WorldTour.Game.Prefs
             set { Data.GremlinsOff = value; Commit(); }
         }
 
+        /// <summary>
+        /// Stage CAM360D: the orbit and zoom camera switch (the sound and settings card). Off until she turns it on; saved with her progress (settings.orbitCamera, written only when true).
+        /// <see cref="OrbitAvailable"/> is set by the camera code when the build carries it: the card shows the row only then, so a build without it looks exactly as before.
+        /// </summary>
+        public static bool OrbitCamera
+        {
+            get { return Data.OrbitCamera; }
+            set { Data.OrbitCamera = value; Commit(); }
+        }
+
+        /// <summary>Stage CAM360D: she has seen the one-time orbit camera hint (settings.orbitHintSeen).</summary>
+        public static bool OrbitHintSeen
+        {
+            get { return Data.OrbitHintSeen; }
+            set { if (Data.OrbitHintSeen == value) return; Data.OrbitHintSeen = value; Commit(); }
+        }
+
+        /// <summary>Stage CAM360D: true when this build and page carry the orbit camera (set by Cam360). Not saved.</summary>
+        public static bool OrbitAvailable;
+
+        /// <summary>Stage CAM360D: counts the presses of "reset view" in the card; the camera compares it to the last it saw. Not saved.</summary>
+        public static int ViewResets;
+
         /// <summary>What the browser asks for: true, false, or null when it can't tell (always null outside the web player).</summary>
         public static bool? DevicePrefersReducedMotion
         {

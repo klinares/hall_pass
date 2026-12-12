@@ -317,7 +317,7 @@ public static partial class BuildWeb
     static IEnumerable<string> BuildFiles(BuildSet set) =>
         set == null ? Enumerable.Empty<string>() : set.files.Select(e => e.path).Where(IsBuildFile);
 
-    static bool IsBuildFile(string rel) => rel.StartsWith("Build/", StringComparison.Ordinal);
+    static bool IsBuildFile(string rel) => rel.StartsWith("Build/", StringComparison.Ordinal) || rel.StartsWith("Bundles/", StringComparison.Ordinal);   // 12.6: the scene bundles are kept (current + previous) and pruned like Build/
 
     static void CopyIfChanged(string src, string dest, string rel, Summary summary)
     {

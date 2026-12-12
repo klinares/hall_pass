@@ -113,13 +113,13 @@ namespace WorldTour.World.Gameplay
         {
             if (data == null || string.IsNullOrEmpty(venue) || Application.isEditor) return null;
             Street125Entry e = data.Find(venue);
-            return e != null && Application.CanStreamedLevelBeLoaded(e.scene) ? e.scene : null;
+            return e != null && PlaceBundles.Can(e.scene) ? e.scene : null;
         }
 
         /// <summary>True when the build holds at least one street scene (the host does nothing at all otherwise).</summary>
         public static bool AnyInBuild()
         {
-            foreach (Venue v in Venues.All) if (Application.CanStreamedLevelBeLoaded(SceneNameOf(v.Id))) return true;
+            foreach (Venue v in Venues.All) if (PlaceBundles.Can(SceneNameOf(v.Id))) return true;
             return false;
         }
     }

@@ -51,7 +51,7 @@ namespace WorldTour.World.Gameplay
         {
             if (!_on || _game == null || _folk.Count == 0) return;
             Camera cam = _game.Cam;
-            if (WorldGame.TestMode && cam != null && Time.unscaledTime >= _nextTargets) { _nextTargets = Time.unscaledTime + 0.4f; LogTargets(cam); }
+            if (WorldGame.TestMode && cam != null && Time.unscaledTime >= _nextTargets) { _nextTargets = Time.unscaledTime + 0.4f; try { LogTargets(cam); } catch (System.Exception) { Debug.Log("WT_TARGETS_SKIP hub"); } }
             if (!_game.IsFree || _game.Player == null)
             {
                 if (_talking == null) for (int i = 0; i < _folk.Count; i++) _ui.SetPin("t_" + i, "", Vector2.zero, false);

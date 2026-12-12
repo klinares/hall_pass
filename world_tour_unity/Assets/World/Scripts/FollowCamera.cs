@@ -59,6 +59,8 @@ namespace WorldTour.World
             public int[] Attached;   // indices of the thin pieces (windows, posters, stripes) fixed to this one; null until first needed
         }
         bool[] _mark = new bool[0];
+        int[] _pane = new int[0];   // CAM360C: for each item, the item of its shop-window pane (name + "_glass_shop") or -1: the pane fades with its building, so no bare tan quads are left (only with the orbit camera on)
+        readonly Dictionary<string, int> _paneIdx = new Dictionary<string, int>();
         readonly List<Item> _items = new List<Item>();
         readonly Dictionary<Renderer, Item> _byRenderer = new Dictionary<Renderer, Item>();
         FadeBank _bank;
@@ -98,10 +100,21 @@ namespace WorldTour.World
         bool C12Now { get { return _c12 && !Cam12Full; } }
 
         /// <summary>The offset the follow uses now: the scene's own, or (Cam12 on) that scaled for this place and for how fast she moves.</summary>
-        Vector3 BaseOffset { get { return (C12Now ? Cam12.Scale(offset, _p12, _move) : offset) * _bz; } }
+        Vector3 BaseOffset { get { return Orb(C12Now ? Cam12.Scale(offset, _p12, _move) : offset) * _bz; } }
         /// <summary>The offset when she stands still.</summary>
-        Vector3 RestOffset { get { return C12Now ? Cam12.Scale(offset, _p12, 0f) : offset; } }
-        float TiltNow { get { return C12Now ? _p12.tilt : tiltUp; } }
+        Vector3 RestOffset { get { return Orb(C12Now ? Cam12.Scale(offset, _p12, 0f) : offset); } }
+        float TiltNow { get { return (C12Now ? _p12.tilt : tiltUp) * (_c360 ? Cam360.TiltScale : 1f); } }
+        // ---------- Stage CAM360: the orbit and zoom camera (town only, behind its own switch; off = every line of it is skipped) ----------
+        bool _c360;
+        string _scene360 = "";
+        Vector3 _focus;
+        float _cs = 1f;
+        Vector2 _rel, _relV;   // the turn and lift (degrees) the lens takes to get round a wall she stands against
+        Vector3 Orb(Vector3 o) { return _c360 ? Cam360.Apply(o) : o; }
+        /// <summary>Test only: the share of the way from her head to the wanted lens position the collision leaves (1 = all of it).</summary>
+        public float Guard360 { get { return _cs; } }
+        /// <summary>The scene's own offset (no orbit, no zoom): the base the orbit turns and scales.</summary>
+        Vector3 RawRest { get { return C12Now ? Cam12.Scale(offset, _p12, 0f) : offset; } }
         float ClearNow { get { return C12Now ? clearRadius * _p12.clear : clearRadius; } }
 
         void InitCam12()
@@ -150,7 +163,7 @@ namespace WorldTour.World
         /// <summary>The share of the lens distance in use now.</summary>
         public float ZoomNow { get { return _bz; } }
 
-        Vector3 CurrentOffset { get { return BaseOffset + new Vector3(0f, _lift, -_lift * 0.6f); } }
+        Vector3 CurrentOffset { get { return BaseOffset + (_c360 ? new Vector3(0f, _lift, 0f) : new Vector3(0f, _lift, -_lift * 0.6f)); } }
 
         // ---------- Phase 12 (CAM12FIX): the lens stays out of solid walls ----------
         // The places' walls are merged into big meshes (no physics in the web build, bounds say nothing), so the Editor measured, once, which ground cells have a wall at
@@ -194,13 +207,28 @@ namespace WorldTour.World
         void Start()
         {
             InitCam12();
+            _scene360 = gameObject.scene.name;
+            _c360 = Cam360.Begin(_scene360);
+            if (_c360) { Camera c3 = GetComponent<Camera>(); Cam360.SetBase(RawRest.magnitude, c3 != null ? c3.fieldOfView : 45f); }
             transform.rotation = FollowRotation;
             if (target != null) { transform.position = target.position + RestOffset; _pc = target.GetComponent<PlayerController>(); }
+        }
+
+        /// <summary>CAM360D: the card's orbit camera switch changed while she stands here: turn the new camera on or off (the usual view comes back, or her saved one).</summary>
+        void Switch360()
+        {
+            bool on = Cam360.Enabled(_scene360);
+            if (on == _c360) return;
+            if (on) { _c360 = Cam360.Begin(_scene360); if (_c360) { Camera c3 = GetComponent<Camera>(); Cam360.SetBase(RawRest.magnitude, c3 != null ? c3.fieldOfView : 45f); Cam360Dress.Show(true); } }
+            else { Cam360.End(); _c360 = false; }
+            _freeValid = false; vel = Vector3.zero;
+            if (!frozen && target != null) { transform.position = target.position + RestOffset; transform.rotation = FollowRotation; }
         }
 
         void LateUpdate()
         {
             if (target == null) return;
+            if (_c360 != Cam360.Enabled(_scene360)) Switch360();
             StepFades();
             if (frozen) return;
             if (_pc == null) _pc = target.GetComponent<PlayerController>();
@@ -214,8 +242,39 @@ namespace WorldTour.World
             if (LogFades) LogCam12();   // test page only
             leadNow = Vector3.SmoothDamp(leadNow, want, ref leadVel, 0.6f);
             _bz = Mathf.SmoothDamp(_bz, BattleZoom, ref _bzVel, 0.45f, 10f, Time.unscaledDeltaTime);   // GREMFIX
+            if (_c360)
+            {
+                Cam360.SetBase(RawRest.magnitude, GetComponent<Camera>() != null ? GetComponent<Camera>().fieldOfView : 45f);
+                bool clickWalk = _pc != null && _pc.HasTarget && _pc.planarSpeed > 0.3f;
+                Vector3 fw = target.forward;
+                Cam360.Tick(Time.unscaledDeltaTime, clickWalk, Mathf.Atan2(fw.x, fw.z) * Mathf.Rad2Deg);
+            }
             Vector3 off = CurrentOffset;
-            if (_c12 && !Cam12Full)
+            if (_c360)
+            {
+                // CAM360: follow her (the focus glides, the turn is the Cam360 state's own easing), then keep the lens out of solid things by shortening the line from her head
+                Vector3 want360 = target.position + leadNow;
+                Vector3 head = target.position + Vector3.up * 1.5f;
+                bool snap = Cam360.TakeSnap();
+                if (snap || !_freeValid || (transform.position - _lastSet).sqrMagnitude > 0.0004f)
+                {
+                    _focus = want360; vel = Vector3.zero;
+                    _rel = Cam360.Relocate(head, _focus + off); _relV = Vector2.zero;
+                    _cs = Cam360.ClearTarget(head, Cam360.Move(head, _focus + off, _rel));
+                }
+                _focus = Vector3.SmoothDamp(_focus, want360, ref vel, _c12 ? _p12.smooth : smoothTime);
+                Vector3 lens = _focus + off;
+                Vector2 rt = Cam360.Relocate(head, lens);
+                if (snap) { _rel = rt; _relV = Vector2.zero; }
+                else { _rel.x = Mathf.SmoothDampAngle(_rel.x, rt.x, ref _relV.x, 0.22f, 400f, Time.unscaledDeltaTime); _rel.y = Mathf.SmoothDamp(_rel.y, rt.y, ref _relV.y, 0.22f, 200f, Time.unscaledDeltaTime); }
+                lens = Cam360.Move(head, lens, _rel);
+                float ct = Cam360.ClearTarget(head, lens);
+                float dtc = Time.unscaledDeltaTime;
+                _cs = snap ? ct : (ct < _cs ? Mathf.MoveTowards(_cs, ct, dtc * 6f) : Mathf.MoveTowards(_cs, ct, dtc * 0.9f));
+                transform.position = head + (lens - head) * _cs;
+                _lastSet = transform.position; _freeValid = true;
+            }
+            else if (_c12 && !Cam12Full)
             {
                 // something else moved the lens (a snap, the stage view handing it back): follow from there
                 if (!_freeValid || (transform.position - _lastSet).sqrMagnitude > 0.0004f) { _free = transform.position; _gs = 1f; }
@@ -231,7 +290,7 @@ namespace WorldTour.World
                 _freeValid = false; _gs = 1f;
                 transform.position = Vector3.SmoothDamp(transform.position, target.position + leadNow + off, ref vel, _c12 ? _p12.smooth : smoothTime);
             }
-            transform.rotation = RotationFor(off);
+            transform.rotation = RotationFor(_c360 ? transform.position - _focus : off);   // CAM360: look from where the lens really is (pulled in or raised) at her
             if (!fadeOccluders) return;
 
             bool first = _nextScan < 0f;   // the first look at a new place: what already stands in her way is simply not drawn, nothing fades in front of her on arrival
@@ -433,7 +492,7 @@ namespace WorldTour.World
                 Bounds b = r.bounds;
                 // a tracked prop that has not moved stays exactly as it was (its size drifting across the candidate limit must not drop it and bring it back)
                 if (tracked && (b.center - it.B.center).sqrMagnitude < 0.75f * 0.75f) { seen.Add(r); fresh.Add(it); continue; }
-                if (!IsCandidate(b) && !(_c12 && b.max.y >= 0.3f && b.size.x < 6f && b.size.z < 6f && InWardrobe(r))) continue;   // 12 (CAM12FIX): the trunk's low box counts too
+                if (!IsCandidate(b) && !(_c12 && b.max.y >= 0.3f && b.size.x < 6f && b.size.z < 6f && InWardrobe(r)) && !(Cam360.Active && (r.name.EndsWith("_glass_shop", System.StringComparison.Ordinal) || r.name.StartsWith("Fade12_Xmas_", System.StringComparison.Ordinal)))) continue;   // 12 (CAM12FIX): the trunk's low box counts too
                 if (fadeOnly != null && fadeOnly.Length > 0 && !Listed(r, b)) continue;
                 string root = r.transform.root.name;
                 if (root == "Player" || root == "Riff" || r.name.StartsWith("String")) continue;   // the string lights are one thin mesh spanning the street: never worth hiding
@@ -461,6 +520,23 @@ namespace WorldTour.World
             if (added || drop.Count > 0) foreach (Item it in fresh) it.Attached = null;   // the indices moved
             _items.Clear();
             _items.AddRange(fresh);
+            if (Cam360.Active)
+            {
+                _paneIdx.Clear();
+                for (int i = 0; i < _items.Count; i++) if (_items[i].R != null && (_items[i].R.name.EndsWith("_glass_shop", System.StringComparison.Ordinal) || _items[i].R.name.StartsWith("Fade12_Xmas_", System.StringComparison.Ordinal))) _paneIdx[_items[i].R.name] = i;
+                if (_pane.Length < _items.Count) _pane = new int[_items.Count];
+                for (int i = 0; i < _items.Count; i++)
+                {
+                    int pi; string nm = _items[i].R != null ? _items[i].R.name : "";
+                    // CAM360D: a shop window pane fades with its building, and a Christmas cap (Fade12_Xmas_Planter_27) with its planter (Fade12_Planter_27): no bare white square is left on the cobbles
+                    if (_paneIdx.Count == 0) pi = -1;
+                    else if (!_paneIdx.TryGetValue(nm + "_glass_shop", out pi))
+                    {
+                        if (!(nm.StartsWith("Fade12_", System.StringComparison.Ordinal) && !nm.StartsWith("Fade12_Xmas_", System.StringComparison.Ordinal) && _paneIdx.TryGetValue("Fade12_Xmas_" + nm.Substring(7), out pi))) pi = -1;
+                    }
+                    _pane[i] = pi;
+                }
+            }
             LastRescanMs = (Time.realtimeSinceStartup - t0) * 1000f;
         }
 
@@ -591,6 +667,7 @@ namespace WorldTour.World
                 if (!_items[i].Hidden) continue;
                 int[] att = AttachedTo(i);
                 for (int a = 0; a < att.Length; a++) _mark[att[a]] = true;
+                if (_pane.Length > i && _pane[i] >= 0 && _pane[i] < _mark.Length) _mark[_pane[i]] = true;
             }
             int hidden = 0;
             for (int i = 0; i < _items.Count; i++)

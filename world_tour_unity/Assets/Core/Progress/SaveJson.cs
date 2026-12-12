@@ -46,7 +46,7 @@ namespace WorldTour.Core.Progress
         // after the known keys, the order JS { ...defaults, ...raw } gives.
         /// <summary>The top-level keys this version knows (anything else is kept as stored).</summary>
         public static readonly string[] TopKeys = { "v", "created", "updated", "settings", "fans", "streak", "venues", "skills", "words", "review", "shows", "time", "inventory", "journal", "avatar", "home" };
-        private static readonly string[] SettingsKeys = { "sound", "theme", "motion", "gentleSpelling", "gentleMath", "ambience", "effects", "gremlinsOff" };
+        private static readonly string[] SettingsKeys = { "sound", "theme", "motion", "gentleSpelling", "gentleMath", "ambience", "effects", "gremlinsOff", "orbitCamera", "orbitHintSeen" };
         private static readonly string[] FansKeys = { "balance", "lifetime", "coins", "coinsGranted" };
         private static readonly string[] StreakKeys = { "days", "best", "last" };
         private static readonly string[] VenuesKeys = { "unlocked", "seen" };
@@ -113,6 +113,8 @@ namespace WorldTour.Core.Progress
                 if (s["gentleSpelling"] != null && s["gentleSpelling"].Kind == JsonKind.Bool) d.Settings.GentleSpelling = s["gentleSpelling"].BoolValue;
                 if (s["gentleMath"] != null && s["gentleMath"].Kind == JsonKind.Bool) d.Settings.GentleMath = s["gentleMath"].BoolValue;
                 if (s["gremlinsOff"] != null && s["gremlinsOff"].Kind == JsonKind.Bool) d.Settings.GremlinsOff = s["gremlinsOff"].BoolValue;
+                if (s["orbitCamera"] != null && s["orbitCamera"].Kind == JsonKind.Bool) d.Settings.OrbitCamera = s["orbitCamera"].BoolValue;
+                if (s["orbitHintSeen"] != null && s["orbitHintSeen"].Kind == JsonKind.Bool) d.Settings.OrbitHintSeen = s["orbitHintSeen"].BoolValue;
                 if (s["ambience"] != null && s["ambience"].Kind == JsonKind.Number) d.Settings.Ambience = System.Math.Max(0, System.Math.Min(100, (int)JsonTree.Long(s["ambience"], 40)));
                 if (s["effects"] != null && s["effects"].Kind == JsonKind.Number) d.Settings.Effects = System.Math.Max(0, System.Math.Min(100, (int)JsonTree.Long(s["effects"], 100)));
                 d.Settings.Extra = Unknown(s, SettingsKeys);
@@ -445,6 +447,8 @@ namespace WorldTour.Core.Progress
             if (st.GentleSpelling) o.Set("gentleSpelling", true);
             if (st.GentleMath) o.Set("gentleMath", true);
             if (st.GremlinsOff) o.Set("gremlinsOff", true);
+            if (st.OrbitCamera) o.Set("orbitCamera", true);
+            if (st.OrbitHintSeen) o.Set("orbitHintSeen", true);
             if (st.Ambience.HasValue) o.Set("ambience", (long)st.Ambience.Value);
             if (st.Effects.HasValue) o.Set("effects", (long)st.Effects.Value);
             return o;

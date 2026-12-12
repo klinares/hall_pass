@@ -434,7 +434,7 @@ namespace WorldTour.World.Dogs125
                 if (d != null && d.Kind == Dogs125Dog.Role.Lead && d.Owner != null) { bool on = d.Owner.gameObject.activeInHierarchy; if (d.gameObject.activeSelf != on) d.gameObject.SetActive(on); }
             UpdateHearts();
             UpdateGreet();
-            if (TestMode && Time.unscaledTime >= _nextTargets) { _nextTargets = Time.unscaledTime + 0.4f; LogTargets(); }
+            if (TestMode && Time.unscaledTime >= _nextTargets) { _nextTargets = Time.unscaledTime + 0.4f; try { LogTargets(); } catch (System.Exception) { Debug.Log("WT_TARGETS_SKIP dogs125"); } }
             if (_ui == null || _game.Player == null || !_game.IsFree || _busy || _dogs.Count == 0)
             {
                 if (_ui != null && !_busy) _ui.SetPin("dogs125_near", "", Vector2.zero, false);

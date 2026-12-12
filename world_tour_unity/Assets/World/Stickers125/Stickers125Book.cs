@@ -56,7 +56,7 @@ namespace WorldTour.World.Stickers125
         {
             if (a == null) return false;
             if (!a.Id.StartsWith("st_", StringComparison.Ordinal)) return true;
-            return UnityEngine.Application.CanStreamedLevelBeLoaded("Street125_" + a.Id.Substring(3));
+            return WorldTour.World.PlaceBundles.Can("Street125_" + a.Id.Substring(3));
         }
 
         /// <summary>The areas shown in the book and counted in its totals, in data order.</summary>

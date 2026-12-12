@@ -284,7 +284,7 @@ namespace WorldTour.World.Gremlins13
         {
             if (BattleSkin.Active && (_battle == null || !_battle.Active)) BattleSkin.Clear();   // the panel words never outlive a battle
             if (_root == null || !TryBind()) return;
-            if (TestMode && Time.unscaledTime >= _nextTargets) { _nextTargets = Time.unscaledTime + 0.4f; LogTargets(); }
+            if (TestMode && Time.unscaledTime >= _nextTargets) { _nextTargets = Time.unscaledTime + 0.4f; try { LogTargets(); } catch (System.Exception) { Debug.Log("WT_TARGETS_SKIP gremlins13"); } }
             if (_battle != null)
             {
                 _battle.Tick();

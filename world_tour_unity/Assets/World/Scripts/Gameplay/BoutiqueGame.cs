@@ -197,7 +197,7 @@ namespace WorldTour.World.Gameplay
             if (WorldGame.TestMode && cam != null && Time.unscaledTime >= _nextTargets)
             {
                 _nextTargets = Time.unscaledTime + 0.4f;
-                LogTargets(cam);
+                try { LogTargets(cam); } catch (System.Exception) { Debug.Log("WT_TARGETS_SKIP boutique"); }
             }
             if (_previewModel != null && !GameSettings.ReducedMotion) _previewModel.transform.Rotate(0f, 30f * Time.unscaledDeltaTime, 0f, Space.World);
             if (!_game.IsFree || _trying || _game.Player == null) return;

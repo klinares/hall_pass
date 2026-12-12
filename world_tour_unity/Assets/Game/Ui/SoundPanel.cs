@@ -22,12 +22,16 @@ namespace WorldTour.Game.Ui
         public const string GremlinsLabel = "gremlins", GremlinsLog = "WT_GREM_SETTING";
         static readonly GraphicsMode[] GfxModes = { GraphicsMode.Auto, GraphicsMode.Pretty, GraphicsMode.Fast, GraphicsMode.Lite };
         const float Width = 280f, Pad = 14f, RowH = 64f, Gap = 4f, TrackH = 10f, Knob = 26f;
+        public const string OrbitLabel = "orbit camera", OrbitLog = "WT_ORBIT_SETTING";   // stage CAM360D
+        int Rows { get { return _orbitBuilt ? 5 : 4; } }
 
         RectTransform _rt, _button;
         Slider _ambience, _effects;
         TMP_Text _ambienceValue, _effectsValue, _gfxValue;
         readonly ThemeColor[] _gfxFace = new ThemeColor[4];
         readonly ThemeColor[] _gremFace = new ThemeColor[2];   // stage 12X gremlins: on, off
+        readonly ThemeColor[] _orbitFace = new ThemeColor[2];  // stage CAM360D: on, off (the third button, reset view, has no state)
+        bool _orbitBuilt, _bottomLeft;
         bool _painting;
 
         public bool IsOpen { get { return gameObject.activeSelf; } }
@@ -52,7 +56,8 @@ namespace WorldTour.Game.Ui
         public void Place(bool buttonAtBottomLeft)
         {
             if (_rt == null) return;
-            float h = 2 * Pad + 4 * RowH + 3 * Gap;
+            _bottomLeft = buttonAtBottomLeft;
+            float h = 2 * Pad + Rows * RowH + (Rows - 1) * Gap;
             _rt.sizeDelta = new Vector2(Width, h);
             if (buttonAtBottomLeft)
             {
@@ -69,7 +74,7 @@ namespace WorldTour.Game.Ui
         public void Toggle()
         {
             gameObject.SetActive(!gameObject.activeSelf);
-            if (gameObject.activeSelf) { transform.SetAsLastSibling(); Refresh(); }
+            if (gameObject.activeSelf) { EnsureOrbit(); transform.SetAsLastSibling(); Refresh(); }
             Debug.Log(Hud.ToggleLog + " " + (gameObject.activeSelf ? "open" : "closed"));
         }
 
@@ -94,6 +99,7 @@ namespace WorldTour.Game.Ui
             _effects.onValueChanged.AddListener(v => Changed(false, v));
             GraphicsRow(2);
             GremlinsRow(3);
+            EnsureOrbit();
             GraphicsPrefs.Changed += Refresh;
             Place(false);
         }
@@ -179,6 +185,64 @@ namespace WorldTour.Game.Ui
                 button.transition = Selectable.Transition.None;
                 button.onClick.AddListener(() => ChooseGremlins(off));
             }
+        }
+
+        /// <summary>Stage CAM360D: "orbit camera" with three buttons: on, off and reset view (only when the build carries the orbit camera). Saved (settings.orbitCamera).</summary>
+        void OrbitRow(int index)
+        {
+            RectTransform row = Child(_rt, "Orbit");
+            row.anchorMin = new Vector2(0f, 1f); row.anchorMax = new Vector2(1f, 1f); row.pivot = new Vector2(.5f, 1f);
+            row.offsetMin = new Vector2(Pad, 0f); row.offsetMax = new Vector2(-Pad, 0f);
+            row.sizeDelta = new Vector2(-2 * Pad, RowH);
+            row.anchoredPosition = new Vector2(0f, -(Pad + index * (RowH + Gap)));
+
+            TMP_Text text = Text(row, "Label", OrbitLabel, 16f, TextAlignmentOptions.TopLeft);
+            RectTransform lt = text.rectTransform;
+            lt.anchorMin = new Vector2(0f, 1f); lt.anchorMax = new Vector2(1f, 1f); lt.pivot = new Vector2(0f, 1f);
+            lt.sizeDelta = new Vector2(0f, 22f); lt.anchoredPosition = Vector2.zero;
+
+            const float bh = 30f, gap = 6f;
+            string[] names = { "on", "off", "reset view" };
+            for (int i = 0; i < 3; i++)
+            {
+                int which = i;
+                RectTransform b = Child(row, "Orbit_" + names[i].Replace(' ', '_'));
+                b.anchorMin = new Vector2(i / 3f, 0f); b.anchorMax = new Vector2((i + 1) / 3f, 0f); b.pivot = new Vector2(.5f, 0f);
+                b.offsetMin = new Vector2(i == 0 ? 0f : gap / 2f, 0f); b.offsetMax = new Vector2(i == 2 ? 0f : -gap / 2f, bh);
+                var ring = b.gameObject.AddComponent<Image>();
+                ring.raycastTarget = true;
+                ThemeColor.Add(b.gameObject, ColorRole.Ink);
+                RectTransform face = Child(b, "Face");
+                Stretch(face, 2f);
+                var fi = face.gameObject.AddComponent<Image>();
+                fi.raycastTarget = false;
+                ThemeColor tc = ThemeColor.Add(face.gameObject, ColorRole.PaperDeep);
+                if (i < 2) _orbitFace[i] = tc;
+                TMP_Text label = Text(face, "Label", names[i], i == 2 ? 13f : 15f, TextAlignmentOptions.Center);
+                Stretch(label.rectTransform, 0f);
+                var button = b.gameObject.AddComponent<Button>();
+                button.targetGraphic = ring;
+                button.transition = Selectable.Transition.None;
+                button.onClick.AddListener(() => ChooseOrbit(which));
+            }
+        }
+
+        /// <summary>The row is made the first time the card is built or opened with the camera available (the camera code says so a frame after the start).</summary>
+        void EnsureOrbit()
+        {
+            if (_orbitBuilt || !GameSettings.OrbitAvailable) return;
+            _orbitBuilt = true;
+            OrbitRow(4);
+            Place(_bottomLeft);
+        }
+
+        void ChooseOrbit(int which)
+        {
+            Debug.Log(OrbitLog + " " + (which == 0 ? "on" : which == 1 ? "off" : "reset"));
+            if (which == 2) GameSettings.ViewResets++;
+            else GameSettings.OrbitCamera = which == 0;
+            Sfx.Play(SfxId.Tap);
+            Refresh();
         }
 
         void ChooseGremlins(bool off)
@@ -313,6 +377,12 @@ namespace WorldTour.Game.Ui
                 if (_gremFace[i] == null) continue;
                 _gremFace[i].role = (i == 1) == GameSettings.GremlinsOff ? ColorRole.Accent : ColorRole.PaperDeep;
                 _gremFace[i].Paint();
+            }
+            for (int i = 0; i < _orbitFace.Length; i++)
+            {
+                if (_orbitFace[i] == null) continue;
+                _orbitFace[i].role = (i == 0) == GameSettings.OrbitCamera ? ColorRole.Accent : ColorRole.PaperDeep;
+                _orbitFace[i].Paint();
             }
             if (_gfxValue != null)
             {

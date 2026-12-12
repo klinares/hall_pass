@@ -204,7 +204,7 @@ namespace WorldTour.World.Gift
             if (_present == null || !TryBind()) return;
             _t += Time.unscaledDeltaTime;
             Animate();
-            if (TestMode && Time.unscaledTime >= _nextWhere && !_opening) { _nextWhere = Time.unscaledTime + 0.4f; LogTarget(); }
+            if (TestMode && Time.unscaledTime >= _nextWhere && !_opening) { _nextWhere = Time.unscaledTime + 0.4f; try { LogTarget(); } catch (System.Exception) { Debug.Log("WT_TARGETS_SKIP xmas"); } }
             if (_opening) return;
             if (_card) { HidePin(); return; }
             if (!_game.IsFree || _game.Player == null) { HidePin(); return; }

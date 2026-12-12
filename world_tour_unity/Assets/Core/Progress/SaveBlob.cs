@@ -69,6 +69,10 @@ namespace WorldTour.Core.Progress
         public bool GentleMath;
         /// <summary>Stage 12X gremlins: the calm-session switch in the sound and settings card. True = no gremlins and the Christmas tree fully lit. Written only when true.</summary>
         public bool GremlinsOff;
+        /// <summary>Stage CAM360D: the orbit and zoom camera switch in the sound and settings card. Off until she turns it on. Written only when true (an old save reads as off).</summary>
+        public bool OrbitCamera;
+        /// <summary>Stage CAM360D: she has seen the one-time hint about the orbit camera. Written only when true.</summary>
+        public bool OrbitHintSeen;
     }
 
     /// <summary>Balance is what she can spend backstage; lifetime only ever grows and unlocks venues.</summary>

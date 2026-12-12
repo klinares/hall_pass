@@ -222,6 +222,8 @@ namespace WorldTour.World.Stickers125
             if (_bookLbl == null || Data == null) return;
             S125Area a = Data.Area(AreaNow);
             string t = CounterText(a, a == null ? 0 : State.Count(a.Id));
+            // 15C: a place with no stickers (its area is not one of ours, e.g. a place entered without a scene Apply) shows no empty pill and no button; one with stickers shows both
+            if (_bookBtn != null && _bookBtn.gameObject.activeSelf != (t.Length > 0)) _bookBtn.gameObject.SetActive(t.Length > 0);
             if (t == _bookLblText) return;
             _bookLblText = t; _bookLbl.text = t;
         }
@@ -387,7 +389,7 @@ namespace WorldTour.World.Stickers125
         {
             if (_bookBtn != null && _bound) { PollBook(); PaintBookLabel(); }
             if (_root == null || !TryBind()) return;
-            if (TestMode && Time.unscaledTime >= _nextTargets) { _nextTargets = Time.unscaledTime + 0.4f; LogTargets(); }
+            if (TestMode && Time.unscaledTime >= _nextTargets) { _nextTargets = Time.unscaledTime + 0.4f; try { LogTargets(); } catch (System.Exception) { Debug.Log("WT_TARGETS_SKIP stickers125"); } }
             foreach (Live l in _live) if (l.T != null && !l.Popping) Twinkle(l);
             if (_lineUntil > 0f && Time.unscaledTime >= _lineUntil) { _lineUntil = 0f; if (_ui != null) _ui.SetPin("stk125_line", "", Vector2.zero, false); }
             if (_game.Player == null || !_game.IsFree || _busy)

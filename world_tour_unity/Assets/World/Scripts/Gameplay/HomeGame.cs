@@ -296,7 +296,7 @@ namespace WorldTour.World.Gameplay
             if (_deco) { UpdateDeco(); return; }
             if (_spots.Count == 0) return;
             Camera cam = _game.Cam;
-            if (WorldGame.TestMode && cam != null && Time.unscaledTime >= _nextTargets) { _nextTargets = Time.unscaledTime + 0.4f; LogTargets(cam); }
+            if (WorldGame.TestMode && cam != null && Time.unscaledTime >= _nextTargets) { _nextTargets = Time.unscaledTime + 0.4f; try { LogTargets(cam); } catch (System.Exception) { Debug.Log("WT_TARGETS_SKIP home"); } }
             if (!_game.IsFree || _game.Player == null) return;
             Vector3 p = _game.Player.transform.position;
             Keyboard k = Keyboard.current;
@@ -513,7 +513,7 @@ namespace WorldTour.World.Gameplay
         {
             Camera cam = _game.Cam;
             if (cam == null) return;
-            if (WorldGame.TestMode && Time.unscaledTime >= _nextTargets) { _nextTargets = Time.unscaledTime + 0.4f; LogTargets(cam); }
+            if (WorldGame.TestMode && Time.unscaledTime >= _nextTargets) { _nextTargets = Time.unscaledTime + 0.4f; try { LogTargets(cam); } catch (System.Exception) { Debug.Log("WT_TARGETS_SKIP home2"); } }
             if (_hint != null && _msg.Length > 0 && Time.unscaledTime > _msgUntil)
             {
                 _msg = "";

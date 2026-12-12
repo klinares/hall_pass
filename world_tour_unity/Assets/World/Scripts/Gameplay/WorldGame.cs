@@ -339,6 +339,8 @@ namespace WorldTour.World.Gameplay
         public Camera Cam { get { return _cam; } }
         public FollowCamera Follow { get { return _follow; } }
         public PlayerController Player { get { return _player; } }
+        /// <summary>Stage CAM360D: the screen UI (the orbit camera's one-time hint uses its hint strip).</summary>
+        public WorldUi Ui { get { return _ui; } }
         public DogFollower Dog { get { return _dog; } }
         public Transform Spawn { get { return _spawn; } }
         public Vector3? StagePos { get { return _stage != null ? _stage.position : (Vector3?)null; } }
@@ -1231,16 +1233,47 @@ namespace WorldTour.World.Gameplay
             Debug.Log("WT_WORLD_DOOR scene=" + scene + " from=" + (_interior.Length > 0 ? _interior : _placeId));
             _ui.FadeTo(1f, 0.25f);
             _travelLoading = true;
-            AsyncOperation op = SceneManager.LoadSceneAsync(scene, LoadSceneMode.Single);
+            // 12.6 (SPEED126): a place that lives in a scene bundle (the Street125 scenes with the switch on) is downloaded and its scene loaded from it; the fade covers the wait, a line shows after 1 s
+            string loadScene = scene, bundleId = null;
+            bool shownLoading = false;
+            if (!Application.isEditor && !Application.CanStreamedLevelBeLoaded(scene) && PlaceBundles.Has(scene))
+            {
+                bundleId = scene;
+                var found = new string[1];
+                float w0 = Time.realtimeSinceStartup;
+                bool wasTf = PlaceBundles.TransitionFirst; PlaceBundles.TransitionFirst = true;   // the place she leaves is freed BEFORE the bundle comes in (the heap peak stays at one place plus one bundle)
+                IEnumerator fetch = PlaceBundles.Fetch(scene, found);
+                while (fetch.MoveNext())
+                {
+                    if (!shownLoading && Time.realtimeSinceStartup - w0 > 1f) { shownLoading = true; _ui.ShowTravel("loading", "one moment", ""); }
+                    yield return fetch.Current;
+                }
+                PlaceBundles.TransitionFirst = wasTf;
+                Debug.Log("WT_BUNDLE_FETCH id=" + scene + " sec=" + (Time.realtimeSinceStartup - w0).ToString("F2") + " err=" + PlaceBundles.LastError);
+                if (PlaceBundles.LastError.Length > 0 || string.IsNullOrEmpty(found[0]))
+                {
+                    PlaceBundles.Release(scene);
+                    _travelLoading = false;
+                    if (shownLoading) { _ui.CloseDialog(); _ui.HideTravel(); }
+                    _ui.FadeTo(0f, 0.3f);
+                    yield return new WaitForSecondsRealtime(0.3f);
+                    SetMode(Mode.Free);
+                    yield break;
+                }
+                loadScene = found[0];
+            }
+            AsyncOperation op = SceneManager.LoadSceneAsync(loadScene, LoadSceneMode.Single);
             if (op != null) op.allowSceneActivation = false;
             float t = 0f, least = GameSettings.ReducedMotion ? 0.05f : 0.3f;
             while (t < least || (op != null && op.progress < 0.9f)) { t += Time.unscaledDeltaTime; yield return null; }
             if (op != null) { op.allowSceneActivation = true; while (!op.isDone) yield return null; }
+            if (bundleId != null) PlaceBundles.Release(bundleId);   // the scene is up: the bundle's file buffer goes now, the objects stay until she leaves (the unload below frees them then)
             yield return Resources.UnloadUnusedAssets();   // as a travel does: the scene she left unloads fully before the next is drawn
             GC.Collect();
             _travelLoading = false;
             Bind();
             Debug.Log("WT_WORLD_ARRIVED place=" + _placeId + " interior=" + (_interior.Length > 0 ? _interior : "none") + " crew=" + string.Join(",", _crew.Select(c => c.Mode)) + " pos=" + PosText());
+            if (shownLoading) { _ui.CloseDialog(); _ui.HideTravel(); }
             _ui.FadeTo(0f, 0.3f);
             yield return new WaitForSecondsRealtime(0.3f);
             SetMode(Mode.Free);

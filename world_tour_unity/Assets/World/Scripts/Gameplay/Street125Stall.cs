@@ -34,7 +34,7 @@ namespace WorldTour.World.Gameplay
             if (s_Inst != null) return;
             if (UnityEngine.Object.FindFirstObjectByType<PlayerController>() == null) return;   // only the 3D world
             bool any = false;
-            foreach (string v in Scenes) if (Application.CanStreamedLevelBeLoaded("Street125_" + v)) { any = true; break; }
+            foreach (string v in Scenes) if (PlaceBundles.Can("Street125_" + v)) { any = true; break; }
             if (!any) return;                                                                   // streets off: nothing at all
             var go = new GameObject("Street125Stall");
             DontDestroyOnLoad(go);

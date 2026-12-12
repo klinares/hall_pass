@@ -167,10 +167,15 @@ async function findByMouse(area, n) {
   await sleep(1800);
   const t = await target(n);
   if (!check(!!t, area + ':' + n + ' its decal is on screen from the walk line: ' + JSON.stringify(t))) return null;
+  // the camera may still be easing after the stand teleport: click only once two target reads 0.5 s apart agree within 4 px (12-11: a 41 px drift missed the decal)
+  let tt = t;
+  for (let k = 0; k < 12; k++) { await sleep(500); const t2 = await target(n); if (!t2) break; const dd = Math.hypot(t2.x - tt.x, t2.y - tt.y); tt = t2; if (dd < 4) break; }
+  t.x = tt.x; t.y = tt.y;
   const m1 = lines.length;
   await page.mouse.move(t.x, t.y); await sleep(160); await page.mouse.down(); await sleep(90); await page.mouse.up();
   const got = await wait(new RegExp('^WT_STICK125 found area=' + esc(area) + ' n=' + n + ' '), 20000, m1);
   check(got >= 0, area + ':' + n + ' a click takes it (she walks up): ' + (got >= 0 ? lines[got] : 'no found line'));
+  if (got < 0) console.log('  note click lines: ' + lines.slice(m1).filter(l => /CLICKDBG|CLICKPROBE|GREM13_CLICK|WT_(WALK|CLICK|CREW)|GREETDBG/.test(l)).slice(0, 8).map(l => l.slice(0, 260)).join(' || '));
   return got >= 0 ? lines[got] : null;
 }
 

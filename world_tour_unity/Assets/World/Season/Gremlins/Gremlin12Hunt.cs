@@ -213,7 +213,7 @@ namespace WorldTour.World.Gremlins
         void Update()
         {
             if (_root == null || !TryBind()) return;
-            if (TestMode && Time.unscaledTime >= _nextTargets) { _nextTargets = Time.unscaledTime + 0.4f; LogTargets(); }
+            if (TestMode && Time.unscaledTime >= _nextTargets) { _nextTargets = Time.unscaledTime + 0.4f; try { LogTargets(); } catch (System.Exception) { Debug.Log("WT_TARGETS_SKIP gremlin12"); } }
             if (_battle != null)
             {
                 _battle.Tick();

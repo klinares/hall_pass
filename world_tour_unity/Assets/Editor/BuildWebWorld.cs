@@ -212,6 +212,7 @@ public static partial class BuildWeb
         var masterBytes = new System.Collections.Generic.Dictionary<string, byte[]>();
         UniversalRenderPipelineAsset capPipe = null;
         float savedScale = 0; int savedMsaa = 0, savedMain = 0, savedAdd = 0;
+        WebGLMemoryGrowthMode savedGrowth = default; int savedStep = 0; bool growthSet = false;
         try
         {
             string project = Directory.GetCurrentDirectory();
@@ -241,7 +242,9 @@ public static partial class BuildWeb
                 throw new Exception("could not switch the active build target to Web");
             UnityEditor.WebGL.UserBuildSettings.codeOptimization = UnityEditor.WebGL.WasmCodeOptimization.DiskSizeLTO;
             EditorUserBuildSettings.development = false;
-            summary.scenes.AddRange(WorldScenes);
+            string[] playerScenes = WorldScenes;
+            string[] bundleScenes = SplitBundleScenes126(ref playerScenes);   // 12.6 (SPEED126): empty unless -bundles126 on
+            summary.scenes.AddRange(playerScenes);
             var web = UnityEditor.Build.NamedBuildTarget.WebGL;
             void S(string n, object v) => summary.settings.Add(new Setting { name = n, value = v?.ToString() ?? "null" });
             S("compressionFormat", PlayerSettings.WebGL.compressionFormat);
@@ -297,15 +300,28 @@ public static partial class BuildWeb
             PlayerSettings.WebGL.template = WorldTemplate;
             S("template", PlayerSettings.WebGL.template);
 
+            // 12.6 (SPEED126): SCRATCH-ONLY memory growth test: -memlinear sets Linear growth with a 16 MB step for this build; both values are put back in finally (and ProjectSettings.asset's bytes are written back if they differ)
+            if (System.Environment.GetCommandLineArgs().Contains("-memlinear"))
+            {
+                savedGrowth = PlayerSettings.WebGL.memoryGrowthMode; savedStep = PlayerSettings.WebGL.linearMemoryGrowthStep; growthSet = true; Debug.Log("WT_MEMLINEAR was mode=" + savedGrowth + " (" + (int)savedGrowth + ") step=" + savedStep);
+                PlayerSettings.WebGL.memoryGrowthMode = WebGLMemoryGrowthMode.Linear; PlayerSettings.WebGL.linearMemoryGrowthStep = 16;
+                S("memoryGrowthMode", PlayerSettings.WebGL.memoryGrowthMode); S("linearMemoryGrowthStep", PlayerSettings.WebGL.linearMemoryGrowthStep);
+                Debug.Log("WT_MEMLINEAR growth Linear 16 MB for this build (restored afterwards)");
+            }
+            // 12.6 step 1: the scene bundles are built (and the embedded index written) before the player, so the player knows its bundles
+            string bundleWork = Path.Combine(project, "Temp", "Bundles126-work");
+            if (bundleScenes.Length > 0 && !BuildBundles126(bundleScenes, bundleWork, summary)) throw new Exception("scene bundles failed");
+            S("bundles126", bundleScenes.Length > 0 ? "on:" + bundleScenes.Length : "off");
             string player = PrepareStaging(project, staging);
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = WorldScenes,
+                scenes = playerScenes,
                 locationPathName = player,
                 target = BuildTarget.WebGL,
                 targetGroup = BuildTargetGroup.WebGL,
                 options = BuildOptions.None,
             });
+            if (bundleScenes.Length > 0 && Directory.Exists(bundleWork)) CopyBundles126(bundleWork, player, summary);
             foreach (var step in report.steps)
                 foreach (var m in step.messages)
                     if (m.type == LogType.Error || m.type == LogType.Exception || m.type == LogType.Assert)
@@ -357,6 +373,8 @@ public static partial class BuildWeb
             try
             {
                 if (savedTemplate != null) PlayerSettings.WebGL.template = savedTemplate;
+                if (growthSet) { PlayerSettings.WebGL.memoryGrowthMode = savedGrowth; PlayerSettings.WebGL.linearMemoryGrowthStep = savedStep; }
+                RemoveEmbeddedIndex126();
                 if (capPipe != null)
                 {
                     capPipe.renderScale = savedScale; capPipe.msaaSampleCount = savedMsaa;

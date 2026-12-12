@@ -287,7 +287,7 @@ namespace WorldTour.World.Gameplay
         void Update()
         {
             if (_where == Where.None || _root == null || !TryBind()) return;
-            if (TestMode && Time.unscaledTime >= _nextTargets) { _nextTargets = Time.unscaledTime + 0.4f; LogTargets(); }
+            if (TestMode && Time.unscaledTime >= _nextTargets) { _nextTargets = Time.unscaledTime + 0.4f; try { LogTargets(); } catch (System.Exception) { Debug.Log("WT_TARGETS_SKIP streets125"); } }
             if (_going || !_game.IsFree || _game.Player == null) { HidePin(); return; }
             Vector3 p = _game.Player.transform.position;
             float d = Flat(p, _gate);

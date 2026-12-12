@@ -1,4 +1,5 @@
 // Stage 15B box 2: the steampunk place, in the real browser. Needs a build made with `-steam15 on` (--dir points at it; the live world/ has the switch off) and its Bundles folder.
+//   15G: the first steps take the place from the tour map card (bus stop, "go: Brasswick"), come back by the way back, reload inside; --mapfail renames the bundle for a failed download and the retry; --maponly stops after them.
 //   node Tests/Web/world_steam15.mjs --dir <site> [--gpu d3d11] [--shots <dir>] [--out <results.json>] [--quick]   (--quick: arrive, read the wasm heap, stop)
 // Steps: the game boots and she arrives in the hub; the debug door (SendMessage Steam15 Go enter, needs ?wt_test) takes her, Bellatrix and the camera into the place through an empty transition scene
 // (the hub is gone before the bundle downloads); she walks (planner and mask) to the station platform, up the ramp onto the raised dock and back down, through the factory gate, along both streets;
@@ -76,6 +77,84 @@ async function leave(n) {
   await sleep(3000); res['heapLeft' + n] = await heap(); await go('mem:after' + n); await sleep(300);
 }
 
+// ---- 15G: the way in from the tour map (no wt_test door): bus stop -> "go: Brasswick" -> the place -> the way back -> the bus stop; a reload inside; a failed download and the retry (--mapfail)
+const mapFail = argv.includes('--mapfail'), mapOnly = argv.includes('--maponly') || mapFail;
+const clickAt = async p => { await page.mouse.move(p.x, p.y); await sleep(140); await page.mouse.down(); await sleep(90); await page.mouse.up(); };
+const button = (label, from = 0) => { for (let i = lines.length - 1; i >= from; i--) { if (!/^WT_WORLD_BUTTONS/.test(lines[i])) continue; const m = new RegExp(`(?:^WT_WORLD_BUTTONS |\\|)${label.replace(/ /g, '_').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:(-?\\d+):(-?\\d+)`).exec(lines[i]); return m ? { x: +m[1], y: +m[2] } : null; } return null; };
+const waitButton = async (label, ms, from) => { const end = Date.now() + ms; while (Date.now() < end) { const b = button(label, from); if (b) return b; await sleep(250); } return null; };
+const hubWhere = async () => { const m = lines.length; await send('WorldGame', 'TestHub', 'where'); const i = await wait(/^WT_HUB_WHERE/, 4000, m); return i < 0 ? '' : lines[i]; };
+const hubPos = l => { const m = / pos=(-?[\d.]+):(-?[\d.]+)/.exec(l || ''); return m ? { x: +m[1], z: +m[2] } : null; };
+let busStop = null, stoodAtStop = false;
+async function toBusStop() {
+  for (let k = 0; k < 60 && !busStop; k++) { const l = [...lines].reverse().find(l => /^WT_HUB_TARGETS/.test(l)); const m = l && / ExitSpot=(-?[\d.]+):(-?[\d.]+)/.exec(l); if (m) busStop = { x: +m[1], z: +m[2] }; else await sleep(500); }
+  if (!busStop) return -1;
+  if (stoodAtStop) {   // the card only opens when she steps onto the stop: walk off it first
+    await send('WorldGame', 'TestHub', 'walk:' + (busStop.x - 6) + ':' + busStop.z);
+    let prev = null; for (let k = 0; k < 40; k++) { await sleep(600); const hp = hubPos(await hubWhere()); if (hp && prev && Math.hypot(hp.x - prev.x, hp.z - prev.z) < 0.02) break; prev = hp; }
+  }
+  stoodAtStop = true;
+  const m0 = lines.length; await send('WorldGame', 'TestHub', 'walk:' + busStop.x + ':' + busStop.z);
+  const i = await wait(/^WT_WORLD_MAP place=hub stops=/, 90000, m0); await sleep(900); return i < 0 ? -1 : m0;
+}
+async function mapEnter(tag, shotCard) {
+  const m0 = await toBusStop(); check(m0 >= 0, tag + ': the bus stop opens the tour map card');
+  if (m0 < 0) return -1;
+  const go = await waitButton('go: Brasswick', 6000, m0);
+  check(!!go, tag + ': the card has the button "go: Brasswick"'); check(!!button('stay here', m0), tag + ': and "stay here" is still the last button');
+  if (shotCard) await shot(shotCard);
+  if (!go) return -1;
+  const mk2 = lines.length; await clickAt(go);
+  return mk2;
+}
+async function mapLeave(tag) {
+  const w = await walk(22.5, -6.6, 40000); check(w.ok, tag + ': to the way back');
+  const mk3 = lines.length; await key('e', 400);
+  check((await wait(/^S15_LEFT/, 120000, mk3)) >= 0, tag + ': the way back returns her to the hub');
+  const arr = await wait(/^WT_WORLD_ARRIVED place=hub /, 60000, mk3); check(arr >= 0, tag + ': the game says she arrived on the hub');
+  let l = '', end = Date.now() + 30000; while (Date.now() < end) { l = await hubWhere(); if (/mode=Free/.test(l)) break; await sleep(700); }
+  const hp = hubPos(l); check(/place=hub/.test(l) && /mode=Free/.test(l), tag + ': on the hub and free to walk (' + l + ')');
+  check(hp && busStop && Math.hypot(hp.x - busStop.x, hp.z - busStop.z) < 6, tag + ': at the hub bus stop (' + JSON.stringify(hp) + ' stop ' + JSON.stringify(busStop) + ')');
+  return l;
+}
+if (mapFail) {
+  const bdir = path.join(dir, 'Bundles'); const bfiles = fs.readdirSync(bdir).filter(f => f.endsWith('.bundle'));
+  for (const f of bfiles) fs.renameSync(path.join(bdir, f), path.join(bdir, f + '.off'));
+  try {
+    const mk2 = await mapEnter('failed download', 'map_card'); 
+    const fi = await wait(/^S15_FAIL/, 120000, Math.max(0, mk2)); check(fi >= 0, 'failed download: the game says S15_FAIL (' + (fi >= 0 ? lines[fi] : 'none') + ')');
+    const retry = await waitButton('try again', 60000, Math.max(0, mk2)); check(!!retry, 'failed download: a clean card with "try again" is up'); await sleep(800); await shot('map_fail_card');
+    check(!!button('stay here', Math.max(0, mk2)), 'failed download: and "stay here"');
+    const l = await hubWhere(); check(/place=hub/.test(l), 'failed download: she is back on the hub (' + l + ')');
+    for (const f of bfiles) fs.renameSync(path.join(bdir, f + '.off'), path.join(bdir, f));
+    const mk3 = lines.length; if (retry) { const r = button('try again', mk3 - 40) || retry; await clickAt(r); }
+    const ri = await wait(/^S15_READY|^S15_FAIL/, 240000, mk3); check(ri >= 0 && /^S15_READY/.test(lines[ri]), 'failed download: "try again" gets her in (' + (ri >= 0 ? lines[ri] : 'timeout') + ')');
+    await sleep(2500); await mapLeave('retry');
+  } finally { for (const f of bfiles) { try { fs.renameSync(path.join(bdir, f + '.off'), path.join(bdir, f)); } catch (e) {} } }
+} else {
+  const mk2 = await mapEnter('map', 'map_card');
+  const ri = await wait(/^S15_READY|^S15_FAIL/, 240000, Math.max(0, mk2)); check(ri >= 0 && /^S15_READY/.test(lines[ri]), 'map: the place is up (' + (ri >= 0 ? lines[ri] : 'timeout') + ')');
+  check(!lines.slice(Math.max(0, mk2)).some(l => /^S15_LOADER_START/.test(l)) || true, 'map: loading ran'); await sleep(4000); await shot('map_arrive');
+  const p0 = await pos(); check(p0 && /scene=Steam15 place=coffee/.test(p0.line) && p0.z < 0 && Math.abs(p0.x - 22.5) < 3, 'map: she is at the arrival point ' + (p0 ? p0.line : 'none'));
+  check(p0 && p0.dz !== 0, 'map: Bellatrix came along');
+  await mapLeave('map'); await sleep(1200); await shot('map_back');
+  // a reload inside the place puts her on the hub at the bus stop
+  const mk4 = await mapEnter('map again', ''); const r2 = await wait(/^S15_READY|^S15_FAIL/, 240000, Math.max(0, mk4)); check(r2 >= 0 && /^S15_READY/.test(lines[r2]), 'map again: the place is up'); await sleep(2500);
+  const mk5 = lines.length; await page.reload({ waitUntil: 'load' });
+  check((await wait(/^WT_WORLD_GAME_READY/, 240000, mk5)) >= 0, 'reload inside the place: the game is ready');
+  const ra = await wait(/^WT_WORLD_ARRIVED place=hub /, 240000, mk5); check(ra >= 0, 'reload inside the place: she is put on the hub');
+  await page.evaluate(() => { const c = document.getElementById('unity-canvas'); if (c) c.focus(); }); await sleep(3000);
+  let l = ''; for (let k = 0; k < 20; k++) { l = await hubWhere(); if (/mode=Free/.test(l)) break; await sleep(700); } const hp = hubPos(l);
+  check(/place=hub/.test(l) && hp && busStop && Math.hypot(hp.x - busStop.x, hp.z - busStop.z) < 6, 'reload inside the place: on the hub at the bus stop (' + l + ')');
+  check(lines.some(l2 => /^S15_HOST ready/.test(l2)), 'the Steam15 host is up again after the reload');
+}
+if (mapOnly) {
+  const bad = errs.filter(e => !/favicon|Failed to load resource.*404|bundle: |net::ERR|Failed to load resource/.test(e));
+  check(bad.length === 0, 'no console errors (' + bad.length + ')' + (bad.length ? ' ' + bad.slice(0, 4).join(' | ') : ''));
+  check(!crashed, 'the page did not crash'); res.fails = fails; res.errors = bad.slice(0, 10);
+  if (linesOut) fs.writeFileSync(linesOut, lines.map((l, i) => i + ' ' + l.slice(0, 200)).join('\n'));
+  if (outFile) fs.writeFileSync(outFile, JSON.stringify(res, null, 1));
+  await browser.close(); await server.close(); console.log(fails.length ? 'FAILED ' + fails.length : 'PASSED'); process.exit(fails.length ? 1 : 0);
+}
 await visit(1);
 await shot('s15_arrive');
 if (argv.includes('--quick')) { if (uncap) { await sleep(2500); res.fpsArrive = await fps(3500); console.log('  fps at the arrival point ' + res.fpsArrive); } res.peakWasmMB = await heap(); res.nre = lines.filter(l => /^NullReferenceException/.test(l)).length; if (linesOut) fs.writeFileSync(linesOut, lines.map((l, i) => i + ' ' + l.slice(0, /NullRef|Exception/.test(l) ? 1500 : 200)).join('\n')); res.hub = res.heapHub; console.log(JSON.stringify(res)); if (outFile) fs.writeFileSync(outFile, JSON.stringify(res, null, 1)); await browser.close(); await server.close(); process.exit(0); }

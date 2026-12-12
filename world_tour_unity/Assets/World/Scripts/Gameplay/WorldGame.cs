@@ -1103,6 +1103,7 @@ namespace WorldTour.World.Gameplay
                     Label = "other stop", Ghost = true, Closes = false,
                     OnClick = () => { _busIndex = (_busIndex + 1) % stops.Count; ShowBusCard(stops); }
                 });
+            if (MapStops.Has) buttons.Add(new DialogButton { Label = MapStops.Label, Ghost = buttons.Count > 0, OnClick = MapStops.Go });   // 15G: the steampunk place (registered only with its switch on)
             buttons.Add(new DialogButton { Label = "stay here", Ghost = buttons.Count > 0, OnClick = () => SetMode(Mode.Free) });
             _ui.OpenDialog(HubRules.BusTitle, HubRules.BusLine(pick), HubRules.BusDetail, buttons, null);
         }

@@ -21,7 +21,9 @@ namespace WorldTour.World.Steam15
         static Steam15Host _inst;
         string _scenePath = "";
         readonly List<GameObject> _carried = new List<GameObject>();
-        bool _inPlace, _busy;
+        bool _inPlace, _busy, _test;
+        /// <summary>15G: the place's name on the tour map (the town of the Brasswick Gear Works sign).</summary>
+        public const string StopName = "Brasswick";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reset() { _inst = null; }
@@ -30,10 +32,11 @@ namespace WorldTour.World.Steam15
         static void Bootstrap()
         {
             if (_inst != null || !Steam15Switch.On) return;
-            if ((Application.absoluteURL ?? "").IndexOf("wt_test", StringComparison.OrdinalIgnoreCase) < 0) return;
             var go = new GameObject(ObjectName);
             DontDestroyOnLoad(go);
             _inst = go.AddComponent<Steam15Host>();
+            _inst._test = (Application.absoluteURL ?? "").IndexOf("wt_test", StringComparison.OrdinalIgnoreCase) >= 0;   // 15G: the host is there for players now (the tour map stop); its test hook still needs wt_test
+            MapStops.Label = "go: " + StopName; MapStops.Go = _inst.Begin;
             SceneManager.sceneLoaded += _inst.OnSceneLoaded;
             Debug.Log("S15_HOST ready");
         }
@@ -48,7 +51,7 @@ namespace WorldTour.World.Steam15
 
         public void Go(string cmd)
         {
-            if (cmd == null) return;
+            if (cmd == null || !_test) return;
             if (cmd == "enter") { if (!_busy) StartCoroutine(Enter()); }
             else if (cmd == "leave") Steam15Place.LeaveNow();
             else if (cmd.StartsWith("mem:")) LogMem(cmd.Substring(4));
@@ -84,6 +87,21 @@ namespace WorldTour.World.Steam15
             DontDestroyOnLoad(g); _carried.Add(g);
         }
 
+        /// <summary>The tour map's button: the same door as the debug 'enter'.</summary>
+        void Begin() { if (!_busy && !_inPlace) StartCoroutine(Enter()); }
+
+        void OfferRetry(WorldGame game)
+        {
+            var ui = FindFirstObjectByType<WorldUi>(); if (game == null || ui == null) return;
+            game.BeginCard();
+            var b = new List<DialogButton>
+            {
+                new DialogButton { Label = "try again", OnClick = Begin },
+                new DialogButton { Label = "stay here", Ghost = true, OnClick = () => game.EndCard() }
+            };
+            ui.OpenDialog(StopName, "the road is closed right now.", "check your connection, then try again.", b, null);
+        }
+
         IEnumerator Enter()
         {
             _busy = true;
@@ -99,14 +117,37 @@ namespace WorldTour.World.Steam15
             if (game.Player.marker != null && u.IndexOf("skipmarker", StringComparison.Ordinal) < 0) Carry(game.Player.marker.gameObject);
             var spike = FindFirstObjectByType<SpikeStatus>(); if (spike != null && u.IndexOf("skipspike", StringComparison.Ordinal) < 0) Carry(spike.gameObject);
             game.BeginCard();   // the game idles while no hub is there (no talk, no walk)
-            var ui = FindFirstObjectByType<WorldUi>(); if (ui != null) ui.FadeTo(1f, 0.2f);
+            var ui = FindFirstObjectByType<WorldUi>();
+            if (ui != null) { ui.FadeTo(0.82f, 0.2f); ui.ShowTravel("on the road", "next stop: " + StopName, "loading"); }   // 15G: the loading state on the card while the bundle comes down
             var path = new string[1];
-            yield return PlaceBundles.Fetch(PlaceId, path);
+            var fetch = PlaceBundles.Fetch(PlaceId, path);
+            float w0 = Time.realtimeSinceStartup;
+            while (fetch.MoveNext())
+            {
+                if (ui == null) ui = FindFirstObjectByType<WorldUi>();
+                if (ui != null) ui.TravelProgress(Mathf.Repeat((Time.realtimeSinceStartup - w0) / 3f, 1f));
+                yield return fetch.Current;
+            }
             if (PlaceBundles.LastError.Length > 0)
             {
-                Debug.Log("S15_FAIL " + PlaceBundles.LastError); _busy = false;
-                game.EndCard(); if (ui != null) ui.FadeTo(0f, 0.2f); yield break;
+                Debug.Log("S15_FAIL " + PlaceBundles.LastError);
+                PlaceBundles.Release(PlaceId);
+                if (SceneManager.GetActiveScene().name == "PlaceTransition")
+                {   // the hub was already let go before the download: bring it back at the bus stop, then offer the retry
+                    game.GoThroughDoor(WorldPlace.HubScene, here);
+                    float back = Time.realtimeSinceStartup + 60f;
+                    yield return null;
+                    while (Time.realtimeSinceStartup < back && !(WorldGame.Instance != null && WorldGame.Instance.IsFree)) yield return null;
+                    game = WorldGame.Instance;
+                }
+                else game.EndCard();
+                ui = FindFirstObjectByType<WorldUi>();
+                if (ui != null) { ui.HideTravel(); ui.CloseDialog(); ui.FadeTo(0f, 0.2f); }
+                _busy = false;
+                OfferRetry(game);
+                yield break;
             }
+            if (ui != null) { ui.HideTravel(); ui.CloseDialog(); }
             Debug.Log("S15_BUNDLE_DOWNLOADED sec=" + PlaceBundles.LastDownloadSeconds.ToString("F2"));
             LogMem("downloaded");
             _scenePath = path[0];

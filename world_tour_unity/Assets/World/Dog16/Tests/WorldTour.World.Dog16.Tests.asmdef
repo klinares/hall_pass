@@ -1,0 +1,20 @@
+{
+    "name": "WorldTour.World.Dog16.Tests",
+    "rootNamespace": "WorldTour.World.Dog16.Tests",
+    "references": [
+        "WorldTour.World.Dog16",
+        "WorldTour.World.Dogs125",
+        "WorldTour.Core",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,1490 @@
+{
+ "version": 1,
+ "switch_note": "scratch copy with placeholder words; Rest20Default = off",
+ "cafe": {
+  "name": "[cafe]",
+  "tagline": "[tagline]",
+  "currency": "$",
+  "tip_percent": 10,
+  "shifts_per_day_for_coins": 3
+ },
+ "units": {
+  "cup": "cup",
+  "tbsp": "tbsp",
+  "tsp": "tsp",
+  "g": "g",
+  "ml": "ml",
+  "l": "l",
+  "kg": "kg"
+ },
+ "conversions": [
+  {
+   "from": "cup",
+   "to": "tbsp",
+   "factor": 16
+  },
+  {
+   "from": "tbsp",
+   "to": "tsp",
+   "factor": 3
+  },
+  {
+   "from": "kg",
+   "to": "g",
+   "factor": 1000
+  },
+  {
+   "from": "l",
+   "to": "ml",
+   "factor": 1000
+  }
+ ],
+ "measurable": {
+  "cup": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "tbsp": [
+   1,
+   2
+  ],
+  "tsp": [
+   1,
+   2
+  ],
+  "g": [
+   1
+  ],
+  "ml": [
+   1
+  ],
+  "count": [
+   1
+  ]
+ },
+ "menu": {
+  "dishes": [
+   {
+    "id": "fried_rice",
+    "name": "[dish 1]",
+    "from": "[from]",
+    "serves": 2,
+    "price": "6.50",
+    "desc": "[desc 1]",
+    "order": "[order 1]",
+    "ingredients": [
+     {
+      "name": "[item 1.1]",
+      "amount": "2",
+      "unit": "cup"
+     },
+     {
+      "name": "[item 1.2]",
+      "amount": "1/2",
+      "unit": "cup"
+     },
+     {
+      "name": "[item 1.3]",
+      "amount": "2",
+      "unit": "count"
+     },
+     {
+      "name": "[item 1.4]",
+      "amount": "2",
+      "unit": "tbsp"
+     }
+    ]
+   },
+   {
+    "id": "chickpea_curry",
+    "name": "[dish 2]",
+    "from": "[from]",
+    "serves": 2,
+    "price": "7.25",
+    "desc": "[desc 2]",
+    "order": "[order 2]",
+    "ingredients": [
+     {
+      "name": "[item 2.1]",
+      "amount": "1 1/2",
+      "unit": "cup"
+     },
+     {
+      "name": "[item 2.2]",
+      "amount": "3/4",
+      "unit": "cup"
+     },
+     {
+      "name": "[item 2.3]",
+      "amount": "200",
+      "unit": "ml"
+     },
+     {
+      "name": "[item 2.4]",
+      "amount": "1",
+      "unit": "cup"
+     }
+    ]
+   },
+   {
+    "id": "quesadilla",
+    "name": "[dish 3]",
+    "from": "[from]",
+    "serves": 2,
+    "price": "5.75",
+    "desc": "[desc 3]",
+    "order": "[order 3]",
+    "ingredients": [
+     {
+      "name": "[item 3.1]",
+      "amount": "2",
+      "unit": "count"
+     },
+     {
+      "name": "[item 3.2]",
+      "amount": "3/4",
+      "unit": "cup"
+     },
+     {
+      "name": "[item 3.3]",
+      "amount": "1/2",
+      "unit": "cup"
+     },
+     {
+      "name": "[item 3.4]",
+      "amount": "4",
+      "unit": "tbsp"
+     }
+    ]
+   },
+   {
+    "id": "tomato_pasta",
+    "name": "[dish 4]",
+    "from": "[from]",
+    "serves": 2,
+    "price": "6.00",
+    "desc": "[desc 4]",
+    "order": "[order 4]",
+    "ingredients": [
+     {
+      "name": "[item 4.1]",
+      "amount": "150",
+      "unit": "g"
+     },
+     {
+      "name": "[item 4.2]",
+      "amount": "1",
+      "unit": "cup"
+     },
+     {
+      "name": "[item 4.3]",
+      "amount": "2",
+      "unit": "tbsp"
+     },
+     {
+      "name": "[item 4.4]",
+      "amount": "1",
+      "unit": "tbsp"
+     }
+    ]
+   },
+   {
+    "id": "noodle_soup",
+    "name": "[dish 5]",
+    "from": "[from]",
+    "serves": 2,
+    "price": "6.75",
+    "desc": "[desc 5]",
+    "order": "[order 5]",
+    "ingredients": [
+     {
+      "name": "[item 5.1]",
+      "amount": "500",
+      "unit": "ml"
+     },
+     {
+      "name": "[item 5.2]",
+      "amount": "120",
+      "unit": "g"
+     },
+     {
+      "name": "[item 5.3]",
+      "amount": "100",
+      "unit": "g"
+     },
+     {
+      "name": "[item 5.4]",
+      "amount": "2",
+      "unit": "tbsp"
+     }
+    ]
+   },
+   {
+    "id": "falafel_wrap",
+    "name": "[dish 6]",
+    "from": "[from]",
+    "serves": 2,
+    "price": "7.50",
+    "desc": "[desc 6]",
+    "order": "[order 6]",
+    "ingredients": [
+     {
+      "name": "[item 6.1]",
+      "amount": "1 1/2",
+      "unit": "cup"
+     },
+     {
+      "name": "[item 6.2]",
+      "amount": "3",
+      "unit": "tbsp"
+     },
+     {
+      "name": "[item 6.3]",
+      "amount": "1/4",
+      "unit": "cup"
+     },
+     {
+      "name": "[item 6.4]",
+      "amount": "1/2",
+      "unit": "cup"
+     }
+    ]
+   },
+   {
+    "id": "apple_crumble",
+    "name": "[dish 7]",
+    "from": "[from]",
+    "serves": 2,
+    "price": "4.50",
+    "desc": "[desc 7]",
+    "order": "[order 7]",
+    "ingredients": [
+     {
+      "name": "[item 7.1]",
+      "amount": "2",
+      "unit": "cup"
+     },
+     {
+      "name": "[item 7.2]",
+      "amount": "2/3",
+      "unit": "cup"
+     },
+     {
+      "name": "[item 7.3]",
+      "amount": "1/3",
+      "unit": "cup"
+     },
+     {
+      "name": "[item 7.4]",
+      "amount": "4",
+      "unit": "tbsp"
+     }
+    ]
+   },
+   {
+    "id": "pancakes",
+    "name": "[dish 8]",
+    "from": "[from]",
+    "serves": 2,
+    "price": "5.25",
+    "desc": "[desc 8]",
+    "order": "[order 8]",
+    "ingredients": [
+     {
+      "name": "[item 8.1]",
+      "amount": "1",
+      "unit": "cup"
+     },
+     {
+      "name": "[item 8.2]",
+      "amount": "200",
+      "unit": "ml"
+     },
+     {
+      "name": "[item 8.3]",
+      "amount": "1",
+      "unit": "count"
+     },
+     {
+      "name": "[item 8.4]",
+      "amount": "1/2",
+      "unit": "cup"
+     }
+    ]
+   },
+   {
+    "id": "tomato_rice",
+    "name": "[dish 9]",
+    "from": "[from]",
+    "serves": 2,
+    "price": "6.25",
+    "desc": "[desc 9]",
+    "order": "[order 9]",
+    "ingredients": [
+     {
+      "name": "[item 9.1]",
+      "amount": "1",
+      "unit": "cup"
+     },
+     {
+      "name": "[item 9.2]",
+      "amount": "1/2",
+      "unit": "cup"
+     },
+     {
+      "name": "[item 9.3]",
+      "amount": "400",
+      "unit": "ml"
+     },
+     {
+      "name": "[item 9.4]",
+      "amount": "1/4",
+      "unit": "cup"
+     }
+    ]
+   },
+   {
+    "id": "baked_eggs",
+    "name": "[dish 10]",
+    "from": "[from]",
+    "serves": 2,
+    "price": "7.00",
+    "desc": "[desc 10]",
+    "order": "[order 10]",
+    "ingredients": [
+     {
+      "name": "[item 10.1]",
+      "amount": "4",
+      "unit": "count"
+     },
+     {
+      "name": "[item 10.2]",
+      "amount": "1 1/2",
+      "unit": "cup"
+     },
+     {
+      "name": "[item 10.3]",
+      "amount": "1/2",
+      "unit": "cup"
+     }
+    ]
+   },
+   {
+    "id": "greek_salad",
+    "name": "[dish 11]",
+    "from": "[from]",
+    "serves": 2,
+    "price": "5.50",
+    "desc": "[desc 11]",
+    "order": "[order 11]",
+    "ingredients": [
+     {
+      "name": "[item 11.1]",
+      "amount": "1",
+      "unit": "cup"
+     },
+     {
+      "name": "[item 11.2]",
+      "amount": "1 1/2",
+      "unit": "cup"
+     },
+     {
+      "name": "[item 11.3]",
+      "amount": "100",
+      "unit": "g"
+     },
+     {
+      "name": "[item 11.4]",
+      "amount": "2",
+      "unit": "tbsp"
+     }
+    ]
+   },
+   {
+    "id": "mango_lassi",
+    "name": "[dish 12]",
+    "from": "[from]",
+    "serves": 2,
+    "price": "3.75",
+    "desc": "[desc 12]",
+    "order": "[order 12]",
+    "ingredients": [
+     {
+      "name": "[item 12.1]",
+      "amount": "1 1/2",
+      "unit": "cup"
+     },
+     {
+      "name": "[item 12.2]",
+      "amount": "1",
+      "unit": "cup"
+     },
+     {
+      "name": "[item 12.3]",
+      "amount": "120",
+      "unit": "ml"
+     },
+     {
+      "name": "[item 12.4]",
+      "amount": "1",
+      "unit": "tbsp"
+     }
+    ]
+   }
+  ],
+  "sides": [
+   {
+    "id": "lemonade",
+    "name": "[side 1]",
+    "price": "2.00"
+   },
+   {
+    "id": "juice",
+    "name": "[side 2]",
+    "price": "2.50"
+   },
+   {
+    "id": "roll",
+    "name": "[side 3]",
+    "price": "1.50"
+   },
+   {
+    "id": "fruit",
+    "name": "[side 4]",
+    "price": "3.00"
+   }
+  ]
+ },
+ "questions": [
+  {
+   "id": "rest.scale.001",
+   "kind": "scale",
+   "level": 0,
+   "skill": "fm",
+   "text": "[question]",
+   "calc": {
+    "dish": "apple_crumble",
+    "ing": "[item 7.3]",
+    "guests": 6
+   },
+   "answer": {
+    "type": "amount",
+    "value": "1",
+    "unit": "cup"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.scale.002",
+   "kind": "scale",
+   "level": 0,
+   "skill": "fm",
+   "text": "[question]",
+   "calc": {
+    "dish": "quesadilla",
+    "ing": "[item 3.4]",
+    "guests": 1
+   },
+   "answer": {
+    "type": "amount",
+    "value": "2",
+    "unit": "tbsp"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.scale.003",
+   "kind": "scale",
+   "level": 0,
+   "skill": "fm",
+   "text": "[question]",
+   "calc": {
+    "dish": "noodle_soup",
+    "ing": "[item 5.1]",
+    "guests": 6
+   },
+   "answer": {
+    "type": "amount",
+    "value": "1500",
+    "unit": "ml"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.scale.004",
+   "kind": "scale",
+   "level": 1,
+   "skill": "fm",
+   "text": "[question]",
+   "calc": {
+    "dish": "chickpea_curry",
+    "ing": "[item 2.4]",
+    "guests": 3
+   },
+   "answer": {
+    "type": "amount",
+    "value": "1 1/2",
+    "unit": "cup"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.scale.005",
+   "kind": "scale",
+   "level": 1,
+   "skill": "fm",
+   "text": "[question]",
+   "calc": {
+    "dish": "tomato_rice",
+    "ing": "[item 9.4]",
+    "guests": 4
+   },
+   "answer": {
+    "type": "amount",
+    "value": "1/2",
+    "unit": "cup"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.scale.006",
+   "kind": "scale",
+   "level": 1,
+   "skill": "fm",
+   "text": "[question]",
+   "calc": {
+    "dish": "mango_lassi",
+    "ing": "[item 12.4]",
+    "guests": 3
+   },
+   "answer": {
+    "type": "amount",
+    "value": "1 1/2",
+    "unit": "tbsp"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.scale.007",
+   "kind": "scale",
+   "level": 2,
+   "skill": "fm",
+   "text": "[question]",
+   "calc": {
+    "dish": "chickpea_curry",
+    "ing": "[item 2.2]",
+    "guests": 6
+   },
+   "answer": {
+    "type": "amount",
+    "value": "2 1/4",
+    "unit": "cup"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.scale.008",
+   "kind": "scale",
+   "level": 2,
+   "skill": "fm",
+   "text": "[question]",
+   "calc": {
+    "dish": "apple_crumble",
+    "ing": "[item 7.2]",
+    "guests": 3
+   },
+   "answer": {
+    "type": "amount",
+    "value": "1",
+    "unit": "cup"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.scale.009",
+   "kind": "scale",
+   "level": 2,
+   "skill": "fm",
+   "text": "[question]",
+   "calc": {
+    "dish": "pancakes",
+    "ing": "[item 8.4]",
+    "guests": 5
+   },
+   "answer": {
+    "type": "amount",
+    "value": "1 1/4",
+    "unit": "cup"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.scale.010",
+   "kind": "scale",
+   "level": 2,
+   "skill": "fm",
+   "text": "[question]",
+   "calc": {
+    "dish": "quesadilla",
+    "ing": "[item 3.2]",
+    "guests": 4
+   },
+   "answer": {
+    "type": "amount",
+    "value": "1 1/2",
+    "unit": "cup"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.scale.011",
+   "kind": "scale",
+   "level": 3,
+   "skill": "fm",
+   "text": "[question]",
+   "calc": {
+    "dish": "falafel_wrap",
+    "ing": "[item 6.1]",
+    "guests": 6
+   },
+   "answer": {
+    "type": "amount",
+    "value": "4 1/2",
+    "unit": "cup"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.scale.012",
+   "kind": "scale",
+   "level": 3,
+   "skill": "fm",
+   "text": "[question]",
+   "calc": {
+    "dish": "baked_eggs",
+    "ing": "[item 10.2]",
+    "guests": 3
+   },
+   "answer": {
+    "type": "amount",
+    "value": "2 1/4",
+    "unit": "cup"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.scale.013",
+   "kind": "scale",
+   "level": 3,
+   "skill": "fm",
+   "text": "[question]",
+   "calc": {
+    "dish": "greek_salad",
+    "ing": "[item 11.2]",
+    "guests": [
+     4,
+     3
+    ]
+   },
+   "answer": {
+    "type": "amount",
+    "value": "5 1/4",
+    "unit": "cup"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.scale.014",
+   "kind": "scale",
+   "level": 3,
+   "skill": "fm",
+   "text": "[question]",
+   "calc": {
+    "dish": "mango_lassi",
+    "ing": "[item 12.1]",
+    "guests": 5
+   },
+   "answer": {
+    "type": "amount",
+    "value": "3 3/4",
+    "unit": "cup"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.measure.001",
+   "kind": "measure",
+   "level": 0,
+   "skill": "fm",
+   "text": "[question]",
+   "calc": {
+    "type": "convert_up",
+    "value": "4",
+    "from": "tbsp",
+    "to": "cup"
+   },
+   "answer": {
+    "type": "amount",
+    "value": "1/4",
+    "unit": "cup"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.measure.002",
+   "kind": "measure",
+   "level": 0,
+   "skill": "md",
+   "text": "[question]",
+   "calc": {
+    "type": "choose",
+    "unit": "g",
+    "options": [
+     "kitchen scale",
+     "measuring jug",
+     "measuring spoon",
+     "measuring cups"
+    ]
+   },
+   "answer": {
+    "type": "choice",
+    "value": "kitchen scale"
+   },
+   "steps": [
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.measure.003",
+   "kind": "measure",
+   "level": 0,
+   "skill": "md",
+   "text": "[question]",
+   "calc": {
+    "type": "choose",
+    "unit": "ml",
+    "options": [
+     "kitchen scale",
+     "measuring jug",
+     "measuring spoon",
+     "measuring cups"
+    ]
+   },
+   "answer": {
+    "type": "choice",
+    "value": "measuring jug"
+   },
+   "steps": [
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.measure.004",
+   "kind": "measure",
+   "level": 1,
+   "skill": "md",
+   "text": "[question]",
+   "calc": {
+    "type": "convert",
+    "value": "2",
+    "from": "tbsp",
+    "to": "tsp"
+   },
+   "answer": {
+    "type": "amount",
+    "value": "6",
+    "unit": "tsp"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.measure.005",
+   "kind": "measure",
+   "level": 1,
+   "skill": "md",
+   "text": "[question]",
+   "calc": {
+    "type": "convert",
+    "value": "1/2",
+    "from": "cup",
+    "to": "tbsp"
+   },
+   "answer": {
+    "type": "amount",
+    "value": "8",
+    "unit": "tbsp"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.measure.006",
+   "kind": "measure",
+   "level": 1,
+   "skill": "fm",
+   "text": "[question]",
+   "calc": {
+    "type": "convert_up",
+    "value": "1500",
+    "from": "ml",
+    "to": "l"
+   },
+   "answer": {
+    "type": "amount",
+    "value": "1 1/2",
+    "unit": "l"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.measure.007",
+   "kind": "measure",
+   "level": 1,
+   "skill": "md",
+   "text": "[question]",
+   "calc": {
+    "type": "div",
+    "total": "2000",
+    "each": "250"
+   },
+   "answer": {
+    "type": "int",
+    "value": "8"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.measure.008",
+   "kind": "measure",
+   "level": 2,
+   "skill": "fm",
+   "text": "[question]",
+   "calc": {
+    "type": "scoops",
+    "total": "1 1/2",
+    "scoop": "1/4"
+   },
+   "answer": {
+    "type": "int",
+    "value": "6"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.measure.009",
+   "kind": "measure",
+   "level": 2,
+   "skill": "md",
+   "text": "[question]",
+   "calc": {
+    "type": "div",
+    "total": "2000",
+    "each": "200"
+   },
+   "answer": {
+    "type": "int",
+    "value": "10"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.measure.010",
+   "kind": "measure",
+   "level": 3,
+   "skill": "fm",
+   "text": "[question]",
+   "calc": {
+    "type": "scoops",
+    "total": "3 1/2",
+    "scoop": "1/4"
+   },
+   "answer": {
+    "type": "int",
+    "value": "14"
+   },
+   "steps": [
+    "[step]",
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.till.001",
+   "kind": "till",
+   "level": 0,
+   "skill": "dec",
+   "text": "[question]",
+   "calc": {
+    "lines": [
+     [
+      "lemonade",
+      2
+     ],
+     [
+      "roll",
+      1
+     ]
+    ],
+    "ask": "total",
+    "paid": null
+   },
+   "answer": {
+    "type": "money",
+    "value": "5.50"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.till.002",
+   "kind": "till",
+   "level": 0,
+   "skill": "dec",
+   "text": "[question]",
+   "calc": {
+    "lines": [
+     [
+      "lemonade",
+      2
+     ],
+     [
+      "roll",
+      1
+     ]
+    ],
+    "ask": "change",
+    "paid": "10.00"
+   },
+   "answer": {
+    "type": "money",
+    "value": "4.50"
+   },
+   "steps": [
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.till.003",
+   "kind": "till",
+   "level": 1,
+   "skill": "dec",
+   "text": "[question]",
+   "calc": {
+    "lines": [
+     [
+      "apple_crumble",
+      1
+     ],
+     [
+      "mango_lassi",
+      1
+     ]
+    ],
+    "ask": "total",
+    "paid": null
+   },
+   "answer": {
+    "type": "money",
+    "value": "8.25"
+   },
+   "steps": [
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.till.004",
+   "kind": "till",
+   "level": 1,
+   "skill": "dec",
+   "text": "[question]",
+   "calc": {
+    "lines": [
+     [
+      "pancakes",
+      1
+     ],
+     [
+      "juice",
+      1
+     ]
+    ],
+    "ask": "change",
+    "paid": "10.00"
+   },
+   "answer": {
+    "type": "money",
+    "value": "2.25"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.till.005",
+   "kind": "till",
+   "level": 2,
+   "skill": "dec",
+   "text": "[question]",
+   "calc": {
+    "lines": [
+     [
+      "fried_rice",
+      1
+     ],
+     [
+      "falafel_wrap",
+      1
+     ]
+    ],
+    "ask": "tip",
+    "paid": null
+   },
+   "answer": {
+    "type": "money",
+    "value": "1.40"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.till.006",
+   "kind": "till",
+   "level": 2,
+   "skill": "dec",
+   "text": "[question]",
+   "calc": {
+    "lines": [
+     [
+      "noodle_soup",
+      3
+     ]
+    ],
+    "ask": "change",
+    "paid": "25.00"
+   },
+   "answer": {
+    "type": "money",
+    "value": "4.75"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.till.007",
+   "kind": "till",
+   "level": 2,
+   "skill": "dec",
+   "text": "[question]",
+   "calc": {
+    "lines": [
+     [
+      "greek_salad",
+      2
+     ]
+    ],
+    "ask": "tip",
+    "paid": null
+   },
+   "answer": {
+    "type": "money",
+    "value": "1.10"
+   },
+   "steps": [
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.till.008",
+   "kind": "till",
+   "level": 3,
+   "skill": "dec",
+   "text": "[question]",
+   "calc": {
+    "lines": [
+     [
+      "chickpea_curry",
+      1
+     ],
+     [
+      "mango_lassi",
+      1
+     ]
+    ],
+    "ask": "total_tip",
+    "paid": null
+   },
+   "answer": {
+    "type": "money",
+    "value": "12.10"
+   },
+   "steps": [
+    "[step]",
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.till.009",
+   "kind": "till",
+   "level": 3,
+   "skill": "dec",
+   "text": "[question]",
+   "calc": {
+    "lines": [
+     [
+      "baked_eggs",
+      2
+     ],
+     [
+      "lemonade",
+      2
+     ]
+    ],
+    "ask": "change_tip",
+    "paid": "20.00"
+   },
+   "answer": {
+    "type": "money",
+    "value": "0.20"
+   },
+   "steps": [
+    "[step]",
+    "[step]",
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.clock.001",
+   "kind": "clock",
+   "level": 0,
+   "skill": "ops",
+   "text": "[question]",
+   "calc": {
+    "op": "add",
+    "start": "12:15 pm",
+    "minutes": 10
+   },
+   "answer": {
+    "type": "time",
+    "value": "12:25 pm"
+   },
+   "steps": [
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.clock.002",
+   "kind": "clock",
+   "level": 1,
+   "skill": "ops",
+   "text": "[question]",
+   "calc": {
+    "op": "add",
+    "start": "12:40 pm",
+    "minutes": 25
+   },
+   "answer": {
+    "type": "time",
+    "value": "1:05 pm"
+   },
+   "steps": [
+    "[step]",
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.clock.003",
+   "kind": "clock",
+   "level": 1,
+   "skill": "ops",
+   "text": "[question]",
+   "calc": {
+    "op": "add",
+    "start": "11:50 am",
+    "minutes": 20
+   },
+   "answer": {
+    "type": "time",
+    "value": "12:10 pm"
+   },
+   "steps": [
+    "[step]",
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.clock.004",
+   "kind": "clock",
+   "level": 2,
+   "skill": "ops",
+   "text": "[question]",
+   "calc": {
+    "op": "add",
+    "start": "10:50 am",
+    "minutes": 75
+   },
+   "answer": {
+    "type": "time",
+    "value": "12:05 pm"
+   },
+   "steps": [
+    "[step]",
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.clock.005",
+   "kind": "clock",
+   "level": 2,
+   "skill": "ops",
+   "text": "[question]",
+   "calc": {
+    "op": "sub",
+    "end": "1:15 pm",
+    "minutes": 45
+   },
+   "answer": {
+    "type": "time",
+    "value": "12:30 pm"
+   },
+   "steps": [
+    "[step]",
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.clock.006",
+   "kind": "clock",
+   "level": 2,
+   "skill": "ops",
+   "text": "[question]",
+   "calc": {
+    "op": "elapsed",
+    "start": "11:30 am",
+    "end": "2:15 pm"
+   },
+   "answer": {
+    "type": "duration",
+    "value": "2 hours 45 minutes",
+    "minutes": 165
+   },
+   "steps": [
+    "[step]",
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.clock.007",
+   "kind": "clock",
+   "level": 2,
+   "skill": "ops",
+   "text": "[question]",
+   "calc": {
+    "op": "elapsed_min",
+    "start": "11:45 am",
+    "end": "1:20 pm"
+   },
+   "answer": {
+    "type": "int",
+    "value": "95"
+   },
+   "steps": [
+    "[step]",
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "rest.clock.008",
+   "kind": "clock",
+   "level": 3,
+   "skill": "ops",
+   "text": "[question]",
+   "calc": {
+    "op": "two_starts",
+    "end": "1:00 pm",
+    "minutes": [
+     50,
+     35
+    ]
+   },
+   "answer": {
+    "type": "times",
+    "value": [
+     "12:10 pm",
+     "12:25 pm"
+    ]
+   },
+   "steps": [
+    "[step]",
+    "[step]",
+    "[step]"
+   ]
+  },
+  {
+   "id": "wr.short.201",
+   "kind": "write",
+   "level": 0,
+   "skill": null,
+   "title": "[title]",
+   "text": "[question]",
+   "calc": null,
+   "answer": {
+    "type": "none"
+   },
+   "steps": [],
+   "target": {
+    "size": "short",
+    "min": 40,
+    "max": 60
+   },
+   "plan": [
+    "[plan]",
+    "[plan]",
+    "[plan]"
+   ],
+   "check": [
+    "[check]",
+    "[check]",
+    "[check]",
+    "[check]"
+   ]
+  },
+  {
+   "id": "wr.short.202",
+   "kind": "write",
+   "level": 0,
+   "skill": null,
+   "title": "[title]",
+   "text": "[question]",
+   "calc": null,
+   "answer": {
+    "type": "none"
+   },
+   "steps": [],
+   "target": {
+    "size": "short",
+    "min": 40,
+    "max": 60
+   },
+   "plan": [
+    "[plan]",
+    "[plan]",
+    "[plan]"
+   ],
+   "check": [
+    "[check]",
+    "[check]",
+    "[check]",
+    "[check]"
+   ]
+  },
+  {
+   "id": "wr.short.203",
+   "kind": "write",
+   "level": 0,
+   "skill": null,
+   "title": "[title]",
+   "text": "[question]",
+   "calc": null,
+   "answer": {
+    "type": "none"
+   },
+   "steps": [],
+   "target": {
+    "size": "short",
+    "min": 40,
+    "max": 60
+   },
+   "plan": [
+    "[plan]",
+    "[plan]",
+    "[plan]"
+   ],
+   "check": [
+    "[check]",
+    "[check]",
+    "[check]",
+    "[check]"
+   ]
+  }
+ ]
+}

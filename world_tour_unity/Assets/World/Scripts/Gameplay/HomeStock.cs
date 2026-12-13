@@ -31,11 +31,35 @@ namespace WorldTour.World.Gameplay
             return g;
         }
 
+        static Mesh s_Disc;
+        /// <summary>DOG16B: the rosette's disc, a 16-sided cylinder (diameter 1, height 2) made in code, no collider.</summary>
+        static Mesh RosetteDisc()
+        {
+            if (s_Disc != null) return s_Disc;
+            const int n = 16; var v = new List<Vector3>(); var t = new List<int>();
+            for (int i = 0; i < n; i++)
+            {
+                float a0 = i * Mathf.PI * 2f / n, a1 = (i + 1) * Mathf.PI * 2f / n; int b = v.Count;
+                Vector3 p0 = new Vector3(Mathf.Cos(a0) * 0.5f, 0f, Mathf.Sin(a0) * 0.5f), p1 = new Vector3(Mathf.Cos(a1) * 0.5f, 0f, Mathf.Sin(a1) * 0.5f);
+                v.Add(p0 + Vector3.down); v.Add(p0 + Vector3.up); v.Add(p1 + Vector3.up); v.Add(p1 + Vector3.down);
+                t.AddRange(new[] { b, b + 1, b + 2, b, b + 2, b + 3 });
+            }
+            for (int cap = 0; cap < 2; cap++)
+            {
+                float y = cap == 0 ? 1f : -1f; int c = v.Count; v.Add(new Vector3(0f, y, 0f));
+                for (int i = 0; i < n; i++) { float a = i * Mathf.PI * 2f / n; v.Add(new Vector3(Mathf.Cos(a) * 0.5f, y, Mathf.Sin(a) * 0.5f)); }
+                for (int i = 0; i < n; i++) { int a = c + 1 + i, b = c + 1 + (i + 1) % n; if (cap == 0) t.AddRange(new[] { c, b, a }); else t.AddRange(new[] { c, a, b }); }
+            }
+            s_Disc = new Mesh { name = "rosette_disc" }; s_Disc.SetVertices(v); s_Disc.SetTriangles(t, 0); s_Disc.RecalculateNormals();
+            return s_Disc;
+        }
+
         /// <summary>A plain gold star (two crossed cubes on a little cone-free base) that stands in for a special piece with no prefab yet: a template far below the room that Instantiate copies.</summary>
         GameObject Fallback(string id)
         {
             bool trophy = id != null && id.StartsWith(WorldTour.Core.Meta.HomeCatalogue.TrophyPrefix, StringComparison.Ordinal);   // 13: the boss trophies share this gold stand-in (a cup of cubes) until the art worker makes their own
-            if (id != WorldTour.Core.Meta.HomeCatalogue.TreeTopperId && !trophy) return null;
+            bool rosette = id == WorldTour.Core.Meta.HomeCatalogue.Dog16RosetteId;   // DOG16B: the dog club's wall rosette (a disc and two tails of cubes) until it has art
+            if (id != WorldTour.Core.Meta.HomeCatalogue.TreeTopperId && !trophy && !rosette) return null;
             Material donor = null;
             foreach (HomePrefab p in pieces)
             {
@@ -48,6 +72,23 @@ namespace WorldTour.World.Gameplay
             root.transform.position = new Vector3(0f, -1000f, 0f);   // an active template far below the room (Instantiate copies it; HomeGame poses the copy)
             Material gold = null;
             if (donor != null) { gold = new Material(donor) { name = "topper_gold (runtime)" }; if (gold.HasProperty("_BaseColor")) gold.SetColor("_BaseColor", new Color(1f, 0.82f, 0.28f)); if (gold.HasProperty("_Color")) gold.SetColor("_Color", new Color(1f, 0.82f, 0.28f)); }
+            if (rosette)
+            {
+                Material blue = null;
+                if (donor != null) { blue = new Material(donor) { name = "rosette_blue (runtime)" }; if (blue.HasProperty("_BaseColor")) blue.SetColor("_BaseColor", new Color(0.30f, 0.52f, 0.80f)); if (blue.HasProperty("_Color")) blue.SetColor("_Color", new Color(0.30f, 0.52f, 0.80f)); }
+                GameObject disc = new GameObject("rosette_disc");   // a cylinder mesh in code: CreatePrimitive(Cylinder) adds a CapsuleCollider, which the web build lacks
+                disc.AddComponent<MeshFilter>().sharedMesh = RosetteDisc(); disc.AddComponent<MeshRenderer>();
+                disc.transform.SetParent(root.transform, false); disc.transform.localPosition = new Vector3(0f, 0.62f, 0f); disc.transform.localRotation = Quaternion.Euler(90f, 0f, 0f); disc.transform.localScale = new Vector3(0.5f, 0.03f, 0.5f);
+                if (gold != null) disc.GetComponent<Renderer>().sharedMaterial = gold;
+                for (int t = 0; t < 2; t++)
+                {
+                    GameObject tail = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    Destroy(tail.GetComponent<Collider>());
+                    tail.transform.SetParent(root.transform, false); tail.transform.localPosition = new Vector3(t == 0 ? -0.1f : 0.1f, 0.2f, 0.02f); tail.transform.localRotation = Quaternion.Euler(0f, 0f, t == 0 ? 8f : -8f); tail.transform.localScale = new Vector3(0.12f, 0.45f, 0.03f);
+                    if (blue != null) tail.GetComponent<Renderer>().sharedMaterial = blue;
+                }
+                return root;
+            }
             for (int i = 0; i < (trophy ? 1 : 2); i++)
             {
                 GameObject c = GameObject.CreatePrimitive(PrimitiveType.Cube);

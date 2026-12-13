@@ -830,15 +830,39 @@ public static class Xmas12Builder
     }
 
     /// <summary>Lays a smooth snow blanket over a height field (thick and lumpy in the middle, a rounded overhanging lip at the edge). Returns the triangle count.</summary>
-    static int Blanket(RawMB rb, HField f, float thick, float lump, float minNy, float maxAbove = 0f)
+    static int Blanket(RawMB rb, HField f, float thick, float lump, float minNy, float maxAbove = 0f, float flatMin = 0f, float cover = 1f, int blur = 2)
     {
         int nx = f.nx, nz = f.nz;
+        if (flatMin > 0f || cover < 1f)
+        {
+            // GFX19E: snow lies only on the flat-ish upper faces, in coherent patches, so the steep flanks and the gaps between patches show the leaves; then lone specks go
+            for (int i = 0; i < nx; i++) for (int j = 0; j < nz; j++)
+            {
+                if (!f.hit[i, j]) continue;
+                Vector3 c = f.Center(i, j); float u = Nz(V(c.x * 2.3f, c.y * 1.3f, c.z * 2.3f)) + 0.5f;
+                if (f.ny[i, j] < flatMin || u > cover) f.hit[i, j] = false;
+            }
+            for (int pass = 0; pass < 2; pass++)   // majority filter: smooths the patch outlines (no jagged single-cell teeth)
+            {
+                var kill = new List<Vector2Int>();
+                for (int i = 1; i < nx - 1; i++) for (int j = 1; j < nz - 1; j++)
+                {
+                    int cnt = 0; for (int di = -1; di <= 1; di++) for (int dj = -1; dj <= 1; dj++) if (f.hit[i + di, j + dj]) cnt++;
+                    if (f.hit[i, j] && cnt < 4) kill.Add(new Vector2Int(i, j));
+                }
+                foreach (var k in kill) f.hit[k.x, k.y] = false;
+                kill.Clear();
+                for (int i = 1; i < nx - 1; i++) for (int j = 1; j < nz - 1; j++)
+                    if (f.hit[i, j] && ((f.hit[i - 1, j] ? 1 : 0) + (f.hit[i + 1, j] ? 1 : 0) + (f.hit[i, j - 1] ? 1 : 0) + (f.hit[i, j + 1] ? 1 : 0)) < 2) kill.Add(new Vector2Int(i, j));
+                foreach (var k in kill) f.hit[k.x, k.y] = false;
+            }
+        }
         if (maxAbove > 0f)   // no spikes: nothing higher than a little above the low surface
         {
             var hs0 = new List<float>(); for (int i = 0; i < nx; i++) for (int j = 0; j < nz; j++) if (f.hit[i, j]) hs0.Add(f.h[i, j]);
             if (hs0.Count > 0) { hs0.Sort(); float cap = hs0[hs0.Count / 4] + maxAbove; for (int i = 0; i < nx; i++) for (int j = 0; j < nz; j++) if (f.hit[i, j] && f.h[i, j] > cap) f.h[i, j] = cap; }
         }
-        for (int pass = 0; pass < 2; pass++)   // two soft blur passes over the hit cells
+        for (int pass = 0; pass < blur; pass++)   // soft blur passes over the hit cells
         {
             var nh = (float[,])f.h.Clone();
             for (int i = 1; i < nx - 1; i++) for (int j = 1; j < nz - 1; j++)
@@ -913,11 +937,11 @@ public static class Xmas12Builder
         return tris;
     }
 
-    static int DomeSnow(RawMB rb, Mesh src, Matrix4x4 l2w, Bounds wb, float cell, float thick, float minNy, float lump, float minY, float maxAbove = 0f)
+    static int DomeSnow(RawMB rb, Mesh src, Matrix4x4 l2w, Bounds wb, float cell, float thick, float minNy, float lump, float minY, float maxAbove = 0f, float flatMin = 0f, float cover = 1f, int blur = 2)
     {
         var f = new HField(wb, cell);
         if (!Rasterise(f, src, l2w, minNy, minY, null)) return 0;
-        return Blanket(rb, f, thick, lump, minNy, maxAbove);
+        return Blanket(rb, f, thick, lump, minNy, maxAbove, flatMin, cover, blur);
     }
 
     // =====================================================================================================================================================
@@ -960,24 +984,48 @@ public static class Xmas12Builder
         var dist = new float[nx, nz];
         for (int i = 0; i < nx; i++) for (int j = 0; j < nz; j++) dist[i, j] = walk[i, j] ? 0f : 999f;
         Chamfer(dist, nx, nz);
+        // GFX19F: the walk raster is a staircase, so its distance field is too: smooth it (3 box passes, near field only) so the bank's outline follows a gentle curve
+        for (int pass = 0; pass < 3; pass++)
+        {
+            var sm = new float[nx, nz];
+            for (int i = 1; i < nx - 1; i++) for (int j = 1; j < nz - 1; j++)
+            {
+                float v = dist[i, j]; if (v > 8f) { sm[i, j] = v; continue; }
+                float sum = 0f; for (int di = -1; di <= 1; di++) for (int dj = -1; dj <= 1; dj++) sum += Mathf.Min(dist[i + di, j + dj], 9f);
+                sm[i, j] = walk[i, j] ? 0f : Mathf.Max(0.5f, sum / 9f);
+            }
+            for (int i = 1; i < nx - 1; i++) for (int j = 1; j < nz - 1; j++) dist[i, j] = sm[i, j] == 0f && !walk[i, j] ? dist[i, j] : sm[i, j];
+        }
         var bf = new float[nx, nz];   // bank height per cell
         int cells = 0;
         for (int i = 0; i < nx; i++) for (int j = 0; j < nz; j++)
         {
             float x = x0 + (i + 0.5f) * cell, z = z0 + (j + 0.5f) * cell; float d = dist[i, j] * cell;
-            if (walk[i, j] || d < 0.1f || d > 0.85f) continue;
-            if (Mathf.Abs(x + 26f) < 2.7f || Mathf.Abs(x - 2f) < 2.7f || Mathf.Abs(x - 30f) < 2.7f) continue;   // the brick crossings stay clear
+            if (walk[i, j] || d > 0.95f) continue;
+            float cxd = Mathf.Min(Mathf.Abs(x + 26f), Mathf.Min(Mathf.Abs(x - 2f), Mathf.Abs(x - 30f))) - 2.7f;   // the brick crossings stay clear: a soft taper, not a cut
+            if (cxd <= 0f) continue; float cxf = Mathf.Clamp01(cxd / 0.9f); cxf = cxf * cxf * (3f - 2f * cxf);
             bool inRoad = road[i, j] && x < ParkBankX1; bool inPark = x > -50f && x < -5f && z > -26f && z < 6.5f && IsNearPath(pathOnly, i, j, nx, nz, 5);
             if (!inRoad && !inPark) continue;
-            if (inRoad && !(z < 9.9f || z > 15.3f)) continue;   // the carriageway's edges only
+            float edgeF = 1f; if (inRoad) { float ez = Mathf.Max(9.9f - z, z - 15.3f); if (ez <= 0f) continue; edgeF = Mathf.Clamp01(ez / 0.25f); edgeF = edgeF * edgeF * (3f - 2f * edgeF); }   // the carriageway's edges only, tapering inward
             // gaps: a bank is 2 to 6 m long, then a gap of 1 to 2 m (crossings, doors, drives)
             float along = inRoad ? x : (x * 0.7f + z * 0.7f);
             float seg = 5.2f; float u = Mathf.Repeat(along + 100f * Hash(Mathf.Floor(along / seg), 1f), seg) / seg;
             float gap = Mathf.Clamp01(Mathf.InverseLerp(0.0f, 0.12f, u)) * Mathf.Clamp01(Mathf.InverseLerp(1.0f, 0.82f, u));
-            float prof = Mathf.Sin(Mathf.Clamp01((d - 0.1f) / 0.75f) * Mathf.PI);
-            float hh = 0.26f * Mathf.Pow(Mathf.Max(0f, prof), 0.7f) * gap * (0.7f + 0.5f * (0.5f + Nz(V(x * 1.3f, 0, z * 1.3f)) * 2f));
-            if (hh < 0.025f) continue;
+            float prof = Mathf.Sin(Mathf.Clamp01((d - 0.1f) / 0.6f) * Mathf.PI);
+            float hh = 0.26f * Mathf.Pow(Mathf.Max(0f, prof), 0.7f) * gap * (0.7f + 0.5f * (0.5f + Nz(V(x * 1.3f, 0, z * 1.3f)) * 2f)) * cxf * edgeF;
+            if (hh < 0.004f) continue;
             bf[i, j] = Mathf.Min(0.3f, hh); cells++;
+        }
+        // GFX19F: soften the edges. Two passes of a 3x3 binomial blur round the height field so the outline is a smooth curve, not the 0.2 m grid; walk cells stay clear.
+        for (int pass = 0; pass < 3; pass++)
+        {
+            var tmp = new float[nx, nz];
+            for (int i = 1; i < nx - 1; i++) for (int j = 1; j < nz - 1; j++)
+            {
+                float sum = 4f * bf[i, j] + 2f * (bf[i - 1, j] + bf[i + 1, j] + bf[i, j - 1] + bf[i, j + 1]) + bf[i - 1, j - 1] + bf[i + 1, j - 1] + bf[i - 1, j + 1] + bf[i + 1, j + 1];
+                tmp[i, j] = sum / 16f;
+            }
+            for (int i = 0; i < nx; i++) for (int j = 0; j < nz; j++) bf[i, j] = (walk[i, j] || tmp[i, j] < 0.006f) ? 0f : tmp[i, j];
         }
         // mesh: a vertex at every cell with a bank (and its zero-height neighbours), smooth normals
         var holder = new GameObject("Xmas12Banks").transform; holder.SetParent(root, false);
@@ -996,8 +1044,8 @@ public static class Xmas12Builder
                 float yl = on(i - 1, j) ? bf[i - 1, j] : 0f, yr = on(i + 1, j) ? bf[i + 1, j] : 0f, yd = on(i, j - 1) ? bf[i, j - 1] : 0f, yu = on(i, j + 1) ? bf[i, j + 1] : 0f;
                 Vector3 n = V(-(yr - yl) / (2f * cell), 1f, -(yu - yd) / (2f * cell)).normalized;
                 float x = x0 + (i + 0.5f) * cell, z = z0 + (j + 0.5f) * cell;
-                float y = on(i, j) ? bf[i, j] : 0.0f;
-                v = rb.Add(V(x, 0.006f + y + (on(i, j) ? 0f : -0.012f), z), n); id[key] = v; made++; return v;
+                float y = on(i, j) ? bf[i, j] * 1.12f : 0.0f;   // GFX19F: the rim sinks a hair below the cobbles, so the snow meets the ground along a smooth line
+                v = rb.Add(V(x, 0.006f + y + (on(i, j) ? -0.014f : -0.03f), z), n); id[key] = v; made++; return v;
             };
             for (int i = ia; i < ib; i++) for (int j = ja; j < jb; j++)
             {
@@ -1085,8 +1133,8 @@ public static class Xmas12Builder
             }
             else if (n.StartsWith("Fade12_Bench_")) added += Skin(rb, mesh, m2w, null, 0.55f, 0.025f, 0.2f, 0.25f);
             else if (n.StartsWith("Fade12_Planter_")) added += DomeSnow(rb, mesh, m2w, bd, 0.16f, 0.17f, 0.4f, 0.25f, 0.2f, 0.12f);
-            else if (n.StartsWith("Fade12_Hedge_")) added += DomeSnow(rb, mesh, m2w, bd, 0.2f, 0.24f, 0.3f, 0.4f, 0.3f);
-            else if (n.StartsWith("Fade12_Tree_")) added += DomeSnow(rb, mesh, m2w, bd, 0.3f, 0.28f, 0.25f, 0.25f, 1.0f);
+            else if (n.StartsWith("Fade12_Hedge_")) added += DomeSnow(rb, mesh, m2w, bd, 0.17f, 0.18f, 0.3f, 0.5f, 0.3f, 0f, 0.6f, 0.75f, 2);
+            else if (n.StartsWith("Fade12_Tree_")) added += DomeSnow(rb, mesh, m2w, bd, 0.18f, 0.3f, 0.25f, 0.6f, 1.0f, 0f, 0.55f, 0.82f, 3);
             else if (n == "Fade12_Gazebo") added += Skin(rb, mesh, m2w, null, 0.4f, 0.045f, 0.2f, 0.3f);
             else if (n == "Fade12_Bus") added += Skin(rb, mesh, m2w, null, 0.6f, 0.035f, 2.0f, 0.2f);
             else if (n.StartsWith("Fade12_House") || n.StartsWith("Fade12_West") || n.StartsWith("Fade12_East")) added += Skin(rb, mesh, m2w, trimOnly, 0.7f, 0.035f, 0.5f, 0.3f);

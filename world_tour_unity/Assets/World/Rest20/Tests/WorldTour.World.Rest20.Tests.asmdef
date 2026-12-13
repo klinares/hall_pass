@@ -1,0 +1,19 @@
+{
+    "name": "WorldTour.World.Rest20.Tests",
+    "rootNamespace": "WorldTour.World.Rest20.Tests",
+    "references": [
+        "WorldTour.World.Rest20",
+        "WorldTour.Core",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

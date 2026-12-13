@@ -81,10 +81,79 @@ namespace WorldTour.World.Art12
             if (Has("sheen")) BuildSheen();
             if (Has("probe")) BuildProbe();
             if (Has("contact")) BuildContact();
+            if (Has("halo")) BuildHalos();
+            if (Has("fogband")) BuildFogBand();
+            if (Has("park")) BuildPark();
+            if (Url.IndexOf("gfx19pshadow=1", StringComparison.Ordinal) >= 0 && Has("pshadow") && !LiteLevel.On) BuildPShadow(); // GFX19H: opt-in only, it did not raise park fps
+            {   // GFX19H experiment switches: ?gfx19sd=<metres> sets the URP shadow distance, ?gfx19nosh=1 turns the sun shadow off, ?gfx19casc=<1..4>
+                int q = Url.IndexOf("gfx19sd=", StringComparison.Ordinal); var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+                float v; if (q >= 0 && urp != null) { string t = Url.Substring(q + 8); int e = t.IndexOfAny(new[] { '&', '#' }); if (e >= 0) t = t.Substring(0, e); if (float.TryParse(t, out v)) urp.shadowDistance = v; }
+                q = Url.IndexOf("gfx19casc=", StringComparison.Ordinal); if (q >= 0 && urp != null) { int c; if (int.TryParse(Url.Substring(q + 10, 1), out c)) urp.shadowCascadeCount = c; }
+                if (Url.IndexOf("gfx19nosh=1", StringComparison.Ordinal) >= 0) foreach (Light l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) l.shadows = LightShadows.None;
+                q = Url.IndexOf("gfx19rs=", StringComparison.Ordinal); if (q >= 0 && urp != null) { float rs; if (float.TryParse(Url.Substring(q + 8, 3), out rs)) urp.renderScale = rs; }
+                if (Url.IndexOf("gfx19noskin=1", StringComparison.Ordinal) >= 0) foreach (var sm in FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None)) sm.enabled = false;
+                if (Url.IndexOf("gfx19nops=1", StringComparison.Ordinal) >= 0) foreach (var ps in FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None)) ps.gameObject.SetActive(false);
+                if (Url.IndexOf("gfx19noanim=1", StringComparison.Ordinal) >= 0) foreach (var an in FindObjectsByType<Animator>(FindObjectsSortMode.None)) an.enabled = false;
+                if (urp != null) _info += " shadowDist=" + urp.shadowDistance + " casc=" + urp.shadowCascadeCount;
+            }
+            _smokePending = Has("wisps");
             _fogOn = Has("haze");
             if (_fogOn) PrepHaze();
             Debug.Log("WT_GFX19 on off=[" + _off + "] " + _info);
+            if (Url.IndexOf("gfx19stats", StringComparison.Ordinal) >= 0)
+            {
+                // GFX19G: where the frame goes: renderers, materials, lights, shadow casters, particle systems of the hub
+                int nr = 0, ns = 0, np = 0, nl = 0, nsl = 0, tris = 0; var mats = new HashSet<Material>();
+                foreach (Renderer r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                {
+                    if (!r.enabled || !r.gameObject.activeInHierarchy) continue; nr++; if (r.shadowCastingMode != ShadowCastingMode.Off) ns++;
+                    foreach (Material m in r.sharedMaterials) if (m != null) mats.Add(m);
+                    var mf = r.GetComponent<MeshFilter>(); if (mf != null && mf.sharedMesh != null) tris += mf.sharedMesh.triangles.Length / 3;
+                }
+                np = FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None).Length;
+                foreach (Light l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.enabled && l.gameObject.activeInHierarchy) { nl++; if (l.shadows != LightShadows.None) nsl++; }
+                Debug.Log("WT_GFX19STATS renderers=" + nr + " shadowCasters=" + ns + " materials=" + mats.Count + " tris=" + tris + " particleSystems=" + np + " lights=" + nl + " shadowLights=" + nsl + " shadowDist=" + QualitySettings.shadowDistance + " pixelLights=" + QualitySettings.pixelLightCount + " res=" + Screen.width + "x" + Screen.height);
+            }
+            if (Url.IndexOf("gfx19casters", StringComparison.Ordinal) >= 0)
+            {
+                // GFX19H: shadow casters by name prefix (digits and Clone stripped): count, mean longest bounds side, how many near the park
+                var cnt = new Dictionary<string, int>(); var sz = new Dictionary<string, float>(); var np2 = new Dictionary<string, int>();
+                foreach (Renderer r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                {
+                    if (!r.enabled || !r.gameObject.activeInHierarchy || r.shadowCastingMode == ShadowCastingMode.Off) continue;
+                    string k = r.gameObject.name; int c0 = k.IndexOf("(Clone", StringComparison.Ordinal); if (c0 > 0) k = k.Substring(0, c0);
+                    k = k.TrimEnd('0','1','2','3','4','5','6','7','8','9','_',' ','.');
+                    Bounds b = r.bounds; float m = Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z));
+                    int c; cnt.TryGetValue(k, out c); cnt[k] = c + 1; float f; sz.TryGetValue(k, out f); sz[k] = f + m;
+                    if (Mathf.Abs(b.center.x + 27f) < 22f && Mathf.Abs(b.center.z + 10f) < 18f) { np2.TryGetValue(k, out c); np2[k] = c + 1; }
+                }
+                var keys = new List<string>(cnt.Keys); keys.Sort((x, y) => cnt[y].CompareTo(cnt[x]));
+                foreach (string k in keys) { int c; np2.TryGetValue(k, out c); Debug.Log("WT_GFX19CASTER " + k + " n=" + cnt[k] + " park=" + c + " meanSize=" + (sz[k] / cnt[k]).ToString("F2")); }
+            }
+            if (Url.IndexOf("gfx19dump", StringComparison.Ordinal) >= 0) Dump();
+            Town19Diag.Run(Url, transform); // GFX19I: test-URL diagnostics (?gfx19prof, ?gfx19mb, ?gfx19dis)
+            if (Has("pcpu") && !LiteLevel.On) Town19Cpu.Run(Url, transform); // GFX19I: figures skinning/animation load (group pcpu)
             ApplyLite();
+        }
+
+        void Dump()
+        {
+            // GFX19D: one line per material name: renderer count, sum of the bounds sizes, first renderer's name/centre/size
+            var d = new Dictionary<string, string>(); var cnt = new Dictionary<string, int>();
+            foreach (Renderer r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if (r.gameObject.scene != gameObject.scene) continue;
+                foreach (Material m in r.sharedMaterials)
+                {
+                    if (m == null) continue; string k = m.name; int c; cnt.TryGetValue(k, out c); cnt[k] = c + 1;
+                    if (!d.ContainsKey(k)) { Bounds b = r.bounds; d[k] = r.gameObject.name + " c=" + b.center.ToString("F1") + " s=" + b.size.ToString("F1") + " shader=" + m.shader.name; }
+                }
+            }
+            foreach (var kv in d) Debug.Log("WT_GFX19DUMP mat=" + kv.Key + " n=" + cnt[kv.Key] + " first=" + kv.Value);
+            Debug.Log("WT_GFX19DUMP fog=" + RenderSettings.fog + " mode=" + RenderSettings.fogMode + " dens=" + RenderSettings.fogDensity + " end=" + RenderSettings.fogEndDistance + " col=" + RenderSettings.fogColor + " amb=" + RenderSettings.ambientMode);
+            foreach (Light l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.gameObject.scene == gameObject.scene && l.type == LightType.Directional) Debug.Log("WT_GFX19DUMP dirlight int=" + l.intensity + " col=" + l.color + " rot=" + l.transform.eulerAngles);
+            int nl = 0; foreach (Light l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type != LightType.Directional) nl++;
+            Debug.Log("WT_GFX19DUMP pointlights=" + nl);
         }
 
         void ApplyLite()
@@ -118,7 +187,7 @@ namespace WorldTour.World.Art12
                     w.EnableKeyword("_NORMALMAP"); w.DisableKeyword("_SPECULARHIGHLIGHTS_OFF"); w.EnableKeyword("_ENVIRONMENTREFLECTIONS_ON"); w.DisableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
                     if (w.HasProperty("_SpecularHighlights")) w.SetFloat("_SpecularHighlights", 1f);
                     if (w.HasProperty("_EnvironmentReflections")) w.SetFloat("_EnvironmentReflections", 1f);
-                    if (w.HasProperty("_Smoothness")) w.SetFloat("_Smoothness", 0.62f);
+                    if (w.HasProperty("_Smoothness")) w.SetFloat("_Smoothness", 0.8f);
                     if (w.HasProperty("_BumpScale")) w.SetFloat("_BumpScale", 1.5f);
                     if (w.HasProperty("_BaseColor")) w.SetColor("_BaseColor", w.GetColor("_BaseColor") * 0.86f);
                     cache[m] = w;
@@ -134,7 +203,7 @@ namespace WorldTour.World.Art12
             var g = new GameObject("Probe19"); g.transform.SetParent(transform, false); g.transform.position = new Vector3(-4f, 3f, -4f);
             _probe = g.AddComponent<ReflectionProbe>();
             _probe.mode = ReflectionProbeMode.Realtime; _probe.refreshMode = ReflectionProbeRefreshMode.ViaScripting; _probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.NoTimeSlicing;
-            _probe.resolution = 64; _probe.size = new Vector3(116f, 20f, 62f); _probe.boxProjection = true; _probe.intensity = 0.9f; _probe.hdr = false; _probe.cullingMask = ~0;
+            _probe.resolution = 64; _probe.size = new Vector3(116f, 20f, 62f); _probe.boxProjection = true; _probe.intensity = 1.3f; _probe.hdr = false; _probe.cullingMask = ~0;
             _probe.RenderProbe();
             _info += "probe=1 ";
         }
@@ -160,6 +229,103 @@ namespace WorldTour.World.Art12
             if (_fogM0 == FogMode.Linear) RenderSettings.fogEndDistance = _fogE0 * 0.8f; else RenderSettings.fogDensity = _fogD0 * 1.35f;
         }
         void UndoHaze() { RenderSettings.fogEndDistance = _fogE0; RenderSettings.fogDensity = _fogD0; }
+
+
+        // ---------- GFX19D: what shows from the orbit views ----------
+        ParticleSystem _halo; ParticleSystem.Particle[] _haloArr; readonly List<Renderer> _lampR = new List<Renderer>(); readonly List<Material> _lampMat = new List<Material>(); MaterialPropertyBlock _lampMpb; int _hf; Transform _fogRing; Mesh _fogMesh; Color _fogRingCol; bool _smokePending; int _smokeTry;
+
+        void BuildHalos()
+        {
+            // a warm soft glow round every street lamp's lantern: one particle system, one draw call, particles that never die and never move (billboards face the camera at any orbit angle)
+            if (_add == null) return;
+            var pts = new List<Vector3>();
+            foreach (Renderer r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if (r.gameObject.scene != gameObject.scene || !r.gameObject.name.StartsWith("Fade12_Lamp", StringComparison.Ordinal)) continue;
+                Bounds b = r.bounds; if (b.size.y < 2f || b.size.x > 3f) continue;
+                pts.Add(new Vector3(b.center.x, b.max.y - 0.35f, b.center.z)); _lampR.Add(r); _lampMat.Add(r.sharedMaterial);
+            }
+            if (pts.Count == 0) return;
+            var g = new GameObject("Halo19"); g.transform.SetParent(_fx, false);
+            var ps = g.AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main; main.loop = true; main.playOnAwake = false; main.startLifetime = 1e6f; main.startSpeed = 0f; main.simulationSpace = ParticleSystemSimulationSpace.World; main.maxParticles = pts.Count + 8;
+            var em = ps.emission; em.enabled = false;
+            var sh = ps.shape; sh.enabled = false;
+            var pr = g.GetComponent<ParticleSystemRenderer>(); pr.sharedMaterial = _add; pr.maxParticleSize = 0.045f; pr.renderMode = ParticleSystemRenderMode.Billboard; pr.shadowCastingMode = ShadowCastingMode.Off; pr.receiveShadows = false;
+            pr.lightProbeUsage = LightProbeUsage.Off; pr.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            ps.Play();
+            var arr = new ParticleSystem.Particle[pts.Count];
+            for (int i = 0; i < arr.Length; i++)
+            {
+                arr[i].position = pts[i]; arr[i].startLifetime = 1e6f; arr[i].remainingLifetime = 1e6f;
+                arr[i].startSize = 2.2f; arr[i].startColor = new Color(1f, 0.78f, 0.46f, 0.5f);
+            }
+            ps.SetParticles(arr, arr.Length); _halo = ps; _haloArr = arr;
+            _info += "halo=" + arr.Length + " ";
+        }
+
+        /// <summary>GFX19E: a lamp the camera's occluder fade has ghosted (twin material, shadows only, or switched off) takes its glow with it, in step with the fade's alpha.</summary>
+        float LampGlow(int i)
+        {
+            Renderer r = _lampR[i]; if (r == null || !r.enabled || r.shadowCastingMode == ShadowCastingMode.ShadowsOnly) return 0f;
+            if (i < _lampMat.Count && r.sharedMaterial != _lampMat[i])
+            {
+                if (_lampMpb == null) _lampMpb = new MaterialPropertyBlock();
+                r.GetPropertyBlock(_lampMpb, 0);
+                return _lampMpb.isEmpty ? 0f : 0.5f * Mathf.Clamp01(_lampMpb.GetColor("_BaseColor").a);
+            }
+            return 0.5f;
+        }
+
+        void BuildFogBand()
+        {
+            // a low ground-fog wall round the town, far out: hides the bare horizon (where the flat ground meets the sky) and softens the hills. Vertex alpha fades to nothing at the top.
+            if (_alpha == null) return;
+            const int N = 48; float R = 105f, H = 34f; Vector3 c = new Vector3(0f, 0f, 8f);
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            for (int i = 0; i <= N; i++)
+            {
+                float a = i * Mathf.PI * 2f / N; var d = new Vector3(Mathf.Cos(a) * R * 1.25f, 0f, Mathf.Sin(a) * R);
+                v.Add(c + d + Vector3.down * 1f); v.Add(c + d + Vector3.up * H); uv.Add(new Vector2(.5f, .5f)); uv.Add(new Vector2(.5f, .5f));
+            }
+            for (int i = 0; i < N; i++)
+            {
+                int o = i * 2; t.AddRange(new[] { o, o + 1, o + 3, o, o + 3, o + 2, o, o + 3, o + 1, o, o + 2, o + 3 });
+            }
+            _fogMesh = new Mesh { name = "g19_fogband" }; _fogMesh.SetVertices(v); _fogMesh.SetUVs(0, uv); _fogMesh.SetTriangles(t, 0); _fogMesh.bounds = new Bounds(c, new Vector3(R * 3f, H * 2f, R * 3f));
+            var g = new GameObject("FogBand19"); g.transform.SetParent(_fx, false);
+            g.AddComponent<MeshFilter>().sharedMesh = _fogMesh; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = _alpha;
+            r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            _fogRing = g.transform; _fogRingCol = new Color(-1, 0, 0, 0); SetFogBandColor();
+            _info += "fogband=1 ";
+        }
+        void SetFogBandColor()
+        {
+            Color f = RenderSettings.fogColor; if (f == _fogRingCol || _fogMesh == null) return; _fogRingCol = f;
+            var amb = new Color[1]; RenderSettings.ambientProbe.Evaluate(new[] { Vector3.right }, amb);
+            Color mix = f * 0.45f + amb[0] * 1.6f; mix.a = 1f;
+            Color b = new Color(mix.r, mix.g, mix.b * 1.05f, 0.8f), top = new Color(b.r, b.g, b.b, 0f);
+            int n = _fogMesh.vertexCount; var col = new Color[n];
+            for (int i = 0; i < n; i++) col[i] = (i % 2 == 0) ? b : top;
+            _fogMesh.colors = col;
+        }
+
+        void PollWisps()
+        {
+            // chimney smoke from the new chimneys that Cam360Dress puts on the south houses (its trim mesh has a cap per chimney: take the highest vertex of each 1 m cell)
+            if (_smokeTry++ % 20 != 0) return; if (_smokeTry > 1200) { _smokePending = false; return; }
+            var dress = GameObject.Find("Cam360Dress"); if (dress == null) return;
+            var tr = dress.transform.Find("Chimneys_trim"); if (tr == null) return;
+            var mf = tr.GetComponent<MeshFilter>(); if (mf == null || mf.sharedMesh == null) return;
+            _smokePending = false; Mesh m = mf.sharedMesh; var top = new Dictionary<long, Vector3>();
+            foreach (Vector3 p in m.vertices)
+            {
+                long k = ((long)Mathf.RoundToInt(p.x) << 24) ^ (long)Mathf.RoundToInt(p.z); Vector3 q;
+                if (!top.TryGetValue(k, out q) || p.y > q.y) top[k] = p;
+            }
+            int n = 0; foreach (var kv in top) { if (n >= 12) break; SmokeAt(kv.Value + Vector3.up * 0.1f, "Wisp" + n); n++; }
+            _info += "wisps=" + n + " ";
+        }
 
         // ---------- groups ----------
 
@@ -213,6 +379,26 @@ namespace WorldTour.World.Art12
                     _clouds.Add(t); _cloudHome.Add(new Vector3(0.6f + band * 0.4f, 0, 0));
                 }
             _info += "clouds=" + _clouds.Count + " ";
+        }
+
+
+        void SmokeAt(Vector3 p, string nm)
+        {
+            if (_alpha == null) return;
+            var g = new GameObject(nm); g.transform.SetParent(_fx, false); g.transform.position = p;
+            var ps = g.AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main; main.loop = true; main.playOnAwake = true; main.prewarm = true; main.startLifetime = 9f; main.startSpeed = 0.35f; main.startSize = new ParticleSystem.MinMaxCurve(0.8f, 1.4f);
+            main.startColor = new Color(0.86f, 0.86f, 0.9f, 0.5f); main.simulationSpace = ParticleSystemSimulationSpace.World; main.maxParticles = 24;
+            var em = ps.emission; em.rateOverTime = 2.6f;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 6f; sh.radius = 0.12f; sh.rotation = new Vector3(-90f, 0f, 0f);
+            var vel = ps.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World; vel.x = new ParticleSystem.MinMaxCurve(0.25f, 0.55f); vel.y = new ParticleSystem.MinMaxCurve(0.2f, 0.3f); vel.z = new ParticleSystem.MinMaxCurve(-0.05f, 0.05f);
+            var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0, 0.4f), new Keyframe(1, 2.8f)));
+            var col = ps.colorOverLifetime; col.enabled = true;
+            var grad = new Gradient(); grad.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.2f), new GradientAlphaKey(0f, 1f) });
+            col.color = grad;
+            var pr = g.GetComponent<ParticleSystemRenderer>(); pr.sharedMaterial = _alpha; pr.renderMode = ParticleSystemRenderMode.Billboard; pr.shadowCastingMode = ShadowCastingMode.Off; pr.receiveShadows = false;
+            pr.lightProbeUsage = LightProbeUsage.Off; pr.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            ps.Play();
         }
 
         void BuildSmoke()
@@ -322,11 +508,115 @@ namespace WorldTour.World.Art12
         void BuildPost()
         {
             var prof = ScriptableObject.CreateInstance<VolumeProfile>();
-            var bloom = prof.Add<Bloom>(true); bloom.intensity.Override(0.55f); bloom.threshold.Override(0.9f); bloom.scatter.Override(0.65f); bloom.tint.Override(new Color(1f, 0.86f, 0.62f));
-            var vig = prof.Add<Vignette>(true); vig.intensity.Override(0.16f); vig.smoothness.Override(0.5f);
+            var bloom = prof.Add<Bloom>(true); bloom.intensity.Override(0.95f); bloom.threshold.Override(0.8f); bloom.scatter.Override(0.7f); bloom.tint.Override(new Color(1f, 0.86f, 0.62f));
+            var vig = prof.Add<Vignette>(true); vig.intensity.Override(0.22f); vig.smoothness.Override(0.5f);
             var g = new GameObject("Post19"); g.transform.SetParent(transform, false);
-            _vol = g.AddComponent<Volume>(); _vol.isGlobal = true; _vol.priority = 50f; _vol.weight = 0.65f; _vol.sharedProfile = prof;
+            _vol = g.AddComponent<Volume>(); _vol.isGlobal = true; _vol.priority = 50f; _vol.weight = 1f; _vol.sharedProfile = prof;
             _info += "post=1 ";
+        }
+
+        // ---------- GFX19F: the park (Hub12's north-west block: x -48..-6, z -24..7; pond at (-32.5,-15), fountain at (-22,-6)) ----------
+        ParticleSystem ParkPs(string nm, Material mat, Vector3 pos, float life, float rate, int max, Vector2 size, Color col, ParticleSystemShapeType shape, Vector3 shapeScale, bool fade)
+        {
+            var g = new GameObject(nm); g.transform.SetParent(_fx, false); g.transform.position = pos;
+            var ps = g.AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main; main.loop = true; main.playOnAwake = true; main.prewarm = true; main.startLifetime = life; main.startSpeed = 0f; main.startSize = new ParticleSystem.MinMaxCurve(size.x, size.y);
+            main.startColor = col; main.simulationSpace = ParticleSystemSimulationSpace.World; main.maxParticles = max;
+            var em = ps.emission; em.rateOverTime = rate;
+            var sh = ps.shape; sh.shapeType = shape; sh.scale = shapeScale;
+            var cl = ps.colorOverLifetime; cl.enabled = true;
+            var grad = new Gradient(); grad.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, fade ? 0.3f : 0.5f), new GradientAlphaKey(0f, 1f) });
+            cl.color = grad;
+            var pr = g.GetComponent<ParticleSystemRenderer>(); pr.sharedMaterial = mat; pr.renderMode = ParticleSystemRenderMode.Billboard; pr.shadowCastingMode = ShadowCastingMode.Off; pr.receiveShadows = false;
+            pr.lightProbeUsage = LightProbeUsage.Off; pr.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            ps.Play(); return ps;
+        }
+
+        static readonly string[] NoShadow = { "flower", "bed_soil", "dirt", "_water", "Park_green", "Fade12_Planter", "Fade12_Post", "Fade12_Bollard", "Fade12_Bin", "Bike_", "Stroller_", "Fill_" };
+        /// <summary>GFX19H: ground cover and small street furniture cast no shadow (flat flower beds, soil, grass, water, planters, posts, bollards, bins, bikes, prams, fill); trees, benches, lamps, hedges, buildings, figures keep theirs.</summary>
+        void BuildPShadow()
+        {
+            int n = 0, nSmall = 0;
+            foreach (Renderer r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if (r.gameObject.scene != gameObject.scene || r.shadowCastingMode == ShadowCastingMode.Off || r is ParticleSystemRenderer) continue;
+                string nm = r.gameObject.name; bool hit = false;
+                if (nm.IndexOf("Hedge", StringComparison.Ordinal) < 0 && nm.IndexOf("Fill_hedge", StringComparison.Ordinal) < 0)
+                    foreach (string k in NoShadow) if (nm.IndexOf(k, StringComparison.Ordinal) >= 0) { hit = true; break; }
+                if (!hit) { Vector3 z = r.bounds.size; if (Mathf.Max(z.x, Mathf.Max(z.y, z.z)) < 0.5f) { hit = true; nSmall++; } }
+                if (hit) { r.shadowCastingMode = ShadowCastingMode.Off; n++; }
+            }
+            _info += " pshadow=" + n + "(small " + nSmall + ")";
+        }
+
+        void BuildPark()
+        {
+            if (_alpha == null || _add == null) return;
+            int nMist = 0, nGlint = 0, nPool = 0, nLeaf = 0;
+            if (Has("pmist"))
+            {
+                // low mist over the pond and its arm, and a faint breath of spray over the fountain
+                foreach (var c in new[] { new Vector3(-32.5f, 0.45f, -15f), new Vector3(-25.6f, 0.45f, -13.2f) })
+                {
+                    float s = c.x < -30f ? 1f : 0.55f;
+                    var ps = ParkPs("PondMist" + nMist, _alpha, c, 10f, 1.1f * s, (int)(16 * s), new Vector2(2.4f, 3.6f), new Color(0.86f, 0.92f, 1f, 0.05f), ParticleSystemShapeType.Box, new Vector3(9f * s, 0.2f, 6.5f * s), true);
+                    var vel = ps.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World; vel.x = new ParticleSystem.MinMaxCurve(0.1f, 0.25f); vel.y = new ParticleSystem.MinMaxCurve(0.02f, 0.06f); vel.z = new ParticleSystem.MinMaxCurve(-0.05f, 0.05f);
+                    nMist++;
+                }
+                var sp = ParkPs("FountainSpray", _alpha, new Vector3(-22f, 2.3f, -6f), 3.2f, 3.5f, 14, new Vector2(0.7f, 1.1f), new Color(0.9f, 0.95f, 1f, 0.07f), ParticleSystemShapeType.Circle, new Vector3(0.5f, 0.5f, 0.5f), true);
+                var v2 = sp.velocityOverLifetime; v2.enabled = true; v2.space = ParticleSystemSimulationSpace.World; v2.y = new ParticleSystem.MinMaxCurve(0.25f, 0.45f); v2.x = new ParticleSystem.MinMaxCurve(0.05f, 0.2f); v2.z = new ParticleSystem.MinMaxCurve(-0.05f, 0.05f);
+                var sz = sp.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0, 0.5f), new Keyframe(1, 2.2f)));
+                nMist++;
+            }
+            if (Has("glint"))
+            {
+                // snow glitter: tiny warm-white sparkles that swell and vanish over the park's snow
+                var ps = ParkPs("SnowGlint", _add, new Vector3(-27f, 0.12f, -8.5f), 2f, 60f, 140, new Vector2(0.06f, 0.11f), new Color(1f, 0.95f, 0.85f, 0.6f), ParticleSystemShapeType.Box, new Vector3(36f, 0.05f, 24f), false);
+                var main = ps.main; main.startLifetime = new ParticleSystem.MinMaxCurve(1.2f, 2.6f);
+                var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0, 0f), new Keyframe(0.5f, 1f), new Keyframe(1, 0f)));
+                nGlint++;
+            }
+            if (Has("ppool"))
+            {
+                // a warm pool of lamplight lying on the snow under each park lamp
+                var cards = new List<Transform>();
+                foreach (Renderer r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                {
+                    if (r.gameObject.scene != gameObject.scene || !r.gameObject.name.StartsWith("Fade12_Lamp", StringComparison.Ordinal)) continue;
+                    Bounds b = r.bounds; if (b.size.y < 2f || b.size.x > 3f) continue;
+                    if (b.center.x < -49f || b.center.x > -5f || b.center.z < -25f || b.center.z > 8f) continue;
+                    var t = Card("LampPool" + nPool, _add, new Color(1f, 0.74f, 0.42f, 0.055f), new Vector3(b.center.x, 0.05f, b.center.z), new Vector2(4.2f, 4.2f), false);
+                    t.rotation = Quaternion.Euler(90f, 0f, 0f); nPool++;
+                }
+            }
+            if (Has("pleaf"))
+            {
+                // a few leaves let go of the park trees' crowns and drift down
+                foreach (Renderer r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                {
+                    if (nLeaf >= 6) break;
+                    if (r.gameObject.scene != gameObject.scene || !r.gameObject.name.StartsWith("Fade12_Tree_Park", StringComparison.Ordinal)) continue;
+                    Bounds b = r.bounds; if (b.size.y < 3f) continue;
+                    var ps = ParkPs("Leaves" + nLeaf, _alpha, new Vector3(b.center.x, b.max.y - 1.2f, b.center.z), 7f, 1.4f, 10, new Vector2(0.1f, 0.16f), new Color(0.55f, 0.62f, 0.22f, 0.9f), ParticleSystemShapeType.Sphere, new Vector3(Mathf.Min(2.5f, b.extents.x), 0.5f, Mathf.Min(2.5f, b.extents.z)), false);
+                    var vel = ps.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World; vel.y = new ParticleSystem.MinMaxCurve(-0.55f, -0.3f); vel.x = new ParticleSystem.MinMaxCurve(-0.3f, 0.3f); vel.z = new ParticleSystem.MinMaxCurve(-0.3f, 0.3f);
+                    nLeaf++;
+                }
+            }
+            if (Has("pbirds") && _flat != null)
+            {
+                Material m = new Material(_flat) { name = "g19_pbird" }; try { m.SetColor("_Color", new Color(0.12f, 0.11f, 0.12f, 1f)); } catch (Exception) { }
+                var wing = new Mesh { name = "g19_pwing" };
+                wing.vertices = new[] { new Vector3(0, 0, 0.12f), new Vector3(0, 0, -0.12f), new Vector3(0.55f, 0.02f, -0.02f) };
+                wing.triangles = new[] { 0, 1, 2, 2, 1, 0 }; wing.RecalculateNormals(); wing.bounds = new Bounds(new Vector3(0.3f, 0, 0), new Vector3(0.7f, 0.2f, 0.4f));
+                var rnd = new System.Random(19);
+                for (int i = 0; i < 6; i++)
+                {
+                    var b = new Bird { r = 7f + i * 2.2f, h = 8f + (float)rnd.NextDouble() * 4f, sp = 2.6f + (float)rnd.NextDouble(), ph = (float)rnd.NextDouble() * 6.28f, c = new Vector2(-27f, -8f) };
+                    var body = new GameObject("ParkBird" + i); body.transform.SetParent(_fx, false); b.body = body.transform; body.transform.localScale = Vector3.one * 1.25f;
+                    b.wl = Wing(body.transform, wing, m, 1f); b.wr = Wing(body.transform, wing, m, -1f); _birds.Add(b);
+                }
+            }
+            _info += "park=mist" + nMist + ",glint" + nGlint + ",pool" + nPool + ",leaf" + nLeaf + " ";
         }
 
         // ---------- per frame ----------
@@ -335,6 +625,19 @@ namespace WorldTour.World.Art12
         {
             if (_lite != LiteLevel.On) ApplyLite();
             if (_lite) return;
+            if (_smokePending) PollWisps();
+            if (_halo != null && ++_hf % 3 == 0)
+            {
+                // a lamp the camera has faded out (its renderer is off) takes its glow with it
+                bool ch = false;
+                for (int i = 0; i < _lampR.Count && i < _haloArr.Length; i++)
+                {
+                    float a = LampGlow(i); Color c = _haloArr[i].startColor;
+                    if (Mathf.Abs(c.a * 1f - a) > 0.01f) { c.a = a; _haloArr[i].startColor = c; ch = true; }
+                }
+                if (ch) _halo.SetParticles(_haloArr, _haloArr.Length);
+            }
+            if (_fogRing != null) SetFogBandColor();
             if (_cam == null) { _cam = Camera.main; if (_cam == null) return; }
             for (int i = 0; i < _follow.Count; i++)
             {

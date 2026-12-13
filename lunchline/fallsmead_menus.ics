@@ -6,242 +6,312 @@ METHOD:PUBLISH
 X-WR-CALNAME:Fallsmead ES Menus
 X-WR-TIMEZONE:America/New_York
 BEGIN:VEVENT
-UID:20261123-breakfast@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261123
-DTEND;VALUE=DATE:20261124
+UID:20261207-breakfast@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261207
+DTEND;VALUE=DATE:20261208
 SUMMARY:Breakfast: Mini Strawberry Bagel
-DESCRIPTION:VEGETABLE\nMini Strawberry Bagel\nMini Cinnamon Cream Cheese Bagel\nGrab N Go Yogurt & Granola\nBlueberry Chex Cereal\nHoney O's Cereal\n\nGRAINS\nApple Juice\nApplesauce Cup\n
+DESCRIPTION:VEGETABLE\nMini Strawberry Bagel\nMini Cinnamon Cream Cheese Bagel\nGrab N Go Yogurt & Granola\nBlueberry Chex Cereal\nHoney O's Cereal\n\nGRAINS\nApple Juice\nRaisins\n
 TRANSP:TRANSPARENT
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261123-lunch1@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261123
-DTEND;VALUE=DATE:20261124
-SUMMARY:Lunch 1: Lasagna w/ Marinara Sauce & Dinner Roll
-DESCRIPTION:VEGETABLE\nLasagna w/ Marinara Sauce & Dinner Roll\nCrispy Chicken Sandwich\n\nFRUIT\nBaby Carrots\nHummus\nCrinkle Cut Potatoes\nRoasted Chickpeas\n\nGRAINS\nFresh Sliced Apple\nFresh Grapes\n
+UID:20261207-lunch1@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261207
+DTEND;VALUE=DATE:20261208
+SUMMARY:Lunch 1: Spicy Chicken Tenders w/ Green Beans & Roll
+DESCRIPTION:VEGETABLE\nSpicy Chicken Tenders w/ Green Beans & Roll\nVeggie Burger w/ Bun & Green Beans\n\nFRUIT\nBaby Carrots\nHummus\nCrinkle Cut Potatoes\nSpring Salad\n\nGRAINS\nFresh Sliced Apple\nFresh Banana\nApplesauce Cup\n
 TRANSP:TRANSPARENT
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261123-lunch2@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261123
-DTEND;VALUE=DATE:20261124
-SUMMARY:Lunch 2: Crispy Chicken Sandwich
-DESCRIPTION:VEGETABLE\nLasagna w/ Marinara Sauce & Dinner Roll\nCrispy Chicken Sandwich\n\nFRUIT\nBaby Carrots\nHummus\nCrinkle Cut Potatoes\nRoasted Chickpeas\n\nGRAINS\nFresh Sliced Apple\nFresh Grapes\n
+UID:20261207-lunch2@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261207
+DTEND;VALUE=DATE:20261208
+SUMMARY:Lunch 2: Veggie Burger w/ Bun & Green Beans
+DESCRIPTION:VEGETABLE\nSpicy Chicken Tenders w/ Green Beans & Roll\nVeggie Burger w/ Bun & Green Beans\n\nFRUIT\nBaby Carrots\nHummus\nCrinkle Cut Potatoes\nSpring Salad\n\nGRAINS\nFresh Sliced Apple\nFresh Banana\nApplesauce Cup\n
 TRANSP:TRANSPARENT
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261124-breakfast@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261124
-DTEND;VALUE=DATE:20261125
+UID:20261208-breakfast@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261208
+DTEND;VALUE=DATE:20261209
 SUMMARY:Breakfast: Mini Pancakes
 DESCRIPTION:VEGETABLE\nMini Pancakes\nGrab N Go Yogurt & Granola\nBlueberry Chex Cereal\nHoney O's Cereal\n\nGRAINS\nOrange Juice\nCraisins\n
 TRANSP:TRANSPARENT
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261124-lunch1@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261124
-DTEND;VALUE=DATE:20261125
+UID:20261208-lunch1@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261208
+DTEND;VALUE=DATE:20261209
 SUMMARY:Lunch 1: Chicken Walking Taco w/ Corn & Chips
-DESCRIPTION:VEGETABLE\nChicken Walking Taco w/ Corn & Chips\nVeggie Burger w/ Bun & Green Beans\n\nFRUIT\nCucumber Coins\nHummus\n\nGRAINS\nFresh Sliced Apple\n
+DESCRIPTION:VEGETABLE\nChicken Walking Taco w/ Corn & Chips\nSpicy Chik'n Sandwich\n\nFRUIT\nCucumber Coins\nHummus\n\nGRAINS\nFresh Sliced Apple\n
 TRANSP:TRANSPARENT
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261124-lunch2@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261124
-DTEND;VALUE=DATE:20261125
-SUMMARY:Lunch 2: Veggie Burger w/ Bun & Green Beans
-DESCRIPTION:VEGETABLE\nChicken Walking Taco w/ Corn & Chips\nVeggie Burger w/ Bun & Green Beans\n\nFRUIT\nCucumber Coins\nHummus\n\nGRAINS\nFresh Sliced Apple\n
+UID:20261208-lunch2@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261208
+DTEND;VALUE=DATE:20261209
+SUMMARY:Lunch 2: Spicy Chik'n Sandwich
+DESCRIPTION:VEGETABLE\nChicken Walking Taco w/ Corn & Chips\nSpicy Chik'n Sandwich\n\nFRUIT\nCucumber Coins\nHummus\n\nGRAINS\nFresh Sliced Apple\n
 TRANSP:TRANSPARENT
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261125-breakfast@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261125
-DTEND;VALUE=DATE:20261126
+UID:20261209-breakfast@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261209
+DTEND;VALUE=DATE:20261210
 SUMMARY:Breakfast: Banana Bread
 DESCRIPTION:VEGETABLE\nBanana Bread\nGrab N Go Yogurt & Granola\nBlueberry Chex Cereal\nHoney O's Cereal\n\nGRAINS\nApple Juice\nCraisins\n
 TRANSP:TRANSPARENT
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261125-lunch1@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261125
-DTEND;VALUE=DATE:20261126
-SUMMARY:Lunch 1: Cheese Pizza
-DESCRIPTION:VEGETABLE\nCheese Pizza\nPepperoni Pizza\n\nFRUIT\nAssorted Fresh Vegetables\nHummus\n\nGRAINS\nFresh Sliced Apple\n
+UID:20261209-lunch1@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261209
+DTEND;VALUE=DATE:20261210
+SUMMARY:Lunch 1: Lasagna w/ Marinara Sauce & Dinner Roll
+DESCRIPTION:VEGETABLE\nLasagna w/ Marinara Sauce & Dinner Roll\nMini Chicken Bites w/ Green Beans\, Corn\, and Dinne\n\nFRUIT\nSide Salad\nGrape Tomatoes\nHummus\n\nGRAINS\nFresh Sliced Apple\n
 TRANSP:TRANSPARENT
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261125-lunch2@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261125
-DTEND;VALUE=DATE:20261126
-SUMMARY:Lunch 2: Pepperoni Pizza
-DESCRIPTION:VEGETABLE\nCheese Pizza\nPepperoni Pizza\n\nFRUIT\nAssorted Fresh Vegetables\nHummus\n\nGRAINS\nFresh Sliced Apple\n
+UID:20261209-lunch2@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261209
+DTEND;VALUE=DATE:20261210
+SUMMARY:Lunch 2: Mini Chicken Bites w/ Green Beans\, Corn\, and Dinne
+DESCRIPTION:VEGETABLE\nLasagna w/ Marinara Sauce & Dinner Roll\nMini Chicken Bites w/ Green Beans\, Corn\, and Dinne\n\nFRUIT\nSide Salad\nGrape Tomatoes\nHummus\n\nGRAINS\nFresh Sliced Apple\n
 TRANSP:TRANSPARENT
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261130-breakfast@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261130
-DTEND;VALUE=DATE:20261201
-SUMMARY:Breakfast: Chicken Sausage & Cheese Waffle
-DESCRIPTION:VEGETABLE\nChicken Sausage & Cheese Waffle\nGrab N Go Yogurt & Granola\nBlueberry Chex Cereal\nHoney O's Cereal\n\nGRAINS\nApple Juice\nCraisins\n
+UID:20261210-breakfast@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261210
+DTEND;VALUE=DATE:20261211
+SUMMARY:Breakfast: Beef Sausage & Cheese WG Mini Bagel
+DESCRIPTION:VEGETABLE\nBeef Sausage & Cheese WG Mini Bagel\nGrab N Go Yogurt & Granola\nBlueberry Chex Cereal\nHoney O's Cereal\n\nGRAINS\nOrange Juice\nCraisins\n
 TRANSP:TRANSPARENT
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261130-lunch@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261130
-DTEND;VALUE=DATE:20261201
-SUMMARY:Lunch: French Toast w/ Pork Sausage
-DESCRIPTION:VEGETABLE\nFrench Toast w/ Pork Sausage\nGrilled Cheese Sandwich\n\nFRUIT\nCrinkle Cut Potatoes\nBaby Carrots\nHummus\n\nGRAINS\nFresh Sliced Apple\n
+UID:20261210-lunch1@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261210
+DTEND;VALUE=DATE:20261211
+SUMMARY:Lunch 1: Korean BBQ Turkey w/ Veggie Rice & Dinner Roll
+DESCRIPTION:VEGETABLE\nKorean BBQ Turkey w/ Veggie Rice & Dinner Roll\nMini Pancakes\, Yogurt & Cheese\n\nFRUIT\nSide Salad\nCelery Sticks\nHummus\n\nGRAINS\nFresh Sliced Apple\n
 TRANSP:TRANSPARENT
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261201-breakfast@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261201
-DTEND;VALUE=DATE:20261202
-SUMMARY:Breakfast: Turkey Sausage Egg & Cheese Pocket
-DESCRIPTION:VEGETABLE\nTurkey Sausage Egg & Cheese Pocket\nGrab N Go Yogurt & Granola\nBlueberry Chex Cereal\nHoney O's Cereal\n\nGRAINS\nOrange Juice\nCraisins\n
+UID:20261210-lunch2@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261210
+DTEND;VALUE=DATE:20261211
+SUMMARY:Lunch 2: Mini Pancakes\, Yogurt & Cheese
+DESCRIPTION:VEGETABLE\nKorean BBQ Turkey w/ Veggie Rice & Dinner Roll\nMini Pancakes\, Yogurt & Cheese\n\nFRUIT\nSide Salad\nCelery Sticks\nHummus\n\nGRAINS\nFresh Sliced Apple\n
 TRANSP:TRANSPARENT
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261201-lunch1@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261201
-DTEND;VALUE=DATE:20261202
-SUMMARY:Lunch 1: Chik'N Parmesan w/ Penne Pasta & Dinner Roll
-DESCRIPTION:VEGETABLE\nChik'N Parmesan w/ Penne Pasta & Dinner Roll\nBeef & Cheese CrispUps\n\nFRUIT\nGrape Tomatoes\nHummus\n\nGRAINS\nFresh Sliced Apple\n
-TRANSP:TRANSPARENT
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261201-lunch2@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261201
-DTEND;VALUE=DATE:20261202
-SUMMARY:Lunch 2: Beef & Cheese CrispUps
-DESCRIPTION:VEGETABLE\nChik'N Parmesan w/ Penne Pasta & Dinner Roll\nBeef & Cheese CrispUps\n\nFRUIT\nGrape Tomatoes\nHummus\n\nGRAINS\nFresh Sliced Apple\n
-TRANSP:TRANSPARENT
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261202-breakfast@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261202
-DTEND;VALUE=DATE:20261203
-SUMMARY:Breakfast: Banana Bread
-DESCRIPTION:VEGETABLE\nBanana Bread\nGrab N Go Yogurt & Granola\nBlueberry Chex Cereal\nHoney O's Cereal\n\nGRAINS\nApple Juice\nCraisins\n
-TRANSP:TRANSPARENT
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261202-lunch1@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261202
-DTEND;VALUE=DATE:20261203
-SUMMARY:Lunch 1: Cheese Crunchers w/ Marinara Sauce
-DESCRIPTION:VEGETABLE\nCheese Crunchers w/ Marinara Sauce\nBeef Picadillo Empanadas\n\nFRUIT\nAssorted Fresh Vegetables\nHummus\n\nGRAINS\nFresh Sliced Apple\n
-TRANSP:TRANSPARENT
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261202-lunch2@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261202
-DTEND;VALUE=DATE:20261203
-SUMMARY:Lunch 2: Beef Picadillo Empanadas
-DESCRIPTION:VEGETABLE\nCheese Crunchers w/ Marinara Sauce\nBeef Picadillo Empanadas\n\nFRUIT\nAssorted Fresh Vegetables\nHummus\n\nGRAINS\nFresh Sliced Apple\n
-TRANSP:TRANSPARENT
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261203-breakfast@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261203
-DTEND;VALUE=DATE:20261204
-SUMMARY:Breakfast: Beef & Cheese Spicy Breakfast Taco
-DESCRIPTION:VEGETABLE\nBeef & Cheese Spicy Breakfast Taco\nGrab N Go Yogurt & Granola\nBlueberry Chex Cereal\nHoney O's Cereal\n\nGRAINS\nOrange Juice\nCraisins\n
-TRANSP:TRANSPARENT
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261203-lunch1@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261203
-DTEND;VALUE=DATE:20261204
-SUMMARY:Lunch 1: Chik'N Nuggets w/ Green Beans\, Corn\, and Dinner Ro
-DESCRIPTION:VEGETABLE\nChik'N Nuggets w/ Green Beans\, Corn\, and Dinner Ro\nCatfish Cake w/ Tater Tots\n\nFRUIT\nSpring Salad\nCucumber Coins\nHummus\n\nGRAINS\nFresh Sliced Apple\n
-TRANSP:TRANSPARENT
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261203-lunch2@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261203
-DTEND;VALUE=DATE:20261204
-SUMMARY:Lunch 2: Catfish Cake w/ Tater Tots
-DESCRIPTION:VEGETABLE\nChik'N Nuggets w/ Green Beans\, Corn\, and Dinner Ro\nCatfish Cake w/ Tater Tots\n\nFRUIT\nSpring Salad\nCucumber Coins\nHummus\n\nGRAINS\nFresh Sliced Apple\n
-TRANSP:TRANSPARENT
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261204-breakfast@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261204
-DTEND;VALUE=DATE:20261205
+UID:20261211-breakfast@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
 SUMMARY:Breakfast: Maryland Made Cinnamon Roll
 DESCRIPTION:VEGETABLE\nMaryland Made Cinnamon Roll\nGrab N Go Yogurt & Granola\nBlueberry Chex Cereal\nHoney O's Cereal\n\nGRAINS\nApple Juice\nCraisins\n
 TRANSP:TRANSPARENT
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261204-lunch1@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261204
-DTEND;VALUE=DATE:20261205
+UID:20261211-lunch1@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Lunch 1: Cheese Pizza
+DESCRIPTION:ALL OPTIONS\nCrispy Chow Mein Noodles\n\nVEGETABLE\nCheese Pizza\nPepperoni Pizza\nMandarin Orange Salad w/ Crispy Noodles\n\nFRUIT\nAssorted Fresh Vegetables\nHummus\n\nGRAINS\nFresh Sliced Apple\n
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261211-lunch2@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Lunch 2: Pepperoni Pizza
+DESCRIPTION:ALL OPTIONS\nCrispy Chow Mein Noodles\n\nVEGETABLE\nCheese Pizza\nPepperoni Pizza\nMandarin Orange Salad w/ Crispy Noodles\n\nFRUIT\nAssorted Fresh Vegetables\nHummus\n\nGRAINS\nFresh Sliced Apple\n
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261211-lunch3@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Lunch 3: Mandarin Orange Salad w/ Crispy Noodles
+DESCRIPTION:ALL OPTIONS\nCrispy Chow Mein Noodles\n\nVEGETABLE\nCheese Pizza\nPepperoni Pizza\nMandarin Orange Salad w/ Crispy Noodles\n\nFRUIT\nAssorted Fresh Vegetables\nHummus\n\nGRAINS\nFresh Sliced Apple\n
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261214-breakfast@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261214
+DTEND;VALUE=DATE:20261215
+SUMMARY:Breakfast: Chicken Sausage & Cheese Waffle
+DESCRIPTION:VEGETABLE\nChicken Sausage & Cheese Waffle\nGrab N Go Yogurt & Granola\nBlueberry Chex Cereal\nHoney O's Cereal\n\nGRAINS\nApple Juice\nCraisins\n
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261214-lunch1@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261214
+DTEND;VALUE=DATE:20261215
+SUMMARY:Lunch 1: French Toast w/ Veggie Sausage
+DESCRIPTION:VEGETABLE\nFrench Toast w/ Veggie Sausage\nHamburger w/ Bun & Tater Tots\n\nFRUIT\nBaby Carrots\nCrinkle Cut Potatoes\nHummus\n\nGRAINS\nFresh Sliced Apple\n
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261214-lunch2@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261214
+DTEND;VALUE=DATE:20261215
+SUMMARY:Lunch 2: Hamburger w/ Bun & Tater Tots
+DESCRIPTION:VEGETABLE\nFrench Toast w/ Veggie Sausage\nHamburger w/ Bun & Tater Tots\n\nFRUIT\nBaby Carrots\nCrinkle Cut Potatoes\nHummus\n\nGRAINS\nFresh Sliced Apple\n
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261215-breakfast@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:Breakfast: Turkey Sausage Egg & Cheese Pocket
+DESCRIPTION:VEGETABLE\nTurkey Sausage Egg & Cheese Pocket\nGrab N Go Yogurt & Granola\nBlueberry Chex Cereal\nHoney O's Cereal\n\nGRAINS\nOrange Juice\nCraisins\n
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261215-lunch1@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:Lunch 1: Mini Chicken Bites s w/ Corn
+DESCRIPTION:VEGETABLE\nMini Chicken Bites s w/ Corn\nBean & Cheese Pupusa\n\nFRUIT\nCelery Sticks\nHummus\n\nGRAINS\nFresh Sliced Apple\n
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261215-lunch2@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:Lunch 2: Bean & Cheese Pupusa
+DESCRIPTION:VEGETABLE\nMini Chicken Bites s w/ Corn\nBean & Cheese Pupusa\n\nFRUIT\nCelery Sticks\nHummus\n\nGRAINS\nFresh Sliced Apple\n
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261216-breakfast@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261216
+DTEND;VALUE=DATE:20261217
+SUMMARY:Breakfast: Banana Bread
+DESCRIPTION:VEGETABLE\nBanana Bread\nGrab N Go Yogurt & Granola\nBlueberry Chex Cereal\nHoney O's Cereal\n\nGRAINS\nApple Juice\nCraisins\n
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261216-lunch1@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261216
+DTEND;VALUE=DATE:20261217
+SUMMARY:Lunch 1: Chik'N Parmesan w/ Penne Pasta & Dinner Roll
+DESCRIPTION:VEGETABLE\nChik'N Parmesan w/ Penne Pasta & Dinner Roll\nBeef & Cheese CrispUps\n\nFRUIT\nSpring Salad\nGrape Tomatoes\nHummus\n\nGRAINS\nFresh Sliced Apple\n
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261216-lunch2@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261216
+DTEND;VALUE=DATE:20261217
+SUMMARY:Lunch 2: Beef & Cheese CrispUps
+DESCRIPTION:VEGETABLE\nChik'N Parmesan w/ Penne Pasta & Dinner Roll\nBeef & Cheese CrispUps\n\nFRUIT\nSpring Salad\nGrape Tomatoes\nHummus\n\nGRAINS\nFresh Sliced Apple\n
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261217-breakfast@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261217
+DTEND;VALUE=DATE:20261218
+SUMMARY:Breakfast: Beef & Cheese Spicy Breakfast Taco
+DESCRIPTION:VEGETABLE\nBeef & Cheese Spicy Breakfast Taco\nGrab N Go Yogurt & Granola\nBlueberry Chex Cereal\nHoney O's Cereal\n\nGRAINS\nOrange Juice\nCraisins\n
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261217-lunch@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261217
+DTEND;VALUE=DATE:20261218
+SUMMARY:Lunch: Egg Bite and Sausage Link w/ Pineapple Upside Down
+DESCRIPTION:VEGETABLE\nEgg Bite and Sausage Link w/ Pineapple Upside Down\nGrilled Cheese Sandwich\n\nFRUIT\nSpring Salad\nCucumber Coins\nHummus\n\nGRAINS\nFresh Sliced Apple\n
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261218-breakfast@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261218
+DTEND;VALUE=DATE:20261219
+SUMMARY:Breakfast: Maryland Made Cinnamon Roll
+DESCRIPTION:VEGETABLE\nMaryland Made Cinnamon Roll\nGrab N Go Yogurt & Granola\nBlueberry Chex Cereal\nHoney O's Cereal\n\nGRAINS\nApple Juice\nCraisins\n
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261218-lunch1@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261218
+DTEND;VALUE=DATE:20261219
 SUMMARY:Lunch 1: Pepperoni Pizza
-DESCRIPTION:VEGETABLE\nPepperoni Pizza\nCheese Pizza\nBuffalo Chicken & PepperJack Cheese Croissant\n\nFRUIT\nSpring Salad\nHummus\n\nGRAINS\nFresh Sliced Apple\n
+DESCRIPTION:VEGETABLE\nPepperoni Pizza\nCheese Pizza\nSmoked Turkey & Cheese Croissant Sandwich\n\nFRUIT\nMixed Sweet Peppers\nHummus\n\nGRAINS\nFresh Sliced Apple\n
 TRANSP:TRANSPARENT
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261204-lunch2@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261204
-DTEND;VALUE=DATE:20261205
+UID:20261218-lunch2@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261218
+DTEND;VALUE=DATE:20261219
 SUMMARY:Lunch 2: Cheese Pizza
-DESCRIPTION:VEGETABLE\nPepperoni Pizza\nCheese Pizza\nBuffalo Chicken & PepperJack Cheese Croissant\n\nFRUIT\nSpring Salad\nHummus\n\nGRAINS\nFresh Sliced Apple\n
+DESCRIPTION:VEGETABLE\nPepperoni Pizza\nCheese Pizza\nSmoked Turkey & Cheese Croissant Sandwich\n\nFRUIT\nMixed Sweet Peppers\nHummus\n\nGRAINS\nFresh Sliced Apple\n
 TRANSP:TRANSPARENT
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261204-lunch3@lunchline.local
-DTSTAMP:20261123T000034Z
-DTSTART;VALUE=DATE:20261204
-DTEND;VALUE=DATE:20261205
-SUMMARY:Lunch 3: Buffalo Chicken & PepperJack Cheese Croissant
-DESCRIPTION:VEGETABLE\nPepperoni Pizza\nCheese Pizza\nBuffalo Chicken & PepperJack Cheese Croissant\n\nFRUIT\nSpring Salad\nHummus\n\nGRAINS\nFresh Sliced Apple\n
+UID:20261218-lunch3@lunchline.local
+DTSTAMP:20261206T232828Z
+DTSTART;VALUE=DATE:20261218
+DTEND;VALUE=DATE:20261219
+SUMMARY:Lunch 3: Smoked Turkey & Cheese Croissant Sandwich
+DESCRIPTION:VEGETABLE\nPepperoni Pizza\nCheese Pizza\nSmoked Turkey & Cheese Croissant Sandwich\n\nFRUIT\nMixed Sweet Peppers\nHummus\n\nGRAINS\nFresh Sliced Apple\n
 TRANSP:TRANSPARENT
 STATUS:CONFIRMED
 END:VEVENT

@@ -131,9 +131,12 @@ namespace WorldTour.Core.Meta
         public const string TreeTopperId = "furn:tree_topper";
         /// <summary>Stage 13: the boss trophies are "furn:trophy_&lt;venue&gt;".</summary>
         public const string TrophyPrefix = "furn:trophy_";
+        /// <summary>DOG16B: the dog club's rosette, one wall piece she is given (never sold) with her first ring ribbon. Only the Dog16 code grants it, and only with the Dog16 switch on.</summary>
+        public const string Dog16RosetteId = "furn:dog16_rosette";
         public static readonly IReadOnlyList<HomePiece> Specials = new[]
         {
             P("tree_topper", "tree topper", Decor, 0, 1, 1, 0.7f),
+            P("dog16_rosette", "dog club rosette", Decor, 0, 2, 1, 1.0f, HomeLayer.Wall, false),
             // stage 13 (BATTLE13): one trophy per venue boss, given once when the boss is beaten (placeholder look: the topper's gold stand-in; art request in QUESTIONS)
             P("trophy_coffee", "coffee trophy", Decor, 0, 1, 1, 0.7f), P("trophy_records", "records trophy", Decor, 0, 1, 1, 0.7f),
             P("trophy_rec", "rec room trophy", Decor, 0, 1, 1, 0.7f), P("trophy_rooftop", "rooftop trophy", Decor, 0, 1, 1, 0.7f),

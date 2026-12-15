@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 using WorldTour.Core.Meta;
 using WorldTour.Core.Progress;
 using WorldTour.Game;
+using WorldTour.Game.Ui;
 using WorldTour.Game.Util;
 using WorldTour.World.Gameplay;
 
@@ -14,8 +15,9 @@ namespace WorldTour.World.Rest20
     /// <summary>
     /// REST20B: the cafe room's brain (the grey-box loop). A shift is 6 customers, one after the other: a guest walks in and sits (an order bubble shows), E at the table takes the order; E at the cook spot opens the recipe card (the card is for 2;
     /// the amount for the table is computed in code from the card and the table size, four measurable choices, one tap, hint = half the coins); E at the table serves; E at the till settles the bill with a question from the file. Two extra questions
-    /// per shift (a measuring one and an oven clock one). Coins are added at the END of the shift through the purse the game already has, with the 3-shifts-a-day cap (Rest20Rules.Finish). Calm mode: no timer on screen. Everything a child reads
-    /// is a placeholder in square brackets until the adviser has reviewed CONTENT_20.md. Log lines R20_*; test hook through Rest20Host.RoomHook (only with ?wt_test).
+    /// per shift (a measuring one and an oven clock one). Coins are added at the END of the shift through the purse the game already has, with the 3-shifts-a-day cap (Rest20Rules.Finish). Calm mode: no timer on screen.
+    /// TEXT1: the real text (the advisor accepted CONTENT_20 in the 110 answer). Words written here are lowercase and shown in sentence case (Ui12); the file's text is shown as written. Leaving by the door mid-shift asks first
+    /// ("coins are paid at the end of the shift. leave anyway?", the advisor's 113 answer). Log lines R20_*; test hook through Rest20Host.RoomHook (only with ?wt_test).
     /// </summary>
     public sealed class Rest20Room : MonoBehaviour
     {
@@ -72,20 +74,21 @@ namespace WorldTour.World.Rest20
             foreach (Btn b in bs)
             {
                 Btn cap = b;
-                l.Add(new DialogButton { Label = cap.Label, Ghost = cap.Ghost, OnClick = () => { _opened = false; if (cap.Act != null) cap.Act(); if (!_opened) _game.EndCard(); } });
+                l.Add(new DialogButton { Label = Ui12.Sentence(cap.Label), Ghost = cap.Ghost, OnClick = () => { _opened = false; if (cap.Act != null) cap.Act(); if (!_opened) _game.EndCard(); } });
             }
             _opened = true;
-            _ui.OpenDialog(who, line, sub, l, null, false, bs.Count >= 4 ? 780f : 0f);
+            _ui.OpenDialog(Ui12.Sentence(who), Ui12.Question(line), Ui12.Question(sub), l, null, false, bs.Count >= 4 ? 780f : 0f);
             if (Test) Debug.Log("WT_WORLD_BUTTONS " + _ui.ButtonCentres());
         }
 
-        static string UnitText(string u) { return u == "count" ? "" : " " + u; }
+        string CafeName { get { return _data != null && _data.cafeName.Length > 0 ? _data.cafeName : "The Encore Cafe"; } }
 
         string Describe(Question q) { return Rest20Questions.Describe(_data, q); }
 
-        void Ask(string who, string line, string sub, string right, List<string> labels, string hint, Action<bool, bool> done)
+        /// <summary>One question with four buttons. count = false for the first box of a two-box answer: it does not count or pay, and hands its wrong/hinted on to the second box (prior).</summary>
+        void Ask(string who, string line, string sub, string right, List<string> labels, string hint, Action<bool, bool> done, bool count = true, bool priorWrong = false, bool priorHint = false)
         {
-            bool wrong = false, hinted = false;
+            bool wrong = priorWrong, hinted = priorHint;
             string shown = sub;
             var removed = new HashSet<string>();
             Action show = null;
@@ -98,20 +101,21 @@ namespace WorldTour.World.Rest20
                     if (removed.Contains(cap)) continue;
                     bs.Add(new Btn(cap.Replace("|", " / "), () =>
                     {
-                        if (cap == right)
+                        if (Rest20Questions.Same(cap, right))   // TEXT1: equal forms are the same answer
                         {
                             bool ft = !wrong && !hinted, h = !wrong && hinted;
+                            if (!count) { Debug.Log("R20_BOX ok=1"); done(wrong, hinted); return; }
                             _answers++; if (ft) _firstTry++; if (h) _hinted++;
-                            int c = (int)CoinRules.Amount(ft, h); _coins += c;
+                            int c = Rest20Rules.AnswerCoins(ft, h); _coins += c;
                             Debug.Log("R20_ANSWER ok=1 first=" + (ft ? 1 : 0) + " hinted=" + (h ? 1 : 0) + " pending=" + _coins);
                             done(ft, h);
                         }
-                        else { wrong = true; removed.Add(cap); Debug.Log("R20_ANSWER ok=0"); shown = "[try again]"; show(); }
+                        else { wrong = true; removed.Add(cap); Debug.Log("R20_ANSWER ok=0"); shown = (sub.Length > 0 ? sub + "\n" : "") + "not quite. try again."; show(); }
                     }));
                 }
-                if (!hinted) bs.Add(new Btn("[hint]", () => { hinted = true; shown = hint; show(); }, true));
+                if (!hinted && !string.IsNullOrEmpty(hint)) bs.Add(new Btn("hint", () => { hinted = true; shown = (sub.Length > 0 ? sub + "\n" : "") + hint; show(); }, true));
                 Card(who, line, shown, bs);
-                if (Test) Debug.Log("R20_Q right=" + labels.IndexOf(right) + " label=" + right.Replace(' ', '_').Replace("|", "_") + " n=" + labels.Count);
+                if (Test) Debug.Log("R20_Q right=" + labels.IndexOf(right) + " label=" + Ui12.Sentence(right).Replace(' ', '_').Replace("|", "_") + " n=" + labels.Count);
             };
             show();
         }
@@ -122,8 +126,8 @@ namespace WorldTour.World.Rest20
         {
             var st = Rest20Save.Read(Blob);
             bool pays = Rest20Rules.PaysToday(st, Today);
-            Card("[cafe]", "[shift] " + Rest20Rules.CustomersPerShift + " [guests]", pays ? "[coins today] " + (st.Day == Today ? st.DayShifts : 0) + "/" + Rest20Rules.CoinShiftsPerDay + "  stars " + st.Stars : "[no coins today] stars " + st.Stars,
-                new List<Btn> { new Btn("[calm]", () => BeginShift(true)), new Btn("[timed]", () => BeginShift(false)), new Btn("[not now]", null, true) });
+            Card(CafeName, "a shift is " + Rest20Rules.CustomersPerShift + " guests. calm has no timer; timed shows a clock.", pays ? "paid shifts today: " + (st.Day == Today ? st.DayShifts : 0) + " of " + Rest20Rules.CoinShiftsPerDay + ". stars: " + st.Stars + "." : "no more coins today, but stars still count. stars: " + st.Stars + ".",
+                new List<Btn> { new Btn("calm", () => BeginShift(true)), new Btn("timed", () => BeginShift(false)), new Btn("not now", null, true) });
         }
 
         void BeginShift(bool calm)
@@ -157,7 +161,7 @@ namespace WorldTour.World.Rest20
         void Order()
         {
             Customer c = _shift[_ci];
-            Card(c.Dish.name, "[order] " + c.Dish.name, "[table of " + c.Guests + "]", new List<Btn> { new Btn("[ok]", () => { _s = S.AwaitCook; }) });
+            Card(c.Dish.name, c.Dish.order, "a table of " + c.Guests + (c.Guests == 1 ? " guest." : " guests."), new List<Btn> { new Btn("OK", () => { _s = S.AwaitCook; }) });
         }
 
         void Cook()
@@ -165,12 +169,14 @@ namespace WorldTour.World.Rest20
             Customer c = _shift[_ci];
             Action scale = () =>
             {
-                string right = c.Amount.Mixed() + UnitText(c.Ing.unit);
+                string right = Rest20Questions.Amount(c.Amount, c.Ing.unit, c.Ing.name);
                 var opts = Rest20Questions.Options(_data, new Question { kind = "scale", calc = null }, c.Amount.Mixed(), 100 + _ci * 13 + (s_Seed % 7));
-                var labels = new List<string>(); foreach (string o in opts) labels.Add(o + UnitText(c.Ing.unit));
-                string line = "[recipe card for 2] " + c.Ing.name + ": " + c.Ing.amountText + UnitText(c.Ing.unit);
-                string sub = "[table of " + c.Guests + "]  [how much?]";
-                Ask(c.Dish.name, line, sub, right, labels, "[hint] " + c.Guests + " / " + c.Dish.serves + " x " + c.Ing.amountText, (ft, h) => { if (!ft && !h) _scaleMissed = true; _s = S.AwaitServe; });
+                var labels = new List<string>(); foreach (string o in opts) labels.Add(Rest20Questions.Amount(Fr.Parse(o), c.Ing.unit, c.Ing.name));
+                string what = c.Ing.unit == "count" ? Rest20Questions.Amount(c.Ing.amount, "count", c.Ing.name) : Rest20Questions.Amount(c.Ing.amount, c.Ing.unit) + " of " + c.Ing.name;
+                string line = "the recipe card is for " + c.Dish.serves + " people and says " + what + ".";
+                string ask = c.Ing.unit == "count" ? "how many " + Rest20Questions.Amount(Fr.Of(2), "count", c.Ing.name).Substring(2) : "how much " + c.Ing.name;
+                string sub = "this table has " + c.Guests + (c.Guests == 1 ? " guest. " : " guests. ") + ask + " does the cook need?";
+                Ask(c.Dish.name, line, sub, right, labels, Rest20Questions.Times(c.Guests, c.Dish.serves), (ft, h) => { if (!ft && !h) _scaleMissed = true; _s = S.AwaitServe; });
             };
             if (c.Extra != null) AskQ(c.Extra, (ft, h) => { c.Extra = null; scale(); });
             else scale();
@@ -179,22 +185,29 @@ namespace WorldTour.World.Rest20
         void AskQ(Question q, Action<bool, bool> done)
         {
             string right = Rest20Questions.Compute(_data, q);
-            string unit = q.answer != null && q.answer["unit"] != null && q.answer["unit"].Kind == WorldTour.Core.Maths.Gen.JsonKind.String ? UnitText(q.answer["unit"].String) : "";
+            string unit = q.answer != null && q.answer["unit"] != null && q.answer["unit"].Kind == WorldTour.Core.Maths.Gen.JsonKind.String ? q.answer["unit"].String : "";
             var opts = Rest20Questions.Options(_data, q, right, 7 + _ci * 31 + (s_Seed % 11));
-            var labels = new List<string>(); foreach (string o in opts) labels.Add(o + unit);
-            if (q.kind == "measure" && q.calc["type"].String == "choose")   // the tool names are words a child reads: placeholders, in the order of Rest20Questions.Tools
+            Func<string, string> label = o => q.kind == "till" ? "$" + o : unit.Length > 0 ? Rest20Questions.Amount(Fr.Parse(o), unit) : q.kind == "clock" && q.calc["op"].String == "elapsed_min" ? o + " minutes" : o;
+            var labels = new List<string>(); foreach (string o in opts) labels.Add(label(o));
+            string who = q.kind == "till" ? "till" : q.kind == "clock" ? "oven clock" : "counter";
+            Action<bool, bool> fin = (ft, h) => { if (q.kind != "till" && !ft && !h) _scaleMissed = true; done(ft, h); };
+            Debug.Log("R20_ASK id=" + q.id + " " + Describe(q));
+            if (q.labels.Count == 2 && right.IndexOf('|') > 0)
             {
-                labels.Clear(); foreach (string o in opts) labels.Add("[tool " + (Array.IndexOf(Rest20Questions.Tools, o) + 1) + "]");
-                right = "[tool " + (Array.IndexOf(Rest20Questions.Tools, right) + 1) + "]"; unit = "";
+                // TEXT1 (advisor 110): clock.008 has two answer boxes, labelled bread and eggs; one answer (it pays and counts once)
+                string[] r2 = right.Split('|'); string l0 = q.labels[0], l1 = q.labels[1];
+                var o0 = Rest20Questions.Options(_data, new Question { kind = "clock", calc = q.calc }, r2[0], 3 + _ci * 17 + (s_Seed % 5));
+                var o1 = Rest20Questions.Options(_data, new Question { kind = "clock", calc = q.calc }, r2[1], 5 + _ci * 19 + (s_Seed % 5));
+                Ask(who, q.text, l0 + " starts at: ?\n" + l1 + " starts at: ?", r2[0], o0, q.hint, (w0, h0) =>
+                    Ask(who, q.text, l0 + " starts at: " + r2[0] + "\n" + l1 + " starts at: ?", r2[1], o1, h0 ? "" : q.hint, fin, true, w0, h0), false);
+                return;
             }
-            string line = "[question] " + Describe(q);
-            string who = q.kind == "till" ? "[till]" : q.kind == "clock" ? "[oven clock]" : "[counter]";
-            Ask(who, line, "", right + unit, labels, "[hint]", (ft, h) => { if (q.kind != "till" && !ft && !h) _scaleMissed = true; done(ft, h); });
+            Ask(who, q.text, "", label(right), labels, q.hint, fin);
         }
 
         void Serve()
         {
-            Card("[serve]", "[serve] " + _shift[_ci].Dish.name, "", new List<Btn> { new Btn("[ok]", () => { _s = S.Eating; _eatUntil = Time.realtimeSinceStartup + (_fast ? 0.2f : 1.5f); }) });
+            Card(_shift[_ci].Dish.name, "the food is ready. take it to the table.", "", new List<Btn> { new Btn("serve", () => { _s = S.Eating; _eatUntil = Time.realtimeSinceStartup + (_fast ? 0.2f : 1.5f); }) });
         }
 
         void Till()
@@ -214,7 +227,7 @@ namespace WorldTour.World.Rest20
             st.Calm = _calm; Rest20Save.Write(Blob, st);
             if (Boot.Store != null) Boot.Store.Save();
             Debug.Log("R20_SHIFT_DONE answers=" + _answers + " first=" + _firstTry + " hinted=" + _hinted + " answerCoins=" + _coins + " stars=" + stars + " paid=" + paid + " pays=" + (pays ? 1 : 0) + " dayShifts=" + st.DayShifts + " dayCoins=" + st.DayCoins + " totalStars=" + st.Stars + " tips=" + _tips + " coins=" + (Blob != null ? Blob.Fans.Coins : 0));
-            Card("[shift done]", "[coins] " + paid + "   [stars] " + stars + "   [tips] " + _tips, pays ? "[thank you]" : "[no coins today]", new List<Btn> { new Btn("[ok]", () => { _s = S.Idle; }) });
+            Card("shift done", "you earned " + paid + (paid == 1 ? " coin" : " coins") + " and " + stars + (stars == 1 ? " star." : " stars.") + " " + _tips + " of " + _answersTables() + " tables were extra happy.", pays ? "thank you for your help today!" : "no more coins today, but your stars still count.", new List<Btn> { new Btn("OK", () => { _s = S.Idle; }) });
         }
 
         // ---------------------------------------------------------------- every frame
@@ -239,13 +252,13 @@ namespace WorldTour.World.Rest20
             if (_patron != null && _s != S.Leaving && _s != S.Walking && !_ui.DialogOpen)
             {
                 Vector3 s = cam.WorldToScreenPoint(_patron.transform.position + Vector3.up * 1.3f);
-                string t = _s == S.AwaitOrder ? "[order] x" + _shift[_ci].Guests : _s == S.AwaitCook ? "[cook]" : _s == S.AwaitServe ? "[serve]" : _s == S.Eating ? "[yum]" : "[bill]";
-                _ui.SetPin("r20_bubble", t, s, s.z > 0f);
+                string t = _s == S.AwaitOrder ? "ready to order (" + _shift[_ci].Guests + ")" : _s == S.AwaitCook ? "waiting for food" : _s == S.AwaitServe ? "is the food ready?" : _s == S.Eating ? "yum!" : "the bill, please";
+                _ui.SetPin("r20_bubble", Ui12.Sentence(t), s, s.z > 0f);
             }
             else _ui.SetPin("r20_bubble", "", Vector2.zero, false);
             if (!_calm && _shift != null && _s != S.Idle && _s != S.Done && !_ui.DialogOpen)
             {
-                float e = Time.realtimeSinceStartup - _custStart; _ui.SetPin("r20_timer", "[" + ((int)e / 60) + ":" + ((int)e % 60).ToString("00") + "]", new Vector2(Screen.width * 0.5f, Screen.height - 70f), true);
+                float e = Time.realtimeSinceStartup - _custStart; _ui.SetPin("r20_timer", ((int)e / 60) + ":" + ((int)e % 60).ToString("00"), new Vector2(Screen.width * 0.5f, Screen.height - 70f), true);
             }
             else _ui.SetPin("r20_timer", "", Vector2.zero, false);
             if (!_game.IsFree) { _ui.SetPin("r20_e", "", Vector2.zero, false); return; }
@@ -265,12 +278,28 @@ namespace WorldTour.World.Rest20
             if (t0 != null) { best = t0; bverb = verb; bact = act; bd = Flat(p, t0.position); }
             float dd = Flat(p, doorSpot.position);
             if (_s == S.Idle && dd < bd) { best = doorSpot; bverb = "leave"; bact = () => { _ui.SetPin("r20_e", "", Vector2.zero, false); _game.LeaveInterior(); }; bd = dd; }
+            else if (_s != S.Idle && _s != S.Done && dd < bd) { best = doorSpot; bverb = "leave"; bact = LeaveMidShift; bd = dd; }
             if (best == null || bd > 2.4f) { _ui.SetPin("r20_e", "", Vector2.zero, false); return; }
             Vector3 sp2 = cam.WorldToScreenPoint(best.position + Vector3.up * 1.8f);
             WorldInput.OfferE("r20", bd, bverb, new Vector2(sp2.x, sp2.y), false);
-            _ui.SetPin("r20_e", WorldInput.EText("r20", "[" + bverb + "]"), sp2, sp2.z > 0f);
+            _ui.SetPin("r20_e", WorldInput.EText("r20", bverb), sp2, sp2.z > 0f);
             Keyboard k = Keyboard.current;
             if (k != null && k.eKey.wasPressedThisFrame && WorldInput.EWins("r20")) { _ui.SetPin("r20_e", "", Vector2.zero, false); bact(); }
+        }
+
+        int _answersTables() { return _shift != null ? _shift.Count : 0; }
+
+        /// <summary>TEXT1 (advisor 113, choice 4): a gentle confirm when she leaves mid-shift. The words are the advisor's: "coins are paid at the end of the shift. leave anyway?" with yes / no. Yes leaves (the shift pays nothing); no goes on.</summary>
+        public const string LeaveLine = "coins are paid at the end of the shift. leave anyway?";
+        void LeaveMidShift()
+        {
+            S was = _s;
+            Debug.Log("R20_LEAVE_ASK s=" + was);
+            Card(CafeName, LeaveLine, "", new List<Btn>
+            {
+                new Btn("yes", () => { Debug.Log("R20_LEAVE_MIDSHIFT yes ci=" + _ci); _s = S.Idle; _shift = null; _ci = -1; if (_patron != null) { Destroy(_patron); _patron = null; } _ui.SetPin("r20_e", "", Vector2.zero, false); _game.LeaveInterior(); }),
+                new Btn("no", () => { Debug.Log("R20_LEAVE_MIDSHIFT no"); _s = was; }, true)
+            });
         }
 
         static float Flat(Vector3 a, Vector3 b) { a.y = 0; b.y = 0; return Vector3.Distance(a, b); }

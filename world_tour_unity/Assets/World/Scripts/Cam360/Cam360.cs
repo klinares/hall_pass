@@ -18,8 +18,12 @@ namespace WorldTour.World
         // ---------- the switch ----------
         static Cam360Set s_Set;
         static bool s_Read, s_UrlOn, s_UrlOff, s_Test, s_UrlHint;
-        /// <summary>CAM360D: the card's orbit camera switch (pushed each frame by Cam360Bridge in the Gameplay assembly, which can see GameSettings; this one cannot). A test page with cam360=on does not need it.</summary>
-        public static bool SettingOn;
+        /// <summary>CAM360E: the card's "look-around camera" choice: 0 off, 1 follow (the default), 2 free (orbit only, no auto swing). Pushed each frame by Cam360Bridge in the Gameplay assembly, which can see GameSettings; this one cannot.</summary>
+        public static int SettingMode = 1;
+        static bool s_UrlFree;
+        /// <summary>The mode in use: a test page with cam360=free forces free; with cam360=on and the card at off it still follows.</summary>
+        public static int Mode { get { Read(); return s_UrlFree ? 2 : (SettingMode == 0 ? (s_UrlOn ? 1 : 0) : SettingMode); } }
+        public static void ForceMode(int m) { SettingMode = m; }
         static bool s_ResetReq;
         /// <summary>CAM360D: "reset view" in the card.</summary>
         public static void RequestReset() { s_ResetReq = true; }
@@ -42,6 +46,8 @@ namespace WorldTour.World
             if (!s_Test) return;
             s_UrlOn = url.IndexOf("cam360=on", StringComparison.OrdinalIgnoreCase) >= 0;
             s_UrlOff = url.IndexOf("cam360=off", StringComparison.OrdinalIgnoreCase) >= 0;
+            s_UrlFree = url.IndexOf("cam360=free", StringComparison.OrdinalIgnoreCase) >= 0;
+            if (s_UrlFree) s_UrlOn = true;
             s_UrlHint = url.IndexOf("cam360hint=on", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
@@ -56,10 +62,31 @@ namespace WorldTour.World
         {
             Read();
             if (!Available) return false;
-            if (s_Set.GridFor(scene) == null) return false;
-            return s_UrlOn || SettingOn;
+            if (s_Set.GridFor(scene) == null && !Cam360Runtime.Wants(scene)) return false;
+            return Mode != 0;
         }
 
+        /// <summary>CAM360E: the places where the lens turns by itself behind her: the town, the streets, the shops and home, Brasswick. The eight venues keep their fixed stage framing (orbit only).</summary>
+        public static bool FollowPlace(string scene) { return scene != null && !scene.StartsWith("Place_", StringComparison.Ordinal); }
+        /// <summary>True while the lens turns behind her by itself (mode follow, in a walking place).</summary>
+        public static bool Following { get { return Active && s_FollowPlace && Mode == 1; } }
+        static bool s_FollowPlace;
+        static readonly Cam360Follow.State s_Fs = new Cam360Follow.State();
+        static float s_ManualYaw, s_CtlYaw;
+        static bool s_Hand, s_CardSeen;   // s_Hand: the view in use is one she turned by hand (not one the follow swing made); s_CardSeen: a card was open since the last Tick
+        static bool s_WalkNow;   // what Tick was told last (test line; CAM360H: also the Relocate cap)
+        /// <summary>CAM360H: she walks and the lens follows her (the Relocate turn is capped then).</summary>
+        public static bool WalkFollowing { get { return Following && s_WalkNow; } }
+        public static string FollowDebug { get { return (s_Fs.Swinging ? 1 : 0) + ":" + s_Fs.Idle.ToString("0.0", CultureInfo.InvariantCulture) + ":" + s_Fs.Steady.ToString("0.0", CultureInfo.InvariantCulture) + ":" + (s_WalkNow ? 1 : 0); } }
+        static Vector2 s_LastKey;
+        static int s_LastKeyFrame = -9;
+        /// <summary>CAM360H: a walking key is held this frame (PlayerController's Update asks <see cref="WalkDir"/> each frame a key is down, before the camera's LateUpdate).</summary>
+        public static bool KeysHeld { get { return Time.frameCount - s_LastKeyFrame <= 1; } }
+
+        /// <summary>The map in use (the Editor check reads it for a place whose map is made at run time).</summary>
+        public static Cam360Set.VoxelGrid CurrentGrid { get { return s_Grid; } }
+        /// <summary>The place the camera is in now (a camera carried over into Brasswick lives in the persistent scene).</summary>
+        public static string SceneNow { get { return s_Scene; } }
         public static bool TestMode { get { Read(); return s_Test; } }
 
         // ---------- state ----------
@@ -76,7 +103,7 @@ namespace WorldTour.World
         static readonly System.Collections.Generic.Dictionary<string, Vector3> s_Views = new System.Collections.Generic.Dictionary<string, Vector3>();   // CAM360D: yaw, tilt, zoom she left each place at (this session)
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { s_Views.Clear(); Active = false; SettingOn = false; s_ResetReq = false; }
+        static void ResetStatics() { s_Views.Clear(); Active = false; SettingMode = 1; s_ResetReq = false; }
 
         /// <summary>CAM360D: the view this place was left at, if any.</summary>
         public static bool SavedView(string scene, out Vector3 v) { return s_Views.TryGetValue(scene ?? "", out v); }
@@ -95,10 +122,14 @@ namespace WorldTour.World
             Active = false;
             if (!Enabled(scene)) return false;
             s_Grid = s_Set.GridFor(scene);
+            if (s_Grid == null) s_Grid = Cam360Runtime.Build(scene);
+            if (s_Grid == null) return false;
             s_Scene = scene;
+            s_FollowPlace = FollowPlace(scene);
+            s_Fs.Reset(); s_ManualYaw = 0f; s_LastKeyFrame = -9; s_Hand = false; s_CardSeen = false;
             Yaw = tYaw = Pitch = tPitch = 0f; Zoom = tZoom = 1f; vYaw = vPitch = vZoom = 0f; s_Idle = 0f;
             Vector3 sv;
-            if (s_Views.TryGetValue(scene, out sv)) { Yaw = tYaw = sv.x; Pitch = tPitch = sv.y; Zoom = tZoom = Mathf.Max(0.2f, sv.z); }   // CAM360D: the view she left this place with
+            if (s_Views.TryGetValue(scene, out sv)) { Yaw = tYaw = sv.x; Pitch = tPitch = sv.y; Zoom = tZoom = Mathf.Max(0.2f, sv.z); s_Hand = true; }   // CAM360D: the view she left this place with
             Active = true;
             Cam360Dress.Begin(scene, s_Set);
             if (TestMode) Cam360Hook.Make();
@@ -117,15 +148,39 @@ namespace WorldTour.World
 
         public static void Reset() { tYaw = tPitch = 0f; tZoom = 1f; s_Idle = 0f; }
         public static void SnapTo(float yaw, float pitch, float zoom) { tYaw = Yaw = yaw; tPitch = Pitch = pitch; tZoom = Zoom = Mathf.Clamp(zoom, ZoomMin, ZoomMax); vYaw = vPitch = vZoom = 0f; s_Snap = true; s_Idle = 0f; }
+        /// <summary>FollowCamera calls this while a card has the camera frozen (Tick is not run then).</summary>
+        public static void ClearHand() { s_Hand = false; }
+        public static void NoteCard() { s_CardSeen = true; }
+        /// <summary>CAM360G, test only (Cam360Hook 'hand:yaw:pitch:zoom'): set the view as if she had just turned it by hand.</summary>
+        public static void HandSet(float yaw, float pitch, float zoom) { SnapTo(yaw, pitch, zoom); s_Hand = true; s_Fs.Idle = 0f; s_Fs.Swinging = false; s_Fs.Omega = 0f; }
+        /// <summary>
+        /// CAM360G: a card has just closed. A view she set by hand is kept exactly (and holds a few seconds more before the follow takes over again); a view the follow swing made is
+        /// brought round behind her again, the way she faces now (the card may have turned her toward someone).
+        /// </summary>
+        static void CardClosed(float headingYaw, float baseAz)
+        {
+            if (!Following) return;
+            if (s_Hand) { s_Fs.Idle = 0f; }
+            else { tYaw += Mathf.DeltaAngle(tYaw, headingYaw + 180f - baseAz); s_Fs.Idle = 99f; }
+            s_Fs.Swinging = false; s_Fs.Omega = 0f; s_Fs.Steady = 0f; s_Fs.HasRef = false;
+            if (Mathf.Abs(tYaw) > 360f) tYaw = Mathf.Repeat(tYaw + 180f, 360f) - 180f;
+        }
         public static bool TakeSnap() { bool s = s_Snap; s_Snap = false; return s; }
 
-        /// <summary>Reads the input and eases the state. <paramref name="clickWalking"/>: she is walking to a clicked spot (no keys down); then the view eases back behind her.</summary>
-        public static void Tick(float dt, bool clickWalking, float headingYaw)
+        /// <summary>
+        /// Reads the input and eases the state. <paramref name="walking"/>: she is walking now (keys or a click); <paramref name="headingYaw"/>: the way she faces, degrees from +z; <paramref name="baseAz"/>:
+        /// the azimuth in degrees of the scene's own lens offset (180 when the lens is south of her). In follow mode the lens eases round behind her (see <see cref="Cam360Follow"/>); manual turning always wins.
+        /// </summary>
+        public static void Tick(float dt, bool walking, float headingYaw, float baseAz)
         {
             if (dt <= 0f) return;
+            s_WalkNow = walking;
+            if (WorldInput.Paused) s_CardSeen = true;
+            else if (s_CardSeen) { s_CardSeen = false; CardClosed(headingYaw, baseAz); }
             Cam360Dress.Poll();
-            bool input = false;
-            if (s_ResetReq) { s_ResetReq = false; Reset(); input = true; }
+            bool input = false, orbit = false;
+            float yaw0 = tYaw;
+            if (s_ResetReq) { s_ResetReq = false; Reset(); input = true; orbit = true; }
             if (!WorldInput.Paused)
             {
                 var m = Mouse.current; var k = Keyboard.current;
@@ -134,7 +189,7 @@ namespace WorldTour.World
                     if (m.rightButton.isPressed)
                     {
                         Vector2 d = m.delta.ReadValue();
-                        if (d.sqrMagnitude > 0.01f) { tYaw += d.x * 0.22f; tPitch -= d.y * 0.16f; input = true; }
+                        if (d.sqrMagnitude > 0.01f) { tYaw += d.x * 0.22f; tPitch -= d.y * 0.16f; input = true; orbit = true; }
                     }
                     Vector2 sc = m.scroll.ReadValue();
                     if (Mathf.Abs(sc.y) > 0.01f)
@@ -145,9 +200,9 @@ namespace WorldTour.World
                     if (Mathf.Abs(sc.x) > 0.01f)
                     {
                         float n = Mathf.Abs(sc.x) >= 10f ? sc.x / 120f : Mathf.Sign(sc.x);
-                        tYaw -= Mathf.Clamp(n, -3f, 3f) * 7f; input = true;   // a two-finger sideways swipe
+                        tYaw -= Mathf.Clamp(n, -3f, 3f) * 7f; input = true; orbit = true;   // a two-finger sideways swipe
                     }
-                    if (m.middleButton.wasPressedThisFrame) { Reset(); input = true; }
+                    if (m.middleButton.wasPressedThisFrame) { Reset(); input = true; orbit = true; }
                 }
                 if (k != null)
                 {
@@ -156,22 +211,28 @@ namespace WorldTour.World
                     if (k.cKey.isPressed || k.periodKey.isPressed) turn -= 1f;
                     if (k.equalsKey.isPressed || k.numpadPlusKey.isPressed) z -= 1f;
                     if (k.minusKey.isPressed || k.numpadMinusKey.isPressed) z += 1f;
-                    if (turn != 0f) { tYaw += turn * 90f * dt; input = true; }
+                    if (turn != 0f) { tYaw += turn * 90f * dt; input = true; orbit = true; }
                     if (z != 0f) { tZoom *= Mathf.Exp(z * 1.1f * dt); input = true; }
-                    if (k.rKey.wasPressedThisFrame || k.homeKey.wasPressedThisFrame) { Reset(); input = true; }
+                    if (k.rKey.wasPressedThisFrame || k.homeKey.wasPressedThisFrame) { Reset(); input = true; orbit = true; }
                 }
             }
+            s_ManualYaw += tYaw - yaw0;   // the walking keys turn with her own turning of the view
             tZoom = Mathf.Clamp(tZoom, ZoomMin, ZoomMax);
             tPitch = Mathf.Clamp(tPitch, -40f, 40f);
             if (Mathf.Abs(tYaw) > 360f) tYaw = Mathf.Repeat(tYaw + 180f, 360f) - 180f;
-            if (s_Scene.Length > 0) s_Views[s_Scene] = new Vector3(tYaw, tPitch, tZoom);
             if (input) s_Idle = 0f; else s_Idle += dt;
-            // after a few seconds of walking to a click with no camera input, ease back behind her (the keys never do: their direction follows the view)
-            if (!input && clickWalking && s_Idle > 3f)
+            if (orbit) s_Hand = true;
+            // CAM360E: follow mode. While she walks the lens eases round behind her and a little above; turning it by hand wins and holds for a few seconds
+            if (Following)
             {
-                tYaw += Mathf.Clamp(Mathf.DeltaAngle(tYaw, headingYaw), -35f * dt, 35f * dt);
-                tPitch = Mathf.MoveTowards(tPitch, 0f, 12f * dt);
+                float behind = headingYaw + 180f - baseAz;
+                tYaw += Cam360Follow.Step(s_Fs, dt, walking, headingYaw, tYaw, behind, orbit);
+                if (s_Fs.Swinging) s_Hand = false;
+                if (s_Fs.Swinging || (walking && s_Fs.Idle >= Cam360Follow.HoldSeconds)) tPitch = Mathf.MoveTowards(tPitch, 0f, 12f * dt);
+                if (Mathf.Abs(tYaw) > 360f) tYaw = Mathf.Repeat(tYaw + 180f, 360f) - 180f;
             }
+            else s_Fs.Reset();
+            if (s_Scene.Length > 0) s_Views[s_Scene] = new Vector3(tYaw, tPitch, tZoom);
             Yaw = Mathf.SmoothDampAngle(Yaw, tYaw, ref vYaw, 0.14f, 1000f, dt);
             Pitch = Mathf.SmoothDamp(Pitch, tPitch, ref vPitch, 0.14f, 1000f, dt);
             float lz = Mathf.SmoothDamp(Mathf.Log(Zoom), Mathf.Log(tZoom), ref vZoom, 0.18f, 100f, dt);
@@ -197,19 +258,29 @@ namespace WorldTour.World
         /// <summary>How much of the tilt-back-up the lens keeps: all of it at the usual zoom, none when zoomed far out (she then sits mid-screen).</summary>
         public static float TiltScale { get { return Active ? Mathf.Clamp01(2f - Zoom) : 1f; } }
 
-        /// <summary>Walking keys relative to the view: W goes away from the lens. With the camera not under this control, or at rest, the same as before.</summary>
+        /// <summary>
+        /// Walking keys relative to the view: W goes away from the lens. The view's direction is taken when a key goes down (or the keys change) and kept while they are held, so a lens that swings round
+        /// behind her never bends a straight walk into a circle; turning the view by hand while walking turns the keys with it. With the camera not under this control, as before.
+        /// </summary>
         public static Vector3 WalkDir(Vector2 key, Transform cam)
         {
             if (!Active || cam == null) return new Vector3(key.x, 0f, key.y).normalized;
             Vector3 f = cam.forward; f.y = 0f;
             if (f.sqrMagnitude < 0.0001f) return new Vector3(key.x, 0f, key.y).normalized;
             f.Normalize();
+            int fr = Time.frameCount;
+            bool fresh = fr - s_LastKeyFrame > 2 || (key - s_LastKey).sqrMagnitude > 0.01f;
+            if (fresh) { s_CtlYaw = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg; s_ManualYaw = 0f; }
+            else { s_CtlYaw += s_ManualYaw; s_ManualYaw = 0f; }
+            s_LastKey = key; s_LastKeyFrame = fr;
+            float a = s_CtlYaw * Mathf.Deg2Rad;
+            f = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
             Vector3 r = new Vector3(f.z, 0f, -f.x);
             return (f * key.y + r * key.x).normalized;
         }
 
         // ---------- collision: the lens never inside a wall, a building or the ground ----------
-        const float Pad = 0.3f, Step = 0.4f, MinDist = 1.3f, GroundMin = 1.2f;
+        const float RayStep = 0.1f, Pad = 0.3f, Step = 0.4f, MinDist = 1.3f, GroundMin = 1.2f;
 
         /// <summary>Is a point inside something solid (or under the ground)?</summary>
         public static bool Solid(Cam360Set.VoxelGrid g, Vector3 p) { return g != null && (p.y < GroundMin || g.Solid(p.x, p.y, p.z, Pad)); }
@@ -226,13 +297,29 @@ namespace WorldTour.World
             float min = Mathf.Min(1f, MinDist / len);
             Vector3 dir = d / len;
             float lastClear = 0f;
-            for (float t = Step; t <= len + 0.001f; t += Step)
+            bool own = OwnCell(g, head);
+            // CAM360H: 0.1 m steps (was 0.4 m, Step): the box padding is only on the faces, so a line that cut the edge or corner of a cell (a gate post, a lamp head, a crown) could
+            // pass between two 0.4 m samples; the lens then sat in solid (t_h5s1 town A: the lens lifting over the plaza gate, clear -1 at 3 to 8.8 m). Clearance samples every 0.1 m too.
+            for (float t = RayStep; t <= len + 0.001f; t += RayStep)
             {
-                if (Solid(g, head + dir * t) || (t + Step > len && Solid(g, lens))) return Mathf.Clamp((lastClear - 0.05f) / len, min, 1f);
+                Vector3 p = head + dir * t;
+                if (own && t <= MinDist && p.y >= GroundMin && (SameCell(g, head, p) || !g.Solid(p.x, p.y, p.z, 0f))) { lastClear = t; continue; }
+                own = false;
+                if (Solid(g, p) || (t + RayStep > len && Solid(g, lens))) return Mathf.Clamp((lastClear - 0.05f) / len, min, 1f);
                 lastClear = t;
             }
             if (Solid(g, lens)) return Mathf.Clamp((lastClear - 0.05f) / len, min, 1f);
             return 1f;
+        }
+
+        /// <summary>CAM360H: her head is inside a solid cell of the map. She stands there (the walk mask let her), so that is the 1 m cell and the box padding of something beside her, not a wall
+        /// between her and the lens: the ray leaves her own cell (and the padding next to it, up to the 1.3 m floor) before solid counts. Before, any such reading pinned the lens at 1.3 m
+        /// looking back at her (t_h6b Brasswick A: head at 32.4,-7.2 in the cell of a low block beside the street, open air behind her).</summary>
+        static bool OwnCell(Cam360Set.VoxelGrid g, Vector3 head) { return g != null && head.y >= GroundMin && g.Solid(head.x, head.y, head.z, 0f); }
+        static bool SameCell(Cam360Set.VoxelGrid g, Vector3 a, Vector3 b)
+        {
+            return Mathf.FloorToInt((a.x - g.x0) / g.cell) == Mathf.FloorToInt((b.x - g.x0) / g.cell) && Mathf.FloorToInt((a.z - g.z0) / g.cell) == Mathf.FloorToInt((b.z - g.z0) / g.cell)
+                && Mathf.FloorToInt(a.y) == Mathf.FloorToInt(b.y);
         }
 
         /// <summary>
@@ -240,6 +327,10 @@ namespace WorldTour.World
         /// lifting it, the smallest move first, and returns (turn degrees, lift degrees) of the first that leaves a free stretch of 1.9 m or more; zero when nothing is needed or nothing helps.
         /// </summary>
         public static Vector2 Relocate(Vector3 head, Vector3 lens) { return Relocate(s_Grid, head, lens); }
+        /// <summary>CAM360H: while she walks with the follow on, the lens may only turn this far round her to get clear (lifting is still tried); otherwise it stays behind her, pulled in.
+        /// Before, a crown or a roof over the street behind her swung it up to half a turn round to her front while she walked on (t_h4t: town A leg, 24 m in the open, lens 144 deg off).</summary>
+        public const float WalkTurnMax = 25f;
+        public static Vector2 Relocate(Vector3 head, Vector3 lens, float maxTurn) { return Relocate(s_Grid, head, lens, maxTurn); }
 
         static Vector2[] s_Cand;
         static Vector2[] Cand
@@ -255,14 +346,15 @@ namespace WorldTour.World
             }
         }
 
-        public static Vector2 Relocate(Cam360Set.VoxelGrid g, Vector3 head, Vector3 lens)
+        public static Vector2 Relocate(Cam360Set.VoxelGrid g, Vector3 head, Vector3 lens) { return Relocate(g, head, lens, 180f); }
+        public static Vector2 Relocate(Cam360Set.VoxelGrid g, Vector3 head, Vector3 lens, float maxTurn)
         {
             if (g == null) return Vector2.zero;
             float len = (lens - head).magnitude;
             if (len < 0.5f || ClearTarget(g, head, lens) * len >= 1.9f) return Vector2.zero;
             var cand = Cand;
             for (int n = 0; n < cand.Length; n++)
-                if (ClearTarget(g, head, Move(head, lens, cand[n])) * len >= 1.9f) return cand[n];
+                if (Mathf.Abs(cand[n].x) <= maxTurn && ClearTarget(g, head, Move(head, lens, cand[n])) * len >= 1.9f) return cand[n];
             return Vector2.zero;
         }
 
@@ -292,9 +384,12 @@ namespace WorldTour.World
         {
             if (s_Grid == null) return 1f;
             float len = (lens - head).magnitude, best = 1f;
+            bool own = OwnCell(s_Grid, head);
             for (float t = 0.3f; t <= len + 0.001f; t += 0.1f)
             {
                 Vector3 p = Vector3.Lerp(head, lens, Mathf.Min(1f, t / Mathf.Max(0.01f, len)));
+                if (own && t <= MinDist && p.y >= GroundMin && (SameCell(s_Grid, head, p) || !s_Grid.Solid(p.x, p.y, p.z, 0f))) continue;   // CAM360H: as ClearTarget
+                own = false;
                 if (p.y < GroundMin || s_Grid.Solid(p.x, p.y, p.z, 0f)) return -1f;
                 if (s_Grid.Solid(p.x, p.y, p.z, Pad)) best = 0f;
             }
@@ -321,7 +416,7 @@ namespace WorldTour.World
             var fc = UnityEngine.Object.FindFirstObjectByType<FollowCamera>();
             if (fc == null) { Debug.Log("WT_CAM360 none"); return; }
             if (cmd == "state") Debug.Log(StateLine(fc));
-            else if (cmd == "reset") Cam360.Reset();
+            else if (cmd == "reset") { Cam360.Reset(); Cam360.ClearHand(); }
             else if (cmd.StartsWith("set:", StringComparison.Ordinal))
             {
                 string[] a = cmd.Split(':');
@@ -329,10 +424,17 @@ namespace WorldTour.World
                 if (a.Length >= 4 && float.TryParse(a[1], NumberStyles.Float, CultureInfo.InvariantCulture, out y) && float.TryParse(a[2], NumberStyles.Float, CultureInfo.InvariantCulture, out p) && float.TryParse(a[3], NumberStyles.Float, CultureInfo.InvariantCulture, out z))
                     Cam360.SnapTo(y, p, z);
             }
+            else if (cmd.StartsWith("hand:", StringComparison.Ordinal))
+            {
+                string[] a = cmd.Split(':'); float y, p, z;
+                if (a.Length >= 4 && float.TryParse(a[1], NumberStyles.Float, CultureInfo.InvariantCulture, out y) && float.TryParse(a[2], NumberStyles.Float, CultureInfo.InvariantCulture, out p) && float.TryParse(a[3], NumberStyles.Float, CultureInfo.InvariantCulture, out z)) Cam360.HandSet(y, p, z);
+            }
             else if (cmd == "close") Cam360.SnapTo(Cam360.Yaw, Cam360.Pitch, Cam360.ZoomMin);
             else if (cmd.StartsWith("wideR:", StringComparison.Ordinal)) { float r; if (float.TryParse(cmd.Substring(6), NumberStyles.Float, CultureInfo.InvariantCulture, out r)) Cam360.WideOverride = r; }
             else if (cmd == "wide") Cam360.SnapTo(Cam360.Yaw, Cam360.Pitch, Cam360.ZoomMax);
             else if (cmd.StartsWith("pick:", StringComparison.Ordinal)) Pick(fc, cmd);
+            else if (cmd == "line") Line(fc);
+            else if (cmd.StartsWith("grid:", StringComparison.Ordinal)) GridDump(cmd);
             else if (cmd.StartsWith("sweep", StringComparison.Ordinal)) StartCoroutine(Sweep(fc, cmd.EndsWith(":low", StringComparison.Ordinal)));
         }
 
@@ -358,15 +460,49 @@ namespace WorldTour.World
             }
         }
 
+        /// <summary>CAM360H, test only: the line from her head to the wanted lens, every 0.4 m: the first points that are solid (with the voxel and ground reasons) and what made them so.</summary>
+        static void Line(FollowCamera fc)
+        {
+            Vector3 head = fc.target.position + Vector3.up * 1.5f, lens = fc.Want360;
+            Cam360Set.VoxelGrid g = Cam360.CurrentGrid;
+            float len = (lens - head).magnitude; int shown = 0; bool explained = false;
+            Debug.Log("WT_CAM360_LINE head=" + V(head) + " want=" + V(lens) + " len=" + F(len) + " grid=" + (g != null ? g.scene + " x0=" + F(g.x0) + " z0=" + F(g.z0) + " cell=" + F(g.cell) + " w=" + g.w + " limit=" + (g.hasLimit ? 1 : 0) : "none"));
+            for (float t = 0.4f; t <= len + 0.001f && shown < 4; t += 0.4f)
+            {
+                Vector3 p = head + (lens - head) * (t / Mathf.Max(0.01f, len));
+                bool ground = p.y < 1.2f, vox = g != null && g.Solid(p.x, p.y, p.z, 0f), pad = g != null && g.Solid(p.x, p.y, p.z, 0.3f), outside = g != null && g.Outside(p.x, p.y, p.z);
+                if (!ground && !pad) continue;
+                Debug.Log("WT_CAM360_LINE hit t=" + F(t) + " p=" + V(p) + " ground=" + (ground ? 1 : 0) + " voxel=" + (vox ? 1 : 0) + " pad=" + (pad ? 1 : 0) + " outside=" + (outside ? 1 : 0));
+                if (vox && !explained && Cam360Runtime.Wants(Cam360.SceneNow)) { explained = true; Cam360Runtime.Explain(Cam360.SceneNow, p); }   // the first real voxel hit
+                shown++;
+            }
+            Debug.Log("WT_CAM360_LINE_DONE shown=" + shown);
+        }
+
+        /// <summary>CAM360H, test only: "grid:x:z:r": the map's columns round a point, one line per row, each column the set layers (y = 1 + layer) as a hex mask.</summary>
+        static void GridDump(string cmd)
+        {
+            string[] a = cmd.Split(':'); float x, z; int r;
+            Cam360Set.VoxelGrid g = Cam360.CurrentGrid;
+            if (g == null || a.Length < 4 || !float.TryParse(a[1], NumberStyles.Float, CultureInfo.InvariantCulture, out x) || !float.TryParse(a[2], NumberStyles.Float, CultureInfo.InvariantCulture, out z) || !int.TryParse(a[3], out r)) { Debug.Log("WT_CAM360_GRID bad"); return; }
+            int ci = Mathf.FloorToInt((x - g.x0) / g.cell), cj = Mathf.FloorToInt((z - g.z0) / g.cell);
+            for (int j = cj + r; j >= cj - r; j--)
+            {
+                var sb = new System.Text.StringBuilder("WT_CAM360_GRID z=" + F(g.z0 + (j + 0.5f) * g.cell) + " x0=" + F(g.x0 + (ci - r + 0.5f) * g.cell) + " :");
+                for (int i = ci - r; i <= ci + r; i++) { uint v = (i >= 0 && j >= 0 && i < g.w && j < g.h) ? g.occ[i + j * g.w] : 0u; sb.Append(' ').Append(v.ToString("x")); }
+                Debug.Log(sb.ToString());
+            }
+        }
+
         static string StateLine(FollowCamera fc)
         {
             Camera c = fc.GetComponent<Camera>();
             Vector3 head = fc.target.position + Vector3.up * 1.5f;
             string frac = "0", scr = "0:0";
             if (c != null) { Vector3 a = c.WorldToScreenPoint(fc.target.position), b = c.WorldToScreenPoint(fc.target.position + Vector3.up * 1.5f); if (c.pixelHeight > 0) frac = F(Mathf.Abs(b.y - a.y) / c.pixelHeight); scr = F(a.x) + ":" + F(a.y); }
-            return "WT_CAM360 state active=" + (Cam360.Active ? 1 : 0) + " yaw=" + F(Cam360.Yaw) + " pitch=" + F(Cam360.Pitch) + " zoom=" + F(Cam360.Zoom) + " zmin=" + F(Cam360.ZoomMin) + " zmax=" + F(Cam360.ZoomMax) + " scene=" + fc.gameObject.scene.name + " wide=" + F(Cam360.WideLimit)
+            return "WT_CAM360 state active=" + (Cam360.Active ? 1 : 0) + " yaw=" + F(Cam360.Yaw) + " pitch=" + F(Cam360.Pitch) + " zoom=" + F(Cam360.Zoom) + " zmin=" + F(Cam360.ZoomMin) + " zmax=" + F(Cam360.ZoomMax) + " scene=" + (Cam360.Active ? Cam360.SceneNow : fc.gameObject.scene.name) + " wide=" + F(Cam360.WideLimit)
                 + " cam=" + V(fc.transform.position) + " her=" + V(fc.target.position) + " dist=" + F((fc.transform.position - head).magnitude) + " frac=" + frac + " clear=" + F(Cam360.Clearance(head, fc.transform.position))
-                + " cs=" + F(fc.Guard360) + " hidden=" + fc.HiddenCount + " fwd=" + V(fc.transform.forward) + " scr=" + scr + " sw=" + Screen.width + " sh=" + Screen.height;
+                + " face=" + V(fc.target.forward) + " fs=" + Cam360.FollowDebug + " gait=" + fc.GaitLine + " cs=" + F(fc.Guard360) + " hidden=" + fc.HiddenCount + " fwd=" + V(fc.transform.forward) + " scr=" + scr + " sw=" + Screen.width + " sh=" + Screen.height;
         }
 
         /// <summary>36 angles x 3 zooms (close, middle, wide): the lens position and the clearance of the line from her head to it. ":low" also pushes the tilt to its lowest.</summary>

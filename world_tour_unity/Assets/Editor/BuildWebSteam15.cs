@@ -13,6 +13,28 @@ public static partial class BuildWeb
 {
     /// <summary>Stage 15B: the switch for the steampunk place: "on" or "off"; -steam15 on|off overrides it for one build. Nothing from Stage 15 goes live before the adviser has seen it.</summary>
     public const string Steam15Default = "on";
+    /// <summary>Stage 15D: the TEXT switch for Brasswick (townspeople's lines, the Outfitters stall, the noticeboard, sticker names): "off" by default until the adviser has read CONTENT_15.md; -steam15text on|off overrides it for one build.</summary>
+    public const string Steam15TextDefault = "off";
+    /// <summary>Stage 15D (STEAM15J): the TOWN switch for Brasswick (townspeople, dogs, the ten floor stickers): "off" by default until the adviser has approved box 1; -steam15town on|off overrides it for one build.</summary>
+    public const string Steam15TownDefault = "off";
+    public static string Steam15TownMode
+    {
+        get
+        {
+            string a = Arg("-steam15town");
+            a = string.IsNullOrEmpty(a) ? Steam15TownDefault : a.Trim().ToLowerInvariant();
+            return a == "on" ? "on" : "off";
+        }
+    }
+    public static string Steam15TextMode
+    {
+        get
+        {
+            string a = Arg("-steam15text");
+            a = string.IsNullOrEmpty(a) ? Steam15TextDefault : a.Trim().ToLowerInvariant();
+            return a == "on" ? "on" : "off";
+        }
+    }
     public static string Steam15Mode
     {
         get
@@ -45,6 +67,19 @@ public sealed class Steam15LiveBuild : IPreprocessBuildWithReport, IPostprocessB
             AssetDatabase.CreateAsset(set, SetPath);
             AssetDatabase.SaveAssets();
         }
+        // 15D: what the runtime-built town needs from the main build (the scene bundle is at its size limit): the town's own character prefabs, one plain material, the text switch
+        var people = new System.Collections.Generic.List<GameObject>();
+        foreach (string n in new[] { "Folk12_Mom", "Folk12_Dad", "Folk12_Grandma", "Folk12_Grandpa", "Folk12_Boy", "Folk12_Kid", "Crew12_Mint", "Crew12_Orange", "Crew12_Yellow" })
+        {
+            var g = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/World/Art12/Characters/Prefabs/" + n + ".prefab");
+            if (g != null) people.Add(g);
+        }
+        set.people = people.ToArray();
+        set.plain = PlainMaterial();
+        set.text = BuildWeb.Steam15TextMode == "on";
+        set.town = BuildWeb.Steam15TownMode == "on";
+        EditorUtility.SetDirty(set); AssetDatabase.SaveAssets();
+        Debug.Log("WT_STEAM15_BUILD people=" + people.Count + " plain=" + (set.plain != null ? 1 : 0) + " text=" + (set.text ? 1 : 0) + " town=" + (set.town ? 1 : 0));
         var l = PlayerSettings.GetPreloadedAssets().Where(o => o != null).ToList();
         l.Add(set);
         PlayerSettings.SetPreloadedAssets(l.ToArray());
@@ -53,7 +88,23 @@ public sealed class Steam15LiveBuild : IPreprocessBuildWithReport, IPostprocessB
     }
 
     static WebGLMemoryGrowthMode _gm; static int _gs; static bool _gsSet;
-    public void OnPostprocessBuild(BuildReport report) { Remove(); if (_gsSet) { PlayerSettings.WebGL.memoryGrowthMode = _gm; PlayerSettings.WebGL.linearMemoryGrowthStep = _gs; _gsSet = false; } }
+    static Material PlainMaterial()
+    {
+        const string mp = "Assets/World/Steam15/Materials/Steam15_Town.mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(mp);
+        if (m != null) return m;
+        var sh = Shader.Find("Universal Render Pipeline/Lit"); if (sh == null) return null;
+        m = new Material(sh) { name = "Steam15_Town" };
+        m.SetColor("_BaseColor", Color.white); m.SetFloat("_Smoothness", 0.15f); m.SetFloat("_Metallic", 0f);
+        AssetDatabase.CreateAsset(m, mp); AssetDatabase.SaveAssets();
+        return m;
+    }
+
+    public void OnPostprocessBuild(BuildReport report)
+    {
+        var s15 = AssetDatabase.LoadAssetAtPath<Steam15Set>(SetPath);
+        if (s15 != null && (s15.text || s15.town)) { s15.text = false; s15.town = false; EditorUtility.SetDirty(s15); AssetDatabase.SaveAssets(); }   // the file on disk stays text-off
+        Remove(); if (_gsSet) { PlayerSettings.WebGL.memoryGrowthMode = _gm; PlayerSettings.WebGL.linearMemoryGrowthStep = _gs; _gsSet = false; } }
 
     static void Remove()
     {

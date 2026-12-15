@@ -29,11 +29,13 @@ namespace WorldTour.World
         /// <summary>Box 1b loader options (all default off = box 1 behaviour). TransitionFirst: leave the old place through an empty scene and free memory BEFORE the download.
         /// UnloadAfterScene: Unload(false) of the scene bundle as soon as its scene is loaded (its file buffer goes). IndexName: which index file to read.</summary>
         public static bool TransitionFirst, UnloadAfterScene;
+        /// <summary>15D (STEAM15J): the town switch of Brasswick (people, dogs, ten floor stickers), set by Steam15TownSwitch. Off: Brasswick has no stickers of its own (no pill count, no book page).</summary>
+        public static bool Steam15Town;
         public static string IndexName = "places.json";
         public static float LastDownloadSeconds { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reset() { _index = null; _embeddedTried = false; _fileLoaded = false; _loaded.Clear(); LastError = ""; TransitionFirst = false; UnloadAfterScene = false; IndexName = "places.json"; }
+        static void Reset() { _index = null; _embeddedTried = false; _fileLoaded = false; _loaded.Clear(); LastError = ""; TransitionFirst = false; UnloadAfterScene = false; Steam15Town = false; IndexName = "places.json"; }
 
         public static string BaseUrl
         {

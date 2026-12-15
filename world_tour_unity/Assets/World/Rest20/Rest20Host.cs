@@ -15,13 +15,15 @@ namespace WorldTour.World.Rest20
 {
     /// <summary>
     /// REST20B: the way into the cafe, behind the switch. On every hub load it builds a lot at the WEST end of the shop row (the mirror of the writing studio's lot at the east end) at run time: nothing is saved into Hub12.unity.
-    /// In range of the door a tag says "[cafe]" and E (or a click on the door) takes her in through the same door the steampunk place uses: Natalia, Bellatrix and the camera ride over the hub's unloading, the hub goes out through an
+    /// In range of the door a tag says "The Encore Cafe" and E (or a click on the door) takes her in through the same door the steampunk place uses: Natalia, Bellatrix and the camera ride over the hub's unloading, the hub goes out through an
     /// empty transition scene, the scene bundle "rest20" comes down, and the room is loaded from it. The room (Rest20Room) leaves by the same door as every shop: LeaveInterior.
     /// Test hook (only with ?wt_test): SendMessage('Rest20','Go', 'enter'|'pos'|'tp:x,z'|'where'|room commands). Log lines R20_*.
     /// </summary>
     [DefaultExecutionOrder(32000)]
     public sealed class Rest20Host : MonoBehaviour
     {
+        /// <summary>TEXT1: the cafe's name on the sign, the door tag and the travel card (the advisor accepted it in CONTENT_20).</summary>
+        public const string CafeName = "The Encore Cafe";
         public const string ObjectName = "Rest20", PlaceId = "rest20", LotName = "Rest20_Lot";
         public const float Range = 2.6f;
         public static Rest20Host Instance { get; private set; }
@@ -117,7 +119,7 @@ namespace WorldTour.World.Rest20
                 bool near = d <= Range;
                 bool show = near && sp.z > 0f && sp.x > 140f && sp.x < Screen.width - 140f && sp.y > 60f && sp.y < Screen.height - 110f;
                 if (near) WorldInput.OfferE("r20door", d, "go in", new Vector2(sp.x, sp.y), false);
-                _ui.SetPin("r20_door", WorldInput.EText("r20door", "[cafe]"), sp, show);
+                _ui.SetPin("r20_door", WorldInput.EText("r20door", CafeName), sp, show);
             }
             Keyboard k = Keyboard.current;
             if (d <= Range && k != null && k.eKey.wasPressedThisFrame && WorldInput.EWins("r20door")) { _pending = false; Begin(); return; }
@@ -166,7 +168,7 @@ namespace WorldTour.World.Rest20
             var sign = new GameObject("Text_Cafe"); sign.transform.SetParent(root, false); sign.transform.localPosition = new Vector3(0, 4.45f, -0.42f);
             var tmp = sign.AddComponent<TextMeshPro>();
             TMP_FontAsset font = Theme.Font(FontRole.Display); if (font != null) tmp.font = font;
-            tmp.text = "[cafe]"; tmp.fontSize = 4f; tmp.enableAutoSizing = true; tmp.fontSizeMin = 1f; tmp.fontSizeMax = 6f;
+            tmp.text = CafeName; tmp.fontSize = 4f; tmp.enableAutoSizing = true; tmp.fontSizeMin = 1f; tmp.fontSizeMax = 6f;
             tmp.alignment = TextAlignmentOptions.Center; tmp.color = new Color32(0x3a, 0x1c, 0x18, 255); tmp.rectTransform.sizeDelta = new Vector2(5.2f, 0.9f); tmp.textWrappingMode = TextWrappingModes.NoWrap;
             sign.transform.localRotation = Quaternion.Euler(0, 180, 0);   // TMP faces away from the camera by default; the sign reads from the street (the studio sign does the same: the sign faces -z)
             _stand = new Vector3(x, 0, front - 1.9f);
@@ -199,10 +201,10 @@ namespace WorldTour.World.Rest20
             game.BeginCard();
             var b = new List<DialogButton>
             {
-                new DialogButton { Label = "[try again]", OnClick = Begin },
-                new DialogButton { Label = "[stay]", Ghost = true, OnClick = () => game.EndCard() }
+                new DialogButton { Label = "Try again", OnClick = Begin },
+                new DialogButton { Label = "Stay here", Ghost = true, OnClick = () => game.EndCard() }
             };
-            ui.OpenDialog("[cafe]", "[closed right now]", "[try again]", b, null);
+            ui.OpenDialog(CafeName, "The cafe could not open just now.", "Try again in a moment.", b, null);
         }
 
         IEnumerator Enter()
@@ -219,7 +221,7 @@ namespace WorldTour.World.Rest20
             var spike = FindFirstObjectByType<SpikeStatus>(); if (spike != null) Carry(spike.gameObject);
             game.BeginCard();
             var ui = FindFirstObjectByType<WorldUi>();
-            if (ui != null) { ui.SetPin("r20_door", "", Vector2.zero, false); ui.FadeTo(0.82f, 0.2f); ui.ShowTravel("[cafe]", "[loading]", "loading"); }
+            if (ui != null) { ui.SetPin("r20_door", "", Vector2.zero, false); ui.FadeTo(0.82f, 0.2f); ui.ShowTravel(CafeName, "Opening the doors", "loading"); }
             var path = new string[1];
             var fetch = PlaceBundles.Fetch(PlaceId, path);
             float w0 = Time.realtimeSinceStartup;

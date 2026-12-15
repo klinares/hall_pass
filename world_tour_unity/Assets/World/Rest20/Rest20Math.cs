@@ -52,13 +52,15 @@ namespace WorldTour.World.Rest20
 
     public sealed class Ing { public string name = "", unit = "", amountText = ""; public Fr amount; }
     public sealed class Dish { public string id = "", name = "", order = ""; public int serves = 2; public decimal price; public List<Ing> ingredients = new List<Ing>(); }
-    public sealed class Question { public string id = "", kind = "", text = "", skill = ""; public int level; public JsonValue calc, answer; }
+    public sealed class Question { public string id = "", kind = "", text = "", skill = "", hint = ""; public int level; public JsonValue calc, answer; public List<string> labels = new List<string>(); }
 
     /// <summary>REST20B: the data of restaurant.json (here the scratch copy with placeholder words), read loudly: every problem is a line in <see cref="Problems"/> and a bad dish or question is skipped, never thrown on.
     /// The rules are the rules of check20.py: <see cref="Measurable"/> for every card amount, <see cref="Rest20Questions.Compute"/> for every answer.</summary>
     public sealed class Rest20Data
     {
         public string cafeName = "";
+        /// <summary>TEXT1 (advisor 110, decision 2): the till questions have their own switch, cafe.till_questions "on" (the default) or "off"; not math_config's dec.</summary>
+        public bool tillOn = true;
         public int tipPercent = 10, shiftsPerDay = 3;
         public List<Dish> dishes = new List<Dish>();
         public Dictionary<string, decimal> prices = new Dictionary<string, decimal>();
@@ -86,7 +88,7 @@ namespace WorldTour.World.Rest20
             JsonValue root; StrictJsonException err;
             if (!StrictJson.TryParse(text ?? "", out root, out err) || root == null || root.Kind != JsonKind.Object) { d.Problems.Add("restaurant: unreadable " + (err != null ? err.Message : "")); return d; }
             JsonValue cafe = root["cafe"];
-            if (cafe != null) { d.cafeName = S(cafe["name"]); if (cafe["tip_percent"] != null) d.tipPercent = cafe["tip_percent"].Int; if (cafe["shifts_per_day_for_coins"] != null) d.shiftsPerDay = cafe["shifts_per_day_for_coins"].Int; }
+            if (cafe != null) { d.cafeName = S(cafe["name"]); if (cafe["till_questions"] != null) d.tillOn = S(cafe["till_questions"]).Trim().ToLowerInvariant() != "off"; if (cafe["tip_percent"] != null) d.tipPercent = cafe["tip_percent"].Int; if (cafe["shifts_per_day_for_coins"] != null) d.shiftsPerDay = cafe["shifts_per_day_for_coins"].Int; }
             JsonValue conv = root["conversions"];
             if (conv != null) foreach (JsonValue c in conv.Items) d.conversions[S(c["from"]) + ">" + S(c["to"])] = c["factor"].Long;
             JsonValue menu = root["menu"];
@@ -107,7 +109,8 @@ namespace WorldTour.World.Rest20
             foreach (JsonValue s in menu["sides"].Items) d.prices[S(s["id"])] = Dec(S(s["price"]));
             foreach (JsonValue j in root["questions"].Items)
             {
-                var q = new Question { id = S(j["id"]), kind = S(j["kind"]), text = S(j["text"]), skill = S(j["skill"]), level = j["level"] != null ? j["level"].Int : 0, calc = j["calc"], answer = j["answer"] };
+                var q = new Question { id = S(j["id"]), kind = S(j["kind"]), text = S(j["text"]), skill = S(j["skill"]), hint = S(j["hint"]), level = j["level"] != null ? j["level"].Int : 0, calc = j["calc"], answer = j["answer"] };
+                if (q.answer != null && q.answer.Kind == JsonKind.Object && q.answer["labels"] != null && q.answer["labels"].Kind == JsonKind.Array) foreach (JsonValue x in q.answer["labels"].Items) q.labels.Add(S(x));
                 if (q.kind == "write") continue;
                 try { Rest20Questions.Compute(d, q); d.questions.Add(q); }
                 catch (Exception e) { d.Problems.Add("question skipped " + q.id + ": " + e.Message); }
@@ -119,7 +122,7 @@ namespace WorldTour.World.Rest20
     /// <summary>REST20B: every answer, computed from the structured "calc" of a question the way check20.py computes it (the C# port; the edit-mode tests compare it with check20's table).</summary>
     public static class Rest20Questions
     {
-        public static readonly string[] Tools = { "kitchen scale", "measuring jug", "measuring spoon", "measuring cups" };
+        public static readonly string[] Tools = { "kitchen scale", "liquid measuring cup", "measuring spoon", "measuring cups" };
 
         static Fr F(JsonValue v) { return Fr.Parse(v.String); }
 
@@ -224,7 +227,7 @@ namespace WorldTour.World.Rest20
         }
 
 
-        /// <summary>The numbers a question needs, with placeholder words (the real wording waits for the adviser's review of CONTENT_20.md).</summary>
+        /// <summary>The numbers a question needs, for the log only (the child reads the file's text).</summary>
         public static string Describe(Rest20Data d, Question q)
         {
             JsonValue c = q.calc; var sb = new StringBuilder();
@@ -251,11 +254,100 @@ namespace WorldTour.World.Rest20
             return sb.ToString().Trim();
         }
 
+        // ---- TEXT1 (advisor 110): equal forms are the same answer everywhere (1 1/2 = 3/2 = 1.5; $4.5 = 4.50; "12:05 PM" = "12:05 pm"); the same rule as same() in check20.py.
+
+        /// <summary>The value of a number in any form a child might give ("1 1/2", "3/2", "1.5", "$4.5", "4.50"), or false when it is not a number. A unit word after it is ignored ("1 1/2 cups").</summary>
+        public static bool TryValue(string s, out Fr v)
+        {
+            v = Fr.Of(0);
+            if (s == null) return false;
+            string t = s.Trim().TrimStart('$').Trim();
+            var parts = new List<string>(); bool rest = false;
+            foreach (string p in t.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (!rest && p.Length > 0 && (char.IsDigit(p[0]) || p[0] == '.')) { parts.Add(p); continue; }
+                rest = true; foreach (char ch in p) if (char.IsDigit(ch)) return false;   // "2 hours 45 minutes" is not one number; "1 1/2 cups" is
+            }
+            if (parts.Count == 0 || parts.Count > 2) return false;
+            try
+            {
+                Fr tot = Fr.Of(0);
+                foreach (string p in parts)
+                {
+                    int k = p.IndexOf('/'), dot = p.IndexOf('.');
+                    if (k > 0) { tot = tot + new Fr(long.Parse(p.Substring(0, k), CultureInfo.InvariantCulture), long.Parse(p.Substring(k + 1), CultureInfo.InvariantCulture)); continue; }
+                    if (dot >= 0)
+                    {
+                        string w = p.Substring(0, dot), f = p.Substring(dot + 1);
+                        if (f.Length == 0 || f.Length > 6) return false;
+                        long den = 1; for (int i = 0; i < f.Length; i++) den *= 10;
+                        tot = tot + Fr.Of(w.Length > 0 ? long.Parse(w, CultureInfo.InvariantCulture) : 0) + new Fr(long.Parse(f, CultureInfo.InvariantCulture), den); continue;
+                    }
+                    tot = tot + Fr.Of(long.Parse(p, CultureInfo.InvariantCulture));
+                }
+                if (parts.Count == 2 && (parts[0].IndexOf('/') >= 0 || parts[0].IndexOf('.') >= 0 || parts[1].IndexOf('/') < 0)) return false;   // "1 1/2" only
+                v = tot; return true;
+            }
+            catch (Exception) { return false; }
+        }
+
+        /// <summary>True when two answers are the same: equal numbers in any form, the same clock time, or the same words (case and spaces ignored). Each "|" part of a two-box answer is compared on its own.</summary>
+        public static bool Same(string a, string b)
+        {
+            a = a ?? ""; b = b ?? "";
+            if (a.IndexOf('|') >= 0 || b.IndexOf('|') >= 0)
+            {
+                string[] x = a.Split('|'), y = b.Split('|'); if (x.Length != y.Length) return false;
+                for (int i = 0; i < x.Length; i++) if (!Same(x[i], y[i])) return false;
+                return true;
+            }
+            Fr va, vb;
+            if (TryValue(a, out va) && TryValue(b, out vb) && a.IndexOf(':') < 0 && b.IndexOf(':') < 0) return va.Equals(vb);
+            int ta, tb; if (TryTime(a, out ta) && TryTime(b, out tb)) return ta == tb;
+            return string.Join(" ", a.Trim().ToLowerInvariant().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)) == string.Join(" ", b.Trim().ToLowerInvariant().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
+        }
+
+        static bool TryTime(string s, out int m) { m = 0; try { if (s.IndexOf(':') < 0) return false; m = TimeMin(s); return true; } catch (Exception) { return false; } }
+
+        /// <summary>TEXT1 (advisor 110): the unit as a word with the right plural: "1 cup", "1/2 cup", "2 cups", "1 1/2 cups"; "1 egg", "2 eggs" for a counted thing (the card's name, made singular or plural).</summary>
+        public static string Amount(Fr v, string unit, string name = null)
+        {
+            bool many = v.N > v.D;
+            string n = v.Mixed();
+            if (unit == "count")
+            {
+                string w = name ?? "";
+                if (many && !w.EndsWith("s")) w += "s"; else if (!many && w.EndsWith("s") && w.Length > 1) w = w.Substring(0, w.Length - 1);
+                return n + (w.Length > 0 ? " " + w : "");
+            }
+            string word;
+            switch (unit)
+            {
+                case "cup": word = "cup"; break;
+                case "tbsp": word = "tablespoon"; break;
+                case "tsp": word = "teaspoon"; break;
+                case "g": word = "gram"; break;
+                case "kg": word = "kilogram"; break;
+                case "ml": word = "milliliter"; break;
+                case "l": word = "liter"; break;
+                default: word = unit; break;
+            }
+            return n + " " + word + (many ? "s" : "");
+        }
+
+        /// <summary>"1 guest is half as many as 2." / "6 guests is 3 times as many as 2." (the working of the scale question, as the file's steps say it).</summary>
+        public static string Times(int guests, int serves)
+        {
+            Fr r = new Fr(guests, serves);
+            if (r.Equals(new Fr(1, 2))) return guests + " guest is half as many as " + serves + ".";
+            return guests + (guests == 1 ? " guest is " : " guests is ") + r.Mixed() + " times as many as " + serves + ".";
+        }
+
         // ---- the choices a child picks from: the right one and three that a real slip would give (a wrong step, the tip left out, the clock hour off ...). Deterministic for a seed.
         public static List<string> Options(Rest20Data d, Question q, string right, int seed)
         {
             var o = new List<string> { right };
-            Action<string> add = s => { if (!string.IsNullOrEmpty(s) && !o.Contains(s)) o.Add(s); };
+            Action<string> add = s => { if (string.IsNullOrEmpty(s)) return; foreach (string x in o) if (Same(x, s)) return; o.Add(s); };   // TEXT1: never two buttons with the same value
             if (q.kind == "measure" && q.calc["type"].String == "choose") { foreach (string t in Tools) add(t); }
             else if (q.kind == "clock" && right.IndexOf('|') >= 0)
             {

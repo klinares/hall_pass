@@ -2,7 +2,7 @@
 //   node Tests/Web/world_dog16.mjs --dir <site> [--gpu d3d11] [--shots <dir>] [--out <results.json>] [--lines <file>] [--offcheck]
 // Steps: old save (no dog16 key) -> hub -> the club booth next to the pet shop -> E -> the room from the scene bundle -> a practice round of 10 (menus by real clicks; one wrong try, one hint; the items by the room's test hook, which presses the same buttons)
 // -> an Intermediate round on one topic -> a buzzer round with the timer off (the question is read aloud: D16_READ) -> a timer-on item that times out -> study corner flip cards -> the ribbon wall -> the ring door and back -> out by the door
-// DOG16B: meet two town dogs on the hub (their cards are added), the breed book in the club (Bellatrix always, the met dogs open, the others locked), the ring walks (down and back, triangle, calm and timed agility, the time-up) with their ribbons on the wall and the home rosette
+// TEXT1: real text (topic names from the file), shots 16_text_{hints,explanation,book_bellatrix,book_corgi}. DOG16B: meet two town dogs on the hub (their cards are added), the breed book in the club (Bellatrix always, the met dogs open, the others locked), the ring walks (down and back, triangle, calm and timed agility, the time-up) with their ribbons on the wall and the home rosette
 // -> back in -> reload inside (the hub, save intact) -> old save in a fresh page has no dog16 key.
 // --offcheck: against a build made with the switch off: no D16 line, no booth, no bundle request, no dog16 key in the save.
 import fs from 'node:fs';
@@ -118,9 +118,10 @@ async function playRound(label, modeLabel, divLabel, topicSteps, opts = {}) {
     }
     if (opts.timer === undefined && opts.checkTimerOff && i === 0) { const s2 = await state(); check(s2.timer === '0', label + ': the timer is off by default'); }
     if (i === 0 && opts.wrongFirst) { mk = lines.length; await go('wrongone'); await wait(/^D16_WRONGONE/, 4000, mk); await sleep(300); const ck = lines.slice(mk).some(l => /^D16_CHECK /.test(l) && / ok=0/.test(l)); check(ck, label + ': a wrong try is checked as wrong (' + kind + ')'); }
-    if (i === 1 && opts.hintOnce) { await press('[hint 1]'); await sleep(300); check(lines.some((l, k) => k >= ii && /^D16_HINT n=1/.test(l)), label + ': hint step 1 shows'); await press('[hint 2]'); await sleep(300); check(lines.some((l, k) => k >= ii && /^D16_HINT n=2/.test(l)), label + ': hint step 2 shows'); }
+    if (i === 1 && opts.hintOnce) { await press('[hint 1]'); await sleep(300); check(lines.some((l, k) => k >= ii && /^D16_HINT n=1/.test(l)), label + ': hint step 1 shows'); await press('[hint 2]'); await sleep(300); check(lines.some((l, k) => k >= ii && /^D16_HINT n=2/.test(l)), label + ': hint step 2 shows'); await sleep(300); await shot('16_text_hints'); }
     mk = lines.length; await go('auto'); await wait(/^D16_AUTO/, 4000, mk);
     const ck = await wait(/^D16_CHECK /, 5000, mk); check(ck >= 0 && / ok=1/.test(lines[ck]), label + ': item ' + i + ' (' + kind + ') answered right through its buttons');
+    if (i === 1 && opts.hintOnce) { await sleep(400); await shot('16_text_explanation'); }
     await clickLabel('[next]');
     const an = await wait(/^D16_ANSWER id=/, 8000, mk); if (an < 0) check(false, label + ': item ' + i + ' was recorded');
   }
@@ -141,7 +142,7 @@ check(JSON.parse(await saveText()).v === 3, 'the save version is still 3');
 res.round1 = r1.done; res.kinds1 = r1.kinds;
 
 // round 2: Intermediate, one topic
-const r2 = await playRound('inter', '[practice]', '[intermediate]', ['[one topic]', '[topic 1]'], {});
+const r2 = await playRound('inter', '[practice]', '[intermediate]', ['[one topic]', 'AKC groups, breeds and origins'], {});
 check(/div=Intermediate/.test(r2.start) && r2.items.every(x => x.level >= 2), 'intermediate: items are levels 2 and 3 (' + r2.items.map(x => x.level).join('') + ')');
 check(r2.items.every(x => x.unit === 'groups'), 'intermediate: all ten from the one topic (' + [...new Set(r2.items.map(x => x.unit))].join(',') + ')');
 check(+r2.done.hinted === 0 && +r2.done.missed === 0 && +r2.done.ribbon === 1 && +r2.done.ribbons === 2, 'intermediate: a clean round earns the ribbon (' + JSON.stringify(r2.done) + ')');
@@ -169,6 +170,16 @@ sv = await saved(); check(sv && !sv.timer, 'timer: turned off again and saved');
   for (let i = 0; i < 11; i++) {
     const pi = await wait(new RegExp('^D16_BOOK i=' + i + ' '), 5000, mk); if (pi < 0) { check(false, 'book: page ' + (i + 1) + ' shows'); break; }
     const f = {}; for (const part of lines[pi].split(' ').slice(1)) { const [k, v] = part.split('='); f[k] = v; } pages.push(f);
+    if (i === 0) { await sleep(400); await shot('16_text_book_bellatrix'); }
+    if (f.id === 'waffles' && f.met === '1') { await sleep(400); await shot('16_text_book_corgi'); }
+    // TEXT1 round 2: an open page has a back side with the fact and the book page; flip it, look, and flip back
+    if (f.met === '1' && (i === 0 || f.id === 'waffles')) {
+      const mf = lines.length; await clickLabel('[flip]');
+      check((await wait(new RegExp('^D16_BOOK i=' + i + ' .* side=back'), 5000, mf)) >= 0, 'book: ' + f.id + ' flips to its back');
+      await sleep(400); await shot(i === 0 ? '16_text_book_bellatrix_back' : '16_text_book_corgi_back');
+      const mb = lines.length; await clickLabel('[flip back]');
+      check((await wait(new RegExp('^D16_BOOK i=' + i + ' .* side=front'), 5000, mb)) >= 0, 'book: ' + f.id + ' flips back to its front');
+    }
     if (i === 0) { const bt0 = lastButtons(); check(bt0 && !bt0.b.some(x => x.label === '[previous]'), 'book: no previous on the first page'); }
     if (f.met === '1' && f.id !== 'bellatrix' && !pages.shot) { pages.shot = true; await sleep(400); await shot('16_dogclub_book'); }
     if (i < 10) { mk = lines.length; await clickLabel('[next card]'); }

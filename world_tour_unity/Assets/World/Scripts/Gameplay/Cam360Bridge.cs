@@ -39,7 +39,7 @@ namespace WorldTour.World.Gameplay
         void Update()
         {
             GameSettings.OrbitAvailable = true;
-            Cam360.SettingOn = GameSettings.OrbitCamera;
+            Cam360.SettingMode = GameSettings.LookCam;
             if (GameSettings.ViewResets != _resets) { _resets = GameSettings.ViewResets; Cam360.RequestReset(); }
             if (!Cam360.Active) { _activeFor = 0f; return; }
             _activeFor += Time.unscaledDeltaTime;

@@ -55,6 +55,7 @@ namespace WorldTour.World.Stickers125
         static bool DefaultExists(S125Area a)
         {
             if (a == null) return false;
+            if (a.Id == "steam15") return WorldTour.World.PlaceBundles.Has("steam15") && WorldTour.World.PlaceBundles.Steam15Town;   // 15D: Brasswick's page only where the place is in the build (the steampunk switch)
             if (!a.Id.StartsWith("st_", StringComparison.Ordinal)) return true;
             return WorldTour.World.PlaceBundles.Can("Street125_" + a.Id.Substring(3));
         }

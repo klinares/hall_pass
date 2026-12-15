@@ -1,0 +1,26 @@
+{
+    "name": "WorldTour.World.Cam360.Tests",
+    "rootNamespace": "WorldTour.World.CamTests",
+    "references": [
+        "WorldTour.World",
+        "WorldTour.Core",
+        "WorldTour.Game",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

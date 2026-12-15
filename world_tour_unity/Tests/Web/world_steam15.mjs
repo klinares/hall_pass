@@ -157,6 +157,17 @@ if (mapOnly) {
 }
 await visit(1);
 await shot('s15_arrive');
+if (opt('--xoff', '')) { await sleep(9000); for (const part of opt('--xoff', '').split(',')) { await go('x:' + part + ':off'); await sleep(500); } console.log('  xoff ' + opt('--xoff', '')); }
+if (argv.includes('--sitshot')) {   // STEAM15K: the bench sitter and the dog from four sides, then stop
+  let tl = ''; for (let k = 0; k < 25; k++) { await sleep(1500); const m0 = lines.length; await go('town'); const i = await wait(/^S15_TOWN_NOW /, 6000, m0); tl = i >= 0 ? lines[i] : ''; if (/ done=1 /.test(tl)) break; }
+  const mm = /sitter1@(-?[\d.]+),(-?[\d.]+)/.exec(tl) || []; const sx = +mm[1], sz = +mm[2]; console.log('  sitter1 at ' + sx + ',' + sz);
+  await go('near:sitter1'); await sleep(500);
+  const cam = async (dx, dz, nm) => { await go('cam:' + [sx + dx, 1.5, sz + dz, sx, 0.7, sz].join(',')); await sleep(1200); await shot(nm); };
+  const sl = lines.find(l => /^S15_SEAT sitter1 /.test(l)) || ''; const sf = /front=(-?[\d.]+),(-?[\d.]+)/.exec(sl) || []; console.log('  ' + sl);
+  if (sf[1] !== undefined) { const fx = +sf[1], fz = +sf[2]; await go('cam:' + [sx + fx * 3.2 - fz * 0.8, 1.4, sz + fz * 3.2 + fx * 0.8, sx, 0.75, sz].join(',')); await sleep(1200); await shot('sit_front'); await go('cam:' + [sx + fx * 3.2 + fz * 1.6, 1.3, sz + fz * 3.2 - fx * 1.6, sx - fz * 0.9, 0.5, sz + fx * 0.9].join(',')); await sleep(1200); await shot('sit_front_dog'); }
+  await cam(0, -3, 'sit_from_south'); await cam(0, 3, 'sit_from_north'); await cam(3, 0, 'sit_from_east'); await cam(-3, 0, 'sit_from_west');
+  await browser.close(); await server.close(); process.exit(0);
+}
 if (argv.includes('--quick')) { if (uncap) { await sleep(2500); res.fpsArrive = await fps(3500); console.log('  fps at the arrival point ' + res.fpsArrive); } res.peakWasmMB = await heap(); res.nre = lines.filter(l => /^NullReferenceException/.test(l)).length; if (linesOut) fs.writeFileSync(linesOut, lines.map((l, i) => i + ' ' + l.slice(0, /NullRef|Exception/.test(l) ? 1500 : 200)).join('\n')); res.hub = res.heapHub; console.log(JSON.stringify(res)); if (outFile) fs.writeFileSync(outFile, JSON.stringify(res, null, 1)); await browser.close(); await server.close(); process.exit(0); }
 if (argv.includes('--shotset3')) {
   await sleep(7000); await shot('15B_square');
@@ -198,6 +209,13 @@ if (argv.includes('--s15c')) {   // 15C shots: the game's own camera first, then
 const lm = lines.find(l => /^S15_MEM before/.test(l)), li = [...lines].reverse().find(l => /^S15_MEM in/.test(l)); res.memBefore = lm; res.memIn = li;
 // the station platform
 let w = await walk(14.8, 38); check(w.ok, 'walk to the station platform ' + JSON.stringify(w.p && w.p.line)); await shot('s15_platform'); res.fpsPlatform = await fps(); console.log('  fps at the platform ' + res.fpsPlatform);
+const probe = async tag => { const xr = {}; xr.base = await fps(3000); for (const part of ['people', 'dogs', 'blobs', 'shadows', 'logic']) { await go('x:' + part + ':off'); await sleep(700); xr[part + '_off'] = await fps(3000); await go('x:' + part + ':on'); await sleep(700); } await go('x:cull:off'); await sleep(900); xr.cull_off = await fps(3000); await go('x:cull:on'); await sleep(1500); res['xprobe_' + tag] = xr; console.log('  XPROBE ' + tag + ' ' + JSON.stringify(xr)); };
+if (argv.includes('--fpsend')) {
+  if (argv.includes('--xprobe')) await probe('platform');   // STEAM15J: the fps numbers only (platform, then the east street), then stop
+  w = await walk(48, 18); w = await walk(24, -30); w = await walk(62, 10); await sleep(1500); res.fpsEast = await fps(); console.log('  fps east street ' + res.fpsEast);
+  if (argv.includes('--xprobe')) await probe('east');
+  res.heapNow = await heap(); res.errors = errs.slice(0, 6); if (outFile) fs.writeFileSync(outFile, JSON.stringify(res, null, 1)); console.log(JSON.stringify(res)); await browser.close(); await server.close(); process.exit(0);
+}
 // the dock: ramp foot, deck, back down
 w = await walk(48, 18); check(w.ok, 'walk to the ramp foot');
 w = await walk(51, 52); check(w.ok && w.p.y > 4.3, 'walk up the ramp onto the raised dock (y=' + (w.p ? w.p.y : '?') + ')'); await shot('s15_dock');
@@ -213,13 +231,150 @@ for (const [id, x, z] of [['s1', 30.8, 1.6], ['s3', 12.6, 9.2], ['s2', 27.0, 21.
   check((await wait(new RegExp('^S15_REFUEL station=' + id + ' '), 4000, mk)) >= 0, 'E at refuel ' + id + ' gives a puff and a sound');
   if (id === 's1') await shot('s15_refuel');
 }
+// ---- 15D box 1 (STEAM15H): the townspeople, the dogs, the ten stickers; with the text switch (--text, and --q "&steam15text=on") the lines, the Outfitters stall, the noticeboard
+// STEAM15J: these checks run only on a build with the town switch on (--town; a test URL gets &steam15town=on). The default run is the old suite: with the town off the place is as it was.
+if (argv.includes('--town')) {
+  const textOn = argv.includes('--text'), lite = argv.includes('--lite'), d15shots = opt('--d15shots', '');
+  const minPeople = lite ? 10 : 12, minDogs = lite ? 1 : 3;   // STEAM15K: Lite is 10 still figures and one still dog
+  const camTo = async (cx, cy, cz, tx, ty, tz, name) => { await go('cam:' + [cx, cy, cz, tx, ty, tz].join(',')); await sleep(900); if (name) await shot(name); };
+  mk = lines.length; await go('town'); let ti = await wait(/^S15_TOWN_NOW /, 6000, mk);
+  for (let k = 0; k < 20 && ti >= 0 && !/ done=1 /.test(lines[ti]); k++) { await sleep(1500); mk = lines.length; await go('town'); ti = await wait(/^S15_TOWN_NOW /, 6000, mk); }
+  const tl = ti >= 0 ? lines[ti] : '';
+  const np = +((/ people=(\d+)/.exec(tl) || [])[1] || 0), nd = +((/ dogs=(\d+)/.exec(tl) || [])[1] || 0);
+  check(np >= minPeople, '15D: the townspeople are there (' + np + ' people, want ' + minPeople + '+)'); check(nd >= minDogs, '15D: the dogs are there (' + nd + ', want ' + minDogs + '+)');
+  if (argv.includes('--xprobe')) {   // what each part costs: the same view with a part switched off and on (fps uncapped)
+    await camTo(25.5, 2.4, 26, 28.7, 1.4, 36); await sleep(1500); const xr = {}; xr.base1 = await fps(3500);
+    for (const part of ['people', 'dogs', 'windows']) { await go('x:' + part + ':off'); await sleep(700); xr[part + '_off'] = await fps(3500); await go('x:' + part + ':on'); await sleep(700); }
+    xr.base2 = await fps(3500); res.xprobe = xr; console.log('  XPROBE ' + JSON.stringify(xr));
+  }
+  const sk = lines.find(l => /^S15_TOWN people=/.test(l)) || ''; check(/skipped=0 /.test(sk), '15D: nobody was left out for a blocked spot (' + sk + ')');
+  const who = {}, dogAt = {}; for (const m of tl.matchAll(/(\w+)@(-?[\d.]+),(-?[\d.]+)/g)) { if (m[1].startsWith('dog_')) dogAt[m[1]] = { x: +m[2], z: +m[3] }; else who[m[1]] = { x: +m[2], z: +m[3] }; }
+  { const sts = lines.filter(l => /^S15_SEAT /.test(l)); check(sts.length >= 1, '15D: the bench sitters took a seat by the bench\'s own shape (' + sts.map(l => l.replace(/^S15_SEAT /, '')).join(' | ') + ')'); res.seats = sts; }
+  const awakeOf = l => +((/ awake=(\d+)/.exec(l) || [])[1] || 0), stillOf = l => +((/ still=(\d+)/.exec(l) || [])[1] || 0);
+  const townNow = async () => { const m0 = lines.length; await go('town'); const i = await wait(/^S15_TOWN_NOW /, 6000, m0); return i >= 0 ? lines[i] : ''; };
+  const bakes = lines.filter(l => /^S15_BAKE \w/.test(l) && !/^S15_BAKE none/.test(l));
+  if (lite) {
+    const st = lines.find(l => /^S15_STILL figures=/.test(l)) || '';
+    check(+((/figures=(\d+)/.exec(st) || [])[1] || 0) >= 11, '15D lite: every person and the dog is a baked still figure (' + st + ')');
+    check(awakeOf(tl) === 0, '15D lite: nobody is animated (awake=' + awakeOf(tl) + ')');
+    check(stillOf(tl) >= minPeople, '15D lite: ' + stillOf(tl) + ' still people');
+    check(bakes.length >= 11 && bakes.every(l => { const v = /verts=(\d+)/.exec(l), c = /colors=(\d+)/.exec(l); return v && c && +c[1] === +v[1]; }), '15D lite: ' + bakes.length + ' baked meshes, each with its vertex colours (' + (bakes[0] || '') + ')');
+    check(lines.some(l => /^S15_STILL .* blobs=1/.test(l)), '15D lite: one mesh of contact shadows');
+    const vmax = Math.max(...bakes.filter(l => !/ dog_/.test(l)).map(l => +((/verts=(\d+)/.exec(l) || [])[1] || 0))); const vall = bakes.reduce((a, l) => a + +((/verts=(\d+)/.exec(l) || [])[1] || 0), 0);
+    check(vmax <= 4200, '15D lite: each baked person is a cheap mesh (largest ' + vmax + ' vertices, all figures ' + vall + ')'); res.liteVertsMax = vmax; res.liteVertsAll = vall;
+  } else {
+    let maxAwake = awakeOf(tl), maxStill = stillOf(tl);
+    for (const id of ['porter', 'stroller1', 'dogwalker_east', 'airship_fan', 'mechanic', 'sitter1']) { await go('near:' + id); await sleep(1300); const l = await townNow(); maxAwake = Math.max(maxAwake, awakeOf(l)); maxStill = Math.max(maxStill, stillOf(l)); }
+    check(maxAwake <= 6, '15D standard: at most 6 people animate at once (most seen ' + maxAwake + ', most still ' + maxStill + ')'); res.town_awake_max = maxAwake; res.town_still_max = maxStill;
+  }
+  res.town = { people: np, dogs: nd, line: sk };
+  if (d15shots) {
+    if (lite) {
+      const a = who['stroller1'] || { x: 25, z: 0 }, b = who['stroller2'] || { x: 27, z: 3 }, c = who['sitter1'] || { x: 25, z: 5 };
+      const cx = (a.x + b.x + c.x) / 3, cz = (a.z + b.z + c.z) / 3;
+      await go('near:stroller1'); await sleep(500); await camTo(24, 3.2, -5.5, 25.5, 1.2, 4, '15D_lite');   // the square, from the same spot as the Standard shot (not through a wall)
+      await camTo(a.x + 2.2, 1.5, a.z - 3.2, a.x, 1.0, a.z, '15D_lite_a'); await camTo(b.x - 2.2, 1.5, b.z - 3.2, b.x, 1.0, b.z, '15D_lite_b');
+      const sl = lines.find(l => /^S15_SEAT sitter1 /.test(l)) || '', sf = /front=(-?[\d.]+),(-?[\d.]+)/.exec(sl) || [], fx = +(sf[1] || 0), fz = +(sf[2] || -1);   // from the bench's front (STEAM15N)
+      await camTo(c.x + fx * 3.0 - fz * 0.7, 1.4, c.z + fz * 3.0 + fx * 0.7, c.x, 0.8, c.z, '15D_lite_sit');
+    } else { await go('near:stroller1'); await sleep(500); await camTo(24, 3.2, -5.5, 25.5, 1.2, 4, '15D_square'); }
+    await go('near:porter'); await sleep(700); await go('near:conductor'); await sleep(500); const cd = who['conductor'] || { x: 28.7, z: 33 };
+    await camTo(cd.x + 5, 2.2, cd.z + 2.5, cd.x, 1.3, cd.z, '15D_station_a'); await camTo(cd.x - 4.5, 2.4, cd.z - 3, cd.x, 1.3, cd.z, '15D_station_b'); await camTo(cd.x, 2.8, cd.z + 7, cd.x, 1.3, cd.z, '15D_station_c');
+    const lit = lines.filter(l => /^S15_LIT /.test(l)).map(l => l.split(' ').slice(1).map(Number));
+    for (let k = 0; k < Math.min(3, lit.length); k++) { const [wx, wy, wz] = lit[k * 4 % lit.length]; let dx = 24 - wx, dz = 0 - wz; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl; await camTo(wx + dx * 9, wy + 0.8, wz + dz * 9, wx, wy, wz, '15D_win_' + (k + 1)); }
+    // the floor sticker (number 2 is by the square), before it is picked up
+    await camTo(36.3, 1.7, -8.0, 33.8, 0.0, -4.5, '15D_floorsticker');
+  }
+  // a dog: stand by it, E pets it (a happy dance and hearts; no card, no words)
+  let petted = false;
+  for (let a = 0; a < 4 && !petted; a++) { await go('near:dog:1'); await sleep(600); mk = lines.length; await key('e', 300); petted = (await wait(/^S15_PET 1/, 2500, mk)) >= 0; }
+  check(petted, '15D: E pets the first dog');
+  if (d15shots && lite) { const dg = dogAt['dog_sitter1'] || Object.values(dogAt)[0]; if (dg) { const sl = lines.find(l => /^S15_SEAT sitter1 /.test(l)) || '', sf = /front=(-?[\d.]+),(-?[\d.]+)/.exec(sl) || [], fx = +(sf[1] || 0), fz = +(sf[2] || -1); await go('near:dog:1'); await sleep(500); await camTo(dg.x + fx * 1.9 - fz * 0.8, 1.0, dg.z + fz * 1.9 + fx * 0.8, dg.x, 0.4, dg.z, '15D_lite_dog'); } }
+  if (d15shots) { await go('pos'); await sleep(200); const pl = [...lines].reverse().find(l => /^S15_POS /.test(l)); const q = pl ? pl.split(' ') : []; if (q.length > 3) { const px = +q[1], pz = +q[3]; await camTo(px + 1.6, 1.3, pz - 2.4, px, 0.6, pz, '15D_dog'); } }
+  if (!textOn) { await go('near:porter'); await sleep(500); mk = lines.length; await key('e', 400); await sleep(600); check(!lines.slice(mk).some(l => /^S15_TALK/.test(l)), '15D: without the text switch nobody has a line to say'); }
+  // the ten stickers: the pill counts (WT_STICK125 found count=n)
+  mk = lines.length; let counted = 0;
+  for (let n = 1; n <= 10; n++) {
+    const m1 = lines.length; await send('WorldGame', 'TestStick125', 'find:steam15:' + n); await sleep(500); await key('e', 400);
+    const g = await wait(new RegExp('^WT_STICK125 found area=steam15 n=' + n + ' '), 8000, m1);
+    if (g >= 0) { counted++; if (n === 1 && d15shots) { await sleep(300); await shot('15D_sticker'); } } else { await key('e', 400); const g2 = await wait(new RegExp('^WT_STICK125 found area=steam15 n=' + n + ' '), 4000, m1); if (g2 >= 0) counted++; }
+  }
+  check(counted === 10, '15D: all ten brass stickers found, the pill counts to 10 (' + counted + ')');
+  check(lines.slice(mk).some(l => /^WT_STICK125 gift /.test(l)) || lines.slice(mk).some(l => /count=10 /.test(l)), '15D: the tenth gives the page its gift');
+  if (textOn) {
+    const ids = Object.keys(who); let talked = 0;
+    for (const id of ids) {
+      let ok = false;
+      for (let a = 0; a < 3 && !ok; a++) {
+        const cur = Object.assign({}, who); mk = lines.length; await go('near:' + id); await key('e', 250);
+        // the stall keeper's E is the stall (STEAM15N): that is his talk; the dialog is closed again before the stall check below
+        ok = (await wait(id === 'outfitter' ? /^S15_STALL open/ : new RegExp('^S15_TALK ' + id + '$'), 2500, mk)) >= 0;
+        if (ok) { await sleep(300); if (d15shots && /^(porter|sitter1|sitter2|outfitter)$/.test(id)) await shot(id === 'porter' ? '15D_talk' : '15D_talk_' + id); await go('close'); await sleep(500); }
+      }
+      if (ok) talked++; else console.log('  (no talk with ' + id + ')');
+    }
+    check(talked === ids.length, '15D: she talks to every one of the ' + ids.length + ' people with E (' + talked + ')');
+    // the Outfitters stall: open it, buy goggles, coins go down, it is worn
+    mk = lines.length; await go('near:stall'); await sleep(600); await key('e', 400);
+    check((await wait(/^S15_STALL open/, 4000, mk)) >= 0, '15D: E at the Outfitters stall opens it'); if (d15shots) { await sleep(400); await shot('15D_stall_card'); }
+    mk = lines.length; await go('coins'); const c0i = await wait(/^S15_COINS /, 3000, mk); const c0 = c0i >= 0 ? +lines[c0i].split(' ')[1] : -1;
+    mk = lines.length; await go('buy:0'); const bi = await wait(/^S15_BUY goggles result=/, 4000, mk);
+    check(bi >= 0 && /result=bought/.test(lines[bi]), '15D: she buys the goggles (' + (bi >= 0 ? lines[bi] : 'none') + ')');
+    mk = lines.length; await go('coins'); const c1i = await wait(/^S15_COINS /, 3000, mk); const c1 = c1i >= 0 ? +lines[c1i].split(' ')[1] : -1;
+    check(c0 > 0 && c1 >= 0 && c1 < c0, '15D: her coins went down (' + c0 + ' -> ' + c1 + ')');
+    if (d15shots) {   // the stall card's other three lines: bought, wearing, not enough coins
+      await sleep(500); await shot('15D_stall_bought');
+      await go('buy:0'); await sleep(900); await shot('15D_stall_wearing');
+      mk = lines.length; await go('buy:4'); await wait(/^S15_BUY tophat result=/, 4000, mk); await sleep(900); await shot('15D_stall_short');
+    }
+    await go('close'); await sleep(900);
+    if (d15shots) { await go('near:stall'); await sleep(600); await camTo(30, 1.8, 10.5, 30, 1.6, 16.6, '15D_stall'); }
+    res.coinsBefore = c0; res.coinsAfter = c1;
+    mk = lines.length; await go('near:board'); await sleep(600); await key('e', 400);
+    check((await wait(/^S15_BOARD read/, 4000, mk)) >= 0, '15D: E at the noticeboard reads it'); if (d15shots) { await sleep(400); await shot('15D_board_card'); }
+    await go('close'); await sleep(500);
+    if (d15shots) { await go('near:board'); await sleep(500); await camTo(31.0, 1.8, 4.0, 34.2, 1.6, 4.0, '15D_board'); }
+  } else {
+    check(!lines.some(l => /^S15_STALL|^S15_BOARD|^S15_TALK/.test(l)), '15D: without the text switch there is no stall, no board, no line');
+  }
+  if (d15shots) {
+    for (const id of ['sitter1', 'sitter2']) {   // each seat from its own front, and from the side
+      const c = who[id], sl = lines.find(l => new RegExp('^S15_SEAT ' + id + ' ').test(l)) || '', sf = /front=(-?[\d.]+),(-?[\d.]+)/.exec(sl);
+      if (!c || !sf) continue; const fx = +sf[1], fz = +sf[2];
+      await go('near:' + id); await sleep(700);
+      await camTo(c.x + fx * 3.4 - fz * 0.6, 1.5, c.z + fz * 3.4 + fx * 0.6, c.x, 0.8, c.z, '15D_seat_' + id);
+      await camTo(c.x + fx * 1.2 - fz * 3.2, 1.5, c.z + fz * 1.2 + fx * 3.2, c.x, 0.7, c.z, '15D_seat_' + id + '_side');
+    }
+    await go('near:airship_fan'); await sleep(300);
+    await camTo(51.2, 6.8, 44.5, 54.6, 6.4, 50, '15D_dock');
+    await go('tp:39,9.9'); await sleep(2500); await camTo(38, 2.3, 9.4, 76, 1.5, 9.8, '15D_far'); await go('town'); await sleep(300);
+    await go('near:apprentice'); await sleep(300); const ap = who['apprentice'] || { x: 23, z: -20 };
+    await camTo(ap.x - 2.0, 1.7, ap.z - 3.0, ap.x, 1.2, ap.z, '15D_street');
+  }
+} else {
+  // the town is off: nothing of 15D exists (no people, no dogs, no stall, no board) and Brasswick has no stickers that count
+  await sleep(1500);
+  check(!lines.some(l => /^S15_TOWN|^S15_PERSON|^S15_DOG|^S15_STALL|^S15_BOARD|^S15_TALK/.test(l)), '15D off: the town is not built (no S15_TOWN / PERSON / DOG / STALL / BOARD line)');
+  mk = lines.length; await send('WorldGame', 'TestStick125', 'find:steam15:1'); await sleep(600); await key('e', 400); await sleep(800);
+  check(!lines.slice(mk).some(l => /^WT_STICK125 found area=steam15/.test(l)), '15D off: no Brasswick sticker is found or counted');
+  check(!lines.some(l => /^WT_STICK125 found area=steam15/.test(l)), '15D off: the pill never counted a Brasswick sticker');
+}
 await leave(1);
+if (argv.includes('--town') && argv.includes('--text') && opt('--d15shots', '')) {   // the sticker book's Brasswick page (the last one), from the hub
+  const stk = c => send('WorldGame', 'TestStick125', c);
+  let m0 = lines.length; await stk('book');
+  const o = await wait(/^WT_STICK125 book open /, 15000, m0); check(o >= 0, '15D: the sticker book opens (' + (o >= 0 ? lines[o] : 'none') + ')');
+  await sleep(1200);
+  const n = +((/ pages=(\d+)/.exec(o >= 0 ? lines[o] : '') || [])[1] || 0);   // Brasswick is the last area in the data: its page is the last one
+  if (n > 0) { m0 = lines.length; await stk('bookpage:' + n); const i = await wait(/^WT_STICK125_TEST bookpage=/, 4000, m0); await sleep(2500); await shot('15D_book'); console.log('  ' + (i >= 0 ? lines[i] : 'no bookpage line')); }
+  await stk('bookclose'); await sleep(900);
+}
 const afterFirst = res.heapLeft1;
 await visit(2);
 await leave(2);
 for (const n of [3, 4]) { await visit(n); await leave(n); }
 check(res.heapIn4 <= res.heapIn2 + 17, 'four visits in a row: the wasm heap on entering is flat (' + [res.heapIn1, res.heapIn2, res.heapIn3, res.heapIn4].join(', ') + ' MB; 16 MB steps on a linear build)');
 check(res.heapLeft4 <= res.heapLeft2 + 17, 'four visits: the heap after leaving is flat (' + [res.heapLeft1, res.heapLeft2, res.heapLeft3, res.heapLeft4].join(', ') + ' MB)');
+check(Math.max(res.heapIn1, res.heapIn2, res.heapIn3, res.heapIn4) <= 336, 'STEAM15K: the wasm heap on entering is at most 336 MB on every one of the four visits (' + [res.heapIn1, res.heapIn2, res.heapIn3, res.heapIn4].join(', ') + ' MB)');
 check(res.heapIn2 <= res.heapIn1 + 17, 'second visit: the wasm heap did not grow (' + res.heapIn1 + ' then ' + res.heapIn2 + ' MB)');
 check(res.heapLeft2 <= res.heapLeft1 + 17, 'after leaving twice the heap is no higher than after leaving once (' + res.heapLeft1 + ' then ' + res.heapLeft2 + ' MB)');
 const memLine = tag => lines.find(l => new RegExp('^S15_MEM ' + tag + ' ').test(l)) || '';

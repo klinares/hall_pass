@@ -76,6 +76,10 @@ namespace WorldTour.World.Rest20
     public static class Rest20Rules
     {
         public const int CoinShiftsPerDay = 3, CustomersPerShift = 6;
+        /// <summary>TEXT1 (advisor 110, decision 3): a full day of 3 paid shifts pays at most about 150 coins, a little under a venue session. An answer pays 2 coins first try, 1 with the hint, 0 after a miss
+        /// (14 answers x 2 + the 15 star bonus = 43 a shift, 129 a day), and the day never pays more than <see cref="DayCoinCap"/>.</summary>
+        public const int FirstTryCoins = 2, HintedCoins = 1, DayCoinCap = 150;
+        public static int AnswerCoins(bool firstTry, bool hinted) { return firstTry ? FirstTryCoins : hinted ? HintedCoins : 0; }
         public static readonly string[] GreyDishes = { "fried_rice", "quesadilla", "tomato_pasta" };
         /// <summary>The table each customer sits at (index into the room's 6 tables, seats 2 2 4 4 4 6) and the guests that sit there.</summary>
         public static readonly int[] TableOf = { 3, 0, 2, 5, 4, 1 };
@@ -104,6 +108,7 @@ namespace WorldTour.World.Rest20
             if (st.DayShifts < CoinShiftsPerDay)
             {
                 paid = Math.Max(0, answerCoins) + Bonus(stars);
+                paid = Math.Max(0, Math.Min(paid, DayCoinCap - st.DayCoins));
                 st.DayShifts++; st.DayCoins += paid;
                 if (blob != null) blob.Fans.Coins += paid;
             }
@@ -152,7 +157,7 @@ namespace WorldTour.World.Rest20
                 var c = new Customer { Table = TableOf[i], Guests = GuestsOf[i], Dish = dish };
                 c.Ing = PickIng(dish, c.Guests, i, out c.Amount);
                 if (c.Ing == null) { c.Guests = 2; c.Ing = PickIng(dish, 2, i, out c.Amount); }
-                c.Till = Pick(d, "till", LevelOf(blob, "dec"), rnd);
+                c.Till = d.tillOn ? Pick(d, "till", LevelOf(blob, "dec"), rnd) : null;   // TEXT1: the till's own switch (cafe.till_questions), on by default
                 if (i == 1) c.Extra = Pick(d, "measure", LevelOf(blob, "md"), rnd);
                 if (i == 3) c.Extra = Pick(d, "clock", LevelOf(blob, "ops"), rnd);
                 l.Add(c);

@@ -10,7 +10,7 @@ using WorldTour.World.Dogs125;
 
 namespace WorldTour.World.Dog16.Tests
 {
-    /// <summary>DOG16B: the breed book, the ring walk and the home rosette in edit mode: the breed file (placeholders, real structure), meeting a dog, the ring courses and a walk's rules, the save key (old saves), the rosette in the home catalogue.</summary>
+    /// <summary>DOG16B: the breed book, the ring walk and the home rosette in edit mode: the breed file (TEXT1: the real cards), meeting a dog, the ring courses and a walk's rules, the save key (old saves), the rosette in the home catalogue.</summary>
     public class Dog16BookTests
     {
         static string Dir { get { return Path.Combine(Application.dataPath, "World/Dog16/Data"); } }
@@ -24,9 +24,18 @@ namespace WorldTour.World.Dog16.Tests
             Assert.AreEqual("bellatrix", b.Cards[0].Id); Assert.AreEqual("herding", b.Cards[0].Group);
             foreach (BreedCard c in b.Cards)
             {
-                Assert.IsTrue(c.Breed.StartsWith("[") && c.GroupText.StartsWith("[") && c.BredFor.StartsWith("[") && c.Origin.StartsWith("[") && c.Fact.StartsWith("[") && c.SourceNote.StartsWith("["), c.Id);
+                Assert.IsFalse(c.Breed.Contains("[") || c.GroupText.Contains("[") || c.BredFor.Contains("[") || c.Origin.Contains("[") || c.Fact.Contains("[") || c.SourceNote.Contains("["), c.Id);   // TEXT1: the real cards
                 Assert.IsTrue(System.Array.IndexOf(Dog16Breeds.Groups, c.Group) >= 0, c.Id);
             }
+        }
+
+        [Test] public void Breeds_TheAdvisorsCountries_AndTheCorgiFact()
+        {
+            // TEXT1 (advisor 99, points 4 and 5)
+            Dog16Breeds b = Load();
+            Assert.AreEqual("Scotland", b.Find("biscuit").Origin); Assert.AreEqual("Germany", b.Find("noodle").Origin); Assert.AreEqual("Wales", b.Find("waffles").Origin);
+            Assert.AreEqual("Siberia in Russia", b.Find("juneau").Origin); Assert.AreEqual("named for Dalmatia, a region of Croatia; its early history is not certain", b.Find("domino").Origin);
+            Assert.AreEqual("Pembroke Welsh Corgi", b.Find("waffles").Breed); StringAssert.Contains("p. 125", b.Find("waffles").SourceNote); StringAssert.Contains("herding sheep", b.Find("waffles").Fact);
         }
 
         [Test] public void Breeds_HaveACardForEveryTownDog_InTheirOrder_AndNoOtherCard()

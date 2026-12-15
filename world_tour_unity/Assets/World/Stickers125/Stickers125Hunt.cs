@@ -273,6 +273,7 @@ namespace WorldTour.World.Stickers125
         {
             if (_game == null) return "";
             string n = scene.name ?? "";
+            if (n == "Steam15") return Data != null && Data.Area("steam15") != null && WorldTour.World.PlaceBundles.Steam15Town ? "steam15" : "";   // 15D: Brasswick has its own ten (it is entered as an interior, so this comes before that test)
             if (n.StartsWith("Street125_", StringComparison.Ordinal)) return "st_" + n.Substring("Street125_".Length).ToLowerInvariant();   // the street scene is entered as an interior ("street125_<venue>"): this test comes before the interior test
             if (_game.InInterior) return "";
             if (n.StartsWith("Interior", StringComparison.Ordinal) || n.StartsWith("Home", StringComparison.Ordinal)) return "";

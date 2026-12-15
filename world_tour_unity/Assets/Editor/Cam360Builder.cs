@@ -17,7 +17,11 @@ using WorldTour.World;
 public static class Cam360Builder
 {
     // CAM360D: the town, the eight venues, the four shop interiors and the home
-    static readonly string[] Scenes = { "Hub12", "Place_Coffee12", "Place_Records12", "Place_Rec12", "Place_Rooftop12", "Place_Club12", "Place_Theater12", "Place_Festival12", "Place_Arena12", "Interior12_Boutique", "Interior12_Furniture", "Interior12_Music", "Interior12_Pets", "Home12" };
+    static readonly string[] Scenes = { "Hub12", "Place_Coffee12", "Place_Records12", "Place_Rec12", "Place_Rooftop12", "Place_Club12", "Place_Theater12", "Place_Festival12", "Place_Arena12", "Interior12_Boutique", "Interior12_Furniture", "Interior12_Music", "Interior12_Pets", "Home12",
+        "Street125_coffee", "Street125_records", "Street125_rec", "Street125_rooftop", "Street125_club", "Street125_theater", "Street125_festival", "Street125_arena" };   // CAM360E: the eight venue streets
+    /// <summary>CAM360E: -cam360only a,b limits a run to those scenes (and BuildAll then only replaces their maps); Steam15 (Brasswick) is only ever checked here, its map is made at run time.</summary>
+    static string[] Only() { var ca = Environment.GetCommandLineArgs(); string a = null; for (int i = 0; i < ca.Length - 1; i++) if (ca[i] == "-cam360only") a = ca[i + 1]; return string.IsNullOrEmpty(a) ? null : a.Split(','); }
+    static IEnumerable<string> Pick(IEnumerable<string> all) { var o = Only(); return o == null ? all : all.Where(n => o.Contains(n)); }
     static bool IsHub(string n) { return n == "Hub12"; }
     static bool IsRoom(string n) { return n.StartsWith("Interior") || n.StartsWith("Home"); }
     /// <summary>The widest the lens may stand from her in a place (metres). The town keeps the tier's own (26 m Standard, 16 m Lite); a venue is smaller and a room much smaller.</summary>
@@ -107,16 +111,20 @@ public static class Cam360Builder
         Directory.CreateDirectory(LogDir);
         var log = new StringBuilder();
         var grids = new List<Cam360Set.VoxelGrid>();
-        foreach (string name in Scenes)
+        foreach (string name in Pick(Scenes))
         {
             var g = Measure(name, log);
             if (g != null) grids.Add(g);
         }
         var dress = new List<Cam360Set.Dress>();
-        foreach (string name in Scenes) { var d = MeasureDress(name, log); if (d != null) dress.Add(d); }
+        foreach (string name in Pick(Scenes)) { var d = MeasureDress(name, log); if (d != null) dress.Add(d); }
         var set = Cam360LiveBuild.Ensure();   // after the last scene change (it unloads unused assets)
-        set.grids = grids.ToArray();
-        set.dress = dress.ToArray();
+        if (Only() == null) { set.grids = grids.ToArray(); set.dress = dress.ToArray(); }
+        else
+        {
+            var keep = set.grids.Where(x => x != null && !grids.Any(y => y.scene == x.scene)).ToList(); keep.AddRange(grids); set.grids = keep.ToArray();
+            var keepD = set.dress.Where(x => x != null && !dress.Any(y => y.scene == x.scene)).ToList(); keepD.AddRange(dress); set.dress = keepD.ToArray();
+        }
         EditorUtility.SetDirty(set);
         AssetDatabase.SaveAssets();
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -229,15 +237,16 @@ public static class Cam360Builder
         int bad = 0, n = 0, spots = 0, hemmed = 0;
         var hemBy = new int[9];
         float worstSphere = 99f;
-        foreach (string name in Scenes)
+        foreach (string name in Pick(Scenes.Concat(new[] { Cam360Runtime.Brasswick })))
         {
             var added = Solidify(name, out var follow, out var player, out int skipped);
             var grid = set.GridFor(name);
             var tmp = ScriptableObject.CreateInstance<Cam360Set>();   // after the scene opened: opening it unloads unsaved objects
             tmp.hideFlags = HideFlags.HideAndDontSave; tmp.mode = "on"; tmp.grids = set.grids;
             Cam360.Use(tmp);
-            Cam360.SettingOn = true;   // the card's switch counts as on for this check
+            Cam360.SettingMode = 1;   // the card's switch counts as on for this check
             if (!Cam360.Begin(name)) { Debug.Log("WT_CAM360VERIFY begin failed " + name); continue; }
+            if (grid == null) grid = Cam360.CurrentGrid;   // Brasswick: the map the game makes when she walks in
             var p12 = Cam12.For(name);
             Vector3 raw = Cam12.Scale(follow.offset, p12, 0f);   // the live build runs Cam12 on
             var cam = follow.GetComponent<Camera>();

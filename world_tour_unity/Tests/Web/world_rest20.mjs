@@ -1,4 +1,4 @@
-// REST20B: the cafe "The Encore Cafe" (grey-box loop), in the real browser. Needs a build made with `-rest20 on` (--dir points at it) and its Bundles folder (the live world/ has the switch off).
+// REST20B: the cafe "The Encore Cafe" (grey-box loop), in the real browser. TEXT1: real text (labels Calm, Timed, Hint, OK), the leave-mid-shift confirm (No stays, Yes leaves and pays nothing), shot 20A_leave. Needs a build made with `-rest20 on` (--dir points at it) and its Bundles folder (the live world/ has the switch off).
 //   node Tests/Web/world_rest20.mjs --dir <site> [--gpu d3d11] [--shots <dir>] [--out <results.json>] [--lines <file>] [--offcheck]
 // Steps: the game boots on an old save (no rest20 key, 100 coins) and she arrives in the hub; the cafe door is built at the west end of the shop row; the key E at the door takes her (and Bellatrix and the camera) in through
 // the bundle; a calm shift of 6 customers is played by real clicks and real E presses (one wrong first try, one hint), the coins and stars arrive at the shift end and match the save; a timed shift (2 customers); two more one-customer
@@ -69,7 +69,7 @@ const ri = await wait(/^R20_READY|^R20_FAIL/, 240000, mk);
 check(ri >= 0 && /^R20_READY/.test(lines[ri]), 'E at the door: the room is up (' + (ri >= 0 ? lines[ri] : 'timeout') + ')');
 if (!(ri >= 0 && /^R20_READY/.test(lines[ri]))) { console.log(lines.slice(-30).join('\n')); await browser.close(); await server.close(); process.exit(1); }
 await sleep(2500);
-const di = lines.findIndex(l => /^R20_DATA /.test(l)); check(di >= 0 && /problems=0/.test(lines[di]) && /dishes=12 questions=41/.test(lines[di]), 'the placeholder file reads with no problem (' + (lines[di] || 'none') + ')');
+const di = lines.findIndex(l => /^R20_DATA /.test(l)); check(di >= 0 && /problems=0/.test(lines[di]) && /dishes=12 questions=41/.test(lines[di]), 'the real-text file reads with no problem (' + (lines[di] || 'none') + ')');
 check(lines.some(l => /^R20_BUNDLE_DOWNLOADED/.test(l)), 'the room came from the scene bundle'); res.bundleLine = lines.find(l => /^R20_BUNDLE_DOWNLOADED/.test(l));
 await shot('20A_room');
 res.fpsRoom = await fps(); console.log('  fps in the room ' + res.fpsRoom);
@@ -88,7 +88,7 @@ async function playShift(label, choice, opts = {}) {
   mk = lines.length; await tp(sp.open); await key('e', 600);
   let st = await state(); check(st.dialog === '1', label + ': E at the open sign opens the shift card');
   if (label === 'calm') await shot('20A_start');
-  let bt = lastButtons(); const want = choice === 'calm' ? '[calm]' : '[timed]'; const btn = bt.b.find(x => x.label === want); check(!!btn, label + ': the card has ' + want); await clickAt(btn);
+  let bt = lastButtons(); const want = choice === 'calm' ? 'Calm' : 'Timed'; const btn = bt.b.find(x => x.label === want); check(!!btn, label + ': the card has ' + want); await clickAt(btn);
   const sstart = await wait(/^R20_SHIFT_START/, 5000, mk); check(sstart >= 0 && new RegExp('calm=' + (choice === 'calm' ? 1 : 0)).test(lines[sstart]), label + ': the shift starts (' + lines[sstart] + ')');
   const nCust = +/customers=(\d+)/.exec(lines[sstart])[1];
   let doneIdx = -1, firstScale = true, hintUsed = false, t = {}, guard = Date.now() + 25 * 60 * 1000, lastKey = '';
@@ -100,11 +100,11 @@ async function playShift(label, choice, opts = {}) {
       const rl = q ? norm((/label=(\S+)/.exec(lines[q.i]) || [])[1] || '') : '';
       const isQ = q && bt && bt.b.some(x => norm(x.label) === rl);
       if (isQ) {
-        let cur = bt.b.filter(x => x.label !== '[hint]'); const hint = bt.b.find(x => x.label === '[hint]');
+        let cur = bt.b.filter(x => x.label !== 'Hint'); const hint = bt.b.find(x => x.label === 'Hint');
         const isScale = /\[recipe/.test('') ; 
-        if (!hintUsed && opts.hintOnce && !firstScale && hint && cur.length === 4) { hintUsed = true; await clickAt(hint); await sleep(300); bt = lastButtons(); cur = bt.b.filter(x => x.label !== '[hint]'); }
+        if (!hintUsed && opts.hintOnce && !firstScale && hint && cur.length === 4) { hintUsed = true; await clickAt(hint); await sleep(300); bt = lastButtons(); cur = bt.b.filter(x => x.label !== 'Hint'); }
         if (firstScale && opts.wrongFirst) {
-          firstScale = false; const wrong = cur.find(x => norm(x.label) !== rl); await clickAt(wrong); await sleep(300); bt = lastButtons(); cur = bt.b.filter(x => x.label !== '[hint]');
+          firstScale = false; const wrong = cur.find(x => norm(x.label) !== rl); await clickAt(wrong); await sleep(300); bt = lastButtons(); cur = bt.b.filter(x => x.label !== 'Hint');
         }
         firstScale = false;
         const r = cur.find(x => norm(x.label) === rl) || cur[0]; await clickAt(r);
@@ -129,7 +129,7 @@ async function playShift(label, choice, opts = {}) {
   check((lines.slice(mk).filter(l => /^R20_CUSTOMER /.test(l)).length) === nCust, label + ': ' + nCust + ' customers came');
   await sleep(600);
   if (!shotsTaken.done) { shotsTaken.done = true; await shot('20A_shiftdone'); }
-  bt = lastButtons(); const ok = bt && bt.b.find(x => x.label === '[ok]'); if (ok) await clickAt(ok);
+  bt = lastButtons(); const ok = bt && bt.b.find(x => x.label === 'OK'); if (ok) await clickAt(ok);
   await sleep(500);
   return f;
 }
@@ -163,6 +163,23 @@ await sleep(3000); const mk2 = lines.length; await go('where'); const wi = await
 // a second visit works (the bundle comes down again) and a reload inside puts her on the hub with the save intact
 await go('tp:' + door.x + ',' + door.z); await sleep(900); mk = lines.length; await key('e', 400);
 const r2 = await wait(/^R20_READY|^R20_FAIL/, 240000, mk); check(r2 >= 0 && /^R20_READY/.test(lines[r2]), 'second visit: the room is up'); await sleep(2500);
+// TEXT1 (advisor 113, choice 4): leaving mid-shift asks first; No stays in the shift, Yes leaves and pays nothing
+{
+  const cBefore = await coins();
+  mk = lines.length; await tp(sp.open); await key('e', 600); let bt0 = lastButtons(); const calmB = bt0 && bt0.b.find(x => x.label === 'Calm'); if (calmB) await clickAt(calmB);
+  check((await wait(/^R20_SHIFT_START/, 5000, mk)) >= 0, 'leave test: a shift starts');
+  await sleep(800); await tp({ x: sp.door.x, z: sp.door.z + 0.3 }); await sleep(500); mk = lines.length; await key('e', 600);
+  const la = await wait(/^R20_LEAVE_ASK/, 5000, mk); check(la >= 0, 'E at the door mid-shift asks first');
+  await sleep(400); let lb = lastButtons(); await shot('20A_leave');
+  check(lines.slice(mk).some(l => /^WT_WORLD_BUTTONS .*Yes:.*No:|^WT_WORLD_BUTTONS .*No:.*Yes:/.test(l)), 'the confirm has Yes and No (' + (lb ? lb.b.map(x => x.label).join(',') : 'none') + ')');
+  const noB = lb && lb.b.find(x => x.label === 'No'); if (noB) await clickAt(noB); await sleep(600);
+  let st0 = await state(); check(lines.slice(mk).some(l => /^R20_LEAVE_MIDSHIFT no/.test(l)) && st0.s !== 'Idle' && st0.dialog === '0' && !lines.slice(mk).some(l => /^R20_LEFT/.test(l)), 'No: she stays, the shift goes on (s=' + st0.s + ')');
+  mk = lines.length; await key('e', 600); await wait(/^R20_LEAVE_ASK/, 5000, mk); await sleep(400); lb = lastButtons(); const yesB = lb && lb.b.find(x => x.label === 'Yes'); if (yesB) await clickAt(yesB);
+  check((await wait(/^R20_LEFT/, 120000, mk)) >= 0 && lines.slice(mk).some(l => /^R20_LEAVE_MIDSHIFT yes/.test(l)), 'Yes: she leaves mid-shift and is back on the hub');
+  await sleep(3000); check((await coins()) === cBefore && !lines.slice(mk).some(l => /^R20_SHIFT_DONE/.test(l)), 'leaving mid-shift pays nothing (' + cBefore + ')');
+  await go('tp:' + door.x + ',' + door.z); await sleep(900); mk = lines.length; await key('e', 400);
+  const r3 = await wait(/^R20_READY|^R20_FAIL/, 240000, mk); check(r3 >= 0 && /^R20_READY/.test(lines[r3]), 'third visit: the room is up'); await sleep(2500);
+}
 const before = await saveText();
 mk = lines.length; await page.reload({ waitUntil: 'load' });
 check((await wait(/^WT_WORLD_GAME_READY/, 240000, mk)) >= 0, 'reload inside: the game is ready');

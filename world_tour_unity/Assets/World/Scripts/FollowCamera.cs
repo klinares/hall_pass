@@ -113,6 +113,11 @@ namespace WorldTour.World
         Vector3 Orb(Vector3 o) { return _c360 ? Cam360.Apply(o) : o; }
         /// <summary>Test only: the share of the way from her head to the wanted lens position the collision leaves (1 = all of it).</summary>
         public float Guard360 { get { return _cs; } }
+        /// <summary>CAM360H, test only: the lens position wanted this frame, before Relocate and the pull-in.</summary>
+        public Vector3 Want360 { get; private set; }
+        readonly Cam360Follow.Gait _gait = new Cam360Follow.Gait();   // CAM360H: her smoothed walking speed, for the follow
+        /// <summary>Test only (state line): one frame's step speed, the smoothed walking speed the follow uses, steering (1 = a key held or a click walk on).</summary>
+        public string GaitLine { get { return (_pc != null ? _pc.planarSpeed : 0f).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + ":" + _gait.Speed.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + ":" + ((Cam360.KeysHeld || (_pc != null && _pc.HasTarget)) ? 1 : 0); } }
         /// <summary>The scene's own offset (no orbit, no zoom): the base the orbit turns and scales.</summary>
         Vector3 RawRest { get { return C12Now ? Cam12.Scale(offset, _p12, 0f) : offset; } }
         float ClearNow { get { return C12Now ? clearRadius * _p12.clear : clearRadius; } }
@@ -207,11 +212,19 @@ namespace WorldTour.World
         void Start()
         {
             InitCam12();
-            _scene360 = gameObject.scene.name;
+            _scene360 = PlaceKey();
             _c360 = Cam360.Begin(_scene360);
             if (_c360) { Camera c3 = GetComponent<Camera>(); Cam360.SetBase(RawRest.magnitude, c3 != null ? c3.fieldOfView : 45f); }
             transform.rotation = FollowRotation;
             if (target != null) { transform.position = target.position + RestOffset; _pc = target.GetComponent<PlayerController>(); }
+        }
+
+        /// <summary>CAM360E: the place this camera is in: its own scene, or (a camera carried over into another place, so in the persistent scene) the active one.</summary>
+        string PlaceKey()
+        {
+            string n = gameObject.scene.name;
+            if (n == "DontDestroyOnLoad" || n.Length == 0) n = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            return n;
         }
 
         /// <summary>CAM360D: the card's orbit camera switch changed while she stands here: turn the new camera on or off (the usual view comes back, or her saved one).</summary>
@@ -228,9 +241,11 @@ namespace WorldTour.World
         void LateUpdate()
         {
             if (target == null) return;
+            string pk = PlaceKey();
+            if (pk != _scene360) { if (_c360) { Cam360.End(); _c360 = false; } _scene360 = pk; _freeValid = false; _gait.Reset(); }   // CAM360E: a camera carried into another place (Brasswick) gets that place's map
             if (_c360 != Cam360.Enabled(_scene360)) Switch360();
             StepFades();
-            if (frozen) return;
+            if (frozen) { if (_c360) Cam360.NoteCard(); return; }
             if (_pc == null) _pc = target.GetComponent<PlayerController>();
             Vector3 want = Vector3.zero;
             if (_pc != null && _pc.planarSpeed > 0.3f)
@@ -245,9 +260,11 @@ namespace WorldTour.World
             if (_c360)
             {
                 Cam360.SetBase(RawRest.magnitude, GetComponent<Camera>() != null ? GetComponent<Camera>().fieldOfView : 45f);
-                bool clickWalk = _pc != null && _pc.HasTarget && _pc.planarSpeed > 0.3f;
+                // CAM360H: walking = she steers (key held or click walk) and really gets somewhere (smoothed velocity), not one frame's step: a push-out jitter while she stands is not a walk
+                bool walking = _pc != null && Cam360Follow.Walking(_gait, target.position, Time.deltaTime, Cam360.KeysHeld || _pc.HasTarget);
                 Vector3 fw = target.forward;
-                Cam360.Tick(Time.unscaledDeltaTime, clickWalk, Mathf.Atan2(fw.x, fw.z) * Mathf.Rad2Deg);
+                Vector3 rr = RawRest;
+                Cam360.Tick(Time.unscaledDeltaTime, walking, Mathf.Atan2(fw.x, fw.z) * Mathf.Rad2Deg, Mathf.Atan2(rr.x, rr.z) * Mathf.Rad2Deg);
             }
             Vector3 off = CurrentOffset;
             if (_c360)
@@ -264,13 +281,14 @@ namespace WorldTour.World
                 }
                 _focus = Vector3.SmoothDamp(_focus, want360, ref vel, _c12 ? _p12.smooth : smoothTime);
                 Vector3 lens = _focus + off;
-                Vector2 rt = Cam360.Relocate(head, lens);
+                Want360 = lens;   // CAM360H, test line only: where the lens wants to be before the walls move it
+                Vector2 rt = Cam360.Relocate(head, lens, Cam360.WalkFollowing ? Cam360.WalkTurnMax : 180f);   // CAM360H: walking, the lens stays behind her (pulled in) rather than swing round to her front
                 if (snap) { _rel = rt; _relV = Vector2.zero; }
                 else { _rel.x = Mathf.SmoothDampAngle(_rel.x, rt.x, ref _relV.x, 0.22f, 400f, Time.unscaledDeltaTime); _rel.y = Mathf.SmoothDamp(_rel.y, rt.y, ref _relV.y, 0.22f, 200f, Time.unscaledDeltaTime); }
                 lens = Cam360.Move(head, lens, _rel);
                 float ct = Cam360.ClearTarget(head, lens);
                 float dtc = Time.unscaledDeltaTime;
-                _cs = snap ? ct : (ct < _cs ? Mathf.MoveTowards(_cs, ct, dtc * 6f) : Mathf.MoveTowards(_cs, ct, dtc * 0.9f));
+                _cs = snap ? ct : (ct < _cs ? Mathf.MoveTowards(_cs, ct, dtc * 30f) : Mathf.MoveTowards(_cs, ct, dtc * 0.9f));
                 transform.position = head + (lens - head) * _cs;
                 _lastSet = transform.position; _freeValid = true;
             }
@@ -290,7 +308,11 @@ namespace WorldTour.World
                 _freeValid = false; _gs = 1f;
                 transform.position = Vector3.SmoothDamp(transform.position, target.position + leadNow + off, ref vel, _c12 ? _p12.smooth : smoothTime);
             }
-            transform.rotation = RotationFor(_c360 ? transform.position - _focus : off);   // CAM360: look from where the lens really is (pulled in or raised) at her
+            // CAM360: look from where the lens really is (pulled in or raised) at her. CAM360H: the focus glides behind her as she walks (smoothing); with the lens pulled in to about 1.3 m
+            // that lagging point sits under the lens and the view tipped down and swung its heading round (t_h6s town A: fwd 0.09,0.17 while she walked -0.74,0.59). The lens looks at her
+            // own spot (plus the lead) the more it is pulled in; at its full distance it looks at the glide as before.
+            Vector3 aim = _c360 ? Vector3.Lerp(target.position + leadNow, _focus, Mathf.Clamp01((_cs - 0.25f) / 0.5f)) : Vector3.zero;
+            transform.rotation = RotationFor(_c360 ? transform.position - aim : off);
             if (!fadeOccluders) return;
 
             bool first = _nextScan < 0f;   // the first look at a new place: what already stands in her way is simply not drawn, nothing fades in front of her on arrival

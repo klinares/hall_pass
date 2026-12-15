@@ -129,7 +129,7 @@ namespace WorldTour.World
             if (key.sqrMagnitude > 0.01f)
             {
                 hasTarget = false;
-                move = new Vector3(key.x, 0, key.y).normalized;
+                move = Cam360.WalkDir(key, cam != null ? cam.transform : null);
             }
             else if (hasTarget)
             {

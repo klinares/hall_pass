@@ -36,6 +36,22 @@ namespace WorldTour.World.Steam15
             return best == float.NegativeInfinity ? 0f : best;
         }
 
+        /// <summary>15D: the walking surface height at a point (the highest surface under it), 0 when none. For the townspeople's paths and the stickers' floor spots.</summary>
+        public float GroundAt(Vector3 p)
+        {
+            float best = float.NegativeInfinity;
+            var ray = new Ray(new Vector3(p.x, 12f, p.z), Vector3.down);
+            for (int i = 0; i < surfaces.Length; i++)
+            {
+                var c = surfaces[i]; if (c == null) continue;
+                RaycastHit hit; if (c.Raycast(ray, out hit, 14f) && hit.point.y > best) best = hit.point.y;
+            }
+            return best == float.NegativeInfinity ? 0f : best;
+        }
+
+        /// <summary>15D: true when she (or a townsperson) can stand here with this much room round it (the walk mask; false with no mask baked).</summary>
+        public bool IsStandable(Vector3 p, float margin) { return mask != null && mask.Length > 0 && !Blocked(p, margin); }
+
         bool Open(float x, float z)
         {
             int ix = Mathf.FloorToInt((x - maskX0) / maskCell), iz = Mathf.FloorToInt((z - maskZ0) / maskCell);
@@ -74,7 +90,7 @@ namespace WorldTour.World.Steam15
             if (_push != null && Obstacle.MaskPushOut == _push) Obstacle.MaskPushOut = null;
         }
 
-        void Start() { PlayerHeight = 0f; }
+        void Start() { PlayerHeight = 0f; Steam15Town.FixStickerHeights(this); Steam15Town.NameStickers(); }   // 15D: the ten floor stickers sit on the walking surface; the book's names (text switch)
         void OnDestroy() { PlayerHeight = 0f; if (_ui != null) _ui.SetPin("s15_leave", "", Vector2.zero, false); }
 
         void LateUpdate()

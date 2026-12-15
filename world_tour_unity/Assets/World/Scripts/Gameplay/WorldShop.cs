@@ -229,6 +229,9 @@ namespace WorldTour.World.Gameplay
 
         // ---------- near the trunk ----------
 
+        /// <summary>Where she stands to open the trunk in this place (false with no trunk). For the test's route log.</summary>
+        public bool TrunkStandPoint(out Vector3 stand) { stand = default(Vector3); if (_trunk == null) return false; stand = FrontStand(_spot); return true; }
+
         void Update()
         {
             if (_game == null) return;

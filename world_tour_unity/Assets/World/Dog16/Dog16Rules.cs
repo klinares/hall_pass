@@ -11,13 +11,17 @@ namespace WorldTour.World.Dog16
     /// <summary>DOG16A: the age divisions of the contest. Senior is off by config (<see cref="Dog16Rules.SeniorOn"/>): no item of the files maps to it.</summary>
     public enum Division { Junior, Intermediate }
 
-    /// <summary>DOG16A: the dog bowl file (here the scratch copy with placeholder words and the real structure: ids, units, levels, kinds, counts), read loudly: every problem is a line in <see cref="Problems"/> and a bad item is skipped.
+    /// <summary>DOG16A: the dog bowl file (TEXT1: the real text after the advisor's 99 review; the file keeps its scratch name), read loudly: every problem is a line in <see cref="Problems"/> and a bad item is skipped.
     /// The items are the game's own <see cref="SubjectQuestion"/> (the same model as science and social studies), so the checks are <see cref="SubjectRules"/>.</summary>
     public sealed class Dog16Data
     {
         public readonly List<SubjectUnit> Units = new List<SubjectUnit>();
         public readonly List<SubjectQuestion> Items = new List<SubjectQuestion>();
         public readonly List<string> Problems = new List<string>();
+        /// <summary>TEXT1 (advisor 99, point 8): the config switch dog_repro, "on" by default. Off hides the items the file marks "repro": true (the reproduction facts: health.030, .037 to .040, history.010) from every round, ring station and study card.</summary>
+        public bool ReproOn = true;
+        public int ReproHidden;
+        public const string ReproKey = "dog_repro";
 
         static string S(JsonValue j) { return j != null && j.Kind == JsonKind.String ? j.String : ""; }
 
@@ -31,8 +35,11 @@ namespace WorldTour.World.Dog16
             var unitIds = new HashSet<string>();
             foreach (JsonValue u in us.Items) { string id = S(u["id"]); if (id.Length == 0 || !unitIds.Add(id)) { d.Problems.Add("unit skipped: '" + id + "'"); continue; } d.Units.Add(new SubjectUnit { Id = id, Name = S(u["name"]) }); }
             var seen = new HashSet<string>();
+            JsonValue rp = root[ReproKey];
+            if (rp != null) d.ReproOn = rp.Kind == JsonKind.Bool ? rp.BoolValue : !(rp.Kind == JsonKind.String && rp.String.Trim().ToLowerInvariant() == "off");
             foreach (JsonValue j in its.Items)
             {
+                if (!d.ReproOn && j != null && j.Kind == JsonKind.Object && j["repro"] != null && j["repro"].Kind == JsonKind.Bool && j["repro"].BoolValue) { d.ReproHidden++; continue; }
                 string why;
                 SubjectQuestion q = Item(j, unitIds, out why);
                 if (q != null && !seen.Add(q.Id)) { why = "id used twice"; q = null; }

@@ -9,29 +9,49 @@ using WorldTour.Core.Subjects;
 
 namespace WorldTour.World.Dog16.Tests
 {
-    /// <summary>DOG16A: the dog club's rules in edit mode: the loader (placeholder words, the real structure), the level map, the draw of ten, the check of each kind, the options, the save key and the show-mix weight.</summary>
+    /// <summary>DOG16A: the dog club's rules in edit mode: the loader (TEXT1: the real words), the level map, the draw of ten, the check of each kind, the options, the save key and the show-mix weight.</summary>
     public class Dog16Tests
     {
         static string Dir { get { return Path.Combine(Application.dataPath, "World/Dog16/Data"); } }
         static Dog16Data Load() { return Dog16Data.Parse(File.ReadAllText(Path.Combine(Dir, "dog16_scratch.json"))); }
         static SubjectQuestion First(Dog16Data d, SubjectKind k) { return d.Items.First(q => q.Kind == k); }
 
-        [Test] public void Loader_ReadsTheScratchFile_WithOnlyPlaceholderWords()
+        [Test] public void Loader_ReadsTheFile_WithTheRealWords()
         {
+            // TEXT1: the advisor accepted CONTENT_16 (99) with nine changes; the real text is in, no [bracket] placeholder is left
             Dog16Data d = Load();
             Assert.AreEqual(0, d.Problems.Count, string.Join("; ", d.Problems));
-            Assert.AreEqual(212, d.Items.Count); Assert.AreEqual(7, d.Units.Count);
+            Assert.AreEqual(212, d.Items.Count); Assert.AreEqual(7, d.Units.Count); Assert.IsTrue(d.ReproOn); Assert.AreEqual(0, d.ReproHidden);
             Assert.AreEqual(144, d.Items.Count(q => q.Kind == SubjectKind.Choice)); Assert.AreEqual(54, d.Items.Count(q => q.Kind == SubjectKind.FillIn));
             Assert.AreEqual(10, d.Items.Count(q => q.Kind == SubjectKind.Match)); Assert.AreEqual(4, d.Items.Count(q => q.Kind == SubjectKind.Order));
             Assert.AreEqual(new[] { 30, 57, 61, 64 }, new[] { 0, 1, 2, 3 }.Select(l => d.Items.Count(q => q.Level == l)).ToArray());
-            foreach (SubjectUnit u in d.Units) Assert.IsTrue(u.Name.StartsWith("["), u.Name);
+            foreach (SubjectUnit u in d.Units) Assert.IsFalse(u.Name.Contains("["), u.Name);
             foreach (SubjectQuestion q in d.Items)
             {
-                Assert.IsTrue(q.Prompt.StartsWith("["), q.Id); Assert.AreEqual("[explanation]", q.Explanation); Assert.AreEqual("[source]", q.SourceNote); Assert.AreEqual(2, q.Hints.Length); Assert.IsTrue(q.Hints[0].StartsWith("["));
-                if (q.Kind == SubjectKind.Choice) { Assert.AreEqual(3, q.Wrong.Count); Assert.IsTrue(q.Answer.StartsWith("[")); foreach (SubjectWrong w in q.Wrong) { Assert.IsTrue(w.Text.StartsWith("[")); Assert.AreEqual("[why not]", w.Why); } }
-                if (q.Kind == SubjectKind.Match) foreach (SubjectPair p in q.Pairs) { Assert.IsTrue(p.Left.StartsWith("[")); Assert.IsTrue(p.Right.StartsWith("[")); }
-                if (q.Kind == SubjectKind.Order) foreach (string s in q.Steps) Assert.IsTrue(s.StartsWith("["));
+                Assert.IsFalse(q.Prompt.Contains("[") || q.Explanation.Contains("[") || q.Hints[0].Contains("[") || q.Hints[1].Contains("["), q.Id);
+                StringAssert.StartsWith("Dog Resource Handbook (2024), p.", q.SourceNote, q.Id); StringAssert.DoesNotContain("csv", q.SourceNote, q.Id);
+                if (q.Kind == SubjectKind.Choice) { Assert.AreEqual(3, q.Wrong.Count); foreach (SubjectWrong w in q.Wrong) Assert.IsFalse(w.Text.Contains("[") || w.Why.Contains("["), q.Id); }
             }
+            // the advisor's points 1, 2, 3 and 7, word for word
+            StringAssert.DoesNotContain("genus", d.Find("dog.history.006").Prompt);
+            Assert.AreEqual("those are the words for a male and a female dog.", d.Find("dog.history.008").Wrong[0].Why);
+            Assert.AreEqual("a paste of baking soda and water", d.Find("dog.health.027").Answer);
+            StringAssert.StartsWith("the handbook says", d.Find("dog.ownership.006").Explanation); StringAssert.StartsWith("the handbook says", d.Find("dog.ownership.007").Explanation);
+        }
+
+        [Test] public void DogRepro_Off_HidesTheReproductionItems()
+        {
+            // TEXT1 (advisor 99, point 8): one config switch, dog_repro, on by default; off hides health.030, .037 to .040 and history.010
+            string text = File.ReadAllText(Path.Combine(Dir, "dog16_scratch.json"));
+            string[] repro = { "dog.health.030", "dog.health.037", "dog.health.038", "dog.health.039", "dog.health.040", "dog.history.010" };
+            Dog16Data on = Dog16Data.Parse(text);
+            foreach (string id in repro) Assert.IsNotNull(on.Find(id), id);
+            StringAssert.Contains("\"dog_repro\": \"on\"", text);
+            Dog16Data off = Dog16Data.Parse(text.Replace("\"dog_repro\": \"on\"", "\"dog_repro\": \"off\""));
+            Assert.IsFalse(off.ReproOn); Assert.AreEqual(6, off.ReproHidden); Assert.AreEqual(206, off.Items.Count); Assert.AreEqual(0, off.Problems.Count);
+            foreach (string id in repro) Assert.IsNull(off.Find(id), id);
+            foreach (Division div in new[] { Division.Junior, Division.Intermediate }) for (int seed = 0; seed < 30; seed++)
+                foreach (SubjectQuestion q in Dog16Rules.Draw(off.Items, div, Dog16Rules.Mixed, seed, null)) Assert.IsFalse(System.Array.IndexOf(repro, q.Id) >= 0, q.Id);
         }
 
         [Test] public void Loader_SkipsABadItem_AndSaysWhy()
@@ -95,7 +115,7 @@ namespace WorldTour.World.Dog16.Tests
             var o = Dog16Rules.Options(q, 4);
             Assert.AreEqual(4, o.Count); Assert.AreEqual(4, o.Distinct().Count()); Assert.Contains(q.Answer, o);
             Assert.IsTrue(Dog16Rules.CheckChoice(q, q.Answer)); Assert.IsFalse(Dog16Rules.CheckChoice(q, q.Wrong[0].Text));
-            Assert.AreEqual("[why not]", Dog16Rules.WhyNot(q, q.Wrong[1].Text)); Assert.IsNull(Dog16Rules.WhyNot(q, q.Answer));
+            Assert.AreEqual(q.Wrong[1].Why, Dog16Rules.WhyNot(q, q.Wrong[1].Text)); Assert.IsNull(Dog16Rules.WhyNot(q, q.Answer));
         }
 
         [Test] public void FillIn_AcceptsEveryListedAnswer_IgnoringCaseSpacesAndAFinalPeriod()

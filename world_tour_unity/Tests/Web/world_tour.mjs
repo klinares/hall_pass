@@ -146,7 +146,7 @@ async function approach(name, doneRe, label, tries = 150) {   // 8.4: 90 tries (
   const set = async (code, on) => { if (on && !down.has(code)) { down.add(code); await page.keyboard.down(code); } else if (!on && down.has(code)) { down.delete(code); await page.keyboard.up(code); } };
   let lastDismiss = 0, lastLook = null, lastClick = 0, lastPos = null, lastMove = Date.now(), escapeUntil = 0, escapeDir = [0, 0];
   await focus();
-  let battleEscapes = 0;
+  let battleEscapes = 0, routed = 0;
   const approachEnd = Date.now() + APPROACH_LIMIT_S * 1000;
   try {
     for (let n = 0; n < tries && Date.now() < approachEnd; n++) {
@@ -163,6 +163,24 @@ async function approach(name, doneRe, label, tries = 150) {   // 8.4: 90 tries (
           for (const c of [...down]) await set(c, false);
           await key('Escape', 1200); await focus();
           continue;
+        }
+      }
+      // STEAM15P: the trunk can be behind the camera (arena: the crowd side), where clicks and the straight key walk never reach it (a flake on live builds too). When the plain tries have not
+      // opened it, walk the game's own path to the trunk (WT_WORLD_ROUTE trunk=) with the keys and press E beside it, as a player does.
+      if (name === 'trunk' && n >= 12 && modeNow() === 'Free') {
+        const st = lastLine(/^WT_SHOP_TARGET trunk=/), sm = st && / d=([\d.]+)/.exec(st);
+        if (sm && +sm[1] <= 2.5) {
+          for (const c of [...down]) await set(c, false);
+          await key('e', 400);
+          const hitE = await waitLine(doneRe, 3000, m0); if (hitE) return hitE;
+        } else if (routed < 3) {
+          const rl = lastLine(/^WT_WORLD_ROUTE/), rm = rl && / trunk=\w+;([-\d.:,]+)/.exec(rl);
+          if (rm) {
+            routed++; for (const c of [...down]) await set(c, false);
+            log(`  ${curPlace}: walking the game's path to the trunk (${rm[1]})`);
+            for (const q of rm[1].split(',')) { const [x, z] = q.split(':').map(Number); await walkWorld(x, z, 1.0, 9000); if (modeNow() !== 'Free') break; }
+            continue;
+          }
         }
       }
       if (!t) { await sleep(300); continue; }
@@ -430,7 +448,7 @@ async function go() {
     curPlace = ORDER[i];
     const nextI = dir === 'forward' ? i + 1 : i - 1;
     if (dir === 'forward' && ROUTE[ORDER[i]]) for (const [x, z] of ROUTE[ORDER[i]]) await walkWorld(x, z);
-    const map = await approach('exit', /^WT_WORLD_MAP/, `${ORDER[i]} exit`, 20);
+    const map = await approach('exit', /^WT_WORLD_MAP/, `${ORDER[i]} exit`, 60);   // SNOWFIX: 20 tries (about 6-10 s) gave up beside the sign in a slow run; 60 tries still bounded by the 150 s approach limit
     if (!map) {
       res.exitFallbacks = (res.exitFallbacks || []).concat(ORDER[i]);
       const mg = mark();

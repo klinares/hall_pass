@@ -1,126 +1,127 @@
 {
  "version": 1,
+ "note": "TEXT1: real text after the advisor's 99 review (points 4 and 5)",
  "cards": [
   {
    "id": "bellatrix",
    "name": "Bellatrix",
+   "breed": "German Shepherd Dog",
    "group": "herding",
-   "breed": "[breed]",
-   "group_text": "[group]",
-   "bred_for": "[bred for]",
-   "origin": "[origin]",
-   "fact": "[fact]",
-   "source_note": "[source]"
+   "group_text": "Herding Group",
+   "bred_for": "helping people herd livestock; the German Shepherd Dog was bred in the late 1800s as a strong, agile sheep herding dog",
+   "origin": "Germany",
+   "fact": "German Shepherd Dogs today also guide the blind and do police work.",
+   "source_note": "Dog Resource Handbook (2024), p. 16"
   },
   {
    "id": "biscuit",
    "name": "Biscuit",
+   "breed": "Golden Retriever",
    "group": "sporting",
-   "breed": "[breed]",
-   "group_text": "[group]",
-   "bred_for": "[bred for]",
-   "origin": "[origin]",
-   "fact": "[fact]",
-   "source_note": "[source]"
+   "group_text": "Sporting Group",
+   "bred_for": "hunting game birds; retrievers are expert swimmers that fetch game from field or water",
+   "origin": "Scotland",
+   "fact": "Golden Retrievers are popular family and working dogs because they are friendly, willing, easy to train and a useful size.",
+   "source_note": "Dog Resource Handbook (2024), p. 18"
   },
   {
    "id": "pickle",
    "name": "Pickle",
+   "breed": "West Highland White Terrier (the Westie)",
    "group": "terrier",
-   "breed": "[breed]",
-   "group_text": "[group]",
-   "bred_for": "[bred for]",
-   "origin": "[origin]",
-   "fact": "[fact]",
-   "source_note": "[source]"
+   "group_text": "Terrier Group",
+   "bred_for": "digging out small animals that go underground (the word terrier comes from the Latin terra, earth)",
+   "origin": "Scotland",
+   "fact": "Westies were bred for tracking and hunting, and they are very hardy dogs that are always on the go.",
+   "source_note": "Dog Resource Handbook (2024), p. 19"
   },
   {
    "id": "noodle",
    "name": "Noodle",
+   "breed": "Dachshund",
    "group": "hound",
-   "breed": "[breed]",
-   "group_text": "[group]",
-   "bred_for": "[bred for]",
-   "origin": "[origin]",
-   "fact": "[fact]",
-   "source_note": "[source]"
+   "group_text": "Hound Group",
+   "bred_for": "hunting with endurance, sharp senses and speed; Dachshunds scent and flush out badgers",
+   "origin": "Germany",
+   "fact": "the German name for Dachshund means \"badger dog.\"",
+   "source_note": "Dog Resource Handbook (2024), p. 17"
   },
   {
    "id": "coco",
    "name": "Coco",
+   "breed": "Poodle (Standard)",
    "group": "non_sporting",
-   "breed": "[breed]",
-   "group_text": "[group]",
-   "bred_for": "[bred for]",
-   "origin": "[origin]",
-   "fact": "[fact]",
-   "source_note": "[source]"
+   "group_text": "Non-Sporting Group",
+   "bred_for": "no single job: Non-Sporting breeds differ a great deal and today are mostly pets (the Standard Poodle began as a water retriever)",
+   "origin": "Germany by one account, but it is the national dog of France",
+   "fact": "the Standard Poodle is the oldest of the three poodle varieties.",
+   "source_note": "Dog Resource Handbook (2024), p. 17"
   },
   {
    "id": "juneau",
    "name": "Juneau",
+   "breed": "Siberian Husky",
    "group": "working",
-   "breed": "[breed]",
-   "group_text": "[group]",
-   "bred_for": "[bred for]",
-   "origin": "[origin]",
-   "fact": "[fact]",
-   "source_note": "[source]"
+   "group_text": "Working Group",
+   "bred_for": "serving people by pulling sleds and carts, doing water rescues and guarding property",
+   "origin": "Siberia in Russia",
+   "fact": "the handbook lists the Siberian Husky in the Working Group, whose breeds are large and strong.",
+   "source_note": "Dog Resource Handbook (2024), p. 20 and 21"
   },
   {
    "id": "domino",
    "name": "Domino",
+   "breed": "Dalmatian",
    "group": "non_sporting",
-   "breed": "[breed]",
-   "group_text": "[group]",
-   "bred_for": "[bred for]",
-   "origin": "[origin]",
-   "fact": "[fact]",
-   "source_note": "[source]"
+   "group_text": "Non-Sporting Group",
+   "bred_for": "no single job: Non-Sporting breeds differ a great deal and today are mostly pets",
+   "origin": "named for Dalmatia, a region of Croatia; its early history is not certain",
+   "fact": "the handbook says Dalmatians should have a scissors bite.",
+   "source_note": "Dog Resource Handbook (2024), p. 18 and 23"
   },
   {
    "id": "scout",
    "name": "Scout",
+   "breed": "mixed breed (a one-of-a-kind dog)",
    "group": "none",
-   "breed": "[breed]",
-   "group_text": "[group]",
-   "bred_for": "[bred for]",
-   "origin": "[origin]",
-   "fact": "[fact]",
-   "source_note": "[source]"
+   "group_text": "no AKC group: a mixed breed is not in an AKC group, and that is not a flaw",
+   "bred_for": "a mixed breed can have parents of two or more breeds, so it can be any size, look or talent; AKC groups are for purebreds",
+   "origin": "every mixed breed has its own story, often not known",
+   "fact": "mixed breeds cannot be shown in breed classes, but they can do 4-H, obedience and agility, and the AKC Canine Partners program welcomes them.",
+   "source_note": "Dog Resource Handbook (2024), p. 38, 39 and 22"
   },
   {
    "id": "waffles",
    "name": "Waffles",
+   "breed": "Pembroke Welsh Corgi",
    "group": "herding",
-   "breed": "[breed]",
-   "group_text": "[group]",
-   "bred_for": "[bred for]",
-   "origin": "[origin]",
-   "fact": "[fact]",
-   "source_note": "[source]"
+   "group_text": "Herding Group",
+   "bred_for": "helping people herd livestock",
+   "origin": "Wales",
+   "fact": "the handbook names Welsh Corgis as herding dogs that are known for herding sheep.",
+   "source_note": "Dog Resource Handbook (2024), p. 125"
   },
   {
    "id": "button",
    "name": "Button",
+   "breed": "mixed breed puppy (a one-of-a-kind dog)",
    "group": "none",
-   "breed": "[breed]",
-   "group_text": "[group]",
-   "bred_for": "[bred for]",
-   "origin": "[origin]",
-   "fact": "[fact]",
-   "source_note": "[source]"
+   "group_text": "no AKC group: a mixed breed is not in an AKC group, and that is not a flaw",
+   "bred_for": "a mixed breed can have parents of two or more breeds, so it can be any size, look or talent; AKC groups are for purebreds",
+   "origin": "every mixed breed has its own story, often not known",
+   "fact": "mixed breeds cannot be shown in breed classes, but they can do 4-H, obedience and agility, and the AKC Canine Partners program welcomes them.",
+   "source_note": "Dog Resource Handbook (2024), p. 38, 39 and 22"
   },
   {
    "id": "pip",
    "name": "Pip",
+   "breed": "Golden Retriever puppy",
    "group": "sporting",
-   "breed": "[breed]",
-   "group_text": "[group]",
-   "bred_for": "[bred for]",
-   "origin": "[origin]",
-   "fact": "[fact]",
-   "source_note": "[source]"
+   "group_text": "Sporting Group",
+   "bred_for": "hunting game birds; retrievers are expert swimmers that fetch game from field or water",
+   "origin": "Scotland",
+   "fact": "Golden Retrievers are popular family and working dogs because they are friendly, willing, easy to train and a useful size.",
+   "source_note": "Dog Resource Handbook (2024), p. 18"
   }
  ]
 }

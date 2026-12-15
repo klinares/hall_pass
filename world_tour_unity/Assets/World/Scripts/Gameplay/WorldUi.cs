@@ -363,7 +363,7 @@ namespace WorldTour.World.Gameplay
         /// A speech bubble with a line, an optional second line and buttons. With a screen point it hangs above that point
         /// (a crew member's head) with a tail; with none it is a card in the middle of the screen.
         /// </summary>
-        public void OpenDialog(string who, string line, string sub, IList<DialogButton> buttons, Vector2? screenPoint, bool quiet = false, float width = 0f)
+        public void OpenDialog(string who, string line, string sub, IList<DialogButton> buttons, Vector2? screenPoint, bool quiet = false, float width = 0f, int columns = 0)
         {
             if (!quiet && !DialogOpen) WorldAudio.Play(Cue.CardOpen);
             if (BubbleHost != null) BubbleHost.gameObject.SetActive(false);   // a card never sits on top of riff's bubble: his lines wait until it closes
@@ -378,13 +378,21 @@ namespace WorldTour.World.Gameplay
             if (buttons != null) _buttons.AddRange(buttons);
 
             // the line box is as tall as its text (1 to 3 lines), so a short card has no hole in it
-            float lh = Mathf.Clamp(Mathf.Ceil(_line.GetPreferredValues(_line.text, BubbleWidth - 2f * Pad, 0).y) + 8f, 40f, LineH);
+            // a card with its own line breaks (a list) may be taller than three lines of speech
+            float maxLh = (line ?? "").IndexOf('\n') >= 0 ? LineH + 40f : LineH;
+            float lh = Mathf.Clamp(Mathf.Ceil(_line.GetPreferredValues(_line.text, BubbleWidth - 2f * Pad, 0).y) + 8f, 40f, maxLh);
+            float whoH = string.IsNullOrEmpty(who) ? 0f : WhoH;   // no name, no empty row
+            var whoRt = (RectTransform)_who.transform.parent; whoRt.gameObject.SetActive(whoH > 0f);
             var lineRt = (RectTransform)_line.transform.parent;
-            lineRt.offsetMin = new Vector2(Pad, -Pad - WhoH - lh); lineRt.offsetMax = new Vector2(-Pad, -Pad - WhoH);
+            lineRt.offsetMin = new Vector2(Pad, -Pad - whoH - lh); lineRt.offsetMax = new Vector2(-Pad, -Pad - whoH);
             var subBoxRt = (RectTransform)_sub.transform.parent;
-            subBoxRt.offsetMin = new Vector2(Pad, -Pad - WhoH - lh - SubH); subBoxRt.offsetMax = new Vector2(-Pad, -Pad - WhoH - lh);
-            float h = Pad + WhoH + lh + (hasSub ? SubH : 0f) + 12f + ButtonH + Pad;
-            if (_buttons.Count == 0) h -= 12f + ButtonH;
+            subBoxRt.offsetMin = new Vector2(Pad, -Pad - whoH - lh - SubH); subBoxRt.offsetMax = new Vector2(-Pad, -Pad - whoH - lh);
+            // a grid of buttons (columns > 0): equal cells, row by row; a last button alone in its row spans it
+            int rows = columns > 0 && _buttons.Count > 0 ? (_buttons.Count + columns - 1) / columns : 1;
+            float rowsH = rows * ButtonH + (rows - 1) * ButtonGap;
+            _buttonRow.offsetMax = new Vector2(-Pad, Pad + rowsH);
+            float h = Pad + whoH + lh + (hasSub ? SubH : 0f) + 12f + rowsH + Pad;
+            if (_buttons.Count == 0) h -= 12f + rowsH;
             // a card with three or more buttons is wider, and each button takes room by its label ("back to: the club" was clipped at 1366)
             float bw = width > 0f ? width : !screenPoint.HasValue && _buttons.Count >= 3 ? 700f : BubbleWidth;   // 10B.1: a store card may ask for its own width
             _dialog.sizeDelta = new Vector2(bw, h);
@@ -405,6 +413,14 @@ namespace WorldTour.World.Gameplay
                     box.anchorMin = new Vector2(0, 0); box.anchorMax = new Vector2(0, 1); box.pivot = new Vector2(0, .5f);
                     box.offsetMin = new Vector2(x, 0); box.offsetMax = new Vector2(x + w, 0);
                     x += w + ButtonGap;
+                    if (columns > 0)
+                    {
+                        int row = i / columns, col = i % columns;
+                        bool alone = col == 0 && i == n - 1;
+                        float cw = (bw - 2 * Pad - (columns - 1) * ButtonGap) / columns, left = col * (cw + ButtonGap), top = row * (ButtonH + ButtonGap);
+                        box.anchorMin = box.anchorMax = new Vector2(0, 1); box.pivot = new Vector2(0, 1);
+                        box.offsetMin = new Vector2(left, -top - ButtonH); box.offsetMax = new Vector2(left + (alone ? bw - 2 * Pad : cw), -top);
+                    }
                     DialogButton captured = b;
                     ShowButton sb = ShowUi.Button(_assets != null ? _assets.buttonPrefab : null, box, "Offer" + (i + 1), b.Label, b.Ghost, () => Press(captured));
                     ShowUi.Stretch(sb.Rect);

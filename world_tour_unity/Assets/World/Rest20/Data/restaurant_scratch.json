@@ -1,21 +1,22 @@
 {
  "version": 1,
- "switch_note": "scratch copy with placeholder words; Rest20Default = off",
+ "switch_note": "real text after the advisor's 110 review (TEXT1); Rest20Default = off; cafe.till_questions on|off is the till's own switch (on by default)",
  "cafe": {
-  "name": "[cafe]",
-  "tagline": "[tagline]",
+  "name": "The Encore Cafe",
+  "tagline": "good food, great songs",
   "currency": "$",
   "tip_percent": 10,
-  "shifts_per_day_for_coins": 3
+  "shifts_per_day_for_coins": 3,
+  "till_questions": "on"
  },
  "units": {
   "cup": "cup",
-  "tbsp": "tbsp",
-  "tsp": "tsp",
-  "g": "g",
-  "ml": "ml",
-  "l": "l",
-  "kg": "kg"
+  "tbsp": "tablespoon",
+  "tsp": "teaspoon",
+  "g": "gram",
+  "ml": "milliliter",
+  "l": "liter",
+  "kg": "kilogram"
  },
  "conversions": [
   {
@@ -68,30 +69,30 @@
   "dishes": [
    {
     "id": "fried_rice",
-    "name": "[dish 1]",
-    "from": "[from]",
+    "name": "Egg and vegetable fried rice",
+    "from": "China",
     "serves": 2,
     "price": "6.50",
-    "desc": "[desc 1]",
-    "order": "[order 1]",
+    "desc": "Fluffy rice stir-fried with egg and peas in a salty soy sauce.",
+    "order": "Hello! The egg and vegetable fried rice, please.",
     "ingredients": [
      {
-      "name": "[item 1.1]",
+      "name": "cooked rice",
       "amount": "2",
       "unit": "cup"
      },
      {
-      "name": "[item 1.2]",
+      "name": "peas",
       "amount": "1/2",
       "unit": "cup"
      },
      {
-      "name": "[item 1.3]",
+      "name": "eggs",
       "amount": "2",
       "unit": "count"
      },
      {
-      "name": "[item 1.4]",
+      "name": "soy sauce",
       "amount": "2",
       "unit": "tbsp"
      }
@@ -99,30 +100,30 @@
    },
    {
     "id": "chickpea_curry",
-    "name": "[dish 2]",
-    "from": "[from]",
+    "name": "Chickpea curry with rice",
+    "from": "India",
     "serves": 2,
     "price": "7.25",
-    "desc": "[desc 2]",
-    "order": "[order 2]",
+    "desc": "A warm, mild curry of chickpeas in a creamy tomato sauce, with rice.",
+    "order": "I would like the chickpea curry with rice, please.",
     "ingredients": [
      {
-      "name": "[item 2.1]",
+      "name": "chickpeas",
       "amount": "1 1/2",
       "unit": "cup"
      },
      {
-      "name": "[item 2.2]",
+      "name": "tomato sauce",
       "amount": "3/4",
       "unit": "cup"
      },
      {
-      "name": "[item 2.3]",
+      "name": "coconut milk",
       "amount": "200",
       "unit": "ml"
      },
      {
-      "name": "[item 2.4]",
+      "name": "rice",
       "amount": "1",
       "unit": "cup"
      }
@@ -130,30 +131,30 @@
    },
    {
     "id": "quesadilla",
-    "name": "[dish 3]",
-    "from": "[from]",
+    "name": "Cheese and bean quesadilla",
+    "from": "Mexico",
     "serves": 2,
     "price": "5.75",
-    "desc": "[desc 3]",
-    "order": "[order 3]",
+    "desc": "A folded tortilla toasted until the cheese and beans inside are melty.",
+    "order": "A cheese and bean quesadilla for me, please!",
     "ingredients": [
      {
-      "name": "[item 3.1]",
+      "name": "tortillas",
       "amount": "2",
       "unit": "count"
      },
      {
-      "name": "[item 3.2]",
+      "name": "grated cheese",
       "amount": "3/4",
       "unit": "cup"
      },
      {
-      "name": "[item 3.3]",
+      "name": "beans",
       "amount": "1/2",
       "unit": "cup"
      },
      {
-      "name": "[item 3.4]",
+      "name": "salsa",
       "amount": "4",
       "unit": "tbsp"
      }
@@ -161,30 +162,30 @@
    },
    {
     "id": "tomato_pasta",
-    "name": "[dish 4]",
-    "from": "[from]",
+    "name": "Pasta with tomato sauce",
+    "from": "Italy",
     "serves": 2,
     "price": "6.00",
-    "desc": "[desc 4]",
-    "order": "[order 4]",
+    "desc": "Soft pasta with a bright tomato sauce and cheese on top.",
+    "order": "Pasta with tomato sauce, please.",
     "ingredients": [
      {
-      "name": "[item 4.1]",
+      "name": "dry pasta",
       "amount": "150",
       "unit": "g"
      },
      {
-      "name": "[item 4.2]",
+      "name": "tomato sauce",
       "amount": "1",
       "unit": "cup"
      },
      {
-      "name": "[item 4.3]",
+      "name": "grated cheese",
       "amount": "2",
       "unit": "tbsp"
      },
      {
-      "name": "[item 4.4]",
+      "name": "olive oil",
       "amount": "1",
       "unit": "tbsp"
      }
@@ -192,30 +193,30 @@
    },
    {
     "id": "noodle_soup",
-    "name": "[dish 5]",
-    "from": "[from]",
+    "name": "Noodle soup with tofu",
+    "from": "Japan",
     "serves": 2,
     "price": "6.75",
-    "desc": "[desc 5]",
-    "order": "[order 5]",
+    "desc": "Hot broth with slurpy noodles, soft tofu and green onion.",
+    "order": "I would like the noodle soup with tofu, please.",
     "ingredients": [
      {
-      "name": "[item 5.1]",
+      "name": "broth",
       "amount": "500",
       "unit": "ml"
      },
      {
-      "name": "[item 5.2]",
+      "name": "noodles",
       "amount": "120",
       "unit": "g"
      },
      {
-      "name": "[item 5.3]",
+      "name": "tofu",
       "amount": "100",
       "unit": "g"
      },
      {
-      "name": "[item 5.4]",
+      "name": "green onion",
       "amount": "2",
       "unit": "tbsp"
      }
@@ -223,30 +224,30 @@
    },
    {
     "id": "falafel_wrap",
-    "name": "[dish 6]",
-    "from": "[from]",
+    "name": "Falafel wrap",
+    "from": "the Middle East",
     "serves": 2,
     "price": "7.50",
-    "desc": "[desc 6]",
-    "order": "[order 6]",
+    "desc": "Crispy chickpea balls tucked into flatbread with cool yogurt sauce.",
+    "order": "A falafel wrap with yogurt sauce, please.",
     "ingredients": [
      {
-      "name": "[item 6.1]",
+      "name": "mashed chickpeas",
       "amount": "1 1/2",
       "unit": "cup"
      },
      {
-      "name": "[item 6.2]",
+      "name": "flour",
       "amount": "3",
       "unit": "tbsp"
      },
      {
-      "name": "[item 6.3]",
+      "name": "chopped parsley",
       "amount": "1/4",
       "unit": "cup"
      },
      {
-      "name": "[item 6.4]",
+      "name": "yogurt sauce",
       "amount": "1/2",
       "unit": "cup"
      }
@@ -254,30 +255,30 @@
    },
    {
     "id": "apple_crumble",
-    "name": "[dish 7]",
-    "from": "[from]",
+    "name": "Warm apple crumble",
+    "from": "the United Kingdom",
     "serves": 2,
     "price": "4.50",
-    "desc": "[desc 7]",
-    "order": "[order 7]",
+    "desc": "Soft baked apples under a crunchy oat and butter top.",
+    "order": "The warm apple crumble, please.",
     "ingredients": [
      {
-      "name": "[item 7.1]",
+      "name": "apple slices",
       "amount": "2",
       "unit": "cup"
      },
      {
-      "name": "[item 7.2]",
+      "name": "oats",
       "amount": "2/3",
       "unit": "cup"
      },
      {
-      "name": "[item 7.3]",
+      "name": "brown sugar",
       "amount": "1/3",
       "unit": "cup"
      },
      {
-      "name": "[item 7.4]",
+      "name": "butter",
       "amount": "4",
       "unit": "tbsp"
      }
@@ -285,30 +286,30 @@
    },
    {
     "id": "pancakes",
-    "name": "[dish 8]",
-    "from": "[from]",
+    "name": "Fruit pancakes",
+    "from": "the United States",
     "serves": 2,
     "price": "5.25",
-    "desc": "[desc 8]",
-    "order": "[order 8]",
+    "desc": "Fluffy pancakes topped with fresh berries.",
+    "order": "I would like the fruit pancakes, please.",
     "ingredients": [
      {
-      "name": "[item 8.1]",
+      "name": "flour",
       "amount": "1",
       "unit": "cup"
      },
      {
-      "name": "[item 8.2]",
+      "name": "milk",
       "amount": "200",
       "unit": "ml"
      },
      {
-      "name": "[item 8.3]",
+      "name": "egg",
       "amount": "1",
       "unit": "count"
      },
      {
-      "name": "[item 8.4]",
+      "name": "berries",
       "amount": "1/2",
       "unit": "cup"
      }
@@ -316,30 +317,30 @@
    },
    {
     "id": "tomato_rice",
-    "name": "[dish 9]",
-    "from": "[from]",
+    "name": "Spicy tomato rice",
+    "from": "West Africa",
     "serves": 2,
     "price": "6.25",
-    "desc": "[desc 9]",
-    "order": "[order 9]",
+    "desc": "Rice cooked in a rich tomato sauce with a little pepper heat.",
+    "order": "The spicy tomato rice, please!",
     "ingredients": [
      {
-      "name": "[item 9.1]",
+      "name": "rice",
       "amount": "1",
       "unit": "cup"
      },
      {
-      "name": "[item 9.2]",
+      "name": "tomato puree",
       "amount": "1/2",
       "unit": "cup"
      },
      {
-      "name": "[item 9.3]",
+      "name": "stock",
       "amount": "400",
       "unit": "ml"
      },
      {
-      "name": "[item 9.4]",
+      "name": "chopped onion",
       "amount": "1/4",
       "unit": "cup"
      }
@@ -347,25 +348,25 @@
    },
    {
     "id": "baked_eggs",
-    "name": "[dish 10]",
-    "from": "[from]",
+    "name": "Baked eggs in tomato sauce",
+    "from": "North Africa",
     "serves": 2,
     "price": "7.00",
-    "desc": "[desc 10]",
-    "order": "[order 10]",
+    "desc": "Eggs baked right in a pan of tomato and sweet pepper sauce.",
+    "order": "Baked eggs in tomato sauce, please.",
     "ingredients": [
      {
-      "name": "[item 10.1]",
+      "name": "eggs",
       "amount": "4",
       "unit": "count"
      },
      {
-      "name": "[item 10.2]",
+      "name": "tomato sauce",
       "amount": "1 1/2",
       "unit": "cup"
      },
      {
-      "name": "[item 10.3]",
+      "name": "sweet pepper",
       "amount": "1/2",
       "unit": "cup"
      }
@@ -373,30 +374,30 @@
    },
    {
     "id": "greek_salad",
-    "name": "[dish 11]",
-    "from": "[from]",
+    "name": "Cucumber, tomato and cheese salad",
+    "from": "Greece",
     "serves": 2,
     "price": "5.50",
-    "desc": "[desc 11]",
-    "order": "[order 11]",
+    "desc": "A crisp, cool salad with chunks of white cheese and olive oil.",
+    "order": "I would like the cucumber, tomato and cheese salad, please.",
     "ingredients": [
      {
-      "name": "[item 11.1]",
+      "name": "cucumber",
       "amount": "1",
       "unit": "cup"
      },
      {
-      "name": "[item 11.2]",
+      "name": "tomato",
       "amount": "1 1/2",
       "unit": "cup"
      },
      {
-      "name": "[item 11.3]",
+      "name": "white cheese",
       "amount": "100",
       "unit": "g"
      },
      {
-      "name": "[item 11.4]",
+      "name": "olive oil",
       "amount": "2",
       "unit": "tbsp"
      }
@@ -404,30 +405,30 @@
    },
    {
     "id": "mango_lassi",
-    "name": "[dish 12]",
-    "from": "[from]",
+    "name": "Mango yogurt drink",
+    "from": "India",
     "serves": 2,
     "price": "3.75",
-    "desc": "[desc 12]",
-    "order": "[order 12]",
+    "desc": "A thick, sweet, creamy drink of mango and yogurt.",
+    "order": "A mango yogurt drink, please!",
     "ingredients": [
      {
-      "name": "[item 12.1]",
+      "name": "mango",
       "amount": "1 1/2",
       "unit": "cup"
      },
      {
-      "name": "[item 12.2]",
+      "name": "yogurt",
       "amount": "1",
       "unit": "cup"
      },
      {
-      "name": "[item 12.3]",
+      "name": "milk",
       "amount": "120",
       "unit": "ml"
      },
      {
-      "name": "[item 12.4]",
+      "name": "honey",
       "amount": "1",
       "unit": "tbsp"
      }
@@ -437,22 +438,22 @@
   "sides": [
    {
     "id": "lemonade",
-    "name": "[side 1]",
+    "name": "Lemonade",
     "price": "2.00"
    },
    {
     "id": "juice",
-    "name": "[side 2]",
+    "name": "Apple juice",
     "price": "2.50"
    },
    {
     "id": "roll",
-    "name": "[side 3]",
+    "name": "Bread roll",
     "price": "1.50"
    },
    {
     "id": "fruit",
-    "name": "[side 4]",
+    "name": "Fruit cup",
     "price": "3.00"
    }
   ]
@@ -463,10 +464,10 @@
    "kind": "scale",
    "level": 0,
    "skill": "fm",
-   "text": "[question]",
+   "text": "The warm apple crumble card is for 2 people and says 1/3 cup of brown sugar. Today a table has 6 guests. How many cups of brown sugar does the cook need?",
    "calc": {
     "dish": "apple_crumble",
-    "ing": "[item 7.3]",
+    "ing": "brown sugar",
     "guests": 6
    },
    "answer": {
@@ -475,8 +476,8 @@
     "unit": "cup"
    },
    "steps": [
-    "[step]",
-    "[step]"
+    "The card is for 2 people. 6 guests is 3 times as many as 2.",
+    "1/3 x 3 = 1"
    ]
   },
   {
@@ -484,10 +485,10 @@
    "kind": "scale",
    "level": 0,
    "skill": "fm",
-   "text": "[question]",
+   "text": "The cheese and bean quesadilla card is for 2 people and says 4 tablespoons of salsa. Today a guest comes in alone. How many tablespoons of salsa does the cook need?",
    "calc": {
     "dish": "quesadilla",
-    "ing": "[item 3.4]",
+    "ing": "salsa",
     "guests": 1
    },
    "answer": {
@@ -496,8 +497,8 @@
     "unit": "tbsp"
    },
    "steps": [
-    "[step]",
-    "[step]"
+    "The card is for 2 people. 1 guest is half as many as 2.",
+    "4 x 1/2 = 2"
    ]
   },
   {
@@ -505,10 +506,10 @@
    "kind": "scale",
    "level": 0,
    "skill": "fm",
-   "text": "[question]",
+   "text": "The noodle soup with tofu card is for 2 people and says 500 milliliters of broth. Today a table has 6 guests. How many milliliters of broth does the cook need?",
    "calc": {
     "dish": "noodle_soup",
-    "ing": "[item 5.1]",
+    "ing": "broth",
     "guests": 6
    },
    "answer": {
@@ -517,8 +518,8 @@
     "unit": "ml"
    },
    "steps": [
-    "[step]",
-    "[step]"
+    "The card is for 2 people. 6 guests is 3 times as many as 2.",
+    "500 x 3 = 1500"
    ]
   },
   {
@@ -526,10 +527,10 @@
    "kind": "scale",
    "level": 1,
    "skill": "fm",
-   "text": "[question]",
+   "text": "The chickpea curry with rice card is for 2 people and says 1 cup of rice. Today a table has 3 guests. How many cups of rice does the cook need?",
    "calc": {
     "dish": "chickpea_curry",
-    "ing": "[item 2.4]",
+    "ing": "rice",
     "guests": 3
    },
    "answer": {
@@ -538,8 +539,8 @@
     "unit": "cup"
    },
    "steps": [
-    "[step]",
-    "[step]"
+    "The card is for 2 people. 3 guests is 1 1/2 times as many as 2.",
+    "1 x 1 1/2 = 1 1/2"
    ]
   },
   {
@@ -547,10 +548,10 @@
    "kind": "scale",
    "level": 1,
    "skill": "fm",
-   "text": "[question]",
+   "text": "The spicy tomato rice card is for 2 people and says 1/4 cup of chopped onion. Today a table has 4 guests. How many cups of chopped onion does the cook need?",
    "calc": {
     "dish": "tomato_rice",
-    "ing": "[item 9.4]",
+    "ing": "chopped onion",
     "guests": 4
    },
    "answer": {
@@ -559,8 +560,8 @@
     "unit": "cup"
    },
    "steps": [
-    "[step]",
-    "[step]"
+    "The card is for 2 people. 4 guests is 2 times as many as 2.",
+    "1/4 x 2 = 1/2"
    ]
   },
   {
@@ -568,10 +569,10 @@
    "kind": "scale",
    "level": 1,
    "skill": "fm",
-   "text": "[question]",
+   "text": "The mango yogurt drink card is for 2 people and says 1 tablespoon of honey. Today a table has 3 guests. How many tablespoons of honey does the cook need?",
    "calc": {
     "dish": "mango_lassi",
-    "ing": "[item 12.4]",
+    "ing": "honey",
     "guests": 3
    },
    "answer": {
@@ -580,8 +581,8 @@
     "unit": "tbsp"
    },
    "steps": [
-    "[step]",
-    "[step]"
+    "The card is for 2 people. 3 guests is 1 1/2 times as many as 2.",
+    "1 x 1 1/2 = 1 1/2"
    ]
   },
   {
@@ -589,10 +590,10 @@
    "kind": "scale",
    "level": 2,
    "skill": "fm",
-   "text": "[question]",
+   "text": "The chickpea curry with rice card is for 2 people and says 3/4 cup of tomato sauce. Today a table has 6 guests. How many cups of tomato sauce does the cook need?",
    "calc": {
     "dish": "chickpea_curry",
-    "ing": "[item 2.2]",
+    "ing": "tomato sauce",
     "guests": 6
    },
    "answer": {
@@ -601,8 +602,8 @@
     "unit": "cup"
    },
    "steps": [
-    "[step]",
-    "[step]"
+    "The card is for 2 people. 6 guests is 3 times as many as 2.",
+    "3/4 x 3 = 2 1/4"
    ]
   },
   {
@@ -610,10 +611,10 @@
    "kind": "scale",
    "level": 2,
    "skill": "fm",
-   "text": "[question]",
+   "text": "The warm apple crumble card is for 2 people and says 2/3 cup of oats. Today a table has 3 guests. How many cups of oats does the cook need?",
    "calc": {
     "dish": "apple_crumble",
-    "ing": "[item 7.2]",
+    "ing": "oats",
     "guests": 3
    },
    "answer": {
@@ -622,8 +623,8 @@
     "unit": "cup"
    },
    "steps": [
-    "[step]",
-    "[step]"
+    "The card is for 2 people. 3 guests is 1 1/2 times as many as 2.",
+    "2/3 x 1 1/2 = 1"
    ]
   },
   {
@@ -631,10 +632,10 @@
    "kind": "scale",
    "level": 2,
    "skill": "fm",
-   "text": "[question]",
+   "text": "The fruit pancakes card is for 2 people and says 1/2 cup of berries. Today a table has 5 guests. How many cups of berries does the cook need?",
    "calc": {
     "dish": "pancakes",
-    "ing": "[item 8.4]",
+    "ing": "berries",
     "guests": 5
    },
    "answer": {
@@ -643,8 +644,8 @@
     "unit": "cup"
    },
    "steps": [
-    "[step]",
-    "[step]"
+    "The card is for 2 people. 5 guests is 2 1/2 times as many as 2.",
+    "1/2 x 2 1/2 = 1 1/4"
    ]
   },
   {
@@ -652,10 +653,10 @@
    "kind": "scale",
    "level": 2,
    "skill": "fm",
-   "text": "[question]",
+   "text": "The cheese and bean quesadilla card is for 2 people and says 3/4 cup of grated cheese. Today a table has 4 guests. How many cups of grated cheese does the cook need?",
    "calc": {
     "dish": "quesadilla",
-    "ing": "[item 3.2]",
+    "ing": "grated cheese",
     "guests": 4
    },
    "answer": {
@@ -664,8 +665,8 @@
     "unit": "cup"
    },
    "steps": [
-    "[step]",
-    "[step]"
+    "The card is for 2 people. 4 guests is 2 times as many as 2.",
+    "3/4 x 2 = 1 1/2"
    ]
   },
   {
@@ -673,10 +674,10 @@
    "kind": "scale",
    "level": 3,
    "skill": "fm",
-   "text": "[question]",
+   "text": "The falafel wrap card is for 2 people and says 1 1/2 cups of mashed chickpeas. Today a table has 6 guests. How many cups of mashed chickpeas does the cook need?",
    "calc": {
     "dish": "falafel_wrap",
-    "ing": "[item 6.1]",
+    "ing": "mashed chickpeas",
     "guests": 6
    },
    "answer": {
@@ -685,8 +686,8 @@
     "unit": "cup"
    },
    "steps": [
-    "[step]",
-    "[step]"
+    "The card is for 2 people. 6 guests is 3 times as many as 2.",
+    "1 1/2 x 3 = 4 1/2"
    ]
   },
   {
@@ -694,10 +695,10 @@
    "kind": "scale",
    "level": 3,
    "skill": "fm",
-   "text": "[question]",
+   "text": "The baked eggs in tomato sauce card is for 2 people and says 1 1/2 cups of tomato sauce. Today a table has 3 guests. How many cups of tomato sauce does the cook need?",
    "calc": {
     "dish": "baked_eggs",
-    "ing": "[item 10.2]",
+    "ing": "tomato sauce",
     "guests": 3
    },
    "answer": {
@@ -706,8 +707,8 @@
     "unit": "cup"
    },
    "steps": [
-    "[step]",
-    "[step]"
+    "The card is for 2 people. 3 guests is 1 1/2 times as many as 2.",
+    "1 1/2 x 1 1/2 = 2 1/4"
    ]
   },
   {
@@ -715,10 +716,10 @@
    "kind": "scale",
    "level": 3,
    "skill": "fm",
-   "text": "[question]",
+   "text": "The cucumber, tomato and cheese salad card is for 2 people and says 1 1/2 cups of tomato. Table 2 has 4 guests and table 6 has 3 guests, and the cook mixes one big bowl for both. How many cups of tomato does the cook need?",
    "calc": {
     "dish": "greek_salad",
-    "ing": "[item 11.2]",
+    "ing": "tomato",
     "guests": [
      4,
      3
@@ -730,8 +731,8 @@
     "unit": "cup"
    },
    "steps": [
-    "[step]",
-    "[step]"
+    "Add the tables: 4 + 3 = 7 guests. The card is for 2, so multiply by 7/2 = 3 1/2.",
+    "1 1/2 x 3 1/2 = 5 1/4"
    ]
   },
   {
@@ -739,10 +740,10 @@
    "kind": "scale",
    "level": 3,
    "skill": "fm",
-   "text": "[question]",
+   "text": "The mango yogurt drink card is for 2 people and says 1 1/2 cups of mango. Today a table has 5 guests. How many cups of mango does the cook need?",
    "calc": {
     "dish": "mango_lassi",
-    "ing": "[item 12.1]",
+    "ing": "mango",
     "guests": 5
    },
    "answer": {
@@ -751,8 +752,8 @@
     "unit": "cup"
    },
    "steps": [
-    "[step]",
-    "[step]"
+    "The card is for 2 people. 5 guests is 2 1/2 times as many as 2.",
+    "1 1/2 x 2 1/2 = 3 3/4"
    ]
   },
   {
@@ -760,7 +761,7 @@
    "kind": "measure",
    "level": 0,
    "skill": "fm",
-   "text": "[question]",
+   "text": "Four tablespoons of salsa go on the quesadilla. There are 16 tablespoons in 1 cup. What fraction of a cup is 4 tablespoons?",
    "calc": {
     "type": "convert_up",
     "value": "4",
@@ -773,22 +774,23 @@
     "unit": "cup"
    },
    "steps": [
-    "[step]",
-    "[step]"
-   ]
+    "4 out of 16 tablespoons: 4/16 = 1/4.",
+    "So 4 tablespoons is 1/4 cup."
+   ],
+   "hint": "4 out of 16 is a fraction. can you make it simpler?"
   },
   {
    "id": "rest.measure.002",
    "kind": "measure",
    "level": 0,
    "skill": "md",
-   "text": "[question]",
+   "text": "Which tool is best to measure 150 grams of dry pasta?",
    "calc": {
     "type": "choose",
     "unit": "g",
     "options": [
      "kitchen scale",
-     "measuring jug",
+     "liquid measuring cup",
      "measuring spoon",
      "measuring cups"
     ]
@@ -798,39 +800,41 @@
     "value": "kitchen scale"
    },
    "steps": [
-    "[step]"
-   ]
+    "Grams measure weight. Weight needs a scale."
+   ],
+   "hint": "grams tell you how heavy something is."
   },
   {
    "id": "rest.measure.003",
    "kind": "measure",
    "level": 0,
    "skill": "md",
-   "text": "[question]",
+   "text": "Which tool is best to measure 500 milliliters of broth?",
    "calc": {
     "type": "choose",
     "unit": "ml",
     "options": [
      "kitchen scale",
-     "measuring jug",
+     "liquid measuring cup",
      "measuring spoon",
      "measuring cups"
     ]
    },
    "answer": {
     "type": "choice",
-    "value": "measuring jug"
+    "value": "liquid measuring cup"
    },
    "steps": [
-    "[step]"
-   ]
+    "Milliliters measure how much liquid there is. A liquid measuring cup with marks shows them."
+   ],
+   "hint": "milliliters tell you how much liquid there is."
   },
   {
    "id": "rest.measure.004",
    "kind": "measure",
    "level": 1,
    "skill": "md",
-   "text": "[question]",
+   "text": "The cook only has a teaspoon, but the fried rice card says 2 tablespoons of soy sauce. There are 3 teaspoons in 1 tablespoon. How many teaspoons is that?",
    "calc": {
     "type": "convert",
     "value": "2",
@@ -843,16 +847,17 @@
     "unit": "tsp"
    },
    "steps": [
-    "[step]",
-    "[step]"
-   ]
+    "Each tablespoon is 3 teaspoons.",
+    "2 x 3 = 6 teaspoons."
+   ],
+   "hint": "each tablespoon is 3 teaspoons."
   },
   {
    "id": "rest.measure.005",
    "kind": "measure",
    "level": 1,
    "skill": "md",
-   "text": "[question]",
+   "text": "The cook needs 1/2 cup of beans but only has a tablespoon. There are 16 tablespoons in 1 cup. How many tablespoons make 1/2 cup?",
    "calc": {
     "type": "convert",
     "value": "1/2",
@@ -865,16 +870,17 @@
     "unit": "tbsp"
    },
    "steps": [
-    "[step]",
-    "[step]"
-   ]
+    "1/2 of 16 = 8.",
+    "So 8 tablespoons."
+   ],
+   "hint": "half a cup is half of the 16 tablespoons."
   },
   {
    "id": "rest.measure.006",
    "kind": "measure",
    "level": 1,
    "skill": "fm",
-   "text": "[question]",
+   "text": "The big pot needs 1500 milliliters of broth. There are 1000 milliliters in 1 liter. How many liters is that?",
    "calc": {
     "type": "convert_up",
     "value": "1500",
@@ -887,16 +893,17 @@
     "unit": "l"
    },
    "steps": [
-    "[step]",
-    "[step]"
-   ]
+    "1500 / 1000 = 1 500/1000 = 1 1/2.",
+    "So 1 1/2 liters."
+   ],
+   "hint": "1000 milliliters make 1 liter. what is left over after that?"
   },
   {
    "id": "rest.measure.007",
    "kind": "measure",
    "level": 1,
    "skill": "md",
-   "text": "[question]",
+   "text": "A sack holds 2 kilograms of rice. One pot of rice uses 250 grams. There are 1000 grams in 1 kilogram. How many pots can the cook make from the sack?",
    "calc": {
     "type": "div",
     "total": "2000",
@@ -907,16 +914,17 @@
     "value": "8"
    },
    "steps": [
-    "[step]",
-    "[step]"
-   ]
+    "2 kilograms = 2 x 1000 = 2000 grams.",
+    "2000 / 250 = 8 pots."
+   ],
+   "hint": "change the kilograms to grams first."
   },
   {
    "id": "rest.measure.008",
    "kind": "measure",
    "level": 2,
    "skill": "fm",
-   "text": "[question]",
+   "text": "The cook scoops flour with a 1/4 cup scoop. The big bowl needs 1 1/2 cups. How many scoops is that?",
    "calc": {
     "type": "scoops",
     "total": "1 1/2",
@@ -927,16 +935,17 @@
     "value": "6"
    },
    "steps": [
-    "[step]",
-    "[step]"
-   ]
+    "How many 1/4s fit in 1 1/2? 1 cup holds 4 scoops, 1/2 cup holds 2 scoops.",
+    "4 + 2 = 6 scoops."
+   ],
+   "hint": "1 cup holds 4 quarter-cup scoops."
   },
   {
    "id": "rest.measure.009",
    "kind": "measure",
    "level": 2,
    "skill": "md",
-   "text": "[question]",
+   "text": "A 2 liter carton of milk is open. One batch of pancakes uses 200 milliliters. There are 1000 milliliters in 1 liter. How many batches can the cook make?",
    "calc": {
     "type": "div",
     "total": "2000",
@@ -947,16 +956,17 @@
     "value": "10"
    },
    "steps": [
-    "[step]",
-    "[step]"
-   ]
+    "2 liters = 2000 milliliters.",
+    "2000 / 200 = 10 batches."
+   ],
+   "hint": "change the liters to milliliters first."
   },
   {
    "id": "rest.measure.010",
    "kind": "measure",
    "level": 3,
    "skill": "fm",
-   "text": "[question]",
+   "text": "The big pitcher holds 3 1/2 cups of mango. The cook adds it with a 1/4 cup scoop. How many scoops fill the pitcher?",
    "calc": {
     "type": "scoops",
     "total": "3 1/2",
@@ -967,17 +977,18 @@
     "value": "14"
    },
    "steps": [
-    "[step]",
-    "[step]",
-    "[step]"
-   ]
+    "1 cup is 4 scoops, so 3 cups is 12 scoops.",
+    "1/2 cup is 2 scoops.",
+    "12 + 2 = 14 scoops."
+   ],
+   "hint": "1 cup holds 4 quarter-cup scoops. count the whole cups first."
   },
   {
    "id": "rest.till.001",
    "kind": "till",
    "level": 0,
    "skill": "dec",
-   "text": "[question]",
+   "text": "A guest orders 2 lemonades and 1 bread roll. What is the bill?",
    "calc": {
     "lines": [
      [
@@ -997,16 +1008,17 @@
     "value": "5.50"
    },
    "steps": [
-    "[step]",
-    "[step]"
-   ]
+    "2 x $2.00 = $4.00.",
+    "$4.00 + $1.50 = $5.50."
+   ],
+   "hint": "find the cost of the 2 lemonades first, then add the roll."
   },
   {
    "id": "rest.till.002",
    "kind": "till",
    "level": 0,
    "skill": "dec",
-   "text": "[question]",
+   "text": "The bill is $5.50 (2 lemonades and 1 bread roll). The guest pays with $10.00. How much change does the cook give back?",
    "calc": {
     "lines": [
      [
@@ -1026,15 +1038,16 @@
     "value": "4.50"
    },
    "steps": [
-    "[step]"
-   ]
+    "$10.00 - $5.50 = $4.50."
+   ],
+   "hint": "take the bill away from what the guest paid."
   },
   {
    "id": "rest.till.003",
    "kind": "till",
    "level": 1,
    "skill": "dec",
-   "text": "[question]",
+   "text": "A guest orders 1 warm apple crumble and 1 mango yogurt drink. What is the bill?",
    "calc": {
     "lines": [
      [
@@ -1054,15 +1067,16 @@
     "value": "8.25"
    },
    "steps": [
-    "[step]"
-   ]
+    "$4.50 + $3.75 = $8.25."
+   ],
+   "hint": "add the two prices on the menu."
   },
   {
    "id": "rest.till.004",
    "kind": "till",
    "level": 1,
    "skill": "dec",
-   "text": "[question]",
+   "text": "A guest orders 1 order of fruit pancakes ($5.25) and 1 apple juice ($2.50), and pays with $10.00. How much change?",
    "calc": {
     "lines": [
      [
@@ -1082,16 +1096,17 @@
     "value": "2.25"
    },
    "steps": [
-    "[step]",
-    "[step]"
-   ]
+    "$5.25 + $2.50 = $7.75.",
+    "$10.00 - $7.75 = $2.25."
+   ],
+   "hint": "add the two prices, then take the total away from $10.00."
   },
   {
    "id": "rest.till.005",
    "kind": "till",
    "level": 2,
    "skill": "dec",
-   "text": "[question]",
+   "text": "The bill for a table is $14.00 (1 egg and vegetable fried rice and 1 falafel wrap). A kind guest leaves a tip of 10% of the bill. How much is the tip?",
    "calc": {
     "lines": [
      [
@@ -1111,16 +1126,17 @@
     "value": "1.40"
    },
    "steps": [
-    "[step]",
-    "[step]"
-   ]
+    "10% is 10/100 = 1/10 of the bill.",
+    "$14.00 / 10 = $1.40."
+   ],
+   "hint": "10% is the same as 1/10. divide the bill by 10."
   },
   {
    "id": "rest.till.006",
    "kind": "till",
    "level": 2,
    "skill": "dec",
-   "text": "[question]",
+   "text": "A table orders 3 noodle soups with tofu at $6.75 each and pays with $25.00. How much change?",
    "calc": {
     "lines": [
      [
@@ -1136,16 +1152,17 @@
     "value": "4.75"
    },
    "steps": [
-    "[step]",
-    "[step]"
-   ]
+    "3 x $6.75 = $20.25.",
+    "$25.00 - $20.25 = $4.75."
+   ],
+   "hint": "find the cost of the 3 soups first."
   },
   {
    "id": "rest.till.007",
    "kind": "till",
    "level": 2,
    "skill": "dec",
-   "text": "[question]",
+   "text": "A table orders 2 cucumber, tomato and cheese salads at $5.50 each. They leave a tip of 10% of the bill. How much is the tip?",
    "calc": {
     "lines": [
      [
@@ -1161,16 +1178,17 @@
     "value": "1.10"
    },
    "steps": [
-    "[step]",
-    "[step]"
-   ]
+    "2 x $5.50 = $11.00.",
+    "10% of $11.00 = $11.00 / 10 = $1.10."
+   ],
+   "hint": "find the bill first, then 10% of it is the bill divided by 10."
   },
   {
    "id": "rest.till.008",
    "kind": "till",
    "level": 3,
    "skill": "dec",
-   "text": "[question]",
+   "text": "A guest orders 1 chickpea curry with rice ($7.25) and 1 mango yogurt drink ($3.75) and leaves a 10% tip. How much do they pay in all, bill plus tip?",
    "calc": {
     "lines": [
      [
@@ -1190,17 +1208,18 @@
     "value": "12.10"
    },
    "steps": [
-    "[step]",
-    "[step]",
-    "[step]"
-   ]
+    "$7.25 + $3.75 = $11.00.",
+    "10% of $11.00 = $1.10.",
+    "$11.00 + $1.10 = $12.10."
+   ],
+   "hint": "add the bill first, then find 10% of it and add that on."
   },
   {
    "id": "rest.till.009",
    "kind": "till",
    "level": 3,
    "skill": "dec",
-   "text": "[question]",
+   "text": "A table of 4 orders 2 baked eggs in tomato sauce ($7.00 each) and 2 lemonades ($2.00 each). They add a 10% tip to the bill and pay with $20.00 in all. How much change is left?",
    "calc": {
     "lines": [
      [
@@ -1220,18 +1239,19 @@
     "value": "0.20"
    },
    "steps": [
-    "[step]",
-    "[step]",
-    "[step]",
-    "[step]"
-   ]
+    "2 x $7.00 + 2 x $2.00 = $14.00 + $4.00 = $18.00.",
+    "10% of $18.00 = $1.80.",
+    "$18.00 + $1.80 = $19.80.",
+    "$20.00 - $19.80 = $0.20."
+   ],
+   "hint": "find the bill, then the tip, then take both away from $20.00."
   },
   {
    "id": "rest.clock.001",
    "kind": "clock",
    "level": 0,
    "skill": "ops",
-   "text": "[question]",
+   "text": "The noodles need 10 minutes. They go in the pot at 12:15 pm. What time are they ready?",
    "calc": {
     "op": "add",
     "start": "12:15 pm",
@@ -1242,15 +1262,16 @@
     "value": "12:25 pm"
    },
    "steps": [
-    "[step]"
-   ]
+    "12:15 + 10 minutes = 12:25."
+   ],
+   "hint": "count on 10 minutes from 12:15."
   },
   {
    "id": "rest.clock.002",
    "kind": "clock",
    "level": 1,
    "skill": "ops",
-   "text": "[question]",
+   "text": "The apple crumble needs 25 minutes in the oven. It went in at 12:40 pm. What time does it come out?",
    "calc": {
     "op": "add",
     "start": "12:40 pm",
@@ -1261,17 +1282,18 @@
     "value": "1:05 pm"
    },
    "steps": [
-    "[step]",
-    "[step]",
-    "[step]"
-   ]
+    "12:40 + 20 minutes = 1:00.",
+    "1:00 + 5 more minutes = 1:05.",
+    "So 1:05 pm."
+   ],
+   "hint": "count on to 1:00 first, then add the minutes that are left."
   },
   {
    "id": "rest.clock.003",
    "kind": "clock",
    "level": 1,
    "skill": "ops",
-   "text": "[question]",
+   "text": "The rice needs 20 minutes. It goes on at 11:50 am. What time is it ready?",
    "calc": {
     "op": "add",
     "start": "11:50 am",
@@ -1282,17 +1304,18 @@
     "value": "12:10 pm"
    },
    "steps": [
-    "[step]",
-    "[step]",
-    "[step]"
-   ]
+    "11:50 + 10 minutes = 12:00.",
+    "12:00 + 10 more minutes = 12:10.",
+    "So 12:10 pm."
+   ],
+   "hint": "count on to 12:00 first, then add the minutes that are left."
   },
   {
    "id": "rest.clock.004",
    "kind": "clock",
    "level": 2,
    "skill": "ops",
-   "text": "[question]",
+   "text": "The pancake batter must rest for 1 hour 15 minutes. It was mixed at 10:50 am. What time can the cook start frying?",
    "calc": {
     "op": "add",
     "start": "10:50 am",
@@ -1303,17 +1326,18 @@
     "value": "12:05 pm"
    },
    "steps": [
-    "[step]",
-    "[step]",
-    "[step]"
-   ]
+    "10:50 + 1 hour = 11:50.",
+    "11:50 + 15 minutes = 12:05.",
+    "So 12:05 pm."
+   ],
+   "hint": "add the hour first, then the 15 minutes."
   },
   {
    "id": "rest.clock.005",
    "kind": "clock",
    "level": 2,
    "skill": "ops",
-   "text": "[question]",
+   "text": "The chickpea curry must simmer for 45 minutes and be on the table at 1:15 pm. What time must the cook start it?",
    "calc": {
     "op": "sub",
     "end": "1:15 pm",
@@ -1324,17 +1348,18 @@
     "value": "12:30 pm"
    },
    "steps": [
-    "[step]",
-    "[step]",
-    "[step]"
-   ]
+    "1:15 - 15 minutes = 1:00.",
+    "1:00 - 30 more minutes = 12:30.",
+    "So 12:30 pm."
+   ],
+   "hint": "count back 45 minutes from 1:15. go back to 1:00 first."
   },
   {
    "id": "rest.clock.006",
    "kind": "clock",
    "level": 2,
    "skill": "ops",
-   "text": "[question]",
+   "text": "The cafe opened for lunch at 11:30 am and the shift ended at 2:15 pm. How long was the shift?",
    "calc": {
     "op": "elapsed",
     "start": "11:30 am",
@@ -1346,17 +1371,18 @@
     "minutes": 165
    },
    "steps": [
-    "[step]",
-    "[step]",
-    "[step]"
-   ]
+    "11:30 to 12:30 is 1 hour. 12:30 to 1:30 is another hour: 2 hours.",
+    "1:30 to 2:15 is 45 minutes.",
+    "2 hours 45 minutes."
+   ],
+   "hint": "count the whole hours first, then the minutes that are left."
   },
   {
    "id": "rest.clock.007",
    "kind": "clock",
    "level": 2,
    "skill": "ops",
-   "text": "[question]",
+   "text": "The lunch rush ran from 11:45 am to 1:20 pm. How many minutes is that in all?",
    "calc": {
     "op": "elapsed_min",
     "start": "11:45 am",
@@ -1367,17 +1393,18 @@
     "value": "95"
    },
    "steps": [
-    "[step]",
-    "[step]",
-    "[step]"
-   ]
+    "11:45 to 12:45 is 60 minutes.",
+    "12:45 to 1:20 is 35 minutes.",
+    "60 + 35 = 95 minutes."
+   ],
+   "hint": "count to 12:45 first: that is one hour. then count the rest."
   },
   {
    "id": "rest.clock.008",
    "kind": "clock",
    "level": 3,
    "skill": "ops",
-   "text": "[question]",
+   "text": "Lunch is at 1:00 pm. The bread takes 50 minutes to bake and the baked eggs take 35 minutes. Both must come out at 1:00 pm. What time does the cook start each one?",
    "calc": {
     "op": "two_starts",
     "end": "1:00 pm",
@@ -1391,21 +1418,26 @@
     "value": [
      "12:10 pm",
      "12:25 pm"
+    ],
+    "labels": [
+     "bread",
+     "eggs"
     ]
    },
    "steps": [
-    "[step]",
-    "[step]",
-    "[step]"
-   ]
+    "Bread: 1:00 - 50 minutes. 1:00 - 1 hour = 12:00, then add back 10 minutes: 12:10.",
+    "Eggs: 1:00 - 35 minutes. 1:00 - 30 minutes = 12:30, then take 5 more: 12:25.",
+    "Bread 12:10 pm, eggs 12:25 pm."
+   ],
+   "hint": "count back from 1:00 pm for each one: the bread first, then the eggs."
   },
   {
    "id": "wr.short.201",
    "kind": "write",
    "level": 0,
    "skill": null,
-   "title": "[title]",
-   "text": "[question]",
+   "title": "Today's special from far away",
+   "text": "Pick a dish from another country that you would put on the board. Write the menu-board text for it: its name, what is in it, and why a customer should try it (3 to 5 sentences).",
    "calc": null,
    "answer": {
     "type": "none"
@@ -1417,15 +1449,15 @@
     "max": 60
    },
    "plan": [
-    "[plan]",
-    "[plan]",
-    "[plan]"
+    "Which dish is your special?",
+    "What is in it?",
+    "Why should a customer try it?"
    ],
    "check": [
-    "[check]",
-    "[check]",
-    "[check]",
-    "[check]"
+    "My main idea is clear",
+    "I added details a reader can picture",
+    "Every sentence starts with a capital and ends with an end mark",
+    "I read it aloud to myself"
    ]
   },
   {
@@ -1433,8 +1465,8 @@
    "kind": "write",
    "level": 0,
    "skill": null,
-   "title": "[title]",
-   "text": "[question]",
+   "title": "A cozy rainy day special",
+   "text": "It is raining outside. Write the menu-board text for a warm, cozy special: its name, what is in it, and why it is perfect today (3 to 5 sentences).",
    "calc": null,
    "answer": {
     "type": "none"
@@ -1446,15 +1478,15 @@
     "max": 60
    },
    "plan": [
-    "[plan]",
-    "[plan]",
-    "[plan]"
+    "Which dish is your special?",
+    "What is in it?",
+    "Why should a customer try it?"
    ],
    "check": [
-    "[check]",
-    "[check]",
-    "[check]",
-    "[check]"
+    "My main idea is clear",
+    "I added details a reader can picture",
+    "Every sentence starts with a capital and ends with an end mark",
+    "I read it aloud to myself"
    ]
   },
   {
@@ -1462,8 +1494,8 @@
    "kind": "write",
    "level": 0,
    "skill": null,
-   "title": "[title]",
-   "text": "[question]",
+   "title": "A cool summer special",
+   "text": "It is a hot day. Write the menu-board text for a cool, fresh special: its name, what is in it, and why it will cheer customers up (3 to 5 sentences).",
    "calc": null,
    "answer": {
     "type": "none"
@@ -1475,15 +1507,15 @@
     "max": 60
    },
    "plan": [
-    "[plan]",
-    "[plan]",
-    "[plan]"
+    "Which dish is your special?",
+    "What is in it?",
+    "Why should a customer try it?"
    ],
    "check": [
-    "[check]",
-    "[check]",
-    "[check]",
-    "[check]"
+    "My main idea is clear",
+    "I added details a reader can picture",
+    "Every sentence starts with a capital and ends with an end mark",
+    "I read it aloud to myself"
    ]
   }
  ]

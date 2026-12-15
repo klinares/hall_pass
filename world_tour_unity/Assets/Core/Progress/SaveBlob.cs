@@ -73,6 +73,8 @@ namespace WorldTour.Core.Progress
         public bool OrbitCamera;
         /// <summary>Stage CAM360D: she has seen the one-time hint about the orbit camera. Written only when true.</summary>
         public bool OrbitHintSeen;
+        /// <summary>Stage CAM360E: the look-around camera: null = "follow" (the default; an old save that stored orbitCamera = true, or nothing, reads as follow), "free" (orbit only) or "off" (the old fixed view). Written only when not null.</summary>
+        public string LookCam;
     }
 
     /// <summary>Balance is what she can spend backstage; lifetime only ever grows and unlocks venues.</summary>

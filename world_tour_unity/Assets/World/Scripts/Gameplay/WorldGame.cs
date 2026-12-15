@@ -1401,7 +1401,7 @@ namespace WorldTour.World.Gameplay
 
         float _nextRoutes;
 
-        /// <summary>Test only: the way (the path finder's waypoints, last one the goal) from where she stands to each crew member's talking spot, the stage spot and the exit, in world metres, so the keyboard test can walk it with the keys.</summary>
+        /// <summary>Test only: the way (the path finder's waypoints, last one the goal) from where she stands to each crew member's talking spot, the stage spot, the exit and the wardrobe trunk, in world metres, so the keyboard test can walk it with the keys.</summary>
         void LogRoutes()
         {
             if (_player == null) return;
@@ -1442,6 +1442,7 @@ namespace WorldTour.World.Gameplay
             }
             if (_stage != null) Route("stage", _stage.position);
             if (_exit != null) Route("exit", _exit.position);
+            Vector3 trunkStand; if (WorldShop.Instance != null && WorldShop.Instance.TrunkStandPoint(out trunkStand)) Route("trunk", trunkStand);   // the wardrobe trunk, for the tour test (it can be behind the camera)
             Debug.Log(sb.ToString());
         }
 

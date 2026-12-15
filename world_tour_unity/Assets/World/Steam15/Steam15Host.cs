@@ -56,6 +56,7 @@ namespace WorldTour.World.Steam15
             else if (cmd == "leave") Steam15Place.LeaveNow();
             else if (cmd.StartsWith("mem:")) LogMem(cmd.Substring(4));
             else if (cmd == "pos") LogPos();
+            else if (cmd == "town" || cmd == "coins" || cmd == "close" || cmd.StartsWith("near:") || cmd.StartsWith("buy:") || cmd.StartsWith("x:")) Steam15Town.Command(cmd);   // 15D test hook
             else if (cmd.StartsWith("shotcam:")) { var f = cmd.Substring(8).Split(','); if (f.Length >= 6) { _shotPos = new Vector3(P(f[0]), P(f[1]), P(f[2])); _shotAt = new Vector3(P(f[3]), P(f[4]), P(f[5])); _shotFov = f.Length > 6 ? P(f[6]) : 60f; _shot = true; } }
             else if (cmd == "shotcam:off") _shot = false;
             else if (cmd.StartsWith("tp:")) { var v = Xz(cmd.Substring(3)); var g = WorldGame.Instance; if (g != null && g.Player != null) { g.Player.Place(new Vector3(v.x, 0, v.y)); LogPos(); } }
@@ -156,6 +157,7 @@ namespace WorldTour.World.Steam15
             while (Time.realtimeSinceStartup < guard && !(SceneManager.GetActiveScene().path == _scenePath && game.IsFree && game.PlaceId.Length > 0 && WorldGame.Instance.Player != null && FindFirstObjectByType<Steam15Place>() != null)) yield return null;
             yield return null; yield return null;
             Debug.Log("S15_READY sec=" + (Time.realtimeSinceStartup - t0).ToString("F2"));
+            if (Steam15TownSwitch.On) Steam15Town.Create();   // 15D (town switch, default off): the people, the dogs, the lit windows (and, with the text switch, the stall and the board), built at run time in the place
             if (PlaceBundles.UnloadAfterScene) yield return PlaceBundles.Leave(PlaceId);
             LogMem("in");
             _inPlace = true; _busy = false;
@@ -172,8 +174,13 @@ namespace WorldTour.World.Steam15
             c.transform.SetPositionAndRotation(_shotPos, Quaternion.LookRotation(_shotAt - _shotPos, Vector3.up)); c.fieldOfView = _shotFov;
         }
 
+        WorldTour.World.Stickers125.Stickers125Data _named;
+
         void Update()
         {
+            // 15D: the ten sticker names go into the book as soon as the sticker data is read (text switch), not only once she has been to Brasswick
+            var stickers = WorldTour.World.Stickers125.Stickers125Hunt.Data;
+            if (stickers != null && stickers != _named && Steam15Text.On && Steam15TownSwitch.On) { _named = stickers; Steam15Town.NameStickers(); }
             if (_inPlace && SceneManager.GetActiveScene().path != _scenePath && SceneManager.GetActiveScene().name != "PlaceTransition") { _inPlace = false; StartCoroutine(AfterLeave()); }
         }
 

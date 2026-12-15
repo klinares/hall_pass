@@ -26,13 +26,100 @@ namespace WorldTour.World.Rest20.Tests
             Assert.IsTrue(Rest20Data.Measurable(Fr.Parse("3/4"), "cup")); Assert.IsTrue(Rest20Data.Measurable(Fr.Parse("1/3"), "cup")); Assert.IsTrue(Rest20Data.Measurable(Fr.Parse("3/2"), "tbsp")); Assert.IsFalse(Rest20Data.Measurable(Fr.Parse("3/2"), "g"));
         }
 
-        [Test] public void File_ReadsWithNoProblem_AndHasOnlyPlaceholderWords()
+        [Test] public void File_ReadsWithNoProblem_AndHasTheRealWords()
         {
+            // TEXT1: the advisor accepted CONTENT_20 (110); the real text is in, no [bracket] placeholder is left, American words
             Rest20Data d = Load();
             Assert.AreEqual(0, d.Problems.Count, string.Join("; ", d.Problems));
-            Assert.AreEqual(12, d.dishes.Count); Assert.AreEqual(41, d.questions.Count);
-            foreach (Dish x in d.dishes) { Assert.IsTrue(x.name.StartsWith("["), x.name); Assert.IsTrue(x.order.StartsWith("[")); foreach (Ing i in x.ingredients) Assert.IsTrue(i.name.StartsWith("["), i.name); }
-            foreach (Question q in d.questions) Assert.AreEqual("[question]", q.text);
+            Assert.AreEqual(12, d.dishes.Count); Assert.AreEqual(41, d.questions.Count); Assert.AreEqual("The Encore Cafe", d.cafeName);
+            foreach (Dish x in d.dishes) { Assert.IsFalse(x.name.Contains("["), x.name); Assert.IsFalse(x.order.Contains("[")); foreach (Ing i in x.ingredients) Assert.IsFalse(i.name.Contains("["), i.name); }
+            foreach (Question q in d.questions)
+            {
+                Assert.IsFalse(q.text.Contains("[") || q.text.Length < 10, q.id);
+                if (q.kind != "scale") Assert.IsFalse(string.IsNullOrEmpty(q.hint), q.id + " has a hint");   // the scale question in the game is made from the card, with its hint from Rest20Questions.Times (CONTENT_20: hints for measure, till and clock)
+                foreach (string w in new[] { "millilitre", "litre", "cosy", "jug", "spring onion", " note" }) Assert.IsFalse(q.text.Contains(w), q.id + " " + w);
+            }
+            Assert.IsTrue(d.DishById("noodle_soup").ingredients.Exists(i => i.name == "green onion"));
+        }
+
+        [Test] public void EqualForms_AreTheSameAnswer()
+        {
+            // TEXT1 (advisor 110): 1 1/2, 3/2 and 1.5; $4.5 and 4.50
+            Assert.IsTrue(Rest20Questions.Same("1 1/2", "3/2")); Assert.IsTrue(Rest20Questions.Same("3/2", "1.5")); Assert.IsTrue(Rest20Questions.Same("1 1/2 cups", "1.5 cups"));
+            Assert.IsTrue(Rest20Questions.Same("$4.5", "4.50")); Assert.IsTrue(Rest20Questions.Same("4.50", "$4.50")); Assert.IsTrue(Rest20Questions.Same("12:05 PM", "12:05 pm"));
+            Assert.IsTrue(Rest20Questions.Same("12:10 pm|12:25 pm", "12:10 PM|12:25 pm")); Assert.IsFalse(Rest20Questions.Same("12:10 pm|12:25 pm", "12:25 pm|12:10 pm"));
+            Assert.IsFalse(Rest20Questions.Same("1/2", "1 1/2")); Assert.IsFalse(Rest20Questions.Same("4.05", "4.50")); Assert.IsFalse(Rest20Questions.Same("2 hours", "2 hours 45 minutes"));
+            Assert.IsTrue(Rest20Questions.Same("Kitchen scale", "kitchen  scale")); Assert.IsFalse(Rest20Questions.Same("kitchen scale", "measuring cups"));
+        }
+
+        [Test] public void Plurals_OnCardsAndButtons()
+        {
+            Assert.AreEqual("2 cups", Rest20Questions.Amount(Fr.Parse("2"), "cup")); Assert.AreEqual("1 cup", Rest20Questions.Amount(Fr.Parse("1"), "cup"));
+            Assert.AreEqual("1 1/2 cups", Rest20Questions.Amount(Fr.Parse("1 1/2"), "cup")); Assert.AreEqual("1/2 cup", Rest20Questions.Amount(Fr.Parse("1/2"), "cup"));
+            Assert.AreEqual("500 milliliters", Rest20Questions.Amount(Fr.Parse("500"), "ml")); Assert.AreEqual("1 tablespoon", Rest20Questions.Amount(Fr.Parse("1"), "tbsp"));
+            Assert.AreEqual("1 egg", Rest20Questions.Amount(Fr.Parse("1"), "count", "eggs")); Assert.AreEqual("2 eggs", Rest20Questions.Amount(Fr.Parse("2"), "count", "egg"));
+            Assert.AreEqual("3 tortillas", Rest20Questions.Amount(Fr.Parse("3"), "count", "tortillas"));
+        }
+
+        [Test] public void Options_NeverShowTwoEqualValues()
+        {
+            Rest20Data d = Load();
+            foreach (Question q in d.questions)
+            {
+                string right = Rest20Questions.Compute(d, q);
+                List<string> o = Rest20Questions.Options(d, q, right, 3);
+                for (int i = 0; i < o.Count; i++) for (int j = i + 1; j < o.Count; j++) Assert.IsFalse(Rest20Questions.Same(o[i], o[j]), q.id + ": " + o[i] + " = " + o[j]);
+            }
+        }
+
+        [Test] public void Countable_NeverScaledToAFraction()
+        {
+            // TEXT1 (advisor 110): no 1 1/2 eggs or tortillas, for any table the room can seat (1 to 6 guests) and any start
+            Rest20Data d = Load(); int counted = 0;
+            foreach (Dish x in d.dishes) for (int g = 1; g <= 6; g++) for (int st = 0; st < 4; st++)
+            {
+                Fr v; Ing i = Rest20Rules.PickIng(x, g, st, out v);
+                if (i == null) continue;
+                if (i.unit == "count") { counted++; Assert.IsTrue(v.IsWhole, x.id + " " + i.name + " for " + g + ": " + v.Mixed()); }
+            }
+            Assert.Greater(counted, 0);
+            Assert.IsNull(Rest20Rules.PickIng(new Dish { id = "t", ingredients = new List<Ing> { new Ing { name = "eggs", unit = "count", amount = Fr.Of(1) } } }, 3, 0, out _));
+        }
+
+        [Test] public void TwoBoxClock_HasLabelsBreadAndEggs()
+        {
+            Rest20Data d = Load(); Question q = d.questions.Find(x => x.id == "rest.clock.008");
+            Assert.IsNotNull(q); CollectionAssert.AreEqual(new[] { "bread", "eggs" }, q.labels); Assert.AreEqual("12:10 pm|12:25 pm", Rest20Questions.Compute(d, q));
+        }
+
+        [Test] public void Till_HasItsOwnSwitch_OnByDefault()
+        {
+            Rest20Data d = Load(); Assert.IsTrue(d.tillOn);
+            SaveBlob b = SaveBlob.Defaults("2026-12-12");
+            foreach (Customer c in Rest20Rules.MakeShift(d, b, 1)) Assert.IsNotNull(c.Till);
+            d.tillOn = false;
+            foreach (Customer c in Rest20Rules.MakeShift(d, b, 1)) Assert.IsNull(c.Till);
+            string off = File.ReadAllText(Path.Combine(Dir, "restaurant_scratch.json")).Replace("\"till_questions\": \"on\"", "\"till_questions\": \"off\"");
+            Assert.IsFalse(Rest20Data.Parse(off).tillOn);
+        }
+
+        [Test] public void Coins_AFullDayIsAtMostAbout150()
+        {
+            // TEXT1 (advisor 110, decision 3): 3 paid shifts, every answer first try, 3 stars
+            SaveBlob b = SaveBlob.Defaults("2026-12-12"); var st = new Rest20State(); long before = b.Fans.Coins; int ans = 14;
+            int shift = ans * Rest20Rules.AnswerCoins(true, false);
+            for (int i = 0; i < 4; i++) Rest20Rules.Finish(b, st, "2026-12-12", shift, 3);
+            Assert.LessOrEqual(b.Fans.Coins - before, 150); Assert.Greater(b.Fans.Coins - before, 100);
+            Assert.AreEqual(2, Rest20Rules.AnswerCoins(true, false)); Assert.AreEqual(1, Rest20Rules.AnswerCoins(false, true)); Assert.AreEqual(0, Rest20Rules.AnswerCoins(false, false));
+            var st2 = new Rest20State(); SaveBlob b2 = SaveBlob.Defaults("2026-12-12"); long b2c = b2.Fans.Coins;
+            for (int i = 0; i < 3; i++) Rest20Rules.Finish(b2, st2, "2026-12-12", 500, 3);
+            Assert.AreEqual(Rest20Rules.DayCoinCap, b2.Fans.Coins - b2c, "the day never pays more than the cap");
+        }
+
+        [Test] public void LeaveConfirm_IsTheAdvisorsLine()
+        {
+            Assert.AreEqual("coins are paid at the end of the shift. leave anyway?", Rest20Room.LeaveLine);
+            Assert.AreEqual("Coins are paid at the end of the shift. Leave anyway?", WorldTour.Game.Ui.Ui12.Sentence(Rest20Room.LeaveLine));
         }
 
         [Test] public void EveryAnswer_MatchesCheck20sTable()
@@ -67,6 +154,7 @@ namespace WorldTour.World.Rest20.Tests
                 {
                     List<string> o = Rest20Questions.Options(d, q, right, s);
                     Assert.AreEqual(4, o.Count, q.id); Assert.AreEqual(4, new HashSet<string>(o).Count, q.id); Assert.IsTrue(o.Contains(right), q.id);
+                    if (q.kind == "clock" && q.calc["op"].String == "elapsed") Assert.IsFalse(o.Exists(x => x.Length < 3 && char.IsDigit(x[0])), q.id + " filler buttons");
                 }
             }
         }

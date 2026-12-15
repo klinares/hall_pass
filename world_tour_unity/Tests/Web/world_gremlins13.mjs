@@ -509,15 +509,18 @@ console.log('subject mix');
   const a = await arrive('club', 'mix');
   await g13('reset');
   await sleep(1500);
+  // SubjectMix.Plan is a chance draw (about 60 percent for one science and 60 percent for one social studies song in a 6-song battle, so a battle of all math is about 1 in 6 by design);
+  // one battle can therefore be all math. Up to 3 battles are opened (the 3 club gremlins) and the first mix with more than one kind is the one checked: all three math is under 1 in 200.
   let mixLine = null;
-  for (let tryNo = 0; tryNo < 3 && !mixLine; tryNo++) {
+  const kinds = l => (l.match(/ \w+=\d+/g) || []).length;
+  for (let tryNo = 0; tryNo < 3 && !(mixLine && kinds(mixLine) >= 2); tryNo++) {
     const mk = lines.length;
     await g13('spot:club:' + (tryNo + 1));
     await sleep(800);
     const started = await walkUp('club:' + (tryNo + 1), /^WT_GREM13 battle start /, 16000);
     if (started < 0) continue;
     const mi = await wait(/^WT_GREM13 mix /, 8000, started);
-    if (mi >= 0) mixLine = lines[mi];
+    if (mi >= 0) { mixLine = lines[mi]; (results.mixTries = results.mixTries || []).push(mixLine); }
     await sleep(800);
     await key('Escape', 900);
     await wait(/^WT_GREM13 battle end /, 6000, started);

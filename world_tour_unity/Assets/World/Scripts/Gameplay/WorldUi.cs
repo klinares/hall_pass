@@ -60,6 +60,7 @@ namespace WorldTour.World.Gameplay
         public bool PanelOpen { get { return PanelRoot != null && PanelRoot.gameObject.activeSelf; } }
         /// <summary>Phase 10B.1: shifts a card that has no head to hang over (the boutique keeps the mirror view clear). Zero for every other card.</summary>
         public Vector2 CardOffset;
+        float _fitScale = 1f;   // ROOMS2: below 1 only for a "fit" card taller than the screen
         /// <summary>Phase 10B.2: the canvas root and the shared button prefab, for the home's decorate bar (HomeGame builds its own small panels).</summary>
         public RectTransform CanvasRect { get { return _canvasRt; } }
         public WorldGameplayAssets Assets { get { return _assets; } }
@@ -363,7 +364,7 @@ namespace WorldTour.World.Gameplay
         /// A speech bubble with a line, an optional second line and buttons. With a screen point it hangs above that point
         /// (a crew member's head) with a tail; with none it is a card in the middle of the screen.
         /// </summary>
-        public void OpenDialog(string who, string line, string sub, IList<DialogButton> buttons, Vector2? screenPoint, bool quiet = false, float width = 0f, int columns = 0)
+        public void OpenDialog(string who, string line, string sub, IList<DialogButton> buttons, Vector2? screenPoint, bool quiet = false, float width = 0f, int columns = 0, bool fit = false)
         {
             if (!quiet && !DialogOpen) WorldAudio.Play(Cue.CardOpen);
             if (BubbleHost != null) BubbleHost.gameObject.SetActive(false);   // a card never sits on top of riff's bubble: his lines wait until it closes
@@ -385,17 +386,37 @@ namespace WorldTour.World.Gameplay
             var whoRt = (RectTransform)_who.transform.parent; whoRt.gameObject.SetActive(whoH > 0f);
             var lineRt = (RectTransform)_line.transform.parent;
             lineRt.offsetMin = new Vector2(Pad, -Pad - whoH - lh); lineRt.offsetMax = new Vector2(-Pad, -Pad - whoH);
+            // ROOMS2: fit = no text runs under the buttons, whatever its length (the breed book's front page did). A card that already fits is laid out as before.
+            float subH = SubH;
+            if (fit)
+            {
+                float most = _canvasRt.rect.width - 32f;
+                float want = width > 0f ? width : !screenPoint.HasValue && _buttons.Count >= 3 ? 700f : BubbleWidth;
+                if (columns == 0 && _buttons.Count > 1)
+                {
+                    float letters = 0f;
+                    for (int i = 0; i < _buttons.Count; i++) letters += Mathf.Max(9, _buttons[i].Label.Length);
+                    if ((want - 2f * Pad - (_buttons.Count - 1) * ButtonGap) / letters < 11f) { columns = 2; want = Mathf.Max(want, 900f); }
+                }
+                width = Mathf.Min(want, most);
+                float tw = width - 2f * Pad;
+                _sub.textWrappingMode = TextWrappingModes.Normal;
+                if (!string.IsNullOrEmpty(line)) lh = Mathf.Max(lh, Mathf.Ceil(_line.GetPreferredValues(_line.text, tw, 0).y) + 8f);
+                if (hasSub) { float need = Mathf.Ceil(_sub.GetPreferredValues(_sub.text, tw, 0).y); if (need > SubH) subH = need + 8f; }
+            }
             var subBoxRt = (RectTransform)_sub.transform.parent;
-            subBoxRt.offsetMin = new Vector2(Pad, -Pad - whoH - lh - SubH); subBoxRt.offsetMax = new Vector2(-Pad, -Pad - whoH - lh);
+            subBoxRt.offsetMin = new Vector2(Pad, -Pad - whoH - lh - subH); subBoxRt.offsetMax = new Vector2(-Pad, -Pad - whoH - lh);
             // a grid of buttons (columns > 0): equal cells, row by row; a last button alone in its row spans it
             int rows = columns > 0 && _buttons.Count > 0 ? (_buttons.Count + columns - 1) / columns : 1;
             float rowsH = rows * ButtonH + (rows - 1) * ButtonGap;
             _buttonRow.offsetMax = new Vector2(-Pad, Pad + rowsH);
-            float h = Pad + whoH + lh + (hasSub ? SubH : 0f) + 12f + rowsH + Pad;
+            float h = Pad + whoH + lh + (hasSub ? subH : 0f) + 12f + rowsH + Pad;
             if (_buttons.Count == 0) h -= 12f + rowsH;
             // a card with three or more buttons is wider, and each button takes room by its label ("back to: the club" was clipped at 1366)
             float bw = width > 0f ? width : !screenPoint.HasValue && _buttons.Count >= 3 ? 700f : BubbleWidth;   // 10B.1: a store card may ask for its own width
             _dialog.sizeDelta = new Vector2(bw, h);
+            _fitScale = fit ? Mathf.Clamp((_canvasRt.rect.height - 64f) / h, 0.3f, 1f) : 1f;
+            _dialog.localScale = new Vector3(_fitScale, _fitScale, 1f);
             var subRt = (RectTransform)_sub.transform.parent;
             subRt.gameObject.SetActive(hasSub);
 
@@ -424,6 +445,8 @@ namespace WorldTour.World.Gameplay
                     DialogButton captured = b;
                     ShowButton sb = ShowUi.Button(_assets != null ? _assets.buttonPrefab : null, box, "Offer" + (i + 1), b.Label, b.Ghost, () => Press(captured));
                     ShowUi.Stretch(sb.Rect);
+                    TMP_Text words = fit ? box.GetComponentInChildren<TMP_Text>(true) : null;
+                    if (words != null) { words.textWrappingMode = TextWrappingModes.Normal; words.fontSizeMax = words.fontSize; words.fontSizeMin = 12f; words.enableAutoSizing = true; }
                     _buttonViews.Add(sb);
                 }
             }
@@ -784,10 +807,10 @@ namespace WorldTour.World.Gameplay
                 t += Time.unscaledDeltaTime;
                 float e = Mathf.Clamp01(t / 0.35f);
                 float s = 0.82f + 0.18f * (1f + 2.2f * Mathf.Pow(e - 1f, 3f) + 1.2f * Mathf.Pow(e - 1f, 2f));
-                _dialog.localScale = new Vector3(s, s, 1f);
+                _dialog.localScale = new Vector3(s * _fitScale, s * _fitScale, 1f);
                 yield return null;
             }
-            _dialog.localScale = Vector3.one;
+            _dialog.localScale = new Vector3(_fitScale, _fitScale, 1f);
         }
 
         IEnumerator Confetti()

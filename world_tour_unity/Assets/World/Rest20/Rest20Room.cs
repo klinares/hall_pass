@@ -77,7 +77,7 @@ namespace WorldTour.World.Rest20
                 l.Add(new DialogButton { Label = Ui12.Sentence(cap.Label), Ghost = cap.Ghost, OnClick = () => { _opened = false; if (cap.Act != null) cap.Act(); if (!_opened) _game.EndCard(); } });
             }
             _opened = true;
-            _ui.OpenDialog(Ui12.Sentence(who), Ui12.Question(line), Ui12.Question(sub), l, null, false, bs.Count >= 4 ? 780f : 0f);
+            _ui.OpenDialog(Ui12.Sentence(who), Ui12.Question(line), Ui12.Question(sub), l, null, false, bs.Count >= 4 ? 780f : 0f, 0, true);
             if (Test) Debug.Log("WT_WORLD_BUTTONS " + _ui.ButtonCentres());
         }
 
@@ -196,10 +196,11 @@ namespace WorldTour.World.Rest20
             {
                 // TEXT1 (advisor 110): clock.008 has two answer boxes, labelled bread and eggs; one answer (it pays and counts once)
                 string[] r2 = right.Split('|'); string l0 = q.labels[0], l1 = q.labels[1];
+                string v1 = l1.EndsWith("s") ? " start at: " : " starts at: ";   // ROOMS2: "Eggs start at", "Bread starts at"
                 var o0 = Rest20Questions.Options(_data, new Question { kind = "clock", calc = q.calc }, r2[0], 3 + _ci * 17 + (s_Seed % 5));
                 var o1 = Rest20Questions.Options(_data, new Question { kind = "clock", calc = q.calc }, r2[1], 5 + _ci * 19 + (s_Seed % 5));
-                Ask(who, q.text, l0 + " starts at: ?\n" + l1 + " starts at: ?", r2[0], o0, q.hint, (w0, h0) =>
-                    Ask(who, q.text, l0 + " starts at: " + r2[0] + "\n" + l1 + " starts at: ?", r2[1], o1, h0 ? "" : q.hint, fin, true, w0, h0), false);
+                Ask(who, q.text, l0 + " starts at: ?\n" + l1 + v1 + "?", r2[0], o0, q.hint, (w0, h0) =>
+                    Ask(who, q.text, l0 + " starts at: " + r2[0] + "\n" + l1 + v1 + "?", r2[1], o1, h0 ? "" : q.hint, fin, true, w0, h0), false);
                 return;
             }
             Ask(who, q.text, "", label(right), labels, q.hint, fin);

@@ -11,8 +11,8 @@ using WorldTour.World.Rest20;
 
 public static partial class BuildWeb
 {
-    /// <summary>REST20B: the switch for the cafe: "on" or "off"; -rest20 on|off overrides it for one build. Nothing goes live before the adviser has reviewed the words.</summary>
-    public const string Rest20Default = "off";
+    /// <summary>REST20B: the switch for the cafe: "on" or "off"; -rest20 on|off overrides it for one build. On since go-live 2 (the dressed cafe, wording approved in QUESTIONS 110 to 113).</summary>
+    public const string Rest20Default = "on";
     public static string Rest20Mode
     {
         get

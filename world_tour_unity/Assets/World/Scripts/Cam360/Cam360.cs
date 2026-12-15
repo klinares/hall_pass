@@ -379,6 +379,33 @@ namespace WorldTour.World
             return head + (c - head) * ClearTarget(g, head, c);
         }
 
+        // ---------- CAM360I: a pulled-in lens looks level, not down at her feet ----------
+        // When she stands against a wall or a shop front (often under its awning) the lens is pulled in to 1.3 m behind her head (MinDist), nearly level with it (the hub's own lens is only
+        // 2.5 m up and 6 m back), and FollowCamera aims it at her feet (the aim blend runs out below a pull of 0.25): 53 degrees down. With 44 degrees of field of view the view then reaches only 24 to
+        // 68 degrees below the horizon, so what is on the wall beyond her (a sticker, an E prompt pin, a townsperson ahead) is above the top edge. Under 3 m from her head the look pitch eases up to
+        // StandPitch (20 degrees below the horizon; with the 7 degrees of tilt-up the view then runs from 13 degrees above to 35 below); the heading is unchanged, so she stays in the lower part of the
+        // frame. The lens distance is FollowCamera's own smoothed one (pull-in), so it is smooth. Metres, not the pull-in share: the hub's lens is only 6 m out, so a full pull-in is a share of 0.21 there. The closest zoom is 3.6 m and the usual one 6 m or more, so a free lens (every open street) is returned unchanged.
+        public const float StandPitch = 20f;                        // degrees below the horizon the pulled-in lens looks (was: at her feet, about 50). 20 chosen by a sweep over the hub stand points
+        public const float StandMaxPitch = 65f;                     // a lens already looking steeply down (lifted over her) is left alone: she would leave the frame
+        public const float StandFull = 2.0f, StandNone = 3.0f;      // lens distance from her head in metres: full effect at or under the first, none at or over the second
+
+        /// <summary>How much of the pitch change applies for a lens this far (m) from her head (0 = none, 1 = all).</summary>
+        public static float StandWeight(float dist) { return Mathf.Clamp01((StandNone - dist) / (StandNone - StandFull)); }
+
+        /// <summary>The point the pulled-in lens aims at: the same heading as <paramref name="aim"/>, the look pitch eased from its steep value up to StandPitch by the weight for the lens's distance from <paramref name="head"/>. Unchanged for a lens StandNone or more from her head, for a look already at or under StandPitch or over StandMaxPitch, and for a lens straight over the aim.</summary>
+        public static Vector3 AimPast(Vector3 aim, Vector3 lens, Vector3 head)
+        {
+            float k = StandWeight((lens - head).magnitude);
+            if (k <= 0f) return aim;
+            Vector3 d = aim - lens;
+            float len = d.magnitude, hor = Mathf.Sqrt(d.x * d.x + d.z * d.z);
+            if (len < 0.05f || hor < 0.05f) return aim;
+            float pitch = Mathf.Atan2(-d.y, hor) * Mathf.Rad2Deg;   // degrees below the horizon
+            if (pitch <= StandPitch || pitch > StandMaxPitch) return aim;
+            float r = Mathf.Lerp(pitch, StandPitch, k) * Mathf.Deg2Rad;
+            return lens + (new Vector3(d.x / hor, 0f, d.z / hor) * Mathf.Cos(r) - Vector3.up * Mathf.Sin(r)) * len;
+        }
+
         /// <summary>For the test: along the line from her head to the lens (every 10 cm), -1 when it passes through a set voxel or under the ground, 0 when it only comes within the 0.3 m pad of one, 1 when it is clear. Test only.</summary>
         public static float Clearance(Vector3 head, Vector3 lens)
         {

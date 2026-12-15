@@ -59,6 +59,16 @@ namespace WorldTour.World
             public int[] Attached;   // indices of the thin pieces (windows, posters, stripes) fixed to this one; null until first needed
         }
         bool[] _mark = new bool[0];
+        readonly Dictionary<Renderer, bool> _paneLike = new Dictionary<Renderer, bool>();   // CAM360I: renderer -> is it a shop pane or a Christmas cap (decided once; Renderer.name allocates a string on every read)
+        bool PaneLike(Renderer r)
+        {
+            bool v;
+            if (_paneLike.TryGetValue(r, out v)) return v;
+            string n = r.name;
+            v = n.EndsWith("_glass_shop", System.StringComparison.Ordinal) || n.StartsWith("Fade12_Xmas_", System.StringComparison.Ordinal);
+            _paneLike[r] = v;
+            return v;
+        }
         int[] _pane = new int[0];   // CAM360C: for each item, the item of its shop-window pane (name + "_glass_shop") or -1: the pane fades with its building, so no bare tan quads are left (only with the orbit camera on)
         readonly Dictionary<string, int> _paneIdx = new Dictionary<string, int>();
         readonly List<Item> _items = new List<Item>();
@@ -242,7 +252,7 @@ namespace WorldTour.World
         {
             if (target == null) return;
             string pk = PlaceKey();
-            if (pk != _scene360) { if (_c360) { Cam360.End(); _c360 = false; } _scene360 = pk; _freeValid = false; _gait.Reset(); }   // CAM360E: a camera carried into another place (Brasswick) gets that place's map
+            if (pk != _scene360) { if (_c360) { Cam360.End(); _c360 = false; } _scene360 = pk; _freeValid = false; _gait.Reset(); _paneLike.Clear(); }   // CAM360E: a camera carried into another place (Brasswick) gets that place's map
             if (_c360 != Cam360.Enabled(_scene360)) Switch360();
             StepFades();
             if (frozen) { if (_c360) Cam360.NoteCard(); return; }
@@ -312,6 +322,7 @@ namespace WorldTour.World
             // that lagging point sits under the lens and the view tipped down and swung its heading round (t_h6s town A: fwd 0.09,0.17 while she walked -0.74,0.59). The lens looks at her
             // own spot (plus the lead) the more it is pulled in; at its full distance it looks at the glide as before.
             Vector3 aim = _c360 ? Vector3.Lerp(target.position + leadNow, _focus, Mathf.Clamp01((_cs - 0.25f) / 0.5f)) : Vector3.zero;
+            if (_c360) aim = Cam360.AimPast(aim, transform.position, target.position + Vector3.up * 1.5f);   // CAM360I: pulled in against a wall, the lens looks level (20 deg down) instead of at her feet, so what is on the wall beyond her stays on screen
             transform.rotation = RotationFor(_c360 ? transform.position - aim : off);
             if (!fadeOccluders) return;
 
@@ -514,7 +525,7 @@ namespace WorldTour.World
                 Bounds b = r.bounds;
                 // a tracked prop that has not moved stays exactly as it was (its size drifting across the candidate limit must not drop it and bring it back)
                 if (tracked && (b.center - it.B.center).sqrMagnitude < 0.75f * 0.75f) { seen.Add(r); fresh.Add(it); continue; }
-                if (!IsCandidate(b) && !(_c12 && b.max.y >= 0.3f && b.size.x < 6f && b.size.z < 6f && InWardrobe(r)) && !(Cam360.Active && (r.name.EndsWith("_glass_shop", System.StringComparison.Ordinal) || r.name.StartsWith("Fade12_Xmas_", System.StringComparison.Ordinal)))) continue;   // 12 (CAM12FIX): the trunk's low box counts too
+                if (!IsCandidate(b) && !(_c12 && b.max.y >= 0.3f && b.size.x < 6f && b.size.z < 6f && InWardrobe(r)) && !(Cam360.Active && PaneLike(r))) continue;   // CAM360I: PaneLike caches the name test (r.name made a new string for every renderer every Rescan)   // 12 (CAM12FIX): the trunk's low box counts too
                 if (fadeOnly != null && fadeOnly.Length > 0 && !Listed(r, b)) continue;
                 string root = r.transform.root.name;
                 if (root == "Player" || root == "Riff" || r.name.StartsWith("String")) continue;   // the string lights are one thin mesh spanning the street: never worth hiding
@@ -545,11 +556,11 @@ namespace WorldTour.World
             if (Cam360.Active)
             {
                 _paneIdx.Clear();
-                for (int i = 0; i < _items.Count; i++) if (_items[i].R != null && (_items[i].R.name.EndsWith("_glass_shop", System.StringComparison.Ordinal) || _items[i].R.name.StartsWith("Fade12_Xmas_", System.StringComparison.Ordinal))) _paneIdx[_items[i].R.name] = i;
+                for (int i = 0; i < _items.Count; i++) if (_items[i].R != null && PaneLike(_items[i].R)) _paneIdx[_items[i].R.name] = i;
                 if (_pane.Length < _items.Count) _pane = new int[_items.Count];
                 for (int i = 0; i < _items.Count; i++)
                 {
-                    int pi; string nm = _items[i].R != null ? _items[i].R.name : "";
+                    int pi; string nm = _paneIdx.Count > 0 && _items[i].R != null ? _items[i].R.name : "";   // CAM360I: the name (a new string each read) only when there are panes to pair with
                     // CAM360D: a shop window pane fades with its building, and a Christmas cap (Fade12_Xmas_Planter_27) with its planter (Fade12_Planter_27): no bare white square is left on the cobbles
                     if (_paneIdx.Count == 0) pi = -1;
                     else if (!_paneIdx.TryGetValue(nm + "_glass_shop", out pi))

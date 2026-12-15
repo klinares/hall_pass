@@ -116,6 +116,7 @@ namespace WorldTour.World.Steam15
                     case "outfitter": s.Pose = Style.Talk; s.Off = 0.3f; break;
                 }
             }
+            { string u = Application.absoluteURL ?? ""; if (LiteLevel.On && u.IndexOf("wt_test", System.StringComparison.OrdinalIgnoreCase) >= 0 && u.IndexOf("steam15drop=on", System.StringComparison.OrdinalIgnoreCase) >= 0) foreach (Spec s in c) if (s.Id == "dogwalker_east" || s.Id == "airship_fan") s.Lite = false; }   // TOWN3, tests only: the Lite cast without these two (a timing arm; the shipped cast keeps them unless this is made the default)
             return c;
         }
 
@@ -1169,10 +1170,17 @@ namespace WorldTour.World.Steam15
 
         // ------------------------------------------------------------------ every frame
 
+        float _liteNext;
         void Update()
         {
             UpdateHearts(); UpdateHops();
             if (!_done || _game == null || _game.Player == null || _game.Cam == null || _ui == null) return;
+            if (LiteLevel.On)
+            {   // TOWN3 (Lite): with nothing of the town in her reach (no prompt up) the scan runs 20 times a second; with a prompt up, every frame as before (so the E key is read every frame)
+                float now = Time.unscaledTime;
+                if (_pinKey.Length == 0 && now < _liteNext) return;
+                _liteNext = now + 0.05f;
+            }
             Vector3 pp = _game.Player.transform.position;
             CullStep(pp);
             Item best = null; float bd = float.MaxValue, br = float.MaxValue;
@@ -1240,6 +1248,7 @@ namespace WorldTour.World.Steam15
         }
 
         /// <summary>wt_test only (through Steam15Host.Go): "town" logs the cast, "near:&lt;id&gt;" puts her 1.5 m from a person or "dog:&lt;n&gt;" / "stall" / "board", "buy:&lt;k&gt;" buys and wears outfit k like the stall's button, "coins" logs her coins.</summary>
+        static GameObject _xSr, _xSh;
         public static void Command(string cmd)
         {
             var t = Instance; var g = WorldGame.Instance;
@@ -1268,6 +1277,9 @@ namespace WorldTour.World.Steam15
                 else if (f[1] == "figs") { foreach (Folk fk in t._folk) if (fk.T != null) fk.T.gameObject.SetActive(on); }
                 else if (f[1] == "people") foreach (var kv in t._people) { if (kv.Value != null) kv.Value.gameObject.SetActive(on); }
                 else if (f[1] == "dogs") { foreach (Folk fk in t._folk) if (fk.Dog && fk.T != null) fk.T.gameObject.SetActive(on); }
+                else if (f[1] == "stickers") { if (_xSr == null) _xSr = GameObject.Find("Stickers125Root"); if (_xSr != null) _xSr.SetActive(on); }   // TOWN2 test hooks: what the stickers, their script, or this script cost
+                else if (f[1] == "hunt") { if (_xSh == null) _xSh = GameObject.Find("Stickers125"); if (_xSh != null) foreach (MonoBehaviour mb in _xSh.GetComponents<MonoBehaviour>()) mb.enabled = on; }
+                else if (f[1] == "town") { t.enabled = on; }
                 else if (f[1] == "windows") { var src = on ? t._litNew : t._litOrig; foreach (var kv in src) if (kv.Key != null) kv.Key.sharedMaterials = kv.Value; }
                 Debug.Log("S15_X " + f[1] + " " + (on ? "on" : "off")); return;
             }

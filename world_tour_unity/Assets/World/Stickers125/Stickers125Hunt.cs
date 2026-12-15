@@ -39,6 +39,7 @@ namespace WorldTour.World.Stickers125
             public MeshRenderer R, GlintR;
             public float Phase;
             public bool Popping;
+            public bool GlintOn, Far;   // TOWN2 (Lite only): the glint is drawn only while it twinkles; the decal is not drawn when she is far away
         }
 
         public static Stickers125Hunt Instance { get; private set; }
@@ -349,6 +350,18 @@ namespace WorldTour.World.Stickers125
             return t;
         }
 
+        static readonly Dictionary<Texture, Material> s_liteMats = new Dictionary<Texture, Material>();
+        /// <summary>TOWN2 (Lite): the decal material with this picture set on the material itself (shared by every decal of the picture), so the renderer needs no property block.</summary>
+        static Material LiteDecalMat(Texture t)
+        {
+            Material m;
+            if (t != null && s_liteMats.TryGetValue(t, out m) && m != null) return m;
+            m = new Material(Stickers125Switch.Set.decal) { name = "Stk125_lite_" + (t != null ? t.name : "none") };
+            m.SetTexture(BaseMap, t); m.SetTexture(MainTex, t); m.SetColor(BaseColor, Color.white);
+            if (t != null) s_liteMats[t] = m;
+            return m;
+        }
+
         Live Make(S125Sticker s)
         {
             Sprite sp = Stickers125Switch.Art(s.Design);
@@ -363,11 +376,15 @@ namespace WorldTour.World.Stickers125
             r.sharedMaterial = Stickers125Switch.Set.decal;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
-            r.GetPropertyBlock(_mpb);
-            _mpb.SetTexture(BaseMap, sp != null ? (Texture)sp.texture : Texture2D.whiteTexture);
-            _mpb.SetTexture(MainTex, sp != null ? (Texture)sp.texture : Texture2D.whiteTexture);
-            _mpb.SetColor(BaseColor, Color.white);
-            r.SetPropertyBlock(_mpb);
+            if (LiteLevel.On) r.sharedMaterial = LiteDecalMat(sp != null ? (Texture)sp.texture : Texture2D.whiteTexture);   // TOWN2 (Lite): a material a picture, not a property block (a block takes the renderer out of the SRP batcher)
+            else
+            {
+                r.GetPropertyBlock(_mpb);
+                _mpb.SetTexture(BaseMap, sp != null ? (Texture)sp.texture : Texture2D.whiteTexture);
+                _mpb.SetTexture(MainTex, sp != null ? (Texture)sp.texture : Texture2D.whiteTexture);
+                _mpb.SetColor(BaseColor, Color.white);
+                r.SetPropertyBlock(_mpb);
+            }
             // the glint: a small twinkle at the upper right corner, blinking for a moment every few seconds
             var g = new GameObject("Glint");
             g.transform.SetParent(go.transform, false);
@@ -378,20 +395,33 @@ namespace WorldTour.World.Stickers125
             gr.sharedMaterial = Stickers125Switch.Set.decal;
             gr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             gr.receiveShadows = false;
-            gr.GetPropertyBlock(_mpb);
-            _mpb.SetTexture(BaseMap, _glintTex); _mpb.SetTexture(MainTex, _glintTex); _mpb.SetColor(BaseColor, Color.white);
-            gr.SetPropertyBlock(_mpb);
+            if (LiteLevel.On) gr.sharedMaterial = LiteDecalMat(_glintTex);
+            else
+            {
+                gr.GetPropertyBlock(_mpb);
+                _mpb.SetTexture(BaseMap, _glintTex); _mpb.SetTexture(MainTex, _glintTex); _mpb.SetColor(BaseColor, Color.white);
+                gr.SetPropertyBlock(_mpb);
+            }
+            if (LiteLevel.On) gr.enabled = false;   // TOWN2: an idle glint is a zero-size quad that still costs a draw call; Twinkle switches it on while it shows
             return new Live { S = s, T = go.transform, Glint = g.transform, R = r, GlintR = gr, Phase = (s.N * 1.37f) % 4f };
         }
 
         // ---------- near a sticker ----------
 
+        float _liteNext; bool _liteNear;   // TOWN3 (Lite): the housekeeping runs 20 times a second; every frame only while she is near a sticker, walking to one, or the book is open, and on an E press
         void Update()
         {
+            if (LiteLevel.On)
+            {
+                float now = Time.unscaledTime; Keyboard kbE = Keyboard.current;
+                if (now < _liteNext && !_liteNear && _pending == null && !_bookOpen && !(kbE != null && kbE.eKey.wasPressedThisFrame)) return;
+                _liteNext = now + 0.05f; _liteNear = false;
+            }
             if (_bookBtn != null && _bound) { PollBook(); PaintBookLabel(); }
             if (_root == null || !TryBind()) return;
             if (TestMode && Time.unscaledTime >= _nextTargets) { _nextTargets = Time.unscaledTime + 0.4f; try { LogTargets(); } catch (System.Exception) { Debug.Log("WT_TARGETS_SKIP stickers125"); } }
-            foreach (Live l in _live) if (l.T != null && !l.Popping) Twinkle(l);
+            bool litePc = LiteLevel.On && _game != null && _game.Player != null; Vector3 litePos = litePc ? _game.Player.transform.position : Vector3.zero;
+            foreach (Live l in _live) if (l.T != null && !l.Popping) { Twinkle(l); if (litePc) LiteFar(l, litePos); }
             if (_lineUntil > 0f && Time.unscaledTime >= _lineUntil) { _lineUntil = 0f; if (_ui != null) _ui.SetPin("stk125_line", "", Vector2.zero, false); }
             if (_game.Player == null || !_game.IsFree || _busy)
             {
@@ -408,7 +438,7 @@ namespace WorldTour.World.Stickers125
             }
             // the rule lives in Stickers125Reach (tested): the nearest decal she is in front of, from where she really stands
             int ni = Stickers125Reach.Nearest(_rx, _rz, _rnx, _rnz, p.x, p.z, float.MaxValue);
-            if (ni >= 0) { nearest = _rl[ni]; best = Flat(p, nearest.T.position); }
+            if (ni >= 0) { nearest = _rl[ni]; best = Flat(p, nearest.T.position); if (best <= TalkRange + 3f) _liteNear = true; }
             if (nearest == null) { _ui.SetPin("stk125_near", "", Vector2.zero, false); return; }
             Camera cam = _game.Cam;
             if (cam != null && best <= TalkRange + 0.6f)
@@ -435,10 +465,25 @@ namespace WorldTour.World.Stickers125
             }
         }
 
+        /// <summary>TOWN2, Lite only: a decal more than 20 m from her is not drawn (back on inside 18 m) (a 0.6 m sticker is a few pixels there and she cannot reach it; its twinkle still shows from any distance). One draw call less each, in the town and the hub.</summary>
+        const float LiteFarOff = 20f, LiteFarOn = 18f;
+        void LiteFar(Live l, Vector3 pc)
+        {
+            if (l.R == null) return;
+            Vector3 d = l.T.position - pc; d.y = 0f; float dd = d.sqrMagnitude;
+            bool far = l.Far ? dd > LiteFarOn * LiteFarOn : dd > LiteFarOff * LiteFarOff;
+            if (far != l.Far) { l.Far = far; l.R.enabled = !far; }
+        }
+
         void Twinkle(Live l)
         {
             float t = (Time.unscaledTime + l.Phase) % 4.2f;
             float k = t < 0.7f ? Mathf.Sin(t / 0.7f * Mathf.PI) : 0f;
+            if (LiteLevel.On)
+            {   // TOWN2: Lite touches and draws the glint only while it twinkles (idle, it was a transform update and a draw call every frame)
+                if (k <= 0f) { if (l.GlintOn) { l.GlintOn = false; l.Glint.localScale = new Vector3(0f, 0f, 1f); if (l.GlintR != null) l.GlintR.enabled = false; } return; }
+                if (!l.GlintOn) { l.GlintOn = true; if (l.GlintR != null) l.GlintR.enabled = true; }
+            }
             float s = 0.26f * k;
             if (l.Glint != null) { l.Glint.localScale = new Vector3(s, s, 1f); l.Glint.localRotation = Quaternion.Euler(0f, 0f, t * 90f); }
         }

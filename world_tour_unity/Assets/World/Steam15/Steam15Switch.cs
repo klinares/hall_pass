@@ -45,6 +45,7 @@ namespace WorldTour.World.Steam15
         static bool Compute()
         {
             if (Application.isEditor) return false;
+            { string u0 = Application.absoluteURL ?? ""; if (u0.IndexOf("wt_test", System.StringComparison.OrdinalIgnoreCase) >= 0 && u0.IndexOf("steam15town=off", System.StringComparison.OrdinalIgnoreCase) >= 0) return false; }   // TOWN2, tests only: the same build with the town off (a fair speed comparison)
             foreach (Steam15Set s in Resources.FindObjectsOfTypeAll<Steam15Set>()) if (s != null && s.town) return true;
             string u = Application.absoluteURL ?? "";
             return u.IndexOf("wt_test", System.StringComparison.OrdinalIgnoreCase) >= 0 && u.IndexOf("steam15town=on", System.StringComparison.OrdinalIgnoreCase) >= 0;

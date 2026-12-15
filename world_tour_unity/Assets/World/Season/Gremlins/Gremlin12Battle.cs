@@ -51,7 +51,9 @@ namespace WorldTour.World.Gremlins
             if (_view == null) return "WT_GREM_VIS id=" + _g.Id + " none";
             Transform dog = _game.Dog != null ? _game.Dog.transform : null, ga = _g.transform, pl = _game.Player.transform;
             string a = _view.Measure(pl, dog, ga).ToString("0") + "(" + _view.Why + ")";
-            return "WT_GREM_VIS id=" + _g.Id + " player=" + a + " dog=" + _view.Measure(dog, pl, ga).ToString("0") + " gremlin=" + _view.Measure(ga, pl, dog).ToString("0") + " aside=" + _view.HiddenNow;
+            string d = _view.Measure(dog, pl, ga).ToString("0") + "(" + _view.Why + ")";
+            string g = _view.Measure(ga, pl, dog).ToString("0") + "(" + _view.Why + ")";
+            return "WT_GREM_VIS id=" + _g.Id + " player=" + a + " dog=" + d + " gremlin=" + g + " aside=" + _view.HiddenNow + " vx=" + _view.ViewX(pl).ToString("0.00") + "/" + _view.ViewX(dog).ToString("0.00") + "/" + _view.ViewX(ga).ToString("0.00") + " gpos=" + ga.position.x.ToString("0.0") + ":" + ga.position.z.ToString("0.0") + " ppos=" + pl.position.x.ToString("0.0") + ":" + pl.position.z.ToString("0.0");
         }
 
         void EndView() { if (_view != null) { _view.End(); _view = null; } }
@@ -118,7 +120,10 @@ namespace WorldTour.World.Gremlins
             _framed = true;
             if (_game.Follow != null) { _game.Follow.BattleZoom = BattleFrame.CamZoom; _game.Follow.alsoClear.Clear(); _game.Follow.alsoClear.Add(_g.transform); if (_game.Dog != null) _game.Follow.alsoClear.Add(_game.Dog.transform); }
             _home = _g.Position;
-            Vector3? spot = BattleFrame.SideSpot(_game.Player.transform.position, _game.Cam != null ? _game.Cam.transform.right : Vector3.right, v => WorldTour.World.Obstacle.IsBlocked(v, 0.35f));
+            Vector3 camRight = _game.Cam != null ? _game.Cam.transform.right : Vector3.right;
+            Vector3? spot = BattleFrame.SideSpot(_game.Player.transform.position, camRight, v => WorldTour.World.Obstacle.IsBlocked(v, 0.35f));
+            // GREM1: no free ground beside her (spot 1's thief hides in a planter): it still hops in beside her. Left where it hid, it stood 1.8 m off and its right half went behind the question panel.
+            if (!spot.HasValue) spot = BattleFrame.SideSpot(_game.Player.transform.position, camRight, null);
             if (spot.HasValue) _hunt.StartCoroutine(BattleFrame.Hop(_g.transform, spot.Value, _game.Player.transform, 0.55f));
             else BattleFrame.Turn(_g.transform, _game.Player.transform);
             Debug.Log("WT_GREM frame id=" + _g.Id + " scale=" + k.ToString("0.00", CultureInfo.InvariantCulture) + " height=" + _frameH.ToString("0.00", CultureInfo.InvariantCulture) + " her=" + her.ToString("0.00", CultureInfo.InvariantCulture) + " hop=" + (spot.HasValue ? 1 : 0));

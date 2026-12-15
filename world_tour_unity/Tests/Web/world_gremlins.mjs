@@ -149,6 +149,7 @@ async function fight(n, plan, popRe, from) {
       const vt = vi >= 0 ? lines[vi] : '';
       const pv = id => { const m2 = new RegExp(' ' + id + '=(-?[0-9]+)').exec(vt); return m2 ? +m2[1] : -1; };
       check(vi >= 0 && pv('player') >= 80 && pv('dog') >= 80 && pv('gremlin') >= 80, `spot ${n}: she, Bellatrix and the gremlin are each at least 80% visible: ${vt || 'no vis line'}`);
+      if (!(vi >= 0 && pv('player') >= 80 && pv('dog') >= 80 && pv('gremlin') >= 80)) await shot('gremlins_vis_' + n + '.png');
       results.vis = results.vis || {}; results.vis[n] = vt;
     }
     const how = plan[Math.min(step, plan.length - 1)];

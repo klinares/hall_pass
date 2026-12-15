@@ -415,6 +415,8 @@ namespace WorldTour.World.Stickers125
             {
                 Vector3 sp = cam.WorldToScreenPoint(nearest.T.position + Vector3.up * 0.4f);
                 bool show = best <= TalkRange && sp.z > 0f && sp.x > 100f && sp.x < Screen.width - 100f && sp.y > 60f && sp.y < Screen.height - 110f;
+                if (best <= TalkRange && !show && Cam360.Active)   // CAM360J: the follow lens close behind her can leave the decal beside her or under the frame: park the prompt at the nearest safe spot on screen instead of hiding it (E still works)
+                { sp = new Vector3(Mathf.Clamp(sp.z > 0f ? sp.x : Screen.width * 0.5f, 110f, Screen.width - 110f), Mathf.Clamp(sp.z > 0f ? sp.y : 70f, 70f, Screen.height - 120f), 1f); show = true; }
                 if (best <= TalkRange) WorldInput.OfferE("sticker", best, "take sticker", new Vector2(sp.x, sp.y), false);   // 12.5 part 3: the one E arbiter
                 _ui.SetPin("stk125_near", WorldInput.EText("sticker", "sticker!"), sp, show);
             }

@@ -379,7 +379,7 @@ check(res.heapIn2 <= res.heapIn1 + 17, 'second visit: the wasm heap did not grow
 check(res.heapLeft2 <= res.heapLeft1 + 17, 'after leaving twice the heap is no higher than after leaving once (' + res.heapLeft1 + ' then ' + res.heapLeft2 + ' MB)');
 const memLine = tag => lines.find(l => new RegExp('^S15_MEM ' + tag + ' ').test(l)) || '';
 const tot = l => { const m = /total=(\d+)/.exec(l); return m ? +m[1] : null; };
-res.memAfter1 = memLine('after1'); res.memAfter2 = memLine('after2');
+res.memAfter1 = memLine('after1'); res.memAfter2 = memLine('after2'); res.memx = lines.filter(l => /^S15_MEMX /.test(l));   // CAM360J: only a diagnostic build prints these
 check(tot(res.memAfter2) !== null && tot(res.memAfter2) <= tot(res.memAfter1) + 12, 'managed + native total after the second leave is within 12 MB of the first (' + tot(res.memAfter1) + ' then ' + tot(res.memAfter2) + ')');
 if (linesOut) fs.writeFileSync(linesOut, lines.map((l, i) => i + ' ' + l.slice(0, /NullRef|Exception/.test(l) ? 1500 : 200)).join('\n'));
 const bad = errs.filter(e => !/favicon|Failed to load resource.*404/.test(e));

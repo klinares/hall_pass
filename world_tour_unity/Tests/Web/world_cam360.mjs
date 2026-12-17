@@ -234,6 +234,35 @@ async function settingsRun() {
     check(!!st && num(st, 'active') === 1, 'an old save that stored "on" reads as follow');
   } finally { await q.ctx.close(); }
 }
+// --expect off: a build made with -cam360 off (go-live 1 and 2): there is no look-around camera and no camera row in the card, so nothing may log or be saved
+async function settingsOffRun() {
+  const BUTTON = [1366 - 16 - 24, 16 + 24];
+  const CARD_LEFT = 1366 - 16 - 280, ROW4_Y = 74 + 14 + 4 * 68 + 64 - 15;
+  const bx = i => CARD_LEFT + 14 + 31.5 + i * 63;
+  const clickAt = async (pg, x, y) => { await pg.mouse.move(x, y); await pg.mouse.down(); await pg.mouse.up(); await sleep(300); };
+  const saveOf = pg => pg.evaluate(() => { try { return JSON.parse(localStorage.getItem('worldtour.v1')); } catch (e) { return null; } });
+  console.log('== settings, switch off (a build made with -cam360 off): no camera, no camera row');
+  const p = await open('?wt_test=1&wt_goto=hub' + opt('--urlextra', ''), 'settingsoff'); bind(p);
+  try {
+    check((await wait(/^WT_WORLD_GAME_READY/, 150000)) >= 0, 'the game is ready');
+    check((await wait(/^WT_WORLD_ARRIVED place=hub /, 60000)) >= 0, 'she is on the hub');
+    await p.page.evaluate(() => { const c = document.getElementById('unity-canvas'); if (c) c.focus(); });
+    await sleep(2500);
+    const st = await state();
+    check(!st || num(st, 'active') !== 1, 'switch off: the look-around camera is not active (' + (st ? st.slice(0, 60) : 'no state line') + ')');
+    let m = S.lines.length;
+    await clickAt(p.page, ...BUTTON);
+    check((await wait(/^WT_SOUND_TOGGLE open/, 3000, m)) >= 0, 'the sound button opens the card');
+    m = S.lines.length;
+    for (const i of [0, 1, 2, 3]) await clickAt(p.page, bx(i), ROW4_Y);
+    await sleep(800);
+    check(!S.lines.slice(m).some(l => /^WT_ORBIT_SETTING/.test(l)), 'switch off: no camera row in the card (nothing at its button places logs WT_ORBIT_SETTING)');
+    const s1 = await saveOf(p.page);
+    check(!!s1 && s1.settings.lookCam === undefined && s1.settings.orbitCamera === undefined, 'switch off: nothing about the camera is saved: ' + JSON.stringify(s1 && s1.settings));
+    check(!S.lines.some(l => /^WT_CAM360_HINT shown/.test(l)), 'switch off: no camera hint');
+    check(p.errs.length === 0, 'no console errors (' + p.errs.slice(0, 2).join(' | ').slice(0, 200) + ')');
+  } finally { await p.ctx.close(); }
+}
 async function shotS(p, name) { if (vshots) { fs.mkdirSync(vshots, { recursive: true }); await p.page.screenshot({ path: path.join(vshots, name + '.png') }); } }
 
 async function hintRun() {
@@ -478,7 +507,7 @@ async function followRun() {
 
 if (opt('--mode', '') === 'follow') { await followRun(); }
 else if (venueIds) { await venueRun(); }
-else if (opt('--mode', '') === 'settings') { await settingsRun(); }
+else if (opt('--mode', '') === 'settings') { if (opt('--expect', '') === 'off') await settingsOffRun(); else await settingsRun(); }
 else if (opt('--mode', '') === 'hint') { await hintRun(); }
 else if (opt('--mode', '') === 'saved') { await savedRun(); }
 else if (opt('--mode', '') === 'pick') {

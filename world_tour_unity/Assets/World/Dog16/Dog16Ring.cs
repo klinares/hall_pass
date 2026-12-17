@@ -32,13 +32,13 @@ namespace WorldTour.World.Dog16
             switch (k)
             {
                 case RingKind.DownBack:
-                    return new RingCourse { Kind = k, Id = "db", Name = "[down and back]", Ribbon = "db", Questions = true, Stations = new[] { new Vector2(-4.2f, 8.4f), new Vector2(-4.2f, 3.6f) } };
+                    return new RingCourse { Kind = k, Id = "db", Name = "Down and back", Ribbon = "db", Questions = true, Stations = new[] { new Vector2(-4.2f, 8.4f), new Vector2(-4.2f, 3.6f) } };
                 case RingKind.Triangle:
-                    return new RingCourse { Kind = k, Id = "tri", Name = "[triangle]", Ribbon = "tri", Questions = true, Stations = new[] { new Vector2(-6.4f, 8.0f), new Vector2(-2.0f, 8.0f), new Vector2(-4.2f, 3.6f) } };
+                    return new RingCourse { Kind = k, Id = "tri", Name = "Triangle", Ribbon = "tri", Questions = true, Stations = new[] { new Vector2(-6.4f, 8.0f), new Vector2(-2.0f, 8.0f), new Vector2(-4.2f, 3.6f) } };
                 case RingKind.AgilityCalm:   // tunnel, jump, A-frame, weave poles: a pin beside each obstacle
-                    return new RingCourse { Kind = k, Id = "agc", Name = "[agility, calm]", Ribbon = "agc", Questions = false, Stations = new[] { new Vector2(5.0f, 1.7f), new Vector2(7.0f, 5.0f), new Vector2(7.6f, 8.8f), new Vector2(1.0f, 6.9f) } };
+                    return new RingCourse { Kind = k, Id = "agc", Name = "Agility, calm", Ribbon = "agc", Questions = false, Stations = new[] { new Vector2(5.0f, 1.7f), new Vector2(7.0f, 5.0f), new Vector2(7.6f, 8.8f), new Vector2(1.0f, 6.9f) } };
                 default:
-                    return new RingCourse { Kind = k, Id = "agt", Name = "[agility, timed]", Ribbon = "agt", Questions = false, Limit = AgilityLimit, Stations = new[] { new Vector2(5.0f, 1.7f), new Vector2(7.0f, 5.0f), new Vector2(7.6f, 8.8f), new Vector2(1.0f, 6.9f) } };
+                    return new RingCourse { Kind = k, Id = "agt", Name = "Agility, timed", Ribbon = "agt", Questions = false, Limit = AgilityLimit, Stations = new[] { new Vector2(5.0f, 1.7f), new Vector2(7.0f, 5.0f), new Vector2(7.6f, 8.8f), new Vector2(1.0f, 6.9f) } };
             }
         }
 
@@ -48,7 +48,7 @@ namespace WorldTour.World.Dog16
             return null;
         }
 
-        public static string[] Words() { return new[] { "[down and back]", "[triangle]", "[agility, calm]", "[agility, timed]" }; }
+        public static string[] Words() { return new[] { "Down and back", "Triangle", "Agility, calm", "Agility, timed" }; }
     }
 
     /// <summary>DOG16B: one walk in progress. Pure: the room feeds it her flat position and the time.</summary>

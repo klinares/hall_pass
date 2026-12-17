@@ -17,13 +17,16 @@ namespace WorldTour.World.Dog16
 {
     /// <summary>
     /// DOG16A: the way into the dog club, behind the switch. On every hub load it builds a small clubhouse booth on the sidewalk in front of the shop row, just east of the pet shop (the row has no free lot there), at run time: nothing is saved into Hub12.unity.
-    /// In range of the door a tag says "[dog club]" and E (or a click on the door) takes her in through the same door the steampunk place uses: Natalia, Bellatrix and the camera ride over the hub's unloading, the hub goes out through an
+    /// In range of the door a tag says "dog club" and E (or a click on the door) takes her in through the same door the steampunk place uses: Natalia, Bellatrix and the camera ride over the hub's unloading, the hub goes out through an
     /// empty transition scene, the scene bundle "dog16" comes down, and the room is loaded from it. The room (Dog16Room) leaves by the same door as every shop: LeaveInterior.
     /// Test hook (only with ?wt_test): SendMessage('Dog16','Go', 'enter'|'pos'|'tp:x,z'|'where'|room commands). Log lines D16_*.
     /// </summary>
     [DefaultExecutionOrder(32000)]
     public sealed class Dog16Host : MonoBehaviour
     {
+        /// <summary>The words on the club's sign, door tag and cards. Plain words until the owner gives other ones (advisor, 12-16: "dog club", no brackets, everywhere it shows).</summary>
+        public const string ClubSign = "dog club";
+
         public const string ObjectName = "Dog16", PlaceId = "dog16", LotName = "Dog16_Lot";
         public const float Range = 2.6f;
         public static Dog16Host Instance { get; private set; }
@@ -126,7 +129,7 @@ namespace WorldTour.World.Dog16
                 bool near = d <= Range;
                 bool show = near && sp.z > 0f && sp.x > 140f && sp.x < Screen.width - 140f && sp.y > 60f && sp.y < Screen.height - 110f;
                 if (near) WorldInput.OfferE("d16door", d, "go in", new Vector2(sp.x, sp.y), false);
-                _ui.SetPin("d16_door", WorldInput.EText("d16door", "[dog club]"), sp, show);
+                _ui.SetPin("d16_door", WorldInput.EText("d16door", ClubSign), sp, show);
             }
             Keyboard k = Keyboard.current;
             if (d <= Range && k != null && k.eKey.wasPressedThisFrame && WorldInput.EWins("d16door")) { _pending = false; Begin(); return; }
@@ -155,7 +158,14 @@ namespace WorldTour.World.Dog16
                 if (d == null || d.Entry == null || d.Hidden || !d.gameObject.activeInHierarchy) continue;
                 if (Flat(p, d.transform.position) <= MeetRange) Meet(d.Entry.id, d.Entry.name);
             }
-            if (Dogs125Host.State != null && Dogs125Host.State.Petted.Count > 0) foreach (string id in new List<string>(Dogs125Host.State.Petted)) Meet(id, id);
+            if (Dogs125Host.State != null && Dogs125Host.State.Petted.Count > 0) foreach (string id in new List<string>(Dogs125Host.State.Petted)) Meet(id, ShownName(id));
+        }
+
+        /// <summary>DOG2: the name a child reads in the new-card toast: the town dog's own name, never the internal id (the petted list holds ids only).</summary>
+        string ShownName(string id)
+        {
+            if (_townDogs != null) foreach (Dogs125Dog d in _townDogs) if (d != null && d.Entry != null && d.Entry.id == id && !string.IsNullOrEmpty(d.Entry.name)) return d.Entry.name;
+            return string.IsNullOrEmpty(id) ? id : char.ToUpperInvariant(id[0]) + id.Substring(1);
         }
 
         void Meet(string id, string name)
@@ -165,7 +175,7 @@ namespace WorldTour.World.Dog16
             Dog16Save.Write(Blob, st);
             if (WorldTour.Game.Boot.Store != null) WorldTour.Game.Boot.Store.Save();
             Debug.Log("D16_MET id=" + id + " total=" + st.Met.Count);
-            if (_ui != null) { _ui.SetPin("d16_met", "[new card: " + name + "]", new Vector2(Screen.width * 0.5f, Screen.height - 130f), true); _toastEnd = Time.unscaledTime + 3.5f; }
+            if (_ui != null) { _ui.SetPin("d16_met", "New breed card: " + name, new Vector2(Screen.width * 0.5f, Screen.height - 130f), true); _toastEnd = Time.unscaledTime + 3.5f; }
         }
 
         bool OnClick(Vector2 screen)
@@ -204,7 +214,7 @@ namespace WorldTour.World.Dog16
             var sign = new GameObject("Text_Club"); sign.transform.SetParent(root, false); sign.transform.localPosition = new Vector3(0, 2.75f, -0.3f);
             var tmp = sign.AddComponent<TextMeshPro>();
             TMP_FontAsset font = Theme.Font(FontRole.Display); if (font != null) tmp.font = font;
-            tmp.text = "[dog club]"; tmp.fontSize = 3f; tmp.enableAutoSizing = true; tmp.fontSizeMin = 1f; tmp.fontSizeMax = 4f;
+            tmp.text = ClubSign; tmp.fontSize = 3f; tmp.enableAutoSizing = true; tmp.fontSizeMin = 1f; tmp.fontSizeMax = 4f;
             tmp.alignment = TextAlignmentOptions.Center; tmp.color = new Color32(0x1c, 0x3a, 0x26, 255); tmp.rectTransform.sizeDelta = new Vector2(3.0f, 0.55f); tmp.textWrappingMode = TextWrappingModes.NoWrap;
             sign.transform.localRotation = Quaternion.identity;   // TMP faces away from the camera by default; the sign reads from the street
             _stand = new Vector3(x, 0, front - 1.7f);
@@ -237,10 +247,10 @@ namespace WorldTour.World.Dog16
             game.BeginCard();
             var b = new List<DialogButton>
             {
-                new DialogButton { Label = "[try again]", OnClick = Begin },
-                new DialogButton { Label = "[stay]", Ghost = true, OnClick = () => game.EndCard() }
+                new DialogButton { Label = "Try again", OnClick = Begin },
+                new DialogButton { Label = "Stay here", Ghost = true, OnClick = () => game.EndCard() }
             };
-            ui.OpenDialog("[dog club]", "[closed right now]", "[try again]", b, null);
+            ui.OpenDialog(ClubSign, "The club could not open just now.", "Try again in a moment.", b, null);
         }
 
         IEnumerator Enter()
@@ -257,7 +267,7 @@ namespace WorldTour.World.Dog16
             var spike = FindFirstObjectByType<SpikeStatus>(); if (spike != null) Carry(spike.gameObject);
             game.BeginCard();
             var ui = FindFirstObjectByType<WorldUi>();
-            if (ui != null) { ui.SetPin("d16_door", "", Vector2.zero, false); ui.FadeTo(0.82f, 0.2f); ui.ShowTravel("[dog club]", "[loading]", "loading"); }
+            if (ui != null) { ui.SetPin("d16_door", "", Vector2.zero, false); ui.FadeTo(0.82f, 0.2f); ui.ShowTravel(ClubSign, "Opening the doors", "loading"); }
             var path = new string[1];
             var fetch = PlaceBundles.Fetch(PlaceId, path);
             float w0 = Time.realtimeSinceStartup;

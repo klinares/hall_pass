@@ -19,7 +19,7 @@ namespace WorldTour.World.Dog16
     /// DOG16A: the dog club's room (grey boxes). The club leader runs "dog bowl practice": pick practice or the buzzer round, Junior or Intermediate, a topic or mixed; ten items from the scratch file by level; our four kinds (fill in by typing, choice with
     /// three wrong answers and a "why not", match, order), two hint steps and an explanation. The buzzer round reads the question through the voice hook (ReadAloud) and has an optional gentle timer (off by default). The study corner flips cards.
     /// The ribbon wall shows one ribbon per good round. A door in the back wall leads to a small ring and agility area (grey boxes). TEXT1: the questions and the breed cards carry the real text (the advisor's 99 review), lowercase in the data
-    /// and shown in sentence case with proper nouns kept (<see cref="T"/>, Ui12.Question); the club's own words (buttons, titles) are still [placeholders] until the dressed room, and the sign stays "[dog club]".
+    /// and shown in sentence case with proper nouns kept (<see cref="T"/>, Ui12.Question); the club's own words are plain game words (ROOMS2, for the advisor's look); the sign reads plain "dog club".
     /// Progress is saved under the one key dog16. Log lines D16_*; test hook through Dog16Host.RoomHook (only with ?wt_test).
     /// </summary>
     public sealed class Dog16Room : MonoBehaviour
@@ -97,7 +97,7 @@ namespace WorldTour.World.Dog16
                 l.Add(new DialogButton { Label = cap.Label.StartsWith("[") ? cap.Label : Ui12.Sentence(cap.Label), Ghost = cap.Ghost, OnClick = click });   // TEXT1: data words in sentence case
             }
             _opened = true;
-            _ui.OpenDialog(who, line, sub, l, null, false, width > 0f ? width : bs.Count >= 4 ? 780f : 0f);
+            _ui.OpenDialog(who, line, sub, l, null, false, width > 0f ? width : bs.Count >= 4 ? 780f : 0f, 0, true);
             if (Test) Debug.Log("WT_WORLD_BUTTONS " + _ui.ButtonCentres());
         }
 
@@ -109,7 +109,7 @@ namespace WorldTour.World.Dog16
             found(); return true;
         }
 
-        string UnitName(string id) { foreach (SubjectUnit u in _data.Units) if (u.Id == id) return T(u.Name); return "[topic]"; }
+        string UnitName(string id) { foreach (SubjectUnit u in _data.Units) if (u.Id == id) return T(u.Name); return "Topic"; }
 
         /// <summary>TEXT1 (advisor 99, point 9): the file's text is lowercase; it is shown in sentence case with proper nouns kept, as for the other subjects.</summary>
         static string T(string s) { return Ui12.Question(s ?? ""); }
@@ -120,27 +120,27 @@ namespace WorldTour.World.Dog16
         {
             _state = "menu";
             var st = Dog16Save.Read(Blob);
-            Card("[club leader]", "[dog bowl practice]", "[rounds " + st.Rounds + "]  [ribbons " + st.Ribbons + "]  [timer " + (st.TimerOn ? "on" : "off") + "]",
-                new List<Btn> { new Btn("[practice]", () => PickDivision(Mode.Practice)), new Btn("[buzzer]", () => PickDivision(Mode.Buzzer)), new Btn(st.TimerOn ? "[timer off]" : "[timer on]", () => { st.TimerOn = !st.TimerOn; Dog16Save.Write(Blob, st); Save(); StartCard(); }, true), new Btn("[not now]", () => _state = "idle", true) });
+            Card("Club leader", "Dog bowl practice", "Rounds: " + st.Rounds + "   Ribbons: " + st.Ribbons + "   Timer: " + (st.TimerOn ? "on" : "off"),
+                new List<Btn> { new Btn("Practice", () => PickDivision(Mode.Practice)), new Btn("Buzzer", () => PickDivision(Mode.Buzzer)), new Btn(st.TimerOn ? "Timer off" : "Timer on", () => { st.TimerOn = !st.TimerOn; Dog16Save.Write(Blob, st); Save(); StartCard(); }, true), new Btn("Not now", () => _state = "idle", true) });
         }
 
         void PickDivision(Mode m)
         {
-            Card("[club leader]", "[pick a division]", "", new List<Btn> { new Btn("[junior]", () => PickTopic(m, Division.Junior)), new Btn("[intermediate]", () => PickTopic(m, Division.Intermediate)), new Btn("[back]", StartCard, true) });
+            Card("Club leader", "Pick a division", "", new List<Btn> { new Btn("Junior", () => PickTopic(m, Division.Junior)), new Btn("Intermediate", () => PickTopic(m, Division.Intermediate)), new Btn("Back", StartCard, true) });
         }
 
         void PickTopic(Mode m, Division d)
         {
             var st = Dog16Save.Read(Blob); st.Intermediate = d == Division.Intermediate; Dog16Save.Write(Blob, st); Save();
-            Card("[club leader]", "[pick a topic]", "", new List<Btn> { new Btn("[mixed]", () => BeginRound(m, d, Dog16Rules.Mixed)), new Btn("[one topic]", () => TopicList(m, d)), new Btn("[back]", () => PickDivision(m), true) });
+            Card("Club leader", "Pick a topic", "", new List<Btn> { new Btn("Mixed", () => BeginRound(m, d, Dog16Rules.Mixed)), new Btn("One topic", () => TopicList(m, d)), new Btn("Back", () => PickDivision(m), true) });
         }
 
         void TopicList(Mode m, Division d)
         {
             var bs = new List<Btn>();
             foreach (SubjectUnit u in _data.Units) { string id = u.Id; bs.Add(new Btn(u.Name, () => BeginRound(m, d, id))); }
-            bs.Add(new Btn("[back]", () => PickTopic(m, d), true));
-            Card("[club leader]", "[pick a topic]", "", bs);
+            bs.Add(new Btn("Back", () => PickTopic(m, d), true));
+            Card("Club leader", "Pick a topic", "", bs);
         }
 
         // ---------------------------------------------------------------- a round of ten
@@ -187,8 +187,8 @@ namespace WorldTour.World.Dog16
             Debug.Log("D16_ROUND_DONE mode=" + _mode + " right=" + right + " first=" + _first + " hinted=" + _hinted + " missed=" + _missed + " ribbon=" + (ribbon ? 1 : 0) + " rounds=" + st.Rounds + " buzzers=" + st.Buzzers + " ribbons=" + st.Ribbons);
             Debug.Log("D16_PROGRESS " + Dog16Rules.ProgressLine(st));
             Mode m = _mode; Division d = _div; string u = _unit;
-            Card("[round done]", "[right " + right + " of " + _round.Count + "]   [first try " + _first + "]", ribbon ? "[ribbon earned]" : "[keep practicing]",
-                new List<Btn> { new Btn("[again]", () => BeginRound(m, d, u)), new Btn("[done]", () => _state = "idle", true) });
+            Card("Round done", "Right: " + right + " of " + _round.Count + ". First try: " + _first + ".", ribbon ? "You earned a ribbon!" : "Keep practicing!",
+                new List<Btn> { new Btn("Again", () => BeginRound(m, d, u)), new Btn("Done", () => _state = "idle", true) });
             _mode = Mode.None;
         }
 
@@ -206,7 +206,7 @@ namespace WorldTour.World.Dog16
             List<string> steps = null, rights = null;
             if (q.Kind == SubjectKind.Order) steps = SubjectRules.ShuffleNotSame(q.Steps, new System.Random(5 + idx + s_Seed).NextDouble);
             if (q.Kind == SubjectKind.Match) { var r = new List<string>(); foreach (SubjectPair p in q.Pairs) r.Add(p.Right); rights = SubjectRules.Shuffle(r, new System.Random(9 + idx + s_Seed).NextDouble); }
-            string who = whoOverride ?? (buzzer ? "[buzzer " + (idx + 1) + "/" + total + "]" : "[club leader " + (idx + 1) + "/" + total + "]");
+            string who = whoOverride ?? ((buzzer ? "Buzzer round" : "Club leader") + ": question " + (idx + 1) + " of " + total);
             bool timed = buzzer && Dog16Save.Read(Blob).TimerOn;
             bool ended = false;
             Action show = null;
@@ -216,14 +216,14 @@ namespace WorldTour.World.Dog16
                 if (ended) return; ended = true; StopTyping(); _timerRun = false;
                 int result = revealed || wrong ? 2 : hints > 0 ? 1 : 0;
                 string line = ok ? T(q.Explanation) : T(SubjectRules.AnswerText(q));
-                Card(ok ? "[right]" : "[the answer]", line, ok ? q.SourceNote : T(q.Explanation) + "\n" + q.SourceNote, new List<Btn> { new Btn("[next]", () => done(result)) });
+                Card(ok ? "Right!" : "The answer", line, ok ? q.SourceNote : T(q.Explanation) + "\n" + q.SourceNote, new List<Btn> { new Btn("Next", () => done(result)) });
                 if (Test) Debug.Log("D16_EXPLAIN id=" + q.Id + " ok=" + (ok ? 1 : 0));
             };
             Action reveal = () => { revealed = true; finish(false); };
             Action<bool> judged = ok =>
             {
                 if (ok) { finish(true); return; }
-                wrong = true; sub = q.Kind == SubjectKind.Match ? "[right " + SubjectRules.MatchCount(q, pairs) + " of " + q.Pairs.Count + "] " + T(q.Mistake) : q.Kind == SubjectKind.Order ? T(q.Mistake) : "[try again]";
+                wrong = true; sub = q.Kind == SubjectKind.Match ? SubjectRules.MatchCount(q, pairs) + " of " + q.Pairs.Count + " are right. " + T(q.Mistake) : q.Kind == SubjectKind.Order ? T(q.Mistake) : "Not quite. Try again.";
             };
             show = () =>
             {
@@ -240,7 +240,7 @@ namespace WorldTour.World.Dog16
                             bs.Add(new Btn(cap, () =>
                             {
                                 if (Dog16Rules.CheckChoice(q, cap)) { Debug.Log("D16_CHECK kind=choice ok=1"); finish(true); return; }
-                                wrong = true; removed.Add(cap); sub = Dog16Rules.WhyNot(q, cap) != null ? T(Dog16Rules.WhyNot(q, cap)) : "[why not]"; Debug.Log("D16_CHECK kind=choice ok=0"); show();
+                                wrong = true; removed.Add(cap); sub = Dog16Rules.WhyNot(q, cap) != null ? T(Dog16Rules.WhyNot(q, cap)) : "Not that one. Try again."; Debug.Log("D16_CHECK kind=choice ok=0"); show();
                             }));
                         }
                         break;
@@ -249,10 +249,10 @@ namespace WorldTour.World.Dog16
                         {
                             bool ok = Dog16Rules.CheckFill(q, _typed); Debug.Log("D16_CHECK kind=fill_in ok=" + (ok ? 1 : 0));
                             if (ok) { finish(true); return; }
-                            wrong = true; sub = "[try again]"; _typed = ""; show();
+                            wrong = true; sub = "Not quite. Try again."; _typed = ""; show();
                         });
-                        bs.Add(new Btn("[check]", () => { if (_submit != null) _submit(); }));
-                        sub = (sub.Length > 0 ? sub + "\n" : "") + "[type your answer, then press enter]";   // TEXT1: the scratch aid that printed the answer is gone
+                        bs.Add(new Btn("Check", () => { if (_submit != null) _submit(); }));
+                        sub = (sub.Length > 0 ? sub + "\n" : "") + "Type your answer, then press Enter.";   // TEXT1: the scratch aid that printed the answer is gone
                         break;
                     case SubjectKind.Match:
                         line = T(q.Prompt) + "\n" + T(q.Pairs[matchAt].Left);
@@ -288,12 +288,12 @@ namespace WorldTour.World.Dog16
                                 else show();
                             }));
                         }
-                        if (order.Count > 0 && order.Count < q.Steps.Count) sub = "[so far] " + string.Join(" > ", order);
+                        if (order.Count > 0 && order.Count < q.Steps.Count) sub = "So far: " + string.Join(" > ", order);
                         break;
                 }
-                if (hints < 2) bs.Add(new Btn("[hint " + (hints + 1) + "]", () => { hintText = (hints == 0 ? "" : hintText + "\n") + T(q.Hints[hints]); sub = hintText; hints++; Debug.Log("D16_HINT n=" + hints); show(); }, true));
-                if (wrong) bs.Add(new Btn("[show answer]", reveal, true));
-                if (buzzer) bs.Add(new Btn("[read again]", () => { ReadAloud.Say(q.Prompt); show(); }, true));
+                if (hints < 2) bs.Add(new Btn("Hint " + (hints + 1), () => { hintText = (hints == 0 ? "" : hintText + "\n") + T(q.Hints[hints]); sub = hintText; hints++; Debug.Log("D16_HINT n=" + hints); show(); }, true));
+                if (wrong) bs.Add(new Btn("Show answer", reveal, true));
+                if (buzzer) bs.Add(new Btn("Read again", () => { ReadAloud.Say(q.Prompt); show(); }, true));
                 Card(who, line, sub, bs);
             };
             if (buzzer) { ReadAloud.Say(q.Prompt); Debug.Log("D16_READ id=" + q.Id + " text=" + q.Prompt.Replace(' ', '_')); }
@@ -331,10 +331,10 @@ namespace WorldTour.World.Dog16
         void StudyTopics()
         {
             _state = "study";
-            var bs = new List<Btn> { new Btn("[breed book]", () => BookCard(0)), new Btn("[all topics]", () => StudyCards(Dog16Rules.Mixed)) };
+            var bs = new List<Btn> { new Btn("Breed book", () => BookCard(0)), new Btn("All topics", () => StudyCards(Dog16Rules.Mixed)) };
             foreach (SubjectUnit u in _data.Units) { string id = u.Id; bs.Add(new Btn(u.Name, () => StudyCards(id))); }
-            bs.Add(new Btn("[not now]", () => _state = "idle", true));
-            Card("[study corner]", "[pick a topic]", "", bs);
+            bs.Add(new Btn("Not now", () => _state = "idle", true));
+            Card("Study corner", "Pick a topic", "", bs);
         }
 
         void StudyCards(string unit)
@@ -352,12 +352,12 @@ namespace WorldTour.World.Dog16
             if (i >= l.Count) { _state = "idle"; return; }
             SubjectQuestion q = l[i];
             var bs = new List<Btn>();
-            if (!back) bs.Add(new Btn("[flip]", () => StudyCard(l, i, true)));
-            else bs.Add(new Btn("[flip back]", () => StudyCard(l, i, false)));
-            bs.Add(new Btn("[next card]", () => StudyCard(l, i + 1, false)));
-            if (i > 0) bs.Add(new Btn("[previous]", () => StudyCard(l, i - 1, false), true));
-            bs.Add(new Btn("[done]", () => _state = "idle", true));
-            Card("[card " + (i + 1) + "/" + l.Count + "]", back ? T(SubjectRules.AnswerText(q)) : T(q.Prompt), back ? T(q.Explanation) + "\n" + q.SourceNote : UnitName(q.Unit), bs);
+            if (!back) bs.Add(new Btn("Flip", () => StudyCard(l, i, true)));
+            else bs.Add(new Btn("Flip back", () => StudyCard(l, i, false)));
+            bs.Add(new Btn("Next card", () => StudyCard(l, i + 1, false)));
+            if (i > 0) bs.Add(new Btn("Previous", () => StudyCard(l, i - 1, false), true));
+            bs.Add(new Btn("Done", () => _state = "idle", true));
+            Card("Card " + (i + 1) + " of " + l.Count, back ? T(SubjectRules.AnswerText(q)) : T(q.Prompt), back ? T(q.Explanation) + "\n" + q.SourceNote : UnitName(q.Unit), bs);
             if (Test) Debug.Log("D16_CARD i=" + i + " back=" + (back ? 1 : 0) + " id=" + q.Id);
         }
 
@@ -366,7 +366,7 @@ namespace WorldTour.World.Dog16
         void RibbonCard()
         {
             var st = Dog16Save.Read(Blob);
-            Card("[ribbon wall]", "[ribbons " + st.Ribbons + "]", "[rounds " + st.Rounds + "]  [buzzer rounds " + st.Buzzers + "]  [ring ribbons " + st.RingRibbons.Count + " of " + Dog16Ring.RibbonIds.Length + "]", new List<Btn> { new Btn("[ok]", null) });
+            Card("Ribbon wall", "Ribbons: " + st.Ribbons, "Rounds: " + st.Rounds + "   Buzzer rounds: " + st.Buzzers + "   Ring ribbons: " + st.RingRibbons.Count + " of " + Dog16Ring.RibbonIds.Length, new List<Btn> { new Btn("OK", null) });
         }
 
         // ---------------------------------------------------------------- DOG16B: the breed book
@@ -379,21 +379,21 @@ namespace WorldTour.World.Dog16
         {
             _state = "book";
             var cards = _breeds.Cards;
-            if (cards.Count == 0) { Card("[breed book]", "[empty]", "", new List<Btn> { new Btn("[done]", () => _state = "idle", true) }); return; }
+            if (cards.Count == 0) { Card("Breed book", "No cards yet.", "", new List<Btn> { new Btn("Done", () => _state = "idle", true) }); return; }
             i = Mathf.Clamp(i, 0, cards.Count - 1);
             BreedCard c = cards[i]; var st = Dog16Save.Read(Blob);
             bool met = Dog16Breeds.IsMet(c.Id, st.Met);
             var bs = new List<Btn>();
-            if (met) bs.Add(back ? new Btn("[flip back]", () => BookCard(i, false), true) : new Btn("[flip]", () => BookCard(i, true), true));
-            if (i < cards.Count - 1) bs.Add(new Btn("[next card]", () => BookCard(i + 1)));
-            if (i > 0) bs.Add(new Btn("[previous]", () => BookCard(i - 1), true));
-            bs.Add(new Btn("[study corner]", StudyTopics, true));
-            bs.Add(new Btn("[done]", () => _state = "idle", true));
-            string who = "[breed book " + (i + 1) + "/" + cards.Count + "]  [met " + _breeds.MetCount(st.Met) + " of " + cards.Count + "]";
+            if (met) bs.Add(back ? new Btn("Flip back", () => BookCard(i, false), true) : new Btn("Flip", () => BookCard(i, true), true));
+            if (i < cards.Count - 1) bs.Add(new Btn("Next card", () => BookCard(i + 1)));
+            if (i > 0) bs.Add(new Btn("Previous", () => BookCard(i - 1), true));
+            bs.Add(new Btn("Study corner", StudyTopics, true));
+            bs.Add(new Btn("Done", () => _state = "idle", true));
+            string who = "Breed book, page " + (i + 1) + " of " + cards.Count + ". Dogs met: " + _breeds.MetCount(st.Met) + " of " + cards.Count;
             float w = bs.Count >= 5 ? 1000f : 0f;
             if (met && !back) Card(who, c.Name + ": " + T(c.Breed) + ", " + T(c.GroupText), T("bred for: " + c.BredFor + ".\nwhere it comes from: " + c.Origin + "."), bs, w);   // TEXT1: the real card, front
             else if (met) Card(who, c.Name + ": " + T(c.Breed) + ", " + T(c.GroupText), T(c.Fact) + "\n" + c.SourceNote, bs, w);   // back: the fact and the book page
-            else Card(who, "[not met yet]", "[find this dog in town]", bs, w);
+            else Card(who, "Not met yet", "Find this dog in town to open the page.", bs, w);
             Debug.Log("D16_BOOK i=" + i + " id=" + c.Id + " met=" + (met ? 1 : 0) + " group=" + c.Group + " of=" + cards.Count + " metcount=" + _breeds.MetCount(st.Met) + " side=" + (back ? "back" : "front"));
         }
 
@@ -446,10 +446,10 @@ namespace WorldTour.World.Dog16
             _state = "ringmenu";
             var st = Dog16Save.Read(Blob);
             var bs = new List<Btn>();
-            if (_run != null) bs.Add(new Btn("[stop the walk]", () => StopRun("stopped"), true));
+            if (_run != null) bs.Add(new Btn("Stop the walk", () => StopRun("stopped"), true));
             foreach (RingKind k in new[] { RingKind.DownBack, RingKind.Triangle, RingKind.AgilityCalm, RingKind.AgilityTimed }) { RingKind kk = k; bs.Add(new Btn(Dog16Ring.Make(k).Name, () => StartRun(kk))); }
-            bs.Add(new Btn("[not now]", () => _state = "idle", true));
-            Card("[ring steward]", "[ring walk]", "[ring ribbons " + st.RingRibbons.Count + " of " + Dog16Ring.RibbonIds.Length + "]  [agility runs " + st.AgilityRuns + "]  [walks " + st.RingWalks + "]", bs);
+            bs.Add(new Btn("Not now", () => _state = "idle", true));
+            Card("Ring steward", "Ring walk", "Ring ribbons: " + st.RingRibbons.Count + " of " + Dog16Ring.RibbonIds.Length + "   Agility runs: " + st.AgilityRuns + "   Ring walks: " + st.RingWalks, bs);
         }
 
         void StartRun(RingKind k)
@@ -511,9 +511,9 @@ namespace WorldTour.World.Dog16
             if (cam != null)
             {
                 Vector2 t = _run.Target; Vector3 sp = cam.WorldToScreenPoint(new Vector3(t.x, 2.1f, t.y));
-                _ui.SetPin("d16_st", "[" + (_run.Next + 1) + "/" + _run.Course.Stations.Length + "]", sp, sp.z > 0f && _game.IsFree);
+                _ui.SetPin("d16_st", (_run.Next + 1) + "/" + _run.Course.Stations.Length, sp, sp.z > 0f && _game.IsFree);
             }
-            if (_run.Course.Limit > 0f && _game.IsFree) _ui.SetPin("d16_timer", "[" + Mathf.CeilToInt(_run.Left) + "]", new Vector2(Screen.width * 0.5f, Screen.height - 70f), true);
+            if (_run.Course.Limit > 0f && _game.IsFree) _ui.SetPin("d16_timer", Mathf.CeilToInt(_run.Left).ToString(), new Vector2(Screen.width * 0.5f, Screen.height - 70f), true);
             if (!_game.IsFree) return;
             if (_run.TimedOut) { if (!_timeUpShown) { _timeUpShown = true; TimeUp(); } return; }
             if (_run.AtStation(new Vector2(p.x, p.z))) Reached();
@@ -533,14 +533,14 @@ namespace WorldTour.World.Dog16
                 var st = Dog16Save.Read(Blob); st.Record(q.Id, q.Unit, result); Dog16Save.Write(Blob, st); Save();
                 Debug.Log("D16_ANSWER id=" + q.Id + " result=" + result + " answers=" + st.Answers + " ring=1");
                 if (_run != null && _run.Advance(result)) Complete(); else UpdateMarkers();
-            }, "[station " + (i + 1) + "/" + _run.Course.Stations.Length + "]");
+            }, "Ring steward: station " + (i + 1) + " of " + _run.Course.Stations.Length);
         }
 
         void TimeUp()
         {
             Debug.Log("D16_RING_TIMEUP kind=" + _run.Course.Id + " at=" + _run.Next);
             ClearRun(); _state = "idle";
-            Card("[time is up]", "[no ribbon this time]", "[try the calm run, or again]", new List<Btn> { new Btn("[again]", () => StartRun(RingKind.AgilityTimed)), new Btn("[calm run]", () => StartRun(RingKind.AgilityCalm)), new Btn("[done]", () => _state = "idle", true) });
+            Card("Time is up", "No ribbon this time.", "Try the calm run, or try again.", new List<Btn> { new Btn("Again", () => StartRun(RingKind.AgilityTimed)), new Btn("Calm run", () => StartRun(RingKind.AgilityCalm)), new Btn("Done", () => _state = "idle", true) });
         }
 
         void Complete()
@@ -555,8 +555,8 @@ namespace WorldTour.World.Dog16
             Debug.Log("D16_RING_DONE kind=" + c.Id + " secs=" + run.Elapsed.ToString("F1", CultureInfo.InvariantCulture) + " ribbon=" + (rid.Length > 0 ? 1 : 0) + " new=" + (isNew ? 1 : 0) + " rosette=" + (rosette ? 1 : 0) + " ringribbons=" + st.RingRibbons.Count + " walks=" + st.RingWalks + " runs=" + st.AgilityRuns);
             Debug.Log("D16_PROGRESS " + Dog16Rules.ProgressLine(st));
             RingKind k = c.Kind; ClearRun(); _state = "idle";
-            Card("[walk done]", "[" + c.Name.Trim('[', ']') + " done]" + (c.Agility ? "  [time " + (run.Elapsed).ToString("F0", CultureInfo.InvariantCulture) + "]" : ""), isNew ? "[new ribbon on the wall]" + (rosette ? "  [rosette for your home]" : "") : "[ribbon already on the wall]",
-                new List<Btn> { new Btn("[again]", () => StartRun(k)), new Btn("[done]", () => _state = "idle", true) });
+            Card("Walk done", c.Name + " done." + (c.Agility ? " Time: " + (run.Elapsed).ToString("F0", CultureInfo.InvariantCulture) + " seconds." : ""), isNew ? "A new ribbon is on the wall!" + (rosette ? " A rosette for your home, too!" : "") : "That ribbon is already on the wall.",
+                new List<Btn> { new Btn("Again", () => StartRun(k)), new Btn("Done", () => _state = "idle", true) });
         }
 
         // ---------------------------------------------------------------- the ring door
@@ -584,11 +584,11 @@ namespace WorldTour.World.Dog16
             if (_timerRun && _ui.DialogOpen)
             {
                 float left = _timerEnd - Time.realtimeSinceStartup;
-                _ui.SetPin("d16_timer", "[" + Mathf.Max(0, Mathf.CeilToInt(left)) + "]", new Vector2(Screen.width * 0.5f, Screen.height - 70f), true);
+                _ui.SetPin("d16_timer", Mathf.Max(0, Mathf.CeilToInt(left)).ToString(), new Vector2(Screen.width * 0.5f, Screen.height - 70f), true);
                 if (left <= 0f && _onTimeout != null) { _timerRun = false; var a = _onTimeout; _onTimeout = null; a(); }
             }
             else if (_run == null || _run.Course.Limit <= 0f) _ui.SetPin("d16_timer", "", Vector2.zero, false);
-            if (_typing && _ui.DialogOpen) _ui.SetPin("d16_typed", "[" + _typed + "]", new Vector2(Screen.width * 0.5f, Screen.height * 0.22f), true);
+            if (_typing && _ui.DialogOpen) _ui.SetPin("d16_typed", _typed.Length > 0 ? _typed : "...", new Vector2(Screen.width * 0.5f, Screen.height * 0.22f), true);
             else _ui.SetPin("d16_typed", "", Vector2.zero, false);
             if (_typing && Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame && _submit != null) _submit();
             Camera cam = _game.Cam; if (cam == null) return;
@@ -606,7 +606,7 @@ namespace WorldTour.World.Dog16
             if (best == null || bd > 2.4f) { _ui.SetPin("d16_e", "", Vector2.zero, false); return; }
             Vector3 sp2 = cam.WorldToScreenPoint(best.position + Vector3.up * 1.8f);
             WorldInput.OfferE("d16", bd, bverb, new Vector2(sp2.x, sp2.y), false);
-            _ui.SetPin("d16_e", WorldInput.EText("d16", "[" + bverb + "]"), sp2, sp2.z > 0f);
+            _ui.SetPin("d16_e", WorldInput.EText("d16", bverb), sp2, sp2.z > 0f);
             Keyboard k = Keyboard.current;
             if (k != null && k.eKey.wasPressedThisFrame && WorldInput.EWins("d16")) { _ui.SetPin("d16_e", "", Vector2.zero, false); bact(); }
         }
@@ -656,7 +656,7 @@ namespace WorldTour.World.Dog16
                 switch (q.Kind)
                 {
                     case SubjectKind.Choice: Press(q.Answer); break;
-                    case SubjectKind.FillIn: _typed = q.Accepted[0]; Press("[check]"); break;
+                    case SubjectKind.FillIn: _typed = q.Accepted[0]; Press("Check"); break;
                     case SubjectKind.Match: foreach (SubjectPair pr in q.Pairs) Press(pr.Right); break;
                     case SubjectKind.Order: foreach (string s in q.Steps) Press(s); break;
                 }
@@ -672,7 +672,7 @@ namespace WorldTour.World.Dog16
             switch (q.Kind)
             {
                 case SubjectKind.Choice: return Press(q.Wrong[0].Text) ? "ok" : "none";
-                case SubjectKind.FillIn: _typed = "zzz"; return Press("[check]") ? "ok" : "none";
+                case SubjectKind.FillIn: _typed = "zzz"; return Press("Check") ? "ok" : "none";
                 case SubjectKind.Match: for (int i = 0; i < q.Pairs.Count; i++) Press(q.Pairs[(i + 1) % q.Pairs.Count].Right); return "ok";
                 case SubjectKind.Order: { var s = new List<string>(q.Steps); s.Reverse(); foreach (string x in s) Press(x); return "ok"; }
             }

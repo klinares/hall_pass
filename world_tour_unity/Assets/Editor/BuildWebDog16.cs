@@ -11,8 +11,8 @@ using WorldTour.World.Dog16;
 
 public static partial class BuildWeb
 {
-    /// <summary>DOG16A: the switch for the dog club: "on" or "off"; -dog16 on|off overrides it for one build. Nothing goes live before the adviser has reviewed the words.</summary>
-    public const string Dog16Default = "off";
+    /// <summary>DOG16A: the switch for the dog club: "on" or "off"; -dog16 on|off overrides it for one build. The advisor accepted the club words on 2026-12-16 (plain sign "dog club"); on for the live build.</summary>
+    public const string Dog16Default = "on";
     public static string Dog16Mode
     {
         get

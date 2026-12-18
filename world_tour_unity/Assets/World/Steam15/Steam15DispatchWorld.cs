@@ -14,7 +14,7 @@ namespace WorldTour.World.Steam15
     public sealed class Steam15DispatchWorld
     {
         /// <summary>Where the desk's centre may stand on the platform (the first one whose standing place is standable on the walk mask is used).</summary>
-        public static readonly Vector2[] DeskSpots = { new Vector2(22.9f, 26.6f), new Vector2(22.9f, 27.6f), new Vector2(22.9f, 25.6f), new Vector2(22.9f, 27.9f) };
+        public static readonly Vector2[] DeskSpots = { new Vector2(23.4f, 14.2f), new Vector2(24.6f, 14.2f), new Vector2(23.4f, 13.6f), new Vector2(24.6f, 13.6f) };   // on the forecourt in front of the station hall (the walk mask reaches it; the central platform behind the hall front does not)
         public const float Reach = 1.2f;   // she stands this far west of the desk centre
 
         public Transform Root, Desk, HourHand, MinuteHand;

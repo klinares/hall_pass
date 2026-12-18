@@ -784,7 +784,13 @@ namespace WorldTour.World.Steam15
             _game.BeginCard();
             var buttons = new List<DialogButton> { new DialogButton { Label = "bye", OnClick = EndTalk, OnEscape = EndTalk } };
             // three jobs, each with its empty tick box (the activities are not built yet)
-            _ui.OpenDialog(Steam15Text.T("B01"), Steam15Gear.TickText() + Steam15Text.T("B02") + "\n" + Steam15Dispatch.TickText() + Steam15Text.T("B03") + "\n" + Steam15Airship.TickText() + Steam15Text.T("B04"), Steam15Airship.PassLine(), buttons, null, false, 700f);
+            // ACT2 (go-live 5b): a line only for an activity that is switched on, so a child never reads about one she cannot do; with none on, the three lines stay as they were
+            var rows = new List<string>();
+            if (Steam15GearSwitch.On) rows.Add(Steam15Gear.TickText() + Steam15Text.T("B02"));
+            if (Steam15DispatchSwitch.On) rows.Add(Steam15Dispatch.TickText() + Steam15Text.T("B03"));
+            if (Steam15AirshipSwitch.On) rows.Add(Steam15Airship.TickText() + Steam15Text.T("B04"));
+            if (rows.Count == 0) { rows.Add(Steam15Gear.TickText() + Steam15Text.T("B02")); rows.Add(Steam15Dispatch.TickText() + Steam15Text.T("B03")); rows.Add(Steam15Airship.TickText() + Steam15Text.T("B04")); }
+            _ui.OpenDialog(Steam15Text.T("B01"), string.Join("\n", rows.ToArray()), Steam15Airship.PassLine(), buttons, null, false, 700f);
             Debug.Log("S15_BOARD read");
         }
 

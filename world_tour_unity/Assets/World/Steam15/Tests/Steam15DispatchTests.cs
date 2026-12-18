@@ -246,13 +246,15 @@ namespace WorldTour.World.Steam15.Tests
             Steam15ActKit.Clear(); Assert.AreEqual(0, Steam15ActKit.Count);
         }
 
-        [Test] public void Desk_TheSpotsStandOnTheCentralPlatformClearOfTheLampposts()
+        [Test] public void Desk_TheSpotsStandOnTheForecourtFarFromEveryFigureTheStallAndTheBoard()
         {
-            // the central platform of the station hall: x 20.5 to 24, z 22 to 38; lampposts at (22, 24.2), (22, 30.2); an urn at (22, 29.6); the locomotive on the east track at (25.8, 30)
+            // the forecourt in front of the station hall (the walk mask reaches it from the street; the hall's central platform is not reachable on foot). Figures: porter pacing z 20.5 from x 19.5 to 25 (with his cart), clerk (16.4, 20.5), outfitter (30, 17.9), stall (30, 16.6), noticeboard (34.2, 4), strollers on rings that reach z 10 at most
             foreach (Vector2 s in Steam15DispatchWorld.DeskSpots)
             {
-                Assert.GreaterOrEqual(s.x, 22.6f); Assert.LessOrEqual(s.x, 23.3f); Assert.GreaterOrEqual(s.y, 25.0f); Assert.LessOrEqual(s.y, 28.2f);
-                foreach (Vector2 lamp in new[] { new Vector2(22f, 24.2f), new Vector2(22f, 29.6f), new Vector2(22f, 30.2f) }) Assert.Greater(Vector2.Distance(new Vector2(s.x, s.y), lamp), 1.5f, "desk spot " + s + " too near " + lamp);
+                Assert.GreaterOrEqual(s.x, 22.5f); Assert.LessOrEqual(s.x, 25.0f); Assert.GreaterOrEqual(s.y, 13.0f); Assert.LessOrEqual(s.y, 15.0f);
+                Assert.GreaterOrEqual(20.5f - s.y, 4f, "porter " + s);
+                foreach (Vector2 p in new[] { new Vector2(16.4f, 20.5f), new Vector2(30f, 17.9f), new Vector2(30f, 16.6f), new Vector2(34.2f, 4f) }) Assert.Greater(Vector2.Distance(s, p), 4f, "desk spot " + s + " too near " + p);
+                Assert.GreaterOrEqual(s.y - 10f, 3.5f, "strollers " + s);
             }
             Assert.AreEqual(1.2f, Steam15DispatchWorld.Reach, 1e-4f);
         }

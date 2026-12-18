@@ -465,8 +465,8 @@ if (argv.includes('--dispatch')) {
   const s0 = await dstate(); check(s0.ready === '1' && s0.lamps === 'gggg' && s0.puffs === '0', 'dispatch: before a round every lamp is green and no train has been sent (' + JSON.stringify(s0) + ')');
   let sv = await saveJson(); check(!JSON.stringify(sv).includes('dispatch15'), 'dispatch: no dispatch15 key in the save before anyone plays');
   const coins0 = +sv.fans.coins;
-  let wg = await walk(22.0, 18.5, 80000); check(wg.ok, 'dispatch: she walks to the station hall'); await camD(21.4, 2.0, 21.0, 23.0, 1.6, 27.5, '15D_dispatch_hall');
-  wg = await walk(21.7, 26.6, 60000); check(wg.ok, 'dispatch: she walks to the desk'); await camD(20.6, 2.1, 23.2, 22.9, 1.6, 27.0, '15D_dispatch_desk');
+  let wg = await walk(21.5, 11.5, 80000); check(wg.ok, 'dispatch: she walks to the forecourt'); await camD(20.4, 2.0, 9.5, 23.4, 1.6, 15.0, '15D_dispatch_hall');
+  wg = await walk(22.2, 14.2, 60000); check(wg.ok, 'dispatch: she walks to the desk'); await camD(20.4, 2.1, 12.0, 23.4, 1.6, 14.4, '15D_dispatch_desk');
   await sleep(600); mk = lines.length; await key('e', 700);
   check((await wait(/^S15D_START_CARD/, 5000, mk)) >= 0, 'dispatch: E at the desk opens the start card');
   let bt = lastButtons(); check(bt && bt.b.length === 3, 'dispatch: the start card has calm, timed and not now (' + (bt ? bt.b.map(x => x.label).join(' / ') : 'none') + ')');
@@ -501,7 +501,7 @@ if (argv.includes('--dispatch')) {
         await sleep(400); const st = await dstate(); check(+st.sent === job && +st.puffs >= job, label + ': after job ' + job + ' ' + job + ' train(s) sent and the locomotive has puffed (' + st.sent + '/' + st.puffs + ')');
         if (job === 1 && label === 'first') {
           const m4 = lines.length; await go('dispatch:puffs'); const pi = await wait(/^S15D_PUFFS /, 4000, m4); check(pi >= 0 && /visible=[1-9]/.test(lines[pi]), 'dispatch: puffs are showing over the chimney right after the answer (' + (pi >= 0 ? lines[pi] : 'none') + ')');
-          await camD(20.8, 2.2, 22.4, 25.8, 4.0, 31.5, '15D_dispatch_puff');
+          await camD(21.6, 2.2, 15.4, 25.8, 4.0, 31.5, '15D_dispatch_puff');
         }
         bt = lastButtons(); await clickAt(bt.b[0]); await sleep(300);
       }
@@ -517,7 +517,7 @@ if (argv.includes('--dispatch')) {
   await go('dispatch:day:2031-05-01'); await sleep(500);
   const paid = [];
   for (let k = 1; k <= 4; k++) {
-    await go('tp:21.7,26.6'); await sleep(700); mk = lines.length; await key('e', 700); check((await wait(/^S15D_START_CARD/, 5000, mk)) >= 0, 'dispatch: round ' + k + ' of the new day: start card');
+    await go('tp:22.2,14.2'); await sleep(700); mk = lines.length; await key('e', 700); check((await wait(/^S15D_START_CARD/, 5000, mk)) >= 0, 'dispatch: round ' + k + ' of the new day: start card');
     bt = lastButtons(); await clickAt(k % 2 ? bt.b[0] : bt.b[1]); await sleep(500);
     const r = await playRound('day' + k); const m = /paid=(\d+) /.exec(r.done); paid.push(m ? +m[1] : -1);
     check(/stars=3/.test(r.done), 'dispatch: day round ' + k + ' earns 3 stars (' + r.done + ')'); bt = lastButtons(); await clickAt(bt.b[0]); await sleep(500);
@@ -608,15 +608,17 @@ if (argv.includes('--airship')) {
   sv = await saveJson(); check(sv.fans.coins === coins0 + 21, 'airship: the save holds the coins'); check(JSON.stringify(sv).includes('airship15'), 'airship: the save has the one airship15 key');
   if (textOn) { await go('near:board'); await sleep(600); const mkB = lines.length; await key('e', 400); check((await wait(/^S15_BOARD read/, 4000, mkB)) >= 0, 'airship: E at the noticeboard reads it (the airship done today)'); await sleep(400); await shot('15D_board_read'); await go('close'); await sleep(500); }
   await go('airship:day:2031-05-01'); await sleep(500);
-  const paid = [];
+  const paid = []; let passBonus = 0;
   for (let k = 1; k <= 4; k++) {
     await go('tp:52.6,54.0'); await sleep(700);
     const tk = await flyAndLand(k % 2 ? 0 : 1, 'auto'); check(tk === 8, 'airship: day round ' + k + ' collects all 8 tokens (' + tk + ')');
     const r = await playRound('day' + k); const m = /paid=(\d+) /.exec(r.done); paid.push(m ? +m[1] : -1);
-    check(/stars=3/.test(r.done), 'airship: day round ' + k + ' earns 3 stars (' + r.done + ')'); bt = lastButtons(); await clickAt(bt.b[0]); await sleep(500);
+    check(/stars=3/.test(r.done), 'airship: day round ' + k + ' earns 3 stars (' + r.done + ')'); const mP = lines.length; bt = lastButtons(); await clickAt(bt.b[0]); await sleep(700);
+    if (lines.slice(mP).some(l => /^S15A_PASS /.test(l))) { passBonus += 30; bt = lastButtons(); await clickAt(bt.b[0]); await sleep(500); }   // ACT2 5b: with all three done on this day the Brasswick day pass pays 30 once and shows its card
   }
+  check(passBonus === (argv.includes('--gear') && argv.includes('--dispatch') ? 30 : 0), 'airship: the day pass paid ' + passBonus + ' coins, once, only when the other two activities were done that day');
   check(paid.join(',') === '29,21,0,0', 'airship: the day pays 29, 21 (cut at the day cap of 50), 0 and 0 (' + paid.join(',') + ')');
-  const s5 = await astate(); check(+s5.coins === coins0 + 21 + 50, 'airship: the purse is up by 71 in all (' + s5.coins + ' vs ' + (coins0 + 71) + ')'); check(+s5.stars === 2 + 12, 'airship: stars count even when no coins are paid (' + s5.stars + ')');
+  const s5 = await astate(); check(+s5.coins === coins0 + 21 + 50 + passBonus, 'airship: the purse is up by 71 (and the pass bonus) in all (' + s5.coins + ' vs ' + (coins0 + 71 + passBonus) + ')'); check(+s5.stars === 2 + 12, 'airship: stars count even when no coins are paid (' + s5.stars + ')');
   await go('airship:day:2031-05-02'); await sleep(500); await go('tp:52.6,54.0'); await sleep(700);
   const th = await flyAndLand(0, 'steer'); check(th >= 2 && th <= 6, 'airship: steering right by hand collects some tokens but not all (' + th + ')');
   const rh = await playRound('hand'); const mh = /extra=(\d+) /.exec(rh.done); check(mh && +mh[1] === Math.floor(th / 2), 'airship: token coins are one for every two tokens (' + th + ' tokens, ' + (mh ? mh[1] : '?') + ' coins)');

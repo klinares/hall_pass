@@ -76,7 +76,7 @@ namespace WorldTour.World
 
         public static Cam360Set.VoxelGrid Build(string scene)
         {
-            if (!Wants(scene)) return null;
+            if (!Wants(scene) || Cam360Parts.Off("run")) return null;
             float t0 = Time.realtimeSinceStartup;
             float half = 145f;
             var pc = UnityEngine.Object.FindFirstObjectByType<PlayerController>();

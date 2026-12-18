@@ -267,6 +267,7 @@ namespace WorldTour.World.Gremlins
                 Gremlin12Actor a = _g[i];
                 if (a == null || a != nearest || cam == null || d > 10f || a.Gone) { _ui.SetPin("grem_" + i, "", Vector2.zero, false); continue; }
                 Vector3 sp = cam.WorldToScreenPoint(a.Position + Vector3.up * 1.35f);
+                Cam360Keep.OfferBody("grem12", a.Position + Vector3.up * 0.2f, a.Position + Vector3.up * 1.35f);   // CAM360K: the gremlin and its prompt stay on screen while the lens is pulled in
                 bool show = sp.z > 0f && sp.x > 120f && sp.x < Screen.width - 120f && sp.y > 60f && sp.y < Screen.height - 110f;
                 _ui.SetPin("grem_" + i, d <= TalkRange ? WorldInput.EText("grem12", "gremlin") : "gremlin", sp, show);
             }

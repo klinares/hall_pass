@@ -80,6 +80,7 @@ namespace WorldTour.World.Gameplay
                 {
                     // the nearest few tags only, never two that touch, never cut off at the edge (as the shop tags)
                     sp = cam.WorldToScreenPoint(t.transform.position + Vector3.up * 2.35f);
+                    if (t == nearest) Cam360Keep.OfferBody("folk", t.transform.position + Vector3.up * 0.3f, t.transform.position + Vector3.up * 2.35f);   // CAM360K: the person she is by and the tag over them stay on screen while the lens is pulled in
                     float w = Mathf.Clamp(40f + 14.5f * text.Length, 150f, 360f);
                     show = sp.z > 0f && sp.x > w * 0.5f + 20f && sp.x < Screen.width - w * 0.5f - 20f && sp.y > 60f && sp.y < Screen.height - 110f && _shown.Count < MaxTags;
                     if (show) foreach (Vector3 o in _shown) if (Mathf.Abs(o.x - sp.x) < (o.z + w) * 0.5f + 12f && Mathf.Abs(o.y - sp.y) < 64f) { show = false; break; }

@@ -506,6 +506,7 @@ namespace WorldTour.World.Gremlins13
                 float h = _framed && !_l.IsBoss ? _frameH + 0.3f : (_l.IsBoss ? 2f : Gremlins13Rules.Scale(_l.Size)) * 1.35f + (_l.IsBoss ? 0.9f : 0f);
                 Vector3 anchor = _prop != null ? _prop.transform.position + Vector3.up * 1.4f : _l.A.Position + Vector3.up * h;
                 Vector3 sp = _game.Cam.WorldToScreenPoint(anchor);
+                if (_l.IsBoss) { Cam360Keep.OfferBattle("grem13_boss", _l.A.Position + Vector3.up * 0.1f, _l.A.Position + Vector3.up * h); if (_game.Dog != null) Cam360Keep.OfferBattle("grem13_dog", _game.Dog.transform.position + Vector3.up * 0.1f, _game.Dog.transform.position + Vector3.up * 1.0f); }   // CAM360K: a boss keeps its own framing; the follow camera keeps the whole of it inside the part of the screen the card leaves open
                 _ui.SetPin("grem13_hp", PinText(), sp, sp.z > 0f && sp.x > 100f && sp.x < Screen.width - 100f);
             }
             if (_finishing) return;

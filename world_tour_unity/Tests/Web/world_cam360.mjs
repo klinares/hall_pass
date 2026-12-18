@@ -174,13 +174,22 @@ async function settingsRun() {
     const s0 = await saveOf(p.page);
     check(!!s0 && s0.settings.lookCam === undefined && s0.settings.orbitCamera === undefined, 'an old save has no lookCam or orbitCamera key: ' + JSON.stringify(s0 && s0.settings));
     let st = await state();
-    check(!!st && num(st, 'active') === 1, 'the look-around camera is ON (follow) by default with an old save (' + (st ? st.slice(0, 60) : 'no state') + ')');
+    check(!st || num(st, 'active') !== 1, 'CAM360K FALLBACK: the look-around camera is OFF by default with an old save, it is an optional setting (' + (st ? st.slice(0, 60) : 'no state') + ')');
     await shotS(p, '17_follow_settings_card_closed');
     let m = S.lines.length;
     await clickAt(p.page, ...BUTTON);
     check((await wait(/^WT_SOUND_TOGGLE open/, 3000, m)) >= 0, 'the sound button opens the card');
     await sleep(500);
     await shotS(p, '17_follow_settings_card_open');
+    // CAM360K FALLBACK: she turns it on first (follow), then the rest of the row as before
+    m = S.lines.length;
+    await clickAt(p.page, bx(0), ROW4_Y);
+    check((await wait(/^WT_ORBIT_SETTING follow/, 3000, m)) >= 0, 'the "follow" button logs (turning the optional camera on)');
+    await sleep(2500);
+    st = await state();
+    check(!!st && num(st, 'active') === 1, 'follow turns the camera on at once');
+    const sF = await saveOf(p.page);
+    check(!!sF && sF.settings.lookCam === 'follow', 'the save has settings.lookCam = follow: ' + JSON.stringify(sF && sF.settings));
     m = S.lines.length;
     await clickAt(p.page, bx(1), ROW4_Y);
     check((await wait(/^WT_ORBIT_SETTING free/, 3000, m)) >= 0, 'the "free" button logs and works');
@@ -203,7 +212,7 @@ async function settingsRun() {
     check(!st || num(st, 'active') !== 1, 'turning it off in the card turns the camera off at once (the old fixed view)');
     await shotS(p, '17_follow_settings_card_off');
     const s2 = await saveOf(p.page);
-    check(!!s2 && s2.settings.lookCam === 'off', 'the save has settings.lookCam = off: ' + JSON.stringify(s2 && s2.settings));
+    check(!!s2 && s2.settings.lookCam === undefined, 'off is the default: the key is dropped from the save: ' + JSON.stringify(s2 && s2.settings));
     await p.page.reload({ waitUntil: 'load' });
     p.lines.length = 0;
     check((await wait(/^WT_WORLD_GAME_READY/, 150000)) >= 0, 'after a reload the game is ready');
@@ -219,10 +228,16 @@ async function settingsRun() {
     st = await state();
     check(!!st && num(st, 'active') === 1, 'follow turns the camera back on at once');
     const s3 = await saveOf(p.page);
-    check(!!s3 && s3.settings.lookCam === undefined, 'follow is the default: the key is dropped from the save: ' + JSON.stringify(s3 && s3.settings));
+    check(!!s3 && s3.settings.lookCam === 'follow', 'follow is saved: ' + JSON.stringify(s3 && s3.settings));
+    await p.page.reload({ waitUntil: 'load' });
+    p.lines.length = 0;
+    check((await wait(/^WT_WORLD_GAME_READY/, 150000)) >= 0, 'after the second reload the game is ready');
+    await sleep(3500);
+    st = await state();
+    check(!!st && num(st, 'active') === 1, 'after a reload follow is still on (her choice is in the save)');
     check(p.errs.length === 0, 'no console errors (' + p.errs.slice(0, 2).join(' | ').slice(0, 200) + ')');
   } finally { await p.ctx.close(); }
-  // an old save that stored orbitCamera = true reads as follow
+  // an old save that stored orbitCamera = true reads as off (CAM360K FALLBACK)
   const q = await open('?wt_test=1&wt_goto=hub' + opt('--urlextra', ''), 'oldon');
   await q.ctx.addInitScript(() => { try { const k = 'worldtour.v1'; const o = JSON.parse(localStorage.getItem(k) || '{}'); o.settings = Object.assign(o.settings || {}, { orbitCamera: true }); localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} });
   bind(q);
@@ -231,7 +246,7 @@ async function settingsRun() {
     check((await wait(/^WT_WORLD_GAME_READY/, 150000)) >= 0, 'old save (orbitCamera = true): the game is ready');
     await sleep(3000);
     const st = await state();
-    check(!!st && num(st, 'active') === 1, 'an old save that stored "on" reads as follow');
+    check(!st || num(st, 'active') !== 1, 'an old save that stored "on" reads as off (CAM360K FALLBACK: the camera is optional now)');
   } finally { await q.ctx.close(); }
 }
 // --expect off: a build made with -cam360 off (go-live 1 and 2): there is no look-around camera and no camera row in the card, so nothing may log or be saved

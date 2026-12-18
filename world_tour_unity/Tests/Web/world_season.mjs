@@ -53,7 +53,7 @@ async function where() {
   const mark = lines.length;
   await send('WorldGame', 'TestHub', 'where');
   const i = await wait(/^WT_HUB_WHERE/, 3000, mark);
-  return i >= 0 ? { p: pos(lines[i]), free: /mode=Free/.test(lines[i]) } : null;
+  return i >= 0 ? { p: pos(lines[i]), free: /mode=Free/.test(lines[i]), raw: lines[i].slice(0, 160) } : null;
 }
 /** Walks her to a ground point with the path finder and waits until she stands still there. */
 async function walk(x, z, ms = 40000) {
@@ -171,6 +171,8 @@ console.log('season none');
 await send('WorldGame', 'TestSeason', 'none');
 check((await wait(/^WT_SEASON_TEST kind=none/, 3000)) >= 0, 'the test hook takes none');
 const markV = lines.length;
+// CAM360K: the travel to the record store did not happen with the follow camera on (cause not proven). Close anything still open first (a card or a talk the click on a townsperson left), and print where she is, so that a failure here names its state
+{ for (let k = 0; k < 3; k++) { const w = await where(); if (!w || w.free) { console.log('  where before the trip: ' + JSON.stringify(w)); break; } console.log('  note: not free before the trip (' + JSON.stringify(w) + '): Escape; last mode/talk lines: ' + JSON.stringify(lines.filter(l => /^WT_(WORLD_MODE|HUB_TALK|WORLD_TALK|EPROMPT)/.test(l)).slice(-4).map(l => l.slice(0, 120)))); await page.keyboard.press('Escape'); await sleep(700); } }
 await send('WorldGame', 'TestTravel', 'records');
 check((await wait(/^WT_WORLD_ARRIVED place=records/, 90000, markV)) >= 0, 'a trip to the record store');
 await sleep(1500);

@@ -227,11 +227,11 @@ namespace WorldTour.Game.Prefs
             set { Data.OrbitCamera = value; Commit(); }
         }
 
-        /// <summary>Stage CAM360E: the look-around camera: 0 off (the old fixed view), 1 follow (the default), 2 free (turn it by hand, no automatic swing). Saved as settings.lookCam ("off" or "free"; follow is the absence of the key).</summary>
+        /// <summary>Stage CAM360E: the look-around camera: 0 off (the old fixed view), 1 follow (the default), 2 free (turn it by hand, no automatic swing). Saved as settings.lookCam ("follow" or "free"; CAM360K FALLBACK: off is the absence of the key).</summary>
         public static int LookCam
         {
-            get { string s = Data.LookCam; return s == "off" ? 0 : s == "free" ? 2 : 1; }
-            set { Data.LookCam = value == 0 ? "off" : value == 2 ? "free" : null; Commit(); }
+            get { string s = Data.LookCam; return s == "follow" ? 1 : s == "free" ? 2 : 0; }   // CAM360K FALLBACK: the look-around camera is OPTIONAL and OFF unless she turns it on (the absence of the key is off)
+            set { Data.LookCam = value == 0 ? null : value == 2 ? "free" : "follow"; Commit(); }
         }
 
         /// <summary>Stage CAM360D: she has seen the one-time orbit camera hint (settings.orbitHintSeen).</summary>

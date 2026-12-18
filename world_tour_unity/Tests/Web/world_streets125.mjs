@@ -14,6 +14,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './server.mjs';
+import { makeCamKeys } from './camkeys.mjs';   // CAM360K: keys that mean a world direction even with the follow camera on
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const project = path.resolve(here, '..', '..');
@@ -57,6 +58,7 @@ const initSeed = text => { try { if (!sessionStorage.getItem('s125_seeded')) { l
 await ctx.addInitScript(initSeed, JSON.stringify(seed));
 const page = await ctx.newPage();
 const lines = [], errs = [];
+const ck = makeCamKeys({ page, lines, sleep });
 page.on('console', m => { lines.push(m.text().trim()); if (m.type() === 'error') errs.push(m.text()); });
 page.on('pageerror', e => errs.push(String(e)));
 await page.addInitScript(() => {
@@ -110,7 +112,9 @@ async function keysTo(x, z, until, ms = 30000) {
       if (hit >= 0) return hit;
       const p = star(); if (!p) continue;
       const dx = x - p.x, dz = z - p.z;
-      await set('KeyD', dx > 0.4); await set('KeyA', dx < -0.4); await set('KeyW', dz > 0.4); await set('KeyS', dz < -0.4);
+      // CAM360K: with the follow camera on the keys are relative to the lens: turn the world direction into the keys that go that way (camera off: the old W = +z mapping)
+      const ks = Math.hypot(dx, dz) > 0.4 ? ck.keysFor(dx, dz, await ck.camState()) : {};
+      await set('KeyD', !!ks.KeyD); await set('KeyA', !!ks.KeyA); await set('KeyW', !!ks.KeyW); await set('KeyS', !!ks.KeyS);
     }
   } finally { for (const c of [...down]) await set(c, false); }
   return -1;

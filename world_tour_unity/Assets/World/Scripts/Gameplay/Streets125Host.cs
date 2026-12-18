@@ -319,6 +319,7 @@ namespace WorldTour.World.Gameplay
             Camera cam = _game.Cam;
             if (near == null || cam == null || best > 7f) { _ui.SetPin("street125_spot", "", Vector2.zero, false); _spotPending = null; return false; }
             Vector3 sp = cam.WorldToScreenPoint(near.Position + Vector3.up * 2.9f);
+            Cam360Keep.OfferBody("street125_spot", near.Position + Vector3.up * 0.3f, near.Position + Vector3.up * 2.9f);   // CAM360K
             bool show = sp.z > 0f && sp.x > 120f && sp.x < Screen.width - 120f && sp.y > 60f && sp.y < Screen.height - 110f;
             if (best <= TalkRange) WorldInput.OfferE("spot", best, near.kind == "photo" ? "take photo" : "read notice", new Vector2(sp.x, sp.y), false);   // 12.5 part 3: the one E arbiter
             _ui.SetPin("street125_spot", best <= TalkRange ? WorldInput.EText("spot", near.title) : near.title, sp, show);
@@ -380,6 +381,7 @@ namespace WorldTour.World.Gameplay
             Camera cam = _game.Cam;
             if (cam == null || d > 10f) { HidePin(); return; }
             Vector3 sp = cam.WorldToScreenPoint(_gate + Vector3.up * 3.2f);
+            Cam360Keep.OfferBody("street125_gate", _gate + Vector3.up * 0.3f, _gate + Vector3.up * 3.2f);   // CAM360K: the gate and its prompt stay on screen while the lens is pulled in
             bool show = sp.z > 0f && sp.x > 120f && sp.x < Screen.width - 120f && sp.y > 60f && sp.y < Screen.height - 110f;
             string name = _where == Where.Venue ? _label : "back";
             _ui.SetPin("street125", d <= TalkRange ? WorldInput.EText("gate", name) : name, sp, show);

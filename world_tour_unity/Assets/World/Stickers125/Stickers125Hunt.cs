@@ -444,6 +444,7 @@ namespace WorldTour.World.Stickers125
             if (cam != null && best <= TalkRange + 0.6f)
             {
                 Vector3 sp = cam.WorldToScreenPoint(nearest.T.position + Vector3.up * 0.4f);
+                Cam360Keep.Offer("stk125", nearest.T.position + Vector3.up * 0.4f);   // CAM360K: the decal stays on screen while the lens is pulled in
                 bool show = best <= TalkRange && sp.z > 0f && sp.x > 100f && sp.x < Screen.width - 100f && sp.y > 60f && sp.y < Screen.height - 110f;
                 if (best <= TalkRange && !show && Cam360.Active)   // CAM360J: the follow lens close behind her can leave the decal beside her or under the frame: park the prompt at the nearest safe spot on screen instead of hiding it (E still works)
                 { sp = new Vector3(Mathf.Clamp(sp.z > 0f ? sp.x : Screen.width * 0.5f, 110f, Screen.width - 110f), Mathf.Clamp(sp.z > 0f ? sp.y : 70f, 70f, Screen.height - 120f), 1f); show = true; }
@@ -691,8 +692,11 @@ namespace WorldTour.World.Stickers125
             {
                 _game.Player.StopWalking();
                 _game.Player.Place(new Vector3(s.Wx, 0f, s.Wz));
-                float t = 0f;
-                while (t < 1.7f) { t += Time.unscaledDeltaTime; yield return null; }
+                // CAM360K: with the follow camera she has walked up to the sticker, so she FACES it and the lens has swung round behind her (the old fixed view did not care which way she faced); the lens needs its swing time
+                Vector3 toDecal = new Vector3(s.X - s.Wx, 0f, s.Z - s.Wz);
+                if (Cam360.Active && toDecal.sqrMagnitude > 0.01f) _game.Player.transform.rotation = Quaternion.LookRotation(toDecal.normalized, Vector3.up);
+                float t = 0f, settle = Cam360.Active ? 3.4f : 1.7f;
+                while (t < settle) { t += Time.unscaledDeltaTime; Cam360Keep.Offer("stk125", new Vector3(s.X, s.Y, s.Z)); yield return null; }   // the offer the hunt makes when she is by a sticker (the hunt's Update is busy during this routine)
                 Camera cam = _game.Cam;
                 Vector3 c = new Vector3(s.X, s.Y, s.Z);
                 Vector3 nrm = s.Floor ? Vector3.up : new Vector3(s.Nx, 0f, s.Nz);

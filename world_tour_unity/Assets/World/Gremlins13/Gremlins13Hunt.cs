@@ -343,6 +343,7 @@ namespace WorldTour.World.Gremlins13
             if (cam == null || d > 10f || nearest.A == null || nearest.A.Gone) { _ui.SetPin("grem13_near", "", Vector2.zero, false); return; }
             float h = nearest.IsBoss ? 3.0f : 1.35f * Gremlins13Rules.Scale(nearest.Size);
             Vector3 sp = cam.WorldToScreenPoint(nearest.Position + Vector3.up * h);
+            Cam360Keep.OfferBody("grem13", nearest.Position + Vector3.up * 0.2f, nearest.Position + Vector3.up * h);   // CAM360K: the gremlin and its prompt stay on screen while the lens is pulled in
             bool show = sp.z > 0f && sp.x > 120f && sp.x < Screen.width - 120f && sp.y > 60f && sp.y < Screen.height - 110f;
             string name = nearest.IsBoss ? nearest.Boss.Name : "gremlin";
             _ui.SetPin("grem13_near", d <= TalkRange * (nearest.IsBoss ? 1.6f : 1f) ? WorldInput.EText("grem13", name) : name, sp, show);

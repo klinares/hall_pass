@@ -115,7 +115,7 @@ namespace WorldTour.Core.Progress
                 if (s["gremlinsOff"] != null && s["gremlinsOff"].Kind == JsonKind.Bool) d.Settings.GremlinsOff = s["gremlinsOff"].BoolValue;
                 if (s["orbitCamera"] != null && s["orbitCamera"].Kind == JsonKind.Bool) d.Settings.OrbitCamera = s["orbitCamera"].BoolValue;
                 if (s["orbitHintSeen"] != null && s["orbitHintSeen"].Kind == JsonKind.Bool) d.Settings.OrbitHintSeen = s["orbitHintSeen"].BoolValue;
-                { string lc = JsonTree.Str(s["lookCam"]); if (lc == "off" || lc == "free") d.Settings.LookCam = lc; }
+                { string lc = JsonTree.Str(s["lookCam"]); if (lc == "off" || lc == "follow" || lc == "free") d.Settings.LookCam = lc;   /* CAM360K FALLBACK: the camera is optional: no key = off, "follow" and "free" are saved */ }
                 if (s["ambience"] != null && s["ambience"].Kind == JsonKind.Number) d.Settings.Ambience = System.Math.Max(0, System.Math.Min(100, (int)JsonTree.Long(s["ambience"], 40)));
                 if (s["effects"] != null && s["effects"].Kind == JsonKind.Number) d.Settings.Effects = System.Math.Max(0, System.Math.Min(100, (int)JsonTree.Long(s["effects"], 100)));
                 d.Settings.Extra = Unknown(s, SettingsKeys);
@@ -450,7 +450,7 @@ namespace WorldTour.Core.Progress
             if (st.GremlinsOff) o.Set("gremlinsOff", true);
             if (st.OrbitCamera) o.Set("orbitCamera", true);
             if (st.OrbitHintSeen) o.Set("orbitHintSeen", true);
-            if (st.LookCam == "off" || st.LookCam == "free") o.Set("lookCam", st.LookCam);
+            if (st.LookCam == "follow" || st.LookCam == "free") o.Set("lookCam", st.LookCam);
             if (st.Ambience.HasValue) o.Set("ambience", (long)st.Ambience.Value);
             if (st.Effects.HasValue) o.Set("effects", (long)st.Effects.Value);
             return o;

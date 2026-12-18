@@ -231,6 +231,7 @@ namespace WorldTour.World.Dogs125
                         if (nextOwner < owners.Count)
                         {
                             Town12Walker w = owners[nextOwner++];
+                            if (WorldTour.World.LiteLevel.On && WorldTour.World.LiteLevel.Pin != null) WorldTour.World.LiteLevel.Pin(w.gameObject);   // Lite hides every second walker: the owner of a lead dog stays shown (another walker is hidden instead)
                             d.Owner = w.transform; d.OwnerWalker = w;
                             go.transform.position = w.transform.position + w.transform.right * 0.85f;
                             go.transform.rotation = w.transform.rotation;
@@ -289,7 +290,6 @@ namespace WorldTour.World.Dogs125
             foreach (Town12Walker w in UnityEngine.Object.FindObjectsByType<Town12Walker>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (w == null || w.path == null || w.path.Length < 2 || w.GetComponent<Town12Pose>() != null) continue;
-                if (WorldTour.World.LiteLevel.On && !w.gameObject.activeInHierarchy) continue;   // Lite hides every second walker: no dog on a hidden owner
                 Char12Body body = w.GetComponentInChildren<Char12Body>(true);
                 if (body == null || body.kind != Char12Body.Kind.Human) continue;
                 float len = 0f; bool onStreet = true;

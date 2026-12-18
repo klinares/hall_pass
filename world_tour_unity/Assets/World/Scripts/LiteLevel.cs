@@ -18,7 +18,13 @@ namespace WorldTour.World
         /// <summary>Ambient walkers (Town12Walker holders), registered when they wake.</summary>
         public static readonly List<GameObject> Walkers = new List<GameObject>();
 
+        /// <summary>
+        /// Set by GfxLite while Lite is on: keeps one ambient walker shown for good (a lead dog's owner). A walker the thinning had hidden is shown again and another
+        /// unpinned walker is hidden in its place, so the number of figures does not change. Null when Lite is off.
+        /// </summary>
+        public static System.Func<GameObject, bool> Pin;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { On = false; Walkers.Clear(); }
+        static void ResetStatics() { On = false; Walkers.Clear(); Pin = null; }
     }
 }

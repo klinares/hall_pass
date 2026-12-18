@@ -33,7 +33,7 @@ namespace WorldTour.World.Graphics
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            s_On = false; s_Seen.Clear(); s_LightsOff.Clear(); s_Far.Clear(); s_Thinned.Clear(); s_FogSaved = false;
+            s_On = false; s_Seen.Clear(); s_Pinned.Clear(); s_LightsOff.Clear(); s_Far.Clear(); s_Thinned.Clear(); s_FogSaved = false;
             s_LightsSeen = 0; s_CamerasCut = 0; s_Thin = 0;
         }
 
@@ -41,6 +41,7 @@ namespace WorldTour.World.Graphics
         {
             if (on == s_On && !on) return;
             s_On = on;
+            LiteLevel.Pin = on ? (System.Func<GameObject, bool>)Pin : null;
             if (on) Poll(true);
             else Restore();
             Debug.Log("WT_GFX_LITE on=" + (on ? 1 : 0) + " lights_off=" + s_LightsOff.Count + " cameras_cut=" + s_Far.Count + " fog=" + (RenderSettings.fog ? 1 : 0) + " walkers_hidden=" + s_Thinned.Count);
@@ -107,6 +108,30 @@ namespace WorldTour.World.Graphics
             for (int k = 1; k < live.Count; k += 2) { live[k].SetActive(false); s_Thinned.Add(live[k]); }
         }
 
+        static readonly HashSet<int> s_Pinned = new HashSet<int>();   // walkers kept shown for good (lead dogs' owners)
+
+        /// <summary>
+        /// Keeps this walker shown (the owner of a lead dog must not be one of the hidden ones). If the thinning had hidden it, it is shown again and one other walker that is
+        /// shown, not pinned and not a talkable townsperson is hidden in its place, so Lite does not draw more figures. Returns true when the walker is shown afterwards.
+        /// </summary>
+        public static bool Pin(GameObject g)
+        {
+            if (!s_On || g == null) return g != null && g.activeInHierarchy;
+            s_Pinned.Add(g.GetInstanceID()); s_Seen.Add(g.GetInstanceID());
+            if (!s_Thinned.Contains(g)) return g.activeInHierarchy;
+            s_Thinned.Remove(g); g.SetActive(true);
+            GameObject sub = null;
+            foreach (GameObject w in LiteLevel.Walkers)
+            {
+                if (w == null || w == g || !w.activeInHierarchy || s_Pinned.Contains(w.GetInstanceID())) continue;
+                if (w.GetComponentInChildren<Townsperson>(true) != null || w.GetComponentInParent<Townsperson>() != null) continue;
+                if (sub == null || string.CompareOrdinal(w.name, sub.name) > 0) sub = w;
+            }
+            if (sub != null) { sub.SetActive(false); s_Thinned.Add(sub); s_Seen.Add(sub.GetInstanceID()); }
+            Debug.Log("WT_GFX_LITE pin walker=" + g.name + " swapped_with=" + (sub != null ? sub.name : "none"));
+            return true;
+        }
+
         static void Restore()
         {
             foreach (Light l in s_LightsOff) if (l != null) l.enabled = true;
@@ -114,7 +139,7 @@ namespace WorldTour.World.Graphics
             foreach (var kv in s_Far) if (kv.Key != null) kv.Key.farClipPlane = kv.Value;
             s_Far.Clear();
             foreach (GameObject g in s_Thinned) if (g != null) g.SetActive(true);
-            s_Thinned.Clear(); s_Seen.Clear();
+            s_Thinned.Clear(); s_Seen.Clear(); s_Pinned.Clear();
             if (s_FogSaved)
             {
                 RenderSettings.fog = s_FogWas; RenderSettings.fogMode = s_FogMode; RenderSettings.fogColor = s_FogColor;

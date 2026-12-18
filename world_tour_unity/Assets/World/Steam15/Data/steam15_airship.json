@@ -1,0 +1,898 @@
+{
+ "version": 1,
+ "switch_note": "STEAM15M4: Airship Run data, placeholders only until the adviser reads CONTENT_15 part 4. Every child-read string is a [bracket] string; answers are computed from calc (check15m4.py, Steam15AirshipMath). Read only while -steam15airship on, or wt_test with steam15airship=on in the URL. [real wording applied from CONTENT_15_part4.md]",
+ "rules": {
+  "round_jobs": 5,
+  "rounds_per_day_for_coins": 3,
+  "first_try_coins": 2,
+  "hinted_coins": 1,
+  "day_coin_cap": 50,
+  "token_coin_max": 4,
+  "pass_coins": 30
+ },
+ "ui": {
+  "name": "the airship run",
+  "verb": "fly the airship",
+  "start_line": "the airship is ready at the dock! fly a loop over Brasswick and collect brass tokens, then read the chart.",
+  "start_sub": "a round is a flight and 5 chart jobs. calm is slower and the tokens are bigger; timed shows how long it takes. coins come when the airship lands.",
+  "calm": "calm",
+  "timed": "timed",
+  "notnow": "not now",
+  "later": "land for now",
+  "job": "chart job {0} of {1}",
+  "hint": "hint",
+  "hint_more": "another hint",
+  "try_again": "not quite. try again.",
+  "good": "good reading! the route is marked.",
+  "pass_sticker": "Brasswick day pass",
+  "board_pass": "Brasswick day pass earned today! bonus coins: {0}.",
+  "done_line": "the airship has landed safely!",
+  "done_stars": "{0} of 3 stars",
+  "done_coins": "coins: {0}",
+  "done_time": "time: {0}",
+  "no_coins": "no more coins from the airship run today, but your stars still count.",
+  "pays_today": "paid flights today: {0} of {1}. stars: {2}.",
+  "ok": "ok",
+  "bye": "bye",
+  "tick_done": "done today",
+  "flight_hint": "steer with a and d or the left and right arrows. press escape to land early.",
+  "flight_tokens": "brass tokens: {0} of {1}",
+  "flight_done": "the loop is done! you collected {0} brass tokens. now read the chart.",
+  "pass_line": "Brasswick day pass! all three jobs are done today: bonus coins {0}."
+ },
+ "words": {
+  "n": "north",
+  "ne": "northeast",
+  "e": "east",
+  "se": "southeast",
+  "s": "south",
+  "sw": "southwest",
+  "w": "west",
+  "nw": "northwest",
+  "red": "the red marker",
+  "blue": "the blue marker",
+  "green": "the green marker",
+  "yellow": "the yellow marker",
+  "r_a": "route A",
+  "r_b": "route B",
+  "same": "both the same length"
+ },
+ "questions": [
+  {
+   "id": "airship.compass.001",
+   "kind": "compass",
+   "level": 0,
+   "skill": "fm",
+   "text": "the red marker is the clock tower and the blue marker is the harbor. the airship flies a straight line from the clock tower to the harbor. which way does it fly?",
+   "hint1": "north is at the top of the map. is the blue marker above, below, left or right of the red marker?",
+   "hint2": "the blue marker is 5 squares to the right from the red marker. it is in a straight line, not a corner.",
+   "calc": {
+    "op": "dir_to",
+    "from": [
+     2,
+     4
+    ],
+    "to": [
+     7,
+     4
+    ]
+   },
+   "answer": {
+    "type": "word",
+    "value": "e"
+   },
+   "choices": [
+    "e",
+    "w",
+    "n",
+    "s"
+   ]
+  },
+  {
+   "id": "airship.compass.002",
+   "kind": "compass",
+   "level": 1,
+   "skill": "fm",
+   "text": "the red marker is the clock tower and the blue marker is the harbor. the airship flies a straight line from the clock tower to the harbor. which way does it fly?",
+   "hint1": "north is at the top of the map. is the blue marker above, below, left or right of the red marker?",
+   "hint2": "the blue marker is 4 squares to the right and 4 squares up from the red marker. when it is across and up by the same number, it is a corner direction.",
+   "calc": {
+    "op": "dir_to",
+    "from": [
+     1,
+     2
+    ],
+    "to": [
+     5,
+     6
+    ]
+   },
+   "answer": {
+    "type": "word",
+    "value": "ne"
+   },
+   "choices": [
+    "ne",
+    "n",
+    "e",
+    "se"
+   ]
+  },
+  {
+   "id": "airship.compass.003",
+   "kind": "compass",
+   "level": 1,
+   "skill": "fm",
+   "text": "the airship faces north. then it turns right (a quarter turn clockwise). which way does it face now?",
+   "hint1": "a right turn goes clockwise like a clock; a left turn goes counterclockwise; around is the opposite way.",
+   "hint2": "clockwise goes north, east, south, west and then north again. which one comes after north?",
+   "calc": {
+    "op": "turn",
+    "facing": "n",
+    "turn": "right"
+   },
+   "answer": {
+    "type": "word",
+    "value": "e"
+   },
+   "choices": [
+    "e",
+    "w",
+    "s",
+    "n"
+   ]
+  },
+  {
+   "id": "airship.compass.004",
+   "kind": "compass",
+   "level": 2,
+   "skill": "fm",
+   "text": "the red marker is the clock tower and the blue marker is the harbor. the airship flies a straight line from the clock tower to the harbor. which way must it fly to come back to the clock tower?",
+   "hint1": "north is at the top of the map. is the blue marker above, below, left or right of the red marker?",
+   "hint2": "the blue marker is 5 squares to the right and 5 squares up from the red marker. the way back is the opposite way.",
+   "calc": {
+    "op": "dir_back",
+    "from": [
+     3,
+     3
+    ],
+    "to": [
+     8,
+     8
+    ]
+   },
+   "answer": {
+    "type": "word",
+    "value": "sw"
+   },
+   "choices": [
+    "sw",
+    "ne",
+    "nw",
+    "se"
+   ]
+  },
+  {
+   "id": "airship.compass.005",
+   "kind": "compass",
+   "level": 2,
+   "skill": "fm",
+   "text": "the airship faces west. then it turns left (a quarter turn counterclockwise). which way does it face now?",
+   "hint1": "a right turn goes clockwise like a clock; a left turn goes counterclockwise; around is the opposite way.",
+   "hint2": "counterclockwise goes north, west, south, east and then north again. which one comes after west?",
+   "calc": {
+    "op": "turn",
+    "facing": "w",
+    "turn": "left"
+   },
+   "answer": {
+    "type": "word",
+    "value": "s"
+   },
+   "choices": [
+    "s",
+    "n",
+    "e",
+    "w"
+   ]
+  },
+  {
+   "id": "airship.compass.006",
+   "kind": "compass",
+   "level": 3,
+   "skill": "fm",
+   "text": "the green marker is the park and the yellow marker is the station. the airship flies a straight line from the park to the station. which way must it fly to come back to the park?",
+   "hint1": "north is at the top of the map. is the yellow marker above, below, left or right of the green marker?",
+   "hint2": "the yellow marker is 5 squares to the left and 5 squares up from the green marker. the way back is the opposite way.",
+   "calc": {
+    "op": "dir_back",
+    "from": [
+     8,
+     2
+    ],
+    "to": [
+     3,
+     7
+    ]
+   },
+   "answer": {
+    "type": "word",
+    "value": "se"
+   },
+   "choices": [
+    "se",
+    "nw",
+    "ne",
+    "sw"
+   ]
+  },
+  {
+   "id": "airship.coords.001",
+   "kind": "coords",
+   "level": 0,
+   "skill": "fm",
+   "text": "the red marker is the clock tower, the blue marker is the harbor. what are the grid coordinates of the harbor? write them as (across, up).",
+   "hint1": "count the squares across from the left edge first, then the squares up from the bottom.",
+   "hint2": "the blue marker is 6 squares across. now count how many squares up it is.",
+   "calc": {
+    "op": "coord_of",
+    "marks": [
+     [
+      "red",
+      2,
+      3
+     ],
+     [
+      "blue",
+      6,
+      5
+     ]
+    ],
+    "color": "blue"
+   },
+   "answer": {
+    "type": "coord",
+    "value": "(6, 5)"
+   },
+   "choices": [
+    "(6, 5)",
+    "(5, 6)",
+    "(6, 3)",
+    "(2, 5)"
+   ]
+  },
+  {
+   "id": "airship.coords.002",
+   "kind": "coords",
+   "level": 1,
+   "skill": "fm",
+   "text": "the red marker is the clock tower, the blue marker is the harbor, the green marker is the park. what are the grid coordinates of the park? write them as (across, up).",
+   "hint1": "count the squares across from the left edge first, then the squares up from the bottom.",
+   "hint2": "the green marker is 8 squares across. now count how many squares up it is.",
+   "calc": {
+    "op": "coord_of",
+    "marks": [
+     [
+      "red",
+      1,
+      7
+     ],
+     [
+      "blue",
+      4,
+      2
+     ],
+     [
+      "green",
+      8,
+      5
+     ]
+    ],
+    "color": "green"
+   },
+   "answer": {
+    "type": "coord",
+    "value": "(8, 5)"
+   },
+   "choices": [
+    "(8, 5)",
+    "(5, 8)",
+    "(8, 4)",
+    "(5, 4)"
+   ]
+  },
+  {
+   "id": "airship.coords.003",
+   "kind": "coords",
+   "level": 1,
+   "skill": "fm",
+   "text": "the red marker is the clock tower, the blue marker is the harbor, the yellow marker is the station. which marker is at the grid point (6, 4)? (across, up)",
+   "hint1": "the first number says how far across, the second says how far up. find that column, then that row.",
+   "hint2": "go 6 squares across, then 4 squares up. which marker is there?",
+   "calc": {
+    "op": "at_coord",
+    "marks": [
+     [
+      "red",
+      3,
+      2
+     ],
+     [
+      "blue",
+      6,
+      4
+     ],
+     [
+      "yellow",
+      2,
+      7
+     ]
+    ],
+    "at": [
+     6,
+     4
+    ]
+   },
+   "answer": {
+    "type": "word",
+    "value": "blue"
+   },
+   "choices": [
+    "blue",
+    "red",
+    "yellow",
+    "green"
+   ]
+  },
+  {
+   "id": "airship.coords.004",
+   "kind": "coords",
+   "level": 2,
+   "skill": "fm",
+   "text": "the airship starts at the grid point (2, 3). it flies 4 squares east and then 5 squares north. what are its new coordinates? (across, up)",
+   "hint1": "east changes the first number (across). north changes the second number (up).",
+   "hint2": "the first number goes from 2 to 6. what does the second number do?",
+   "calc": {
+    "op": "coord_move",
+    "start": [
+     2,
+     3
+    ],
+    "east": 4,
+    "north": 5
+   },
+   "answer": {
+    "type": "coord",
+    "value": "(6, 8)"
+   },
+   "choices": [
+    "(6, 8)",
+    "(6, 3)",
+    "(2, 8)",
+    "(5, 7)"
+   ]
+  },
+  {
+   "id": "airship.coords.005",
+   "kind": "coords",
+   "level": 2,
+   "skill": "fm",
+   "text": "the red marker is the clock tower, the blue marker is the harbor, the green marker is the park, the yellow marker is the station. which marker is at the grid point (4, 6)? (across, up)",
+   "hint1": "the first number says how far across, the second says how far up. find that column, then that row.",
+   "hint2": "go 4 squares across, then 6 squares up. which marker is there?",
+   "calc": {
+    "op": "at_coord",
+    "marks": [
+     [
+      "red",
+      4,
+      6
+     ],
+     [
+      "blue",
+      6,
+      4
+     ],
+     [
+      "green",
+      9,
+      1
+     ],
+     [
+      "yellow",
+      1,
+      8
+     ]
+    ],
+    "at": [
+     4,
+     6
+    ]
+   },
+   "answer": {
+    "type": "word",
+    "value": "red"
+   },
+   "choices": [
+    "red",
+    "blue",
+    "green",
+    "yellow"
+   ]
+  },
+  {
+   "id": "airship.coords.006",
+   "kind": "coords",
+   "level": 3,
+   "skill": "fm",
+   "text": "the airship starts at the grid point (3, 2). it flies 6 squares east and then 7 squares north. what are its new coordinates? (across, up)",
+   "hint1": "east changes the first number (across). north changes the second number (up).",
+   "hint2": "the first number goes from 3 to 9. what does the second number do?",
+   "calc": {
+    "op": "coord_move",
+    "start": [
+     3,
+     2
+    ],
+    "east": 6,
+    "north": 7
+   },
+   "answer": {
+    "type": "coord",
+    "value": "(9, 9)"
+   },
+   "choices": [
+    "(9, 9)",
+    "(9, 2)",
+    "(3, 9)",
+    "(7, 8)"
+   ]
+  },
+  {
+   "id": "airship.coords.007",
+   "kind": "coords",
+   "level": 3,
+   "skill": "fm",
+   "text": "the red marker is at (2, 3) and the blue marker is at (2, 9). how many squares apart are they along the straight line between them?",
+   "hint1": "the two points share one number. only the other number changes, so subtract it.",
+   "hint2": "the numbers that are different are 3 and 9. what is the difference?",
+   "calc": {
+    "op": "coord_dist",
+    "a": [
+     2,
+     3
+    ],
+    "b": [
+     2,
+     9
+    ]
+   },
+   "answer": {
+    "type": "num",
+    "value": "6"
+   },
+   "choices": [
+    "6",
+    "5",
+    "7",
+    "11"
+   ]
+  },
+  {
+   "id": "airship.scale.001",
+   "kind": "scale",
+   "level": 0,
+   "skill": "fm",
+   "text": "on the map, each square is 10 miles. the harbor is 3 squares from the clock tower, in a straight line. how many miles is that?",
+   "hint1": "multiply the number of squares by the miles in one square.",
+   "hint2": "one square is 10 miles. how many miles are 3 squares?",
+   "calc": {
+    "op": "scale_mul",
+    "per": 10,
+    "squares": "3"
+   },
+   "answer": {
+    "type": "num",
+    "value": "30"
+   },
+   "choices": [
+    "30",
+    "13",
+    "3",
+    "300"
+   ]
+  },
+  {
+   "id": "airship.scale.002",
+   "kind": "scale",
+   "level": 1,
+   "skill": "fm",
+   "text": "on the map, each square is 25 miles. the harbor is 4 squares from the clock tower, in a straight line. how many miles is that?",
+   "hint1": "multiply the number of squares by the miles in one square.",
+   "hint2": "one square is 25 miles. how many miles are 4 squares?",
+   "calc": {
+    "op": "scale_mul",
+    "per": 25,
+    "squares": "4"
+   },
+   "answer": {
+    "type": "num",
+    "value": "100"
+   },
+   "choices": [
+    "100",
+    "29",
+    "40",
+    "125"
+   ]
+  },
+  {
+   "id": "airship.scale.003",
+   "kind": "scale",
+   "level": 1,
+   "skill": "fm",
+   "text": "on the map, each square is 20 miles. the airship must fly 60 miles in a straight line. how many squares is that on the map?",
+   "hint1": "divide the miles by the miles in one square.",
+   "hint2": "how many groups of 20 miles fit into 60 miles?",
+   "calc": {
+    "op": "scale_div",
+    "per": 20,
+    "miles": 60
+   },
+   "answer": {
+    "type": "num",
+    "value": "3"
+   },
+   "choices": [
+    "3",
+    "2",
+    "4",
+    "6"
+   ]
+  },
+  {
+   "id": "airship.scale.004",
+   "kind": "scale",
+   "level": 2,
+   "skill": "fm",
+   "text": "on the map, each square is 15 miles. the harbor is 6 squares from the clock tower, in a straight line. how many miles is that?",
+   "hint1": "multiply the number of squares by the miles in one square.",
+   "hint2": "one square is 15 miles. how many miles are 6 squares?",
+   "calc": {
+    "op": "scale_mul",
+    "per": 15,
+    "squares": "6"
+   },
+   "answer": {
+    "type": "num",
+    "value": "90"
+   },
+   "choices": [
+    "90",
+    "21",
+    "60",
+    "80"
+   ]
+  },
+  {
+   "id": "airship.scale.005",
+   "kind": "scale",
+   "level": 2,
+   "skill": "fm",
+   "text": "on the map, each square is 30 miles. the airship must fly 120 miles in a straight line. how many squares is that on the map?",
+   "hint1": "divide the miles by the miles in one square.",
+   "hint2": "how many groups of 30 miles fit into 120 miles?",
+   "calc": {
+    "op": "scale_div",
+    "per": 30,
+    "miles": 120
+   },
+   "answer": {
+    "type": "num",
+    "value": "4"
+   },
+   "choices": [
+    "4",
+    "3",
+    "5",
+    "6"
+   ]
+  },
+  {
+   "id": "airship.scale.006",
+   "kind": "scale",
+   "level": 3,
+   "skill": "fm",
+   "text": "on the map, each square is 20 miles. the harbor is 2 1/2 squares from the clock tower, in a straight line. how many miles is that?",
+   "hint1": "multiply the number of squares by the miles in one square.",
+   "hint2": "2 squares is 2 x 20 = 40 miles. what is half a square?",
+   "calc": {
+    "op": "scale_mul",
+    "per": 20,
+    "squares": "2 1/2"
+   },
+   "answer": {
+    "type": "num",
+    "value": "50"
+   },
+   "choices": [
+    "50",
+    "45",
+    "40",
+    "60"
+   ]
+  },
+  {
+   "id": "airship.route.001",
+   "kind": "route",
+   "level": 0,
+   "skill": "fm",
+   "text": "the airship flies this route over the map: 3 squares east, then 2 squares north. how many squares long is the whole route?",
+   "hint1": "add the lengths of all the legs of the route.",
+   "hint2": "3 squares, then 2 more squares. add them.",
+   "calc": {
+    "op": "route_len",
+    "route": [
+     [
+      1,
+      1
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      3
+     ]
+    ]
+   },
+   "answer": {
+    "type": "num",
+    "value": "5"
+   },
+   "choices": [
+    "5",
+    "3",
+    "6",
+    "7"
+   ]
+  },
+  {
+   "id": "airship.route.002",
+   "kind": "route",
+   "level": 1,
+   "skill": "fm",
+   "text": "the airship flies this route over the map: 4 squares east, then 3 squares north, then 3 squares east. how many squares long is the whole route?",
+   "hint1": "add the lengths of all the legs of the route.",
+   "hint2": "4 + 3 so far. add the last leg.",
+   "calc": {
+    "op": "route_len",
+    "route": [
+     [
+      1,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      8,
+      4
+     ]
+    ]
+   },
+   "answer": {
+    "type": "num",
+    "value": "10"
+   },
+   "choices": [
+    "10",
+    "9",
+    "11",
+    "4"
+   ]
+  },
+  {
+   "id": "airship.route.003",
+   "kind": "route",
+   "level": 1,
+   "skill": "fm",
+   "text": "the pilot can fly route A: 5 squares north, then 5 squares east, then 2 squares south. or route B: 5 squares east, then 3 squares north. which route is shorter?",
+   "hint1": "find the length of each route by adding its legs, then compare them.",
+   "hint2": "route A is 12 squares long. how long is route B?",
+   "calc": {
+    "op": "route_short",
+    "routes": [
+     [
+      [
+       1,
+       1
+      ],
+      [
+       1,
+       6
+      ],
+      [
+       6,
+       6
+      ],
+      [
+       6,
+       4
+      ]
+     ],
+     [
+      [
+       1,
+       1
+      ],
+      [
+       6,
+       1
+      ],
+      [
+       6,
+       4
+      ]
+     ]
+    ]
+   },
+   "answer": {
+    "type": "word",
+    "value": "r_b"
+   },
+   "choices": [
+    "r_b",
+    "r_a",
+    "same"
+   ]
+  },
+  {
+   "id": "airship.route.004",
+   "kind": "route",
+   "level": 2,
+   "skill": "fm",
+   "text": "the pilot can fly route A: 5 squares north, then 6 squares east. or route B: 7 squares north, then 6 squares east, then 2 squares south. which route is shorter?",
+   "hint1": "find the length of each route by adding its legs, then compare them.",
+   "hint2": "route A is 11 squares long. how long is route B?",
+   "calc": {
+    "op": "route_short",
+    "routes": [
+     [
+      [
+       2,
+       2
+      ],
+      [
+       2,
+       7
+      ],
+      [
+       8,
+       7
+      ]
+     ],
+     [
+      [
+       2,
+       2
+      ],
+      [
+       2,
+       9
+      ],
+      [
+       8,
+       9
+      ],
+      [
+       8,
+       7
+      ]
+     ]
+    ]
+   },
+   "answer": {
+    "type": "word",
+    "value": "r_a"
+   },
+   "choices": [
+    "r_a",
+    "r_b",
+    "same"
+   ]
+  },
+  {
+   "id": "airship.route.005",
+   "kind": "route",
+   "level": 3,
+   "skill": "fm",
+   "text": "each square on the map is 20 miles. the airship flies this route: 4 squares east, then 4 squares north, then 3 squares east. how many miles long is the whole route?",
+   "hint1": "first find how many squares long the route is, then change squares into miles.",
+   "hint2": "the route is 11 squares long. each square is 20 miles.",
+   "calc": {
+    "op": "route_miles",
+    "route": [
+     [
+      1,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      8,
+      6
+     ]
+    ],
+    "per": 20
+   },
+   "answer": {
+    "type": "num",
+    "value": "220"
+   },
+   "choices": [
+    "220",
+    "11",
+    "110",
+    "200"
+   ]
+  },
+  {
+   "id": "airship.route.006",
+   "kind": "route",
+   "level": 3,
+   "skill": "fm",
+   "text": "each square on the map is 15 miles. the airship flies this route: 3 squares east, then 4 squares north, then 4 squares east, then 2 squares north. how many miles long is the whole route?",
+   "hint1": "first find how many squares long the route is, then change squares into miles.",
+   "hint2": "the route is 13 squares long. each square is 15 miles.",
+   "calc": {
+    "op": "route_miles",
+    "route": [
+     [
+      0,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      7,
+      5
+     ],
+     [
+      7,
+      7
+     ]
+    ],
+    "per": 15
+   },
+   "answer": {
+    "type": "num",
+    "value": "195"
+   },
+   "choices": [
+    "195",
+    "13",
+    "135",
+    "180"
+   ]
+  }
+ ]
+}

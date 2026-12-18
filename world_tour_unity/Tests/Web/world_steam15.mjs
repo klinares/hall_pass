@@ -19,6 +19,7 @@ const dir = path.resolve(opt('--dir', 'D:/repos/scratchbuild/steam15/site1'));
 const gpu = opt('--gpu', 'swiftshader') === 'd3d11';
 const uncap = argv.includes('--uncap');
 const linesOut = opt('--lines', '');
+process.on('uncaughtException', e => { console.log('UNCAUGHT ' + e.message); try { if (linesOut) fs.writeFileSync(linesOut, lines.map((l, i) => i + ' ' + l.slice(0, 300)).join('\n')); } catch (x) {} process.exit(1); });   // ACT2: a crash keeps the log lines
 const shots = opt('--shots', '');
 const outFile = opt('--out', '');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -357,6 +358,288 @@ if (argv.includes('--town')) {
   mk = lines.length; await send('WorldGame', 'TestStick125', 'find:steam15:1'); await sleep(600); await key('e', 400); await sleep(800);
   check(!lines.slice(mk).some(l => /^WT_STICK125 found area=steam15/.test(l)), '15D off: no Brasswick sticker is found or counted');
   check(!lines.some(l => /^WT_STICK125 found area=steam15/.test(l)), '15D off: the pill never counted a Brasswick sticker');
+}
+// ---- 15D box 2 (STEAM15L): THE GEAR WORKS (the activity in the factory yard). Runs only with --gear on a build made with `-steam15gear on` (or a page with &steam15gear=on in --q). The default run checks that, with the switch off, nothing of it exists.
+//   Plays real rounds with real clicks and E presses: walk in through the gate, E at the lectern, the start card (calm), 6 jobs (one wrong try, then two hints, the rest right), the machine fills up with gears and runs, stars and coins match the save, the cap
+//   (3 paid rounds a day, the 4th pays 0 coins and still gives stars), the saved key (gear15) is the only new one. --text adds the noticeboard's tick. Shots: 15D_gear_yard, 15D_gear_view, 15D_gear_card, 15D_gear_run, 15D_gear_board.
+if (argv.includes('--gear')) {
+  const textOn = argv.includes('--text');
+  const clickAt = async p => { if (!p || !isFinite(p.x) || !isFinite(p.y)) throw new Error('bad click ' + JSON.stringify(p)); await page.mouse.move(p.x, p.y); await sleep(140); await page.mouse.down(); await sleep(90); await page.mouse.up(); await sleep(250); };
+  const lastButtons = () => { for (let i = lines.length - 1; i >= 0; i--) if (/^WT_WORLD_BUTTONS /.test(lines[i])) return { i, b: lines[i].slice(17).split('|').filter(Boolean).map(s => { const f = s.split(':'); const y = f.pop(), x = f.pop(); return { label: f.join(':'), x: +x, y: +y }; }) }; return null; };
+  const lastQ = () => { for (let i = lines.length - 1; i >= 0; i--) if (/^S15G_Q /.test(lines[i])) return { i, right: +/right=(\d+)/.exec(lines[i])[1], n: +/ n=(\d+)/.exec(lines[i])[1], id: /id=(\S+)/.exec(lines[i])[1] }; return null; };
+  const gstate = async () => { const m0 = lines.length; await go('gear:state'); const i = await wait(/^S15G_STATE /, 5000, m0); const f = {}; if (i >= 0) for (const part of lines[i].split(' ').slice(1)) { const [k, v] = part.split('='); f[k] = v; } return f; };
+  const gears = async () => { const m0 = lines.length; await go('gear:gears'); const i = await wait(/^S15G_GEARS /, 5000, m0); const a = /angles=(\S+)/.exec(lines[i])[1].split(',').map(Number); return { line: lines[i], a, shown: +/shown=(\d+)/.exec(lines[i])[1], running: +/running=(\d+)/.exec(lines[i])[1] }; };
+  const saveJson = async () => JSON.parse(await page.evaluate(() => localStorage.getItem('worldtour.v1')));
+  const camG = async (cx, cy, cz, tx, ty, tz, name) => { await go('cam:' + [cx, cy, cz, tx, ty, tz].join(',')); await sleep(900); if (name) await shot(name); };
+  let gi = await wait(/^S15G_READY /, 30000);
+  check(gi >= 0 && /questions=25 problems=0/.test(lines[gi] || ''), 'gear: the activity is built (' + (gi >= 0 ? lines[gi] : 'none') + ')');
+  check(!lines.some(l => /^S15G_DATA_PROBLEM/.test(l)), 'gear: the data file reads with no problem');
+  const s0 = await gstate(); check(s0.ready === '1' && s0.shown === '3' && s0.running === '0', 'gear: before a round the machine stands still with 3 gears (' + JSON.stringify(s0) + ')');
+  let sv = await saveJson(); check(!('gear15' in (sv.extra || {})) && !JSON.stringify(sv).includes('gear15'), 'gear: no gear15 key in the save before anyone plays');
+  const coins0 = +sv.fans.coins; res.gearCoins0 = coins0;
+  // the views: from the square through the yard gate, and from the gate
+  await camG(14.5, 2.4, 3.2, 2.4, 2.2, 10.0, '15D_gear_yard');
+  await go('tp:20,4'); await sleep(900); await camG(21, 2.6, 2.6, 2.4, 2.4, 10.0, '15D_gear_view');
+  // walk in by the gate to the lectern (the planner and the mask)
+  let wg = await walk(11.5, 5.0, 60000); check(wg.ok, 'gear: she walks to the yard gate'); wg = await walk(7.4, 9.5, 60000); check(wg.ok, 'gear: she walks in to the lectern');
+  await sleep(600); mk = lines.length; await key('e', 700);
+  check((await wait(/^S15G_START_CARD/, 5000, mk)) >= 0, 'gear: E at the lectern opens the start card');
+  let bt = lastButtons(); check(bt && bt.b.length === 3, 'gear: the start card has calm, timed and not now (' + (bt ? bt.b.map(x => x.label).join(' / ') : 'none') + ')');
+  // not now closes with nothing changed, then E again and calm
+  await clickAt(bt.b[2]); await sleep(500); const s1 = await gstate(); check(s1.free === '1' && s1.round === '0', 'gear: "not now" closes the card and no round started');
+  mk = lines.length; await key('e', 700); check((await wait(/^S15G_START_CARD/, 5000, mk)) >= 0, 'gear: E opens the start card again');
+  bt = lastButtons(); mk = lines.length; await clickAt(bt.b[0]);
+  const rs = await wait(/^S15G_ROUND_START /, 5000, mk); check(rs >= 0 && /calm=1 level=1 jobs=6 pays=1/.test(lines[rs] || ''), 'gear: a calm round of 6 jobs starts (' + (rs >= 0 ? lines[rs] : 'none') + ')');
+  const s2 = await gstate(); check(s2.round === '1' && s2.shown === '0', 'gear: at the start of a round the machine has no gears in');
+  // plays one round. opts: wrongFirst (one wrong try on job 1), hintsOn (use both hints on that job number, 1-based)
+  async function playRound(label, opts = {}) {
+    const m00 = Math.max(0, lines.map(l => /^S15G_ROUND_START /.test(l)).lastIndexOf(true)); let doneIdx = -1; const kinds = [];
+    for (let job = 1; job <= 6; job++) {
+      let qi = -1; const end = Date.now() + 15000;
+      while (Date.now() < end) { for (let i = lines.length - 1; i >= m00; i--) if (/^S15G_Q /.test(lines[i]) && lines.slice(m00).filter(l => /^S15G_JOB /.test(l)).length === job) { qi = i; break; } if (qi >= 0) break; await sleep(150); }
+      check(qi >= 0, label + ': job ' + job + ' shows a question'); if (qi < 0) break;
+      await sleep(300); let q = lastQ(); bt = lastButtons(); kinds.push(q.id);
+      if (job === 1 && label === 'first') await shot('15D_gear_card');
+      if (opts.wrongFirst && job === 1) {
+        const before = bt.b.length; const wrong = bt.b.slice(0, q.n).find((x, i) => i !== q.right); const m1 = lines.length; await clickAt(wrong); await sleep(400);
+        check(lines.slice(m1).some(l => /^S15G_ANSWER ok=0/.test(l)), label + ': a wrong choice says no'); q = lastQ(); bt = lastButtons();
+        check(bt.b.length === before - 1, label + ': the wrong choice went away (' + before + ' -> ' + bt.b.length + ' buttons)');
+      }
+      if (opts.hintsOn === job) {
+        const hint = bt.b.find(x => /hint/i.test(x.label)); check(!!hint, label + ': job ' + job + ' has a hint button'); const m2 = lines.length; await clickAt(hint); await sleep(400);
+        check(lines.slice(m2).some(l => /^S15G_HINT n=1/.test(l)), label + ': the first hint shows'); bt = lastButtons(); const more = bt.b.find(x => /hint/i.test(x.label)); check(!!more, label + ': a second hint is offered');
+        await clickAt(more); await sleep(400); check(lines.slice(m2).some(l => /^S15G_HINT n=2/.test(l)), label + ': the second hint shows'); bt = lastButtons(); q = lastQ();
+        check(!bt.b.some(x => /hint/i.test(x.label)), label + ': after two hints there is no hint button');
+      }
+      q = lastQ(); const m3 = lines.length; await clickAt(bt.b[q.right]);
+      const ok = await wait(/^S15G_ANSWER ok=1/, 5000, m3); check(ok >= 0, label + ': job ' + job + ' the right choice is taken');
+      if (job < 6) { await sleep(500); const st = await gstate(); check(+st.shown === job, label + ': after job ' + job + ' the machine has ' + job + ' gears (' + st.shown + ')'); bt = lastButtons(); await clickAt(bt.b[0]); await sleep(300); }
+    }
+    const d = await wait(/^S15G_DONE /, 8000, m00); doneIdx = d; return { done: d >= 0 ? lines[d] : '', kinds };
+  }
+  const r1 = await playRound('first', { wrongFirst: true, hintsOn: 2 });
+  check(/stars=2 paid=19 answers=6 first=4 hinted=1 pays=1 dayRounds=1 dayCoins=19/.test(r1.done), 'gear: round 1 pays 4 x 2 + 1 + 10 = 19 coins, 2 stars (' + r1.done + ')');
+  check(new Set(r1.kinds).size === 6, 'gear: six different questions in a round (' + r1.kinds.join(' ') + ')');
+  await sleep(600); await shot('15D_gear_run');
+  bt = lastButtons(); check(bt && bt.b.length === 1, 'gear: the end card has one button'); await clickAt(bt.b[0]); await sleep(600);
+  const s3 = await gstate(); check(+s3.coins === coins0 + 19, 'gear: the purse went up by 19 (' + coins0 + ' -> ' + s3.coins + ')'); check(s3.shown === '6' && s3.running === '1' && s3.tick === '1', 'gear: the machine now has 6 gears, runs, and the tick is set (' + JSON.stringify(s3) + ')');
+  sv = await saveJson(); check(sv.fans.coins === coins0 + 19 && JSON.stringify(sv).includes('gear15'), 'gear: the save holds the coins and the one gear15 key');
+  const g1 = await gears(); await sleep(900); const g2 = await gears(); const d0 = g2.a[0] - g1.a[0], d1 = g2.a[1] - g1.a[1], d3 = g2.a[3] - g1.a[3];
+  check(g2.running === 1 && Math.abs(d0) > 3, 'gear: the first gear turns (' + d0.toFixed(1) + ' degrees in 0.9 s)'); check(d0 * d1 < 0 && Math.abs(Math.abs(d1 / d0) - 12 / 16) < 0.12, 'gear: gear 2 turns the other way, 12/16 as far (' + (d1 / d0).toFixed(2) + ')');
+  check(d0 * d3 < 0 && Math.abs(Math.abs(d3 / d0) - 12 / 20) < 0.12, 'gear: gear 4 turns the other way, 12/20 as far (' + (d3 / d0).toFixed(2) + ')');
+  // the cap: a new day pays 27 then 23 (the day cap is 50), later rounds pay no coins and still gives stars
+  await go('gear:day:2031-05-01'); await sleep(500); const s4 = await gstate(); check(s4.shown === '3' && s4.running === '0', 'gear: on a new day the machine is stopped again');
+  const paid = [];
+  for (let k = 1; k <= 4; k++) {
+    await go('tp:7.4,9.5'); await sleep(700); mk = lines.length; await key('e', 700); check((await wait(/^S15G_START_CARD/, 5000, mk)) >= 0, 'gear: round ' + k + ' of the new day: start card');
+    bt = lastButtons(); await clickAt(k % 2 ? bt.b[0] : bt.b[1]); await sleep(500);
+    const r = await playRound('day' + k); const m = /paid=(\d+) .*pays=(\d)/.exec(r.done); paid.push(m ? +m[1] : -1);
+    check(/stars=3/.test(r.done), 'gear: day round ' + k + ' earns 3 stars (' + r.done + ')'); bt = lastButtons(); await clickAt(bt.b[0]); await sleep(500);
+  }
+  check(paid.join(',') === '27,23,0,0', 'gear: the day pays 27, 23 (cut at the day cap of 50), 0 and 0 (' + paid.join(',') + ')');
+  const s5 = await gstate(); check(+s5.coins === coins0 + 19 + 50, 'gear: the purse is up by 69 in all (' + s5.coins + ' vs ' + (coins0 + 69) + ')'); check(+s5.stars === 2 + 12, 'gear: stars count even when no coins are paid (' + s5.stars + ')');
+  if (textOn) {
+    await go('gear:board'); await sleep(2800); check(lines.some(l => /^S15G_TICK done=1/.test(l)), 'gear: the noticeboard shows a tick for the Gear Works'); await shot('15D_gear_board');
+  } else check(!lines.some(l => /^S15G_TICK/.test(l)), 'gear: no noticeboard without the text switch, so no tick line');
+  res.gearDone = true;
+} else {
+  // the gear switch is off: nothing of the Gear Works exists (no line, no key in the save)
+  await sleep(800);
+  check(!lines.some(l => /^S15G_/.test(l)), '15D gear off: no S15G line at all');
+  { const t = await page.evaluate(() => localStorage.getItem('worldtour.v1')); check(!!t && !t.includes('gear15'), '15D gear off: no gear15 key in the save'); }
+}
+// ---- 15D box 3 (STEAM15M3): THE STATION DISPATCHER (the desk on the central platform of the station hall). Runs only with --dispatch on a build made with `-steam15dispatch on` (or a page with &steam15dispatch=on in --q). Without --dispatch it checks that, with the switch off, nothing of it exists.
+//   Plays real rounds with real clicks and E presses: walk in to the station hall, E at the desk, the start card (not now, then calm), 6 jobs (one wrong try, then two hints, the rest right), the locomotive puffs after each right answer, the platform lamps show the platform question,
+//   stars and coins match the save, the cap (3 paid rounds a day, the 4th pays 0 coins and still gives stars), the one new save key (dispatch15). --text adds the noticeboard's tick. Shots: 15D_dispatch_hall, 15D_dispatch_desk, 15D_dispatch_card, 15D_dispatch_puff, 15D_dispatch_board.
+if (argv.includes('--dispatch')) {
+  const textOn = argv.includes('--text');
+  const clickAt = async p => { if (!p || !isFinite(p.x) || !isFinite(p.y)) throw new Error('bad click ' + JSON.stringify(p)); await page.mouse.move(p.x, p.y); await sleep(140); await page.mouse.down(); await sleep(90); await page.mouse.up(); await sleep(250); };
+  const lastButtons = () => { for (let i = lines.length - 1; i >= 0; i--) if (/^WT_WORLD_BUTTONS /.test(lines[i])) return { i, b: lines[i].slice(17).split('|').filter(Boolean).map(s => { const f = s.split(':'); const y = f.pop(), x = f.pop(); return { label: f.join(':'), x: +x, y: +y }; }) }; return null; };
+  const lastQ = () => { for (let i = lines.length - 1; i >= 0; i--) if (/^S15D_Q /.test(lines[i])) return { i, right: +/right=(\d+)/.exec(lines[i])[1], n: +/ n=(\d+)/.exec(lines[i])[1], id: /id=(\S+)/.exec(lines[i])[1] }; return null; };
+  const dstate = async () => { const m0 = lines.length; await go('dispatch:state'); const i = await wait(/^S15D_STATE /, 5000, m0); const f = {}; if (i >= 0) for (const part of lines[i].split(' ').slice(1)) { const [k, v] = part.split('='); f[k] = v; } return f; };
+  const saveJson = async () => JSON.parse(await page.evaluate(() => localStorage.getItem('worldtour.v1')));
+  const camD = async (cx, cy, cz, tx, ty, tz, name) => { await go('cam:' + [cx, cy, cz, tx, ty, tz].join(',')); await sleep(900); if (name) await shot(name); };
+  let di = await wait(/^S15D_READY /, 30000);
+  check(di >= 0 && /questions=25 problems=0/.test(lines[di] || ''), 'dispatch: the activity is built (' + (di >= 0 ? lines[di] : 'none') + ')');
+  check(!lines.some(l => /^S15D_DATA_PROBLEM/.test(l)), 'dispatch: the data file reads with no problem');
+  const s0 = await dstate(); check(s0.ready === '1' && s0.lamps === 'gggg' && s0.puffs === '0', 'dispatch: before a round every lamp is green and no train has been sent (' + JSON.stringify(s0) + ')');
+  let sv = await saveJson(); check(!JSON.stringify(sv).includes('dispatch15'), 'dispatch: no dispatch15 key in the save before anyone plays');
+  const coins0 = +sv.fans.coins;
+  let wg = await walk(22.0, 18.5, 80000); check(wg.ok, 'dispatch: she walks to the station hall'); await camD(21.4, 2.0, 21.0, 23.0, 1.6, 27.5, '15D_dispatch_hall');
+  wg = await walk(21.7, 26.6, 60000); check(wg.ok, 'dispatch: she walks to the desk'); await camD(20.6, 2.1, 23.2, 22.9, 1.6, 27.0, '15D_dispatch_desk');
+  await sleep(600); mk = lines.length; await key('e', 700);
+  check((await wait(/^S15D_START_CARD/, 5000, mk)) >= 0, 'dispatch: E at the desk opens the start card');
+  let bt = lastButtons(); check(bt && bt.b.length === 3, 'dispatch: the start card has calm, timed and not now (' + (bt ? bt.b.map(x => x.label).join(' / ') : 'none') + ')');
+  await clickAt(bt.b[2]); await sleep(500); const s1 = await dstate(); check(s1.free === '1' && s1.round === '0', 'dispatch: "not now" closes the card and no round started');
+  mk = lines.length; await key('e', 700); check((await wait(/^S15D_START_CARD/, 5000, mk)) >= 0, 'dispatch: E opens the start card again');
+  bt = lastButtons(); mk = lines.length; await clickAt(bt.b[0]);
+  const rs = await wait(/^S15D_ROUND_START /, 5000, mk); check(rs >= 0 && /calm=1 level=1 jobs=6 pays=1/.test(lines[rs] || ''), 'dispatch: a calm round of 6 jobs starts (' + (rs >= 0 ? lines[rs] : 'none') + ')');
+  async function playRound(label, opts = {}) {
+    const m00 = Math.max(0, lines.map(l => /^S15D_ROUND_START /.test(l)).lastIndexOf(true)); const kinds = [];
+    for (let job = 1; job <= 6; job++) {
+      let qi = -1; const end = Date.now() + 15000;
+      while (Date.now() < end) { for (let i = lines.length - 1; i >= m00; i--) if (/^S15D_Q /.test(lines[i]) && lines.slice(m00).filter(l => /^S15D_JOB /.test(l)).length === job) { qi = i; break; } if (qi >= 0) break; await sleep(150); }
+      check(qi >= 0, label + ': job ' + job + ' shows a question'); if (qi < 0) break;
+      await sleep(300); let q = lastQ(); bt = lastButtons(); kinds.push(q.id);
+      if (job === 1 && label === 'first') await shot('15D_dispatch_card');
+      const jl = lines.slice(m00).filter(l => /^S15D_JOB /.test(l)).pop() || '';
+      if (/kind=platform/.test(jl)) { const st = await dstate(); const reds = (st.lamps.match(/r/g) || []).length; check(reds >= 2, label + ': the platform question shows busy platforms on the board lamps (' + st.lamps + ')'); if (label === 'first') await camD(20.6, 2.1, 23.2, 22.9, 1.8, 27.8, '15D_dispatch_board'); }
+      if (opts.wrongFirst && job === 1) {
+        const before = bt.b.length; const wrong = bt.b.slice(0, q.n).find((x, i) => i !== q.right); const m1 = lines.length; await clickAt(wrong); await sleep(400);
+        check(lines.slice(m1).some(l => /^S15D_ANSWER ok=0/.test(l)), label + ': a wrong choice says no'); q = lastQ(); bt = lastButtons();
+        check(bt.b.length === before - 1, label + ': the wrong choice went away (' + before + ' -> ' + bt.b.length + ' buttons)');
+      }
+      if (opts.hintsOn === job) {
+        const hint = bt.b.find(x => /hint/i.test(x.label)); check(!!hint, label + ': job ' + job + ' has a hint button'); const m2 = lines.length; await clickAt(hint); await sleep(400);
+        check(lines.slice(m2).some(l => /^S15D_HINT n=1/.test(l)), label + ': the first hint shows'); bt = lastButtons(); const more = bt.b.find(x => /hint/i.test(x.label)); check(!!more, label + ': a second hint is offered');
+        await clickAt(more); await sleep(400); check(lines.slice(m2).some(l => /^S15D_HINT n=2/.test(l)), label + ': the second hint shows'); bt = lastButtons(); q = lastQ();
+        check(!bt.b.some(x => /hint/i.test(x.label)), label + ': after two hints there is no hint button');
+      }
+      q = lastQ(); const m3 = lines.length; await clickAt(bt.b[q.right]);
+      const ok = await wait(/^S15D_ANSWER ok=1/, 5000, m3); check(ok >= 0, label + ': job ' + job + ' the right choice is taken');
+      if (job < 6) {
+        await sleep(400); const st = await dstate(); check(+st.sent === job && +st.puffs >= job, label + ': after job ' + job + ' ' + job + ' train(s) sent and the locomotive has puffed (' + st.sent + '/' + st.puffs + ')');
+        if (job === 1 && label === 'first') {
+          const m4 = lines.length; await go('dispatch:puffs'); const pi = await wait(/^S15D_PUFFS /, 4000, m4); check(pi >= 0 && /visible=[1-9]/.test(lines[pi]), 'dispatch: puffs are showing over the chimney right after the answer (' + (pi >= 0 ? lines[pi] : 'none') + ')');
+          await camD(20.8, 2.2, 22.4, 25.8, 4.0, 31.5, '15D_dispatch_puff');
+        }
+        bt = lastButtons(); await clickAt(bt.b[0]); await sleep(300);
+      }
+    }
+    const d = await wait(/^S15D_DONE /, 8000, m00); return { done: d >= 0 ? lines[d] : '', kinds };
+  }
+  const r1 = await playRound('first', { wrongFirst: true, hintsOn: 2 });
+  check(/stars=2 paid=19 answers=6 first=4 hinted=1 pays=1 dayRounds=1 dayCoins=19/.test(r1.done), 'dispatch: round 1 pays 4 x 2 + 1 + 10 = 19 coins, 2 stars (' + r1.done + ')');
+  check(new Set(r1.kinds).size === 6, 'dispatch: six different questions in a round (' + r1.kinds.join(' ') + ')');
+  await sleep(600); bt = lastButtons(); check(bt && bt.b.length === 1, 'dispatch: the end card has one button'); await clickAt(bt.b[0]); await sleep(600);
+  const s3 = await dstate(); check(+s3.coins === coins0 + 19, 'dispatch: the purse went up by 19 (' + coins0 + ' -> ' + s3.coins + ')'); check(s3.tick === '1' && s3.lamps === 'gggg', 'dispatch: the tick is set and every lamp is green again (' + JSON.stringify(s3) + ')');
+  sv = await saveJson(); check(sv.fans.coins === coins0 + 19, 'dispatch: the save holds the coins'); check(JSON.stringify(sv).includes('dispatch15'), 'dispatch: the save has the one dispatch15 key');
+  await go('dispatch:day:2031-05-01'); await sleep(500);
+  const paid = [];
+  for (let k = 1; k <= 4; k++) {
+    await go('tp:21.7,26.6'); await sleep(700); mk = lines.length; await key('e', 700); check((await wait(/^S15D_START_CARD/, 5000, mk)) >= 0, 'dispatch: round ' + k + ' of the new day: start card');
+    bt = lastButtons(); await clickAt(k % 2 ? bt.b[0] : bt.b[1]); await sleep(500);
+    const r = await playRound('day' + k); const m = /paid=(\d+) /.exec(r.done); paid.push(m ? +m[1] : -1);
+    check(/stars=3/.test(r.done), 'dispatch: day round ' + k + ' earns 3 stars (' + r.done + ')'); bt = lastButtons(); await clickAt(bt.b[0]); await sleep(500);
+  }
+  check(paid.join(',') === '27,23,0,0', 'dispatch: the day pays 27, 23 (cut at the day cap of 50), 0 and 0 (' + paid.join(',') + ')');
+  const s5 = await dstate(); check(+s5.coins === coins0 + 19 + 50, 'dispatch: the purse is up by 69 in all (' + s5.coins + ' vs ' + (coins0 + 69) + ')'); check(+s5.stars === 2 + 12, 'dispatch: stars count even when no coins are paid (' + s5.stars + ')');
+  if (textOn) { await go('dispatch:board'); await sleep(2800); check(lines.some(l => /^S15D_TICK done=1/.test(l)), 'dispatch: the noticeboard shows a tick for the dispatcher'); await shot('15D_dispatch_board_tick'); }
+  else check(!lines.some(l => /^S15D_TICK/.test(l)), 'dispatch: no noticeboard without the text switch, so no tick line');
+  res.dispatchDone = true;
+} else {
+  // the dispatch switch is off: nothing of the Station Dispatcher exists
+  await sleep(800);
+  check(!lines.some(l => /^S15D_/.test(l)), '15D dispatch off: no S15D line at all');
+  { const t = await page.evaluate(() => localStorage.getItem('worldtour.v1')); check(!!t && !t.includes('dispatch15'), '15D dispatch off: no dispatch15 key in the save'); }
+}
+// ---- 15D box 4 (STEAM15M4): THE AIRSHIP RUN (the chart board and the airship on the dock). Runs only with --airship on a build made with `-steam15airship on` (or a page with &steam15airship=on in --q). Without --airship it checks that, with the switch off, nothing of it exists.
+//   Plays real rounds with real clicks and E presses: walk to the dock, E at the chart board, the start card (not now, then calm), the flight (the test's autopilot steers; `airship:warp:6` makes the 40 s loop take a few seconds), the landing card, 5 chart jobs
+//   (one wrong try, a hint, the rest right; every job shows its own map on the board), the end card, stars and coins against the save, the cap (29, then 21 up to the day cap of 50, then 0 and still gives stars), a hand-steered flight (airship:steer:1) that collects some but not all
+//   tokens, the one new save key (airship15). --text adds the noticeboard's tick. The Brasswick day pass (needs all three switches) is covered by the edit-mode and console tests, not here. Shots: 15D_airship_dock, 15D_airship_board, 15D_airship_card, 15D_airship_flight, 15D_airship_chart.
+if (argv.includes('--airship')) {
+  const textOn = argv.includes('--text');
+  const clickAt = async p => { if (!p || !isFinite(p.x) || !isFinite(p.y)) throw new Error('bad click ' + JSON.stringify(p)); await page.mouse.move(p.x, p.y); await sleep(140); await page.mouse.down(); await sleep(90); await page.mouse.up(); await sleep(250); };
+  const lastButtons = () => { for (let i = lines.length - 1; i >= 0; i--) if (/^WT_WORLD_BUTTONS /.test(lines[i])) return { i, b: lines[i].slice(17).split('|').filter(Boolean).map(s => { const f = s.split(':'); const y = f.pop(), x = f.pop(); return { label: f.join(':'), x: +x, y: +y }; }) }; return null; };
+  const lastQ = () => { for (let i = lines.length - 1; i >= 0; i--) if (/^S15A_Q /.test(lines[i])) return { i, right: +/right=(\d+)/.exec(lines[i])[1], n: +/ n=(\d+)/.exec(lines[i])[1], id: /id=(\S+)/.exec(lines[i])[1] }; return null; };
+  const astate = async () => { const m0 = lines.length; await go('airship:state'); const i = await wait(/^S15A_STATE /, 5000, m0); const f = {}; if (i >= 0) for (const part of lines[i].split(' ').slice(1)) { const [k, v] = part.split('='); f[k] = v; } return f; };
+  const saveJson = async () => JSON.parse(await page.evaluate(() => localStorage.getItem('worldtour.v1')));
+  const camA = async (cx, cy, cz, tx, ty, tz, name) => { await go('cam:' + [cx, cy, cz, tx, ty, tz].join(',')); await sleep(900); if (name) await shot(name); };
+  let ai = await wait(/^S15A_READY /, 30000);
+  check(ai >= 0 && /questions=25 problems=0/.test(lines[ai] || ''), 'airship: the activity is built (' + (ai >= 0 ? lines[ai] : 'none') + ')');
+  check(!lines.some(l => /^S15A_DATA_PROBLEM/.test(l)), 'airship: the data file reads with no problem');
+  const s0 = await astate(); check(s0.ready === '1' && s0.flying === '0' && s0.tokens === '0' && s0.marks === '0', 'airship: before a round nothing flies and the board is empty (' + JSON.stringify(s0) + ')');
+  let sv = await saveJson(); check(!JSON.stringify(sv).includes('airship15'), 'airship: no airship15 key in the save before anyone plays');
+  const coins0 = +sv.fans.coins;
+  let wg = await walk(48.0, 30.0, 90000); check(wg.ok, 'airship: she walks up the ramp to the dock'); await camA(44.0, 7.5, 44.0, 54.0, 6.5, 55.0, '15D_airship_dock');
+  wg = await walk(52.6, 54.0, 60000); check(wg.ok, 'airship: she walks to the chart board'); await camA(50.2, 6.6, 51.5, 54.4, 6.8, 54.0, '15D_airship_board');
+  await sleep(600); mk = lines.length; await key('e', 700);
+  check((await wait(/^S15A_START_CARD/, 5000, mk)) >= 0, 'airship: E at the chart board opens the start card');
+  let bt = lastButtons(); check(bt && bt.b.length === 3, 'airship: the start card has calm, timed and not now (' + (bt ? bt.b.map(x => x.label).join(' / ') : 'none') + ')');
+  await shot('15D_airship_card');
+  await clickAt(bt.b[2]); await sleep(500); const s1 = await astate(); check(s1.free === '1' && s1.round === '0', 'airship: "not now" closes the card and no round started');
+  async function flyAndLand(btnIndex, mode) {
+    mk = lines.length; await key('e', 700); check((await wait(/^S15A_START_CARD/, 5000, mk)) >= 0, 'airship: E opens the start card');
+    if (mode === 'auto') await go('airship:auto');
+    if (mode === 'auto' || mode === 'steer') await go('airship:warp:6');
+    bt = lastButtons(); mk = lines.length; await clickAt(bt.b[btnIndex]);
+    const fs = await wait(/^S15A_FLIGHT_START /, 8000, mk); check(fs >= 0 && /tokens=8/.test(lines[fs] || ''), 'airship: the flight starts with 8 tokens (' + (fs >= 0 ? lines[fs] : 'none') + ')');
+    if (mode === 'steer') await go('airship:steer:1');
+    if (mode === 'auto' && btnIndex === 0 && !flyAndLand.shot) { await sleep(900); await go('airship:warp:1'); await sleep(1200); await shot('15D_airship_flight'); await go('airship:warp:6'); flyAndLand.shot = true; }
+    const fe = await wait(/^S15A_FLIGHT_END /, 60000, mk); check(fe >= 0, 'airship: the flight ends (' + (fe >= 0 ? lines[fe] : 'none') + ')');
+    if (mode === 'steer') await go('airship:steer:0');
+    if (mode === 'auto') await go('airship:auto');
+    await go('airship:warp:1'); await sleep(900); const st = await astate(); check(st.flying === '0' && st.free === '0', 'airship: she has landed and the landing card is up, the game still waiting for her');
+    const tk = fe >= 0 ? +/tokens=(\d+)/.exec(lines[fe])[1] : -1; bt = lastButtons(); check(bt && bt.b.length === 1, 'airship: the landing card has one button'); await clickAt(bt.b[0]); await sleep(500);
+    return tk;
+  }
+  const t1 = await flyAndLand(0, 'auto'); check(t1 === 8, 'airship: the autopilot collects all 8 tokens (' + t1 + ')');
+  async function playRound(label, opts = {}) {
+    const m00 = Math.max(0, lines.map(l => /^S15A_FLIGHT_START /.test(l)).lastIndexOf(true)); const kinds = [];
+    for (let job = 1; job <= 5; job++) {
+      let qi = -1; const end = Date.now() + 15000;
+      while (Date.now() < end) { for (let i = lines.length - 1; i >= m00; i--) if (/^S15A_Q /.test(lines[i]) && lines.slice(m00).filter(l => /^S15A_JOB /.test(l)).length === job) { qi = i; break; } if (qi >= 0) break; await sleep(150); }
+      check(qi >= 0, label + ': job ' + job + ' shows a question'); if (qi < 0) break;
+      await sleep(300); let q = lastQ(); bt = lastButtons(); kinds.push(q.id);
+      const st0 = await astate(); check(/^airship\.compass\.(003|005)$/.test(q.id) ? +st0.marks + +st0.bars === 0 : +st0.marks + +st0.bars > 0, label + ': job ' + job + ' shows its own map on the board (a turn question has none, the compass rose only) (' + st0.marks + ' markers, ' + st0.bars + ' route bars)');
+      if (job === 1 && label === 'first') await shot('15D_airship_chart');
+      if (opts.wrongFirst && job === 1) {
+        const before = bt.b.length; const wrong = bt.b.slice(0, q.n).find((x, i) => i !== q.right); const m1 = lines.length; await clickAt(wrong); await sleep(400);
+        check(lines.slice(m1).some(l => /^S15A_ANSWER ok=0/.test(l)), label + ': a wrong choice says no'); q = lastQ(); bt = lastButtons();
+        check(bt.b.length === before - 1, label + ': the wrong choice went away (' + before + ' -> ' + bt.b.length + ' buttons)');
+      }
+      if (opts.hintsOn === job) {
+        const hint = bt.b.find(x => /hint/i.test(x.label)); check(!!hint, label + ': job ' + job + ' has a hint button'); const m2 = lines.length; await clickAt(hint); await sleep(400);
+        check(lines.slice(m2).some(l => /^S15A_HINT n=1/.test(l)), label + ': the first hint shows'); bt = lastButtons(); const more = bt.b.find(x => /hint/i.test(x.label)); check(!!more, label + ': a second hint is offered');
+        await clickAt(more); await sleep(400); check(lines.slice(m2).some(l => /^S15A_HINT n=2/.test(l)), label + ': the second hint shows'); bt = lastButtons(); q = lastQ();
+        check(!bt.b.some(x => /hint/i.test(x.label)), label + ': after two hints there is no hint button');
+      }
+      q = lastQ(); const m3 = lines.length; await clickAt(bt.b[q.right]);
+      const ok = await wait(/^S15A_ANSWER ok=1/, 5000, m3); check(ok >= 0, label + ': job ' + job + ' the right choice is taken');
+      if (job < 5) { await sleep(400); bt = lastButtons(); await clickAt(bt.b[0]); await sleep(300); }
+    }
+    const d = await wait(/^S15A_DONE /, 8000, m00); return { done: d >= 0 ? lines[d] : '', kinds };
+  }
+  const r1 = await playRound('first', { wrongFirst: true, hintsOn: 2 });
+  check(/stars=2 paid=21 answers=5 first=3 hinted=1 pays=1 dayRounds=1 dayCoins=21 extra=4/.test(r1.done), 'airship: round 1 pays 3 x 2 + 1 + 4 tokens + 10 = 21 coins, 2 stars (' + r1.done + ')');
+  check(new Set(r1.kinds).size === 5, 'airship: five different questions in a round (' + r1.kinds.join(' ') + ')');
+  await sleep(600); bt = lastButtons(); check(bt && bt.b.length === 1, 'airship: the end card has one button'); await clickAt(bt.b[0]); await sleep(600);
+  const s3 = await astate(); check(+s3.coins === coins0 + 21, 'airship: the purse went up by 21 (' + coins0 + ' -> ' + s3.coins + ')'); check(s3.tick === '1' && s3.marks === '0', 'airship: the tick is set and the board is clear again (' + JSON.stringify(s3) + ')');
+  sv = await saveJson(); check(sv.fans.coins === coins0 + 21, 'airship: the save holds the coins'); check(JSON.stringify(sv).includes('airship15'), 'airship: the save has the one airship15 key');
+  if (textOn) { await go('near:board'); await sleep(600); const mkB = lines.length; await key('e', 400); check((await wait(/^S15_BOARD read/, 4000, mkB)) >= 0, 'airship: E at the noticeboard reads it (the airship done today)'); await sleep(400); await shot('15D_board_read'); await go('close'); await sleep(500); }
+  await go('airship:day:2031-05-01'); await sleep(500);
+  const paid = [];
+  for (let k = 1; k <= 4; k++) {
+    await go('tp:52.6,54.0'); await sleep(700);
+    const tk = await flyAndLand(k % 2 ? 0 : 1, 'auto'); check(tk === 8, 'airship: day round ' + k + ' collects all 8 tokens (' + tk + ')');
+    const r = await playRound('day' + k); const m = /paid=(\d+) /.exec(r.done); paid.push(m ? +m[1] : -1);
+    check(/stars=3/.test(r.done), 'airship: day round ' + k + ' earns 3 stars (' + r.done + ')'); bt = lastButtons(); await clickAt(bt.b[0]); await sleep(500);
+  }
+  check(paid.join(',') === '29,21,0,0', 'airship: the day pays 29, 21 (cut at the day cap of 50), 0 and 0 (' + paid.join(',') + ')');
+  const s5 = await astate(); check(+s5.coins === coins0 + 21 + 50, 'airship: the purse is up by 71 in all (' + s5.coins + ' vs ' + (coins0 + 71) + ')'); check(+s5.stars === 2 + 12, 'airship: stars count even when no coins are paid (' + s5.stars + ')');
+  await go('airship:day:2031-05-02'); await sleep(500); await go('tp:52.6,54.0'); await sleep(700);
+  const th = await flyAndLand(0, 'steer'); check(th >= 2 && th <= 6, 'airship: steering right by hand collects some tokens but not all (' + th + ')');
+  const rh = await playRound('hand'); const mh = /extra=(\d+) /.exec(rh.done); check(mh && +mh[1] === Math.floor(th / 2), 'airship: token coins are one for every two tokens (' + th + ' tokens, ' + (mh ? mh[1] : '?') + ' coins)');
+  bt = lastButtons(); await clickAt(bt.b[0]); await sleep(500);
+  if (textOn) { await go('airship:board'); await sleep(2800); check(lines.some(l => /^S15A_TICK done=1/.test(l)), 'airship: the noticeboard shows a tick for the airship run'); await shot('15D_airship_board_tick'); }
+  else check(!lines.some(l => /^S15A_TICK/.test(l)), 'airship: no noticeboard without the text switch, so no tick line');
+  res.airshipDone = true;
+  if (argv.includes('--pass')) {   // ACT2: the Brasswick day pass sticker on the noticeboard (the test-only "airship:fakepass" writes today's date into the airship key: no coins, no other activity needed). Needs --text --town (the board).
+    const m1 = lines.length; await go('airship:passstate'); const i1 = await wait(/^S15A_PASSSTATE /, 5000, m1);
+    check(i1 >= 0 && /sticker=0/.test(lines[i1]) && /line=0/.test(lines[i1]), 'airship pass: before the pass there is no sticker and no board line (' + (i1 >= 0 ? lines[i1] : 'none') + ')');
+    await go('airship:fakepass'); await sleep(2600);
+    const m2 = lines.length; await go('airship:passstate'); const i2 = await wait(/^S15A_PASSSTATE /, 5000, m2);
+    check(i2 >= 0 && /sticker=1/.test(lines[i2]) && /line=[1-9]/.test(lines[i2]), 'airship pass: after the pass the sticker is on the noticeboard and the board line has words (' + (i2 >= 0 ? lines[i2] : 'none') + ')');
+    await camA(31.0, 1.9, 4.0, 34.2, 1.6, 4.0, '15D_airship_pass');
+    await go('airship:day:2031-06-01'); await sleep(2600);
+    const m3 = lines.length; await go('airship:passstate'); const i3 = await wait(/^S15A_PASSSTATE /, 5000, m3);
+    check(i3 >= 0 && /sticker=0/.test(lines[i3]), 'airship pass: the next day the sticker is gone (' + (i3 >= 0 ? lines[i3] : 'none') + ')');
+  }
+} else {
+  // the airship switch is off: nothing of the Airship Run exists
+  await sleep(800);
+  check(!lines.some(l => /^S15A_/.test(l)), '15D airship off: no S15A line at all');
+  { const t = await page.evaluate(() => localStorage.getItem('worldtour.v1')); check(!!t && !t.includes('airship15'), '15D airship off: no airship15 key in the save'); }
 }
 await leave(1);
 if (argv.includes('--town') && argv.includes('--text') && opt('--d15shots', '')) {   // the sticker book's Brasswick page (the last one), from the hub

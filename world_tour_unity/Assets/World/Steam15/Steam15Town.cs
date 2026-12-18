@@ -784,7 +784,7 @@ namespace WorldTour.World.Steam15
             _game.BeginCard();
             var buttons = new List<DialogButton> { new DialogButton { Label = "bye", OnClick = EndTalk, OnEscape = EndTalk } };
             // three jobs, each with its empty tick box (the activities are not built yet)
-            _ui.OpenDialog(Steam15Text.T("B01"), "[ ]  " + Steam15Text.T("B02") + "\n[ ]  " + Steam15Text.T("B03") + "\n[ ]  " + Steam15Text.T("B04"), "", buttons, null, false, 700f);
+            _ui.OpenDialog(Steam15Text.T("B01"), Steam15Gear.TickText() + Steam15Text.T("B02") + "\n" + Steam15Dispatch.TickText() + Steam15Text.T("B03") + "\n" + Steam15Airship.TickText() + Steam15Text.T("B04"), Steam15Airship.PassLine(), buttons, null, false, 700f);
             Debug.Log("S15_BOARD read");
         }
 

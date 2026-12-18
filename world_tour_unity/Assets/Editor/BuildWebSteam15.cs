@@ -17,6 +17,39 @@ public static partial class BuildWeb
     public const string Steam15TextDefault = "off";
     /// <summary>Stage 15D (STEAM15J): the TOWN switch for Brasswick (townspeople, dogs, the ten floor stickers): "off" by default until the adviser has approved box 1; -steam15town on|off overrides it for one build.</summary>
     public const string Steam15TownDefault = "off";
+    /// <summary>Stage 15D box 2 (STEAM15L): the GEAR WORKS switch (the activity in the factory yard): "off" by default until the adviser has read CONTENT_15 part 2; -steam15gear on|off overrides it for one build.</summary>
+    public const string Steam15GearDefault = "off";
+    public static string Steam15GearMode
+    {
+        get
+        {
+            string a = Arg("-steam15gear");
+            a = string.IsNullOrEmpty(a) ? Steam15GearDefault : a.Trim().ToLowerInvariant();
+            return a == "on" ? "on" : "off";
+        }
+    }
+    /// <summary>Stage 15D box 3 (STEAM15M3): the STATION DISPATCHER switch (the activity on the station platform): "off" by default until the adviser has read CONTENT_15 part 3; -steam15dispatch on|off overrides it for one build.</summary>
+    public const string Steam15DispatchDefault = "off";
+    public static string Steam15DispatchMode
+    {
+        get
+        {
+            string a = Arg("-steam15dispatch");
+            a = string.IsNullOrEmpty(a) ? Steam15DispatchDefault : a.Trim().ToLowerInvariant();
+            return a == "on" ? "on" : "off";
+        }
+    }
+    /// <summary>Stage 15D box 4 (STEAM15M4): the AIRSHIP RUN switch (the activity on the dock): "off" by default until the adviser has read CONTENT_15 part 4; -steam15airship on|off overrides it for one build.</summary>
+    public const string Steam15AirshipDefault = "off";
+    public static string Steam15AirshipMode
+    {
+        get
+        {
+            string a = Arg("-steam15airship");
+            a = string.IsNullOrEmpty(a) ? Steam15AirshipDefault : a.Trim().ToLowerInvariant();
+            return a == "on" ? "on" : "off";
+        }
+    }
     public static string Steam15TownMode
     {
         get
@@ -78,6 +111,12 @@ public sealed class Steam15LiveBuild : IPreprocessBuildWithReport, IPostprocessB
         set.plain = PlainMaterial();
         set.text = BuildWeb.Steam15TextMode == "on";
         set.town = BuildWeb.Steam15TownMode == "on";
+        set.airship = BuildWeb.Steam15AirshipMode == "on";   // 15D box 4: the switch; the questions file always rides along (a few KB of [placeholders], read only with the switch on, or with wt_test and steam15airship=on in the URL)
+        set.airshipData = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/World/Steam15/Data/steam15_airship.json");
+        set.dispatch = BuildWeb.Steam15DispatchMode == "on";   // 15D box 3: the switch; the questions file always rides along (a few KB of [placeholders], read only with the switch on, or with wt_test and steam15dispatch=on in the URL)
+        set.dispatchData = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/World/Steam15/Data/steam15_dispatch.json");
+        set.gear = BuildWeb.Steam15GearMode == "on";   // 15D box 2: the switch; the questions file always rides along (a few KB of [placeholders], read only with the switch on, or with wt_test and steam15gear=on in the URL)
+        set.gearData = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/World/Steam15/Data/steam15_gear.json");
         EditorUtility.SetDirty(set); AssetDatabase.SaveAssets();
         Debug.Log("WT_STEAM15_BUILD people=" + people.Count + " plain=" + (set.plain != null ? 1 : 0) + " text=" + (set.text ? 1 : 0) + " town=" + (set.town ? 1 : 0));
         var l = PlayerSettings.GetPreloadedAssets().Where(o => o != null).ToList();
@@ -103,7 +142,7 @@ public sealed class Steam15LiveBuild : IPreprocessBuildWithReport, IPostprocessB
     public void OnPostprocessBuild(BuildReport report)
     {
         var s15 = AssetDatabase.LoadAssetAtPath<Steam15Set>(SetPath);
-        if (s15 != null && (s15.text || s15.town)) { s15.text = false; s15.town = false; EditorUtility.SetDirty(s15); AssetDatabase.SaveAssets(); }   // the file on disk stays text-off
+        if (s15 != null && (s15.text || s15.town || s15.gear || s15.gearData != null || s15.dispatch || s15.dispatchData != null || s15.airship || s15.airshipData != null)) { s15.text = false; s15.town = false; s15.gear = false; s15.gearData = null; s15.dispatch = false; s15.dispatchData = null; s15.airship = false; s15.airshipData = null; EditorUtility.SetDirty(s15); AssetDatabase.SaveAssets(); }   // the file on disk stays text-off
         Remove(); if (_gsSet) { PlayerSettings.WebGL.memoryGrowthMode = _gm; PlayerSettings.WebGL.linearMemoryGrowthStep = _gs; _gsSet = false; } }
 
     static void Remove()

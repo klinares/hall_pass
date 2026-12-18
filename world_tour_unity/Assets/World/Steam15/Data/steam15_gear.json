@@ -1,0 +1,684 @@
+{
+ "version": 1,
+ "switch_note": "STEAM15L: Gear Works data, placeholders only until the adviser reads CONTENT_15 part 2. Every child-read string is a [bracket] string; answers are computed from calc (check15l.py, Steam15GearMath). [real wording applied from CONTENT_15_part2.md]",
+ "rules": {
+  "round_jobs": 6,
+  "rounds_per_day_for_coins": 3,
+  "first_try_coins": 2,
+  "hinted_coins": 1,
+  "day_coin_cap": 50
+ },
+ "ui": {
+  "name": "the gear works",
+  "verb": "fix the machine",
+  "start_line": "the big machine has stopped. choose the right gear for each job and it will run again!",
+  "start_sub": "a round is 6 jobs. calm has no clock; timed shows how long it takes. coins come when the machine runs.",
+  "calm": "calm",
+  "timed": "timed",
+  "notnow": "not now",
+  "later": "leave it for now",
+  "job": "job {0} of {1}",
+  "hint": "hint",
+  "hint_more": "another hint",
+  "try_again": "not quite. try again.",
+  "good": "that gear fits!",
+  "done_line": "the machine is running again!",
+  "done_stars": "{0} of 3 stars",
+  "done_coins": "coins: {0}",
+  "done_time": "time: {0}",
+  "no_coins": "no more coins from the gear works today, but your stars still count.",
+  "pays_today": "paid rounds today: {0} of {1}. stars: {2}.",
+  "ok": "ok",
+  "bye": "bye",
+  "tick_done": "done today"
+ },
+ "words": {
+  "cw": "clockwise",
+  "ccw": "counterclockwise",
+  "none": "does not turn",
+  "g1": "gear 1",
+  "g2": "gear 2",
+  "same": "the same"
+ },
+ "questions": [
+  {
+   "id": "gear.dir.001",
+   "kind": "dir",
+   "level": 0,
+   "skill": "fm",
+   "text": "gear 1 turns counterclockwise. it meshes with gear 2. which way does gear 2 turn?",
+   "hint1": "gears that mesh push each other, so they turn opposite ways.",
+   "hint2": "gear 1 goes counterclockwise, so gear 2 goes the other way.",
+   "calc": {
+    "op": "chain_dir",
+    "first": "ccw",
+    "links": [
+     "mesh"
+    ]
+   },
+   "answer": {
+    "type": "word",
+    "value": "cw"
+   },
+   "choices": [
+    "cw",
+    "ccw",
+    "none"
+   ]
+  },
+  {
+   "id": "gear.dir.002",
+   "kind": "dir",
+   "level": 1,
+   "skill": "fm",
+   "text": "gear 1 turns clockwise. it meshes with gear 2, and gear 2 meshes with gear 3. which way does gear 3 turn?",
+   "hint1": "each mesh flips the direction. count the meshes.",
+   "hint2": "there are 2 meshes: flip once, then flip again.",
+   "calc": {
+    "op": "chain_dir",
+    "first": "cw",
+    "links": [
+     "mesh",
+     "mesh"
+    ]
+   },
+   "answer": {
+    "type": "word",
+    "value": "cw"
+   },
+   "choices": [
+    "cw",
+    "ccw",
+    "none"
+   ]
+  },
+  {
+   "id": "gear.dir.003",
+   "kind": "dir",
+   "level": 1,
+   "skill": "fm",
+   "text": "four gears sit in a row, and each one meshes with the next. how many of the four gears turn the same way as gear 1, counting gear 1?",
+   "hint1": "the direction flips at every gear along the row.",
+   "hint2": "gear 1 and gear 3 turn the same way. what about gear 4?",
+   "calc": {
+    "op": "count_same",
+    "n": 4
+   },
+   "answer": {
+    "type": "num",
+    "value": "2"
+   },
+   "choices": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ]
+  },
+  {
+   "id": "gear.dir.004",
+   "kind": "dir",
+   "level": 2,
+   "skill": "fm",
+   "text": "gear 1 turns counterclockwise. four gears sit in a row, and each one meshes with the next. which way does gear 4 turn?",
+   "hint1": "each mesh flips the direction. count the meshes between gear 1 and gear 4.",
+   "hint2": "there are 3 meshes: flip, flip, flip.",
+   "calc": {
+    "op": "chain_dir",
+    "first": "ccw",
+    "links": [
+     "mesh",
+     "mesh",
+     "mesh"
+    ]
+   },
+   "answer": {
+    "type": "word",
+    "value": "cw"
+   },
+   "choices": [
+    "cw",
+    "ccw",
+    "none"
+   ]
+  },
+  {
+   "id": "gear.dir.005",
+   "kind": "dir",
+   "level": 2,
+   "skill": "fm",
+   "text": "seven gears sit in a row, and each one meshes with the next. how many of the seven gears turn the same way as gear 1, counting gear 1?",
+   "hint1": "every other gear turns the same way as gear 1.",
+   "hint2": "gears 1, 3 and 5 turn the same way. keep counting by twos.",
+   "calc": {
+    "op": "count_same",
+    "n": 7
+   },
+   "answer": {
+    "type": "num",
+    "value": "4"
+   },
+   "choices": [
+    "3",
+    "4",
+    "6",
+    "7"
+   ]
+  },
+  {
+   "id": "gear.dir.006",
+   "kind": "dir",
+   "level": 3,
+   "skill": "fm",
+   "text": "gear 1 turns clockwise and meshes with gear 2. gear 3 is fixed on the same shaft as gear 2, and gear 3 meshes with gear 4. which way does gear 4 turn?",
+   "hint1": "two gears on one shaft turn the same way. only a mesh flips the direction.",
+   "hint2": "a mesh, then the same shaft, then a mesh: flip, same, flip.",
+   "calc": {
+    "op": "chain_dir",
+    "first": "cw",
+    "links": [
+     "mesh",
+     "axle",
+     "mesh"
+    ]
+   },
+   "answer": {
+    "type": "word",
+    "value": "cw"
+   },
+   "choices": [
+    "cw",
+    "ccw",
+    "none"
+   ]
+  },
+  {
+   "id": "gear.speed.001",
+   "kind": "speed",
+   "level": 0,
+   "skill": "fm",
+   "text": "gear 1 has 10 teeth and drives gear 2, which has 30 teeth. which gear turns faster?",
+   "hint1": "the same number of teeth go by for both gears, so the gear with fewer teeth must spin more.",
+   "hint2": "compare 10 teeth with 30 teeth. which gear has fewer?",
+   "calc": {
+    "op": "faster",
+    "drive": 10,
+    "driven": 30
+   },
+   "answer": {
+    "type": "word",
+    "value": "g1"
+   },
+   "choices": [
+    "g1",
+    "g2",
+    "same"
+   ]
+  },
+  {
+   "id": "gear.speed.002",
+   "kind": "speed",
+   "level": 0,
+   "skill": "fm",
+   "text": "gear 1 has 24 teeth and drives gear 2, which has 8 teeth. which gear turns faster?",
+   "hint1": "the same number of teeth go by for both gears, so the gear with fewer teeth must spin more.",
+   "hint2": "compare 24 teeth with 8 teeth. which gear has fewer?",
+   "calc": {
+    "op": "faster",
+    "drive": 24,
+    "driven": 8
+   },
+   "answer": {
+    "type": "word",
+    "value": "g2"
+   },
+   "choices": [
+    "g1",
+    "g2",
+    "same"
+   ]
+  },
+  {
+   "id": "gear.speed.003",
+   "kind": "speed",
+   "level": 1,
+   "skill": "fm",
+   "text": "gear 1 has 8 teeth and drives gear 2, which has 24 teeth. gear 1 turns how many times as fast as gear 2?",
+   "hint1": "divide the bigger number of teeth by the smaller number of teeth.",
+   "hint2": "how many 8s fit in 24?",
+   "calc": {
+    "op": "times",
+    "drive": 8,
+    "driven": 24
+   },
+   "answer": {
+    "type": "num",
+    "value": "3"
+   },
+   "choices": [
+    "3",
+    "8",
+    "16",
+    "24"
+   ]
+  },
+  {
+   "id": "gear.speed.004",
+   "kind": "speed",
+   "level": 1,
+   "skill": "fm",
+   "text": "gear 1 has 6 teeth and drives gear 2, which has 30 teeth. gear 1 turns how many times as fast as gear 2?",
+   "hint1": "divide the bigger number of teeth by the smaller number of teeth.",
+   "hint2": "how many 6s fit in 30?",
+   "calc": {
+    "op": "times",
+    "drive": 6,
+    "driven": 30
+   },
+   "answer": {
+    "type": "num",
+    "value": "5"
+   },
+   "choices": [
+    "5",
+    "6",
+    "24",
+    "30"
+   ]
+  },
+  {
+   "id": "gear.speed.005",
+   "kind": "speed",
+   "level": 2,
+   "skill": "fm",
+   "text": "gear 1 has 36 teeth and drives gear 2, which has 12 teeth. gear 1 turns what fraction as fast as gear 2?",
+   "hint1": "the gear with more teeth turns slower, so your fraction is less than 1.",
+   "hint2": "write the smaller number of teeth over the bigger one, then make the fraction simpler.",
+   "calc": {
+    "op": "frac",
+    "drive": 36,
+    "driven": 12
+   },
+   "answer": {
+    "type": "num",
+    "value": "1/3"
+   },
+   "choices": [
+    "1/3",
+    "1/2",
+    "2/3",
+    "3"
+   ]
+  },
+  {
+   "id": "gear.speed.006",
+   "kind": "speed",
+   "level": 3,
+   "skill": "fm",
+   "text": "gear 1 has 8 teeth and drives gear 2, which has 24 teeth. gear 3 has 10 teeth and sits on the same shaft as gear 2. gear 3 drives gear 4, which has 20 teeth. gear 1 turns how many times as fast as gear 4?",
+   "hint1": "work in two steps: gear 1 to gear 2, then gear 3 to gear 4. gear 2 and gear 3 turn together.",
+   "hint2": "the first step makes it 3 times as fast. how many times as fast is the second step? then multiply the two.",
+   "calc": {
+    "op": "compound_times",
+    "stages": [
+     [
+      8,
+      24
+     ],
+     [
+      10,
+      20
+     ]
+    ]
+   },
+   "answer": {
+    "type": "num",
+    "value": "6"
+   },
+   "choices": [
+    "5",
+    "6",
+    "12",
+    "24"
+   ]
+  },
+  {
+   "id": "gear.speed.007",
+   "kind": "speed",
+   "level": 3,
+   "skill": "fm",
+   "text": "gear 1 has 12 teeth and drives gear 2, which has 36 teeth. gear 3 has 8 teeth and sits on the same shaft as gear 2. gear 3 drives gear 4, which has 24 teeth. gear 1 turns how many times as fast as gear 4?",
+   "hint1": "work in two steps: gear 1 to gear 2, then gear 3 to gear 4. gear 2 and gear 3 turn together.",
+   "hint2": "the first step makes it 3 times as fast, and so does the second step. how do you put the two steps together?",
+   "calc": {
+    "op": "compound_times",
+    "stages": [
+     [
+      12,
+      36
+     ],
+     [
+      8,
+      24
+     ]
+    ]
+   },
+   "answer": {
+    "type": "num",
+    "value": "9"
+   },
+   "choices": [
+    "6",
+    "9",
+    "12",
+    "36"
+   ]
+  },
+  {
+   "id": "gear.turns.001",
+   "kind": "turns",
+   "level": 0,
+   "skill": "fm",
+   "text": "gear 1 has 12 teeth and drives gear 2, which has 24 teeth. gear 1 turns 4 times. how many times does gear 2 turn?",
+   "hint1": "gear 2 has more teeth, so it turns fewer times than gear 1.",
+   "hint2": "gear 2 has twice as many teeth as gear 1, so it turns half as many times.",
+   "calc": {
+    "op": "turns",
+    "drive": 12,
+    "driven": 24,
+    "turns": 4
+   },
+   "answer": {
+    "type": "num",
+    "value": "2"
+   },
+   "choices": [
+    "2",
+    "4",
+    "8",
+    "12"
+   ]
+  },
+  {
+   "id": "gear.turns.002",
+   "kind": "turns",
+   "level": 1,
+   "skill": "fm",
+   "text": "gear 1 has 15 teeth and drives gear 2, which has 5 teeth. gear 1 turns 2 times. how many times does gear 2 turn?",
+   "hint1": "gear 2 has fewer teeth, so it turns more times than gear 1.",
+   "hint2": "15 teeth is 3 times as many as 5 teeth, so gear 2 turns 3 times for each turn of gear 1.",
+   "calc": {
+    "op": "turns",
+    "drive": 15,
+    "driven": 5,
+    "turns": 2
+   },
+   "answer": {
+    "type": "num",
+    "value": "6"
+   },
+   "choices": [
+    "2",
+    "6",
+    "10",
+    "30"
+   ]
+  },
+  {
+   "id": "gear.turns.003",
+   "kind": "turns",
+   "level": 2,
+   "skill": "fm",
+   "text": "gear 1 has 12 teeth and drives gear 2, which has 8 teeth. gear 1 makes 1 whole turn. how many turns does gear 2 make?",
+   "hint1": "gear 2 has fewer teeth, so it makes more than 1 turn.",
+   "hint2": "12 teeth go by. 8 teeth make 1 whole turn of gear 2. what part of a turn do the other 4 teeth make?",
+   "calc": {
+    "op": "turns",
+    "drive": 12,
+    "driven": 8,
+    "turns": "1"
+   },
+   "answer": {
+    "type": "num",
+    "value": "1 1/2"
+   },
+   "choices": [
+    "2/3",
+    "1 1/2",
+    "2",
+    "12"
+   ]
+  },
+  {
+   "id": "gear.turns.004",
+   "kind": "turns",
+   "level": 2,
+   "skill": "fm",
+   "text": "gear 1 has 16 teeth and drives gear 2, which has 24 teeth. gear 2 turns 4 times. how many times did gear 1 turn?",
+   "hint1": "gear 1 has fewer teeth, so it turns more times than gear 2.",
+   "hint2": "gear 2 passes 4 x 24 = 96 teeth. how many times does gear 1 turn to pass 96 teeth?",
+   "calc": {
+    "op": "turns_back",
+    "drive": 16,
+    "driven": 24,
+    "driven_turns": 4
+   },
+   "answer": {
+    "type": "num",
+    "value": "6"
+   },
+   "choices": [
+    "3",
+    "4",
+    "6",
+    "8"
+   ]
+  },
+  {
+   "id": "gear.turns.005",
+   "kind": "turns",
+   "level": 3,
+   "skill": "fm",
+   "text": "gear 1 has 20 teeth and drives gear 2, which has 8 teeth. gear 1 makes 1 1/2 turns. how many turns does gear 2 make?",
+   "hint1": "gear 2 has fewer teeth, so it turns more than gear 1 does.",
+   "hint2": "1 1/2 turns of gear 1 is 30 teeth. how many turns of gear 2 make 30 teeth?",
+   "calc": {
+    "op": "turns",
+    "drive": 20,
+    "driven": 8,
+    "turns": "1 1/2"
+   },
+   "answer": {
+    "type": "num",
+    "value": "3 3/4"
+   },
+   "choices": [
+    "3/5",
+    "3",
+    "3 3/4",
+    "4 1/2"
+   ]
+  },
+  {
+   "id": "gear.turns.006",
+   "kind": "turns",
+   "level": 3,
+   "skill": "fm",
+   "text": "gear 1 has 8 teeth and drives gear 2, which has 24 teeth. gear 3 has 10 teeth and sits on the same shaft as gear 2. gear 3 drives gear 4, which has 20 teeth. gear 1 turns 12 times. how many times does gear 4 turn?",
+   "hint1": "go one step at a time: gear 1 to gear 2 first. gear 3 turns as often as gear 2.",
+   "hint2": "gear 2 turns 4 times. now find how often gear 4 turns when gear 3 turns 4 times.",
+   "calc": {
+    "op": "compound_turns",
+    "stages": [
+     [
+      8,
+      24
+     ],
+     [
+      10,
+      20
+     ]
+    ],
+    "turns": 12
+   },
+   "answer": {
+    "type": "num",
+    "value": "2"
+   },
+   "choices": [
+    "2",
+    "4",
+    "6",
+    "12"
+   ]
+  },
+  {
+   "id": "gear.pick.001",
+   "kind": "pick",
+   "level": 0,
+   "skill": "fm",
+   "text": "gear 1 meshes with gear 2, so they turn opposite ways. you want them to turn the same way. what is the fewest number of idler gears to put between them?",
+   "hint1": "an idler gear meshes with both gears and flips the direction one more time.",
+   "hint2": "gear 1, then the idler, then gear 2: how many flips is that?",
+   "calc": {
+    "op": "pick_idler",
+    "n": 2,
+    "want": "same"
+   },
+   "answer": {
+    "type": "num",
+    "value": "1"
+   },
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  {
+   "id": "gear.pick.002",
+   "kind": "pick",
+   "level": 1,
+   "skill": "fm",
+   "text": "five gears sit in a row, and each one meshes with the next. you want gear 1 and gear 5 to turn the same way. what is the fewest number of idler gears to add?",
+   "hint1": "count the meshes between gear 1 and gear 5. an even number of flips ends in the same direction.",
+   "hint2": "there are 4 meshes. 4 flips: does the last gear turn the same way or the other way?",
+   "calc": {
+    "op": "pick_idler",
+    "n": 5,
+    "want": "same"
+   },
+   "answer": {
+    "type": "num",
+    "value": "0"
+   },
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "5"
+   ]
+  },
+  {
+   "id": "gear.pick.003",
+   "kind": "pick",
+   "level": 1,
+   "skill": "fm",
+   "text": "gear 1 has 24 teeth. the output gear must turn twice as fast as gear 1. how many teeth should the output gear have?",
+   "hint1": "a gear that turns faster has fewer teeth.",
+   "hint2": "twice as fast means half as many teeth. what is half of 24?",
+   "calc": {
+    "op": "pick_driven",
+    "drive": 24,
+    "how": "faster",
+    "k": 2
+   },
+   "answer": {
+    "type": "num",
+    "value": "12"
+   },
+   "choices": [
+    "6",
+    "12",
+    "24",
+    "48"
+   ]
+  },
+  {
+   "id": "gear.pick.004",
+   "kind": "pick",
+   "level": 2,
+   "skill": "fm",
+   "text": "gear 1 has 10 teeth. the output gear must turn half as fast as gear 1. how many teeth should the output gear have?",
+   "hint1": "a gear that turns slower has more teeth.",
+   "hint2": "half as fast means twice as many teeth. what is twice 10?",
+   "calc": {
+    "op": "pick_driven",
+    "drive": 10,
+    "how": "slower",
+    "k": 2
+   },
+   "answer": {
+    "type": "num",
+    "value": "20"
+   },
+   "choices": [
+    "5",
+    "10",
+    "20",
+    "30"
+   ]
+  },
+  {
+   "id": "gear.pick.005",
+   "kind": "pick",
+   "level": 2,
+   "skill": "fm",
+   "text": "gear 1 has 12 teeth and turns 6 times. the output gear must turn only 2 times in that time. how many teeth should the output gear have?",
+   "hint1": "the output turns fewer times, so it needs more teeth than gear 1.",
+   "hint2": "6 turns is 3 times as many as 2 turns. so the output needs 3 times as many teeth.",
+   "calc": {
+    "op": "pick_turns",
+    "drive": 12,
+    "drive_turns": 6,
+    "out_turns": 2
+   },
+   "answer": {
+    "type": "num",
+    "value": "36"
+   },
+   "choices": [
+    "4",
+    "24",
+    "36",
+    "72"
+   ]
+  },
+  {
+   "id": "gear.pick.006",
+   "kind": "pick",
+   "level": 3,
+   "skill": "fm",
+   "text": "gear 1 has 10 teeth and turns 6 times. the output gear must turn 4 times in that time. how many teeth should the output gear have?",
+   "hint1": "the output turns fewer times, so it needs more teeth than gear 1.",
+   "hint2": "gear 1 passes 6 x 10 = 60 teeth. the output must pass the same 60 teeth in 4 turns. what is 60 divided by 4?",
+   "calc": {
+    "op": "pick_turns",
+    "drive": 10,
+    "drive_turns": 6,
+    "out_turns": 4
+   },
+   "answer": {
+    "type": "num",
+    "value": "15"
+   },
+   "choices": [
+    "12",
+    "15",
+    "24",
+    "60"
+   ]
+  }
+ ]
+}

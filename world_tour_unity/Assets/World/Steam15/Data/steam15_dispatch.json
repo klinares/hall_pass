@@ -1,0 +1,760 @@
+{
+ "version": 1,
+ "switch_note": "STEAM15M3: Station Dispatcher data, placeholders only until the adviser reads CONTENT_15 part 3. Every child-read string is a [bracket] string; answers are computed from calc (check15m3.py, Steam15DispatchMath). Read only while -steam15dispatch on, or wt_test with steam15dispatch=on in the URL. [real wording applied from CONTENT_15_part3.md]",
+ "rules": {
+  "round_jobs": 6,
+  "rounds_per_day_for_coins": 3,
+  "first_try_coins": 2,
+  "hinted_coins": 1,
+  "day_coin_cap": 50
+ },
+ "ui": {
+  "name": "the station dispatcher",
+  "verb": "send the trains",
+  "start_line": "the station is busy! read the board, check the clock and send each train off on time.",
+  "start_sub": "a round is 6 jobs. calm has no clock; timed shows how long it takes. coins come when the last train has left.",
+  "calm": "calm",
+  "timed": "timed",
+  "notnow": "not now",
+  "later": "leave it for now",
+  "job": "job {0} of {1}",
+  "hint": "hint",
+  "hint_more": "another hint",
+  "try_again": "not quite. try again.",
+  "good": "all clear! the train is on its way.",
+  "done_line": "every train left on time!",
+  "done_stars": "{0} of 3 stars",
+  "done_coins": "coins: {0}",
+  "done_time": "time: {0}",
+  "no_coins": "no more coins from the dispatcher today, but your stars still count.",
+  "pays_today": "paid rounds today: {0} of {1}. stars: {2}.",
+  "ok": "ok",
+  "bye": "bye",
+  "tick_done": "done today"
+ },
+ "words": {},
+ "questions": [
+  {
+   "id": "dispatch.clock.001",
+   "kind": "clock",
+   "level": 0,
+   "skill": "fm",
+   "text": "the train to the harbor leaves at 3:10 pm. the trip takes 30 minutes. when does it arrive?",
+   "hint1": "the trip is shorter than the time left in the hour. add the minutes.",
+   "hint2": "the hour stays the same, so add 30 minutes to the 10 minutes already showing.",
+   "calc": {
+    "op": "add_time",
+    "start": "3:10 pm",
+    "minutes": 30
+   },
+   "answer": {
+    "type": "time",
+    "value": "3:40 pm"
+   },
+   "choices": [
+    "3:40 pm",
+    "3:00 pm",
+    "3:20 pm",
+    "4:10 pm"
+   ]
+  },
+  {
+   "id": "dispatch.clock.002",
+   "kind": "clock",
+   "level": 1,
+   "skill": "fm",
+   "text": "the train to the harbor left at 9:00 am and arrived at 10:30 am. how many minutes was the trip?",
+   "hint1": "find the whole hours first, then the minutes that are left.",
+   "hint2": "from 9:00 am to 10:00 am is 60 minutes. how many more minutes until 10:30 am?",
+   "calc": {
+    "op": "elapsed",
+    "from": "9:00 am",
+    "to": "10:30 am"
+   },
+   "answer": {
+    "type": "num",
+    "value": "90"
+   },
+   "choices": [
+    "90",
+    "75",
+    "105",
+    "120"
+   ]
+  },
+  {
+   "id": "dispatch.clock.003",
+   "kind": "clock",
+   "level": 1,
+   "skill": "fm",
+   "text": "the train to the mill town leaves at 2:15 pm. the trip takes 20 minutes. when does it arrive?",
+   "hint1": "the trip is shorter than the time left in the hour. add the minutes.",
+   "hint2": "the hour stays the same, so add 20 minutes to the 15 minutes already showing.",
+   "calc": {
+    "op": "add_time",
+    "start": "2:15 pm",
+    "minutes": 20
+   },
+   "answer": {
+    "type": "time",
+    "value": "2:35 pm"
+   },
+   "choices": [
+    "2:35 pm",
+    "2:05 pm",
+    "2:25 pm",
+    "2:55 pm"
+   ]
+  },
+  {
+   "id": "dispatch.clock.004",
+   "kind": "clock",
+   "level": 2,
+   "skill": "fm",
+   "text": "the train to the hills leaves at 2:45 pm. the trip takes 50 minutes. when does it arrive?",
+   "hint1": "add the minutes of the trip to the minutes on the clock. watch for the next hour.",
+   "hint2": "2:45 pm plus 15 minutes is 3:00 pm. you still have 35 more minutes to add.",
+   "calc": {
+    "op": "add_time",
+    "start": "2:45 pm",
+    "minutes": 50
+   },
+   "answer": {
+    "type": "time",
+    "value": "3:35 pm"
+   },
+   "choices": [
+    "3:35 pm",
+    "2:35 pm",
+    "2:55 pm",
+    "3:45 pm"
+   ]
+  },
+  {
+   "id": "dispatch.clock.005",
+   "kind": "clock",
+   "level": 2,
+   "skill": "fm",
+   "text": "the train to the lake left at 9:20 am and arrived at 11:05 am. how many minutes was the trip?",
+   "hint1": "find the whole hours first, then the minutes that are left.",
+   "hint2": "from 9:20 am to 10:20 am is 60 minutes. how many more minutes until 11:05 am?",
+   "calc": {
+    "op": "elapsed",
+    "from": "9:20 am",
+    "to": "11:05 am"
+   },
+   "answer": {
+    "type": "num",
+    "value": "105"
+   },
+   "choices": [
+    "105",
+    "45",
+    "90",
+    "120"
+   ]
+  },
+  {
+   "id": "dispatch.clock.006",
+   "kind": "clock",
+   "level": 3,
+   "skill": "fm",
+   "text": "the train to the canal leaves at 11:40 am. the trip takes 85 minutes. when does it arrive?",
+   "hint1": "add the minutes of the trip to the minutes on the clock. watch for the next hour.",
+   "hint2": "11:40 am plus 20 minutes is 12:00 pm. you still have 65 more minutes to add.",
+   "calc": {
+    "op": "add_time",
+    "start": "11:40 am",
+    "minutes": 85
+   },
+   "answer": {
+    "type": "time",
+    "value": "1:05 pm"
+   },
+   "choices": [
+    "1:05 pm",
+    "11:30 am",
+    "11:50 am",
+    "10:40 am"
+   ]
+  },
+  {
+   "id": "dispatch.clock.007",
+   "kind": "clock",
+   "level": 3,
+   "skill": "fm",
+   "text": "the train to the quarry left at 10:35 am and arrived at 1:10 pm. how many minutes was the trip?",
+   "hint1": "find the whole hours first, then the minutes that are left.",
+   "hint2": "from 10:35 am to 12:35 pm is 120 minutes. how many more minutes until 1:10 pm?",
+   "calc": {
+    "op": "elapsed",
+    "from": "10:35 am",
+    "to": "1:10 pm"
+   },
+   "answer": {
+    "type": "num",
+    "value": "155"
+   },
+   "choices": [
+    "155",
+    "95",
+    "145",
+    "165"
+   ]
+  },
+  {
+   "id": "dispatch.board.001",
+   "kind": "board",
+   "level": 0,
+   "skill": "fm",
+   "text": "the board shows trains to the harbor at 8:10 am, 8:50 am, 9:30 am, 10:10 am. you reach the platform at 8:20 am. what is the first train you can catch?",
+   "hint1": "only a train that leaves after 8:20 am can be caught.",
+   "hint2": "the 8:10 am train has already gone. which time on the board comes next?",
+   "calc": {
+    "op": "board_next",
+    "times": [
+     "8:10 am",
+     "8:50 am",
+     "9:30 am",
+     "10:10 am"
+    ],
+    "after": "8:20 am"
+   },
+   "answer": {
+    "type": "time",
+    "value": "8:50 am"
+   },
+   "choices": [
+    "8:50 am",
+    "8:10 am",
+    "9:30 am",
+    "10:10 am"
+   ]
+  },
+  {
+   "id": "dispatch.board.002",
+   "kind": "board",
+   "level": 1,
+   "skill": "fm",
+   "text": "the board shows trains to the lake at 7:45 am, 8:15 am, 9:05 am, 9:50 am, 10:25 am. you reach the platform at 9:10 am. what is the first train you can catch?",
+   "hint1": "only a train that leaves after 9:10 am can be caught.",
+   "hint2": "the 9:05 am train has already gone. which time on the board comes next?",
+   "calc": {
+    "op": "board_next",
+    "times": [
+     "7:45 am",
+     "8:15 am",
+     "9:05 am",
+     "9:50 am",
+     "10:25 am"
+    ],
+    "after": "9:10 am"
+   },
+   "answer": {
+    "type": "time",
+    "value": "9:50 am"
+   },
+   "choices": [
+    "9:50 am",
+    "7:45 am",
+    "8:15 am",
+    "9:05 am"
+   ]
+  },
+  {
+   "id": "dispatch.board.003",
+   "kind": "board",
+   "level": 1,
+   "skill": "fm",
+   "text": "the board shows trains to the hills at 8:00 am, 8:40 am, 9:20 am, 10:00 am, 10:40 am. how many of them leave between 8:30 am and 10:20 am?",
+   "hint1": "cross out the trains before 8:30 am and the trains after 10:20 am.",
+   "hint2": "the first train inside is 8:40 am and the last is 10:00 am. count the trains from the first to the last.",
+   "calc": {
+    "op": "board_count",
+    "times": [
+     "8:00 am",
+     "8:40 am",
+     "9:20 am",
+     "10:00 am",
+     "10:40 am"
+    ],
+    "from": "8:30 am",
+    "to": "10:20 am"
+   },
+   "answer": {
+    "type": "num",
+    "value": "3"
+   },
+   "choices": [
+    "3",
+    "2",
+    "4",
+    "5"
+   ]
+  },
+  {
+   "id": "dispatch.board.004",
+   "kind": "board",
+   "level": 2,
+   "skill": "fm",
+   "text": "the board shows trains to the mill town at 11:35 am, 12:10 pm, 12:55 pm, 1:40 pm, 2:25 pm. you reach the platform at 12:20 pm. what is the first train you can catch?",
+   "hint1": "only a train that leaves after 12:20 pm can be caught.",
+   "hint2": "the 12:10 pm train has already gone. which time on the board comes next?",
+   "calc": {
+    "op": "board_next",
+    "times": [
+     "11:35 am",
+     "12:10 pm",
+     "12:55 pm",
+     "1:40 pm",
+     "2:25 pm"
+    ],
+    "after": "12:20 pm"
+   },
+   "answer": {
+    "type": "time",
+    "value": "12:55 pm"
+   },
+   "choices": [
+    "12:55 pm",
+    "11:35 am",
+    "12:10 pm",
+    "1:40 pm"
+   ]
+  },
+  {
+   "id": "dispatch.board.005",
+   "kind": "board",
+   "level": 2,
+   "skill": "fm",
+   "text": "the board shows trains to the canal at 6:15 am, 7:00 am, 7:45 am, 8:30 am, 9:15 am, 10:00 am. how many of them leave between 6:30 am and 9:30 am?",
+   "hint1": "cross out the trains before 6:30 am and the trains after 9:30 am.",
+   "hint2": "the first train inside is 7:00 am and the last is 9:15 am. count the trains from the first to the last.",
+   "calc": {
+    "op": "board_count",
+    "times": [
+     "6:15 am",
+     "7:00 am",
+     "7:45 am",
+     "8:30 am",
+     "9:15 am",
+     "10:00 am"
+    ],
+    "from": "6:30 am",
+    "to": "9:30 am"
+   },
+   "answer": {
+    "type": "num",
+    "value": "4"
+   },
+   "choices": [
+    "4",
+    "3",
+    "5",
+    "6"
+   ]
+  },
+  {
+   "id": "dispatch.board.006",
+   "kind": "board",
+   "level": 3,
+   "skill": "fm",
+   "text": "the board shows trains to the quarry at 1:05 pm, 1:50 pm, 2:35 pm, 3:20 pm, 4:05 pm, 4:50 pm, 5:35 pm. how many of them leave between 1:30 pm and 5:00 pm?",
+   "hint1": "cross out the trains before 1:30 pm and the trains after 5:00 pm.",
+   "hint2": "the first train inside is 1:50 pm and the last is 4:50 pm. count the trains from the first to the last.",
+   "calc": {
+    "op": "board_count",
+    "times": [
+     "1:05 pm",
+     "1:50 pm",
+     "2:35 pm",
+     "3:20 pm",
+     "4:05 pm",
+     "4:50 pm",
+     "5:35 pm"
+    ],
+    "from": "1:30 pm",
+    "to": "5:00 pm"
+   },
+   "answer": {
+    "type": "num",
+    "value": "5"
+   },
+   "choices": [
+    "5",
+    "3",
+    "4",
+    "6"
+   ]
+  },
+  {
+   "id": "dispatch.dist.001",
+   "kind": "dist",
+   "level": 0,
+   "skill": "fm",
+   "text": "the little tank engine goes 10 miles each hour. how far does it go in 3 hours?",
+   "hint1": "distance = speed x time. the speed is miles in one hour.",
+   "hint2": "each hour adds 10 miles. there are 3 hours, so multiply 10 x 3.",
+   "calc": {
+    "op": "dist",
+    "mph": "10",
+    "hours": "3"
+   },
+   "answer": {
+    "type": "num",
+    "value": "30"
+   },
+   "choices": [
+    "30",
+    "13",
+    "103",
+    "7"
+   ]
+  },
+  {
+   "id": "dispatch.dist.002",
+   "kind": "dist",
+   "level": 1,
+   "skill": "fm",
+   "text": "the express goes 40 miles each hour. how far does it go in 3 hours?",
+   "hint1": "distance = speed x time. the speed is miles in one hour.",
+   "hint2": "each hour adds 40 miles. there are 3 hours, so multiply 40 x 3.",
+   "calc": {
+    "op": "dist",
+    "mph": "40",
+    "hours": "3"
+   },
+   "answer": {
+    "type": "num",
+    "value": "120"
+   },
+   "choices": [
+    "120",
+    "43",
+    "100",
+    "160"
+   ]
+  },
+  {
+   "id": "dispatch.dist.003",
+   "kind": "dist",
+   "level": 1,
+   "skill": "fm",
+   "text": "the mail train went 180 miles in 3 hours. how many miles per hour is that?",
+   "hint1": "speed = distance / time. share the miles equally between the hours.",
+   "hint2": "split 180 miles into 3 equal parts. how long is one part?",
+   "calc": {
+    "op": "speed",
+    "miles": 180,
+    "hours": "3"
+   },
+   "answer": {
+    "type": "num",
+    "value": "60"
+   },
+   "choices": [
+    "60",
+    "15",
+    "90",
+    "540"
+   ]
+  },
+  {
+   "id": "dispatch.dist.004",
+   "kind": "dist",
+   "level": 2,
+   "skill": "fm",
+   "text": "the freight train must go 150 miles at 50 miles per hour. how many hours will it take?",
+   "hint1": "time = distance / speed. how many times does the speed fit into the distance?",
+   "hint2": "each hour covers 50 miles. how many hours of 50 miles fit into 150 miles?",
+   "calc": {
+    "op": "time_for",
+    "miles": 150,
+    "mph": "50"
+   },
+   "answer": {
+    "type": "num",
+    "value": "3"
+   },
+   "choices": [
+    "3",
+    "2",
+    "4",
+    "5"
+   ]
+  },
+  {
+   "id": "dispatch.dist.005",
+   "kind": "dist",
+   "level": 2,
+   "skill": "fm",
+   "text": "the night train went 260 miles in 4 hours. how many miles per hour is that?",
+   "hint1": "speed = distance / time. share the miles equally between the hours.",
+   "hint2": "split 260 miles into 4 equal parts. how long is one part?",
+   "calc": {
+    "op": "speed",
+    "miles": 260,
+    "hours": "4"
+   },
+   "answer": {
+    "type": "num",
+    "value": "65"
+   },
+   "choices": [
+    "65",
+    "56",
+    "64",
+    "104"
+   ]
+  },
+  {
+   "id": "dispatch.dist.006",
+   "kind": "dist",
+   "level": 3,
+   "skill": "fm",
+   "text": "the express goes 40 miles each hour. how far does it go in 2.5 hours?",
+   "hint1": "distance = speed x time. the speed is miles in one hour.",
+   "hint2": "2 hours is 80 miles. what is half an hour of travel?",
+   "calc": {
+    "op": "dist",
+    "mph": "40",
+    "hours": "2.5"
+   },
+   "answer": {
+    "type": "num",
+    "value": "100"
+   },
+   "choices": [
+    "100",
+    "80",
+    "90",
+    "42.5"
+   ]
+  },
+  {
+   "id": "dispatch.dist.007",
+   "kind": "dist",
+   "level": 3,
+   "skill": "fm",
+   "text": "the mail train must go 100 miles at 40 miles per hour. how many hours will it take?",
+   "hint1": "time = distance / speed. how many times does the speed fit into the distance?",
+   "hint2": "2 hours is 80 miles. how many miles are left, and what part of an hour is that?",
+   "calc": {
+    "op": "time_for",
+    "miles": 100,
+    "mph": "40"
+   },
+   "answer": {
+    "type": "num",
+    "value": "2.5"
+   },
+   "choices": [
+    "2.5",
+    "2",
+    "3",
+    "2.25"
+   ]
+  },
+  {
+   "id": "dispatch.platform.001",
+   "kind": "platform",
+   "level": 0,
+   "skill": "fm",
+   "text": "a train arrives at 9:20 am. platform 1 is busy from 9:00 am to 9:40 am, platform 2 is busy from 9:10 am to 9:50 am. which platform is free?",
+   "hint1": "a platform is busy if the arrival time is inside its busy hours.",
+   "hint2": "platforms 1 and 2 are busy at 9:20 am. which one is left?",
+   "calc": {
+    "op": "platform_free",
+    "platforms": 3,
+    "busy": [
+     [
+      1,
+      "9:00 am",
+      "9:40 am"
+     ],
+     [
+      2,
+      "9:10 am",
+      "9:50 am"
+     ]
+    ],
+    "at": "9:20 am"
+   },
+   "answer": {
+    "type": "num",
+    "value": "3"
+   },
+   "choices": [
+    "3",
+    "1",
+    "2"
+   ]
+  },
+  {
+   "id": "dispatch.platform.002",
+   "kind": "platform",
+   "level": 1,
+   "skill": "fm",
+   "text": "a train arrives at 9:45 am. platform 1 is busy from 9:00 am to 9:40 am, platform 2 is busy from 9:10 am to 9:50 am, platform 3 is busy from 9:30 am to 10:10 am. which platform is free?",
+   "hint1": "a platform is busy if the arrival time is inside its busy hours.",
+   "hint2": "platforms 2 and 3 are busy at 9:45 am. which one is left?",
+   "calc": {
+    "op": "platform_free",
+    "platforms": 3,
+    "busy": [
+     [
+      1,
+      "9:00 am",
+      "9:40 am"
+     ],
+     [
+      2,
+      "9:10 am",
+      "9:50 am"
+     ],
+     [
+      3,
+      "9:30 am",
+      "10:10 am"
+     ]
+    ],
+    "at": "9:45 am"
+   },
+   "answer": {
+    "type": "num",
+    "value": "1"
+   },
+   "choices": [
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  {
+   "id": "dispatch.platform.003",
+   "kind": "platform",
+   "level": 2,
+   "skill": "fm",
+   "text": "a train arrives at 10:35 am. platform 1 is busy from 10:15 am to 10:55 am, platform 2 is busy from 10:30 am to 11:10 am, platform 3 is busy from 10:00 am to 10:30 am. which platform is free?",
+   "hint1": "a platform is busy if the arrival time is inside its busy hours.",
+   "hint2": "platforms 1 and 2 are busy at 10:35 am. which one is left?",
+   "calc": {
+    "op": "platform_free",
+    "platforms": 3,
+    "busy": [
+     [
+      1,
+      "10:15 am",
+      "10:55 am"
+     ],
+     [
+      2,
+      "10:30 am",
+      "11:10 am"
+     ],
+     [
+      3,
+      "10:00 am",
+      "10:30 am"
+     ]
+    ],
+    "at": "10:35 am"
+   },
+   "answer": {
+    "type": "num",
+    "value": "3"
+   },
+   "choices": [
+    "3",
+    "1",
+    "2"
+   ]
+  },
+  {
+   "id": "dispatch.platform.004",
+   "kind": "platform",
+   "level": 2,
+   "skill": "fm",
+   "text": "a train arrives at 1:30 pm. platform 1 is busy from 12:50 pm to 1:25 pm, platform 2 is busy from 1:20 pm to 2:05 pm, platform 3 is busy from 1:00 pm to 1:45 pm. which platform is free?",
+   "hint1": "a platform is busy if the arrival time is inside its busy hours.",
+   "hint2": "platforms 2 and 3 are busy at 1:30 pm. which one is left?",
+   "calc": {
+    "op": "platform_free",
+    "platforms": 3,
+    "busy": [
+     [
+      1,
+      "12:50 pm",
+      "1:25 pm"
+     ],
+     [
+      2,
+      "1:20 pm",
+      "2:05 pm"
+     ],
+     [
+      3,
+      "1:00 pm",
+      "1:45 pm"
+     ]
+    ],
+    "at": "1:30 pm"
+   },
+   "answer": {
+    "type": "num",
+    "value": "1"
+   },
+   "choices": [
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  {
+   "id": "dispatch.platform.005",
+   "kind": "platform",
+   "level": 3,
+   "skill": "fm",
+   "text": "a train arrives at 3:20 pm. platform 1 is busy from 3:10 pm to 3:50 pm, platform 2 is busy from 3:30 pm to 4:15 pm, platform 3 is busy from 2:55 pm to 3:35 pm, platform 4 is busy from 3:00 pm to 3:45 pm. which platform is free?",
+   "hint1": "a platform is busy if the arrival time is inside its busy hours.",
+   "hint2": "platforms 1, 3 and 4 are busy at 3:20 pm. which one is left?",
+   "calc": {
+    "op": "platform_free",
+    "platforms": 4,
+    "busy": [
+     [
+      1,
+      "3:10 pm",
+      "3:50 pm"
+     ],
+     [
+      2,
+      "3:30 pm",
+      "4:15 pm"
+     ],
+     [
+      3,
+      "2:55 pm",
+      "3:35 pm"
+     ],
+     [
+      4,
+      "3:00 pm",
+      "3:45 pm"
+     ]
+    ],
+    "at": "3:20 pm"
+   },
+   "answer": {
+    "type": "num",
+    "value": "2"
+   },
+   "choices": [
+    "2",
+    "1",
+    "3",
+    "4"
+   ]
+  }
+ ]
+}

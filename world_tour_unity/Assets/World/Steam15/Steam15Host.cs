@@ -57,6 +57,9 @@ namespace WorldTour.World.Steam15
             else if (cmd.StartsWith("mem:")) LogMem(cmd.Substring(4));
             else if (cmd == "pos") LogPos();
             else if (cmd == "town" || cmd == "coins" || cmd == "close" || cmd.StartsWith("near:") || cmd.StartsWith("buy:") || cmd.StartsWith("x:")) Steam15Town.Command(cmd);   // 15D test hook
+            else if (cmd.StartsWith("gear:", StringComparison.Ordinal)) Steam15Gear.Command(cmd);   // 15D box 2 test hook
+            else if (cmd.StartsWith("dispatch:", StringComparison.Ordinal)) Steam15Dispatch.Command(cmd);   // 15D box 3 test hook
+            else if (cmd.StartsWith("airship:", StringComparison.Ordinal)) Steam15Airship.Command(cmd);   // 15D box 4 test hook
             else if (cmd.StartsWith("shotcam:")) { var f = cmd.Substring(8).Split(','); if (f.Length >= 6) { _shotPos = new Vector3(P(f[0]), P(f[1]), P(f[2])); _shotAt = new Vector3(P(f[3]), P(f[4]), P(f[5])); _shotFov = f.Length > 6 ? P(f[6]) : 60f; _shot = true; } }
             else if (cmd == "shotcam:off") _shot = false;
             else if (cmd.StartsWith("tp:")) { var v = Xz(cmd.Substring(3)); var g = WorldGame.Instance; if (g != null && g.Player != null) { g.Player.Place(new Vector3(v.x, 0, v.y)); LogPos(); } }
@@ -157,6 +160,9 @@ namespace WorldTour.World.Steam15
             while (Time.realtimeSinceStartup < guard && !(SceneManager.GetActiveScene().path == _scenePath && game.IsFree && game.PlaceId.Length > 0 && WorldGame.Instance.Player != null && FindFirstObjectByType<Steam15Place>() != null)) yield return null;
             yield return null; yield return null;
             Debug.Log("S15_READY sec=" + (Time.realtimeSinceStartup - t0).ToString("F2"));
+            if (Steam15GearSwitch.On) Steam15Gear.Create();   // 15D box 2 (gear switch, default off): the Gear Works machine, built at run time in the factory yard
+            if (Steam15DispatchSwitch.On) Steam15Dispatch.Create();   // 15D box 3 (dispatch switch, default off): the dispatcher's desk on the station platform, built at run time
+            if (Steam15AirshipSwitch.On) Steam15Airship.Create();   // 15D box 4 (airship switch, default off): the chart board and the airship on the dock, built at run time
             if (Steam15TownSwitch.On) Steam15Town.Create();   // 15D (town switch, default off): the people, the dogs, the lit windows (and, with the text switch, the stall and the board), built at run time in the place
             if (PlaceBundles.UnloadAfterScene) yield return PlaceBundles.Leave(PlaceId);
             LogMem("in");

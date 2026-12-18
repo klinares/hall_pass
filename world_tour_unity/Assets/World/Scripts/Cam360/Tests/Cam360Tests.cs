@@ -112,19 +112,19 @@ namespace WorldTour.World.CamTests
         // ---------- the setting in the save ----------
 
         [Test]
-        public void Save_OldSavesReadAsOff()
+        public void Save_OldSavesReadAsFollow()
         {
             SaveBlob b = SaveBlob.Defaults(Day);
-            Assert.IsNull(b.Settings.LookCam, "a new save: the look-around camera is off (no key)");
+            Assert.IsNull(b.Settings.LookCam, "a new save: follow (no key)");
             SaveBlob old = SaveJson.Load(SaveJson.ToText(b).Replace("\"sound\":", "\"orbitCamera\":true,\"sound\":"), Day).Blob;
-            Assert.IsNull(old.Settings.LookCam, "an old save that stored orbitCamera = true reads as off (the setting is optional now)");
-            Assert.IsFalse(SaveJson.ToText(b).Contains("lookCam"), "off writes no key");
+            Assert.IsNull(old.Settings.LookCam, "an old save that stored orbitCamera = true reads as follow");
+            Assert.IsFalse(SaveJson.ToText(b).Contains("lookCam"), "follow writes no key");
         }
 
         [Test]
-        public void Save_FollowAndFreeRoundTrip()
+        public void Save_OffAndFreeRoundTrip()
         {
-            foreach (string v in new[] { "follow", "free" })
+            foreach (string v in new[] { "off", "free" })
             {
                 SaveBlob b = SaveBlob.Defaults(Day); b.Settings.LookCam = v;
                 string t = SaveJson.ToText(b);
@@ -132,7 +132,7 @@ namespace WorldTour.World.CamTests
                 Assert.AreEqual(v, SaveJson.Load(t, Day).Blob.Settings.LookCam);
             }
             SaveBlob c = SaveBlob.Defaults(Day); c.Settings.LookCam = "nonsense";
-            Assert.IsFalse(SaveJson.ToText(c).Contains("lookCam"), "anything else is off");
+            Assert.IsFalse(SaveJson.ToText(c).Contains("lookCam"), "anything else is follow");
         }
 
         [Test]
@@ -141,7 +141,7 @@ namespace WorldTour.World.CamTests
             int was = GameSettings.LookCam;
             try
             {
-                Assert.That(was, Is.InRange(0, 2));
+                Assert.AreEqual(1, GameSettings.LookCam);
                 GameSettings.LookCam = 0; Assert.AreEqual(0, GameSettings.LookCam);
                 GameSettings.LookCam = 2; Assert.AreEqual(2, GameSettings.LookCam);
                 GameSettings.LookCam = 1; Assert.AreEqual(1, GameSettings.LookCam);

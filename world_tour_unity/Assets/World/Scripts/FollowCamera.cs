@@ -113,17 +113,14 @@ namespace WorldTour.World
         Vector3 BaseOffset { get { return Orb(C12Now ? Cam12.Scale(offset, _p12, _move) : offset) * _bz; } }
         /// <summary>The offset when she stands still.</summary>
         Vector3 RestOffset { get { return Orb(C12Now ? Cam12.Scale(offset, _p12, 0f) : offset); } }
-        float TiltNow { get { return (C12Now ? _p12.tilt : tiltUp) * (U360 ? Cam360.TiltScale : 1f); } }
+        float TiltNow { get { return (C12Now ? _p12.tilt : tiltUp) * (_c360 ? Cam360.TiltScale : 1f); } }
         // ---------- Stage CAM360: the orbit and zoom camera (town only, behind its own switch; off = every line of it is skipped) ----------
         bool _c360;
-        /// <summary>CAM360K: the orbit camera drives the lens now. Not while the home is being decorated (Cam12Full): the room's own fixed view shows the whole room, as before the orbit camera, so a click on a piece lands where the piece is drawn.</summary>
-        bool U360 { get { return _c360 && !Cam12Full && !Cam360Parts.Off("view"); } }
-        bool _u360Was;
         string _scene360 = "";
         Vector3 _focus;
         float _cs = 1f;
         Vector2 _rel, _relV;   // the turn and lift (degrees) the lens takes to get round a wall she stands against
-        Vector3 Orb(Vector3 o) { return U360 ? Cam360.Apply(o) : o; }
+        Vector3 Orb(Vector3 o) { return _c360 ? Cam360.Apply(o) : o; }
         /// <summary>Test only: the share of the way from her head to the wanted lens position the collision leaves (1 = all of it).</summary>
         public float Guard360 { get { return _cs; } }
         /// <summary>CAM360H, test only: the lens position wanted this frame, before Relocate and the pull-in.</summary>
@@ -181,7 +178,7 @@ namespace WorldTour.World
         /// <summary>The share of the lens distance in use now.</summary>
         public float ZoomNow { get { return _bz; } }
 
-        Vector3 CurrentOffset { get { return BaseOffset + (U360 ? new Vector3(0f, _lift, 0f) : new Vector3(0f, _lift, -_lift * 0.6f)); } }
+        Vector3 CurrentOffset { get { return BaseOffset + (_c360 ? new Vector3(0f, _lift, 0f) : new Vector3(0f, _lift, -_lift * 0.6f)); } }
 
         // ---------- Phase 12 (CAM12FIX): the lens stays out of solid walls ----------
         // The places' walls are merged into big meshes (no physics in the web build, bounds say nothing), so the Editor measured, once, which ground cells have a wall at
@@ -227,88 +224,9 @@ namespace WorldTour.World
             InitCam12();
             _scene360 = PlaceKey();
             _c360 = Cam360.Begin(_scene360);
-            if (_c360) { Camera c3 = GetComponent<Camera>(); Cam360.SetBase(RawRest.magnitude, c3 != null ? c3.fieldOfView - _fovAdd : 45f); }
+            if (_c360) { Camera c3 = GetComponent<Camera>(); Cam360.SetBase(RawRest.magnitude, c3 != null ? c3.fieldOfView : 45f); }
             transform.rotation = FollowRotation;
             if (target != null) { transform.position = target.position + RestOffset; _pc = target.GetComponent<PlayerController>(); }
-        }
-
-        // ---------- CAM360K: keep what the child needs (E prompt and click targets, the bodies in a battle) on screen while the lens is pulled in ----------
-        Camera _camK; PanelLensShift _shiftK; float _shiftTryK;
-        float _fovAdd, _kYaw, _kLook, _kFov, _kYawV, _kLookV, _kFovV, _tYaw, _tLook, _tFov, _keepNext;
-        string _keepLine = "0";
-        readonly Dictionary<Transform, float> _heightK = new Dictionary<Transform, float>();
-        static readonly string[] AlsoKeys = { "also0", "also1", "also2", "also3" };
-        /// <summary>Test only: "n:yaw:look:fov" the camera is turned, lifted and widened by now (degrees), n points kept.</summary>
-        public string KeepLine { get { return _keepLine; } }
-
-        float HeightOfK(Transform t)
-        {
-            float h;
-            if (_heightK.TryGetValue(t, out h)) return h;
-            bool any = false; Bounds b = new Bounds();
-            foreach (Renderer r in t.GetComponentsInChildren<Renderer>(false))
-            {
-                if (r == null || !r.enabled || r is ParticleSystemRenderer || r is TrailRenderer) continue;
-                if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
-            }
-            h = any ? Mathf.Clamp(b.max.y - t.position.y, 0.3f, 3.5f) : 1.2f;
-            _heightK[t] = h;
-            return h;
-        }
-
-        void KeepReset()
-        {
-            _tYaw = _tLook = _tFov = _kYaw = _kLook = _kFov = 0f; _kYawV = _kLookV = _kFovV = 0f; _keepLine = "0";
-            if (_fovAdd != 0f) { Camera c = _camK != null ? _camK : GetComponent<Camera>(); if (c != null) c.fieldOfView -= _fovAdd; _fovAdd = 0f; }
-        }
-
-        /// <summary>The view just set (rotation, lens) is the plain follow view. Ask Cam360Keep whether anything the child needs is outside the safe part of the screen; if so turn, lift and widen the lens a little (eased) to bring it in.</summary>
-        void Keep360()
-        {
-            if (_camK == null) _camK = GetComponent<Camera>();
-            Camera c = _camK;
-            if (c == null || target == null) return;
-            float now = Time.unscaledTime;
-            if (now >= _keepNext)
-            {
-                _keepNext = now + 0.07f;
-                if (alsoClear.Count > 0)
-                    for (int i = 0; i < alsoClear.Count && i < AlsoKeys.Length; i++)
-                    {
-                        Transform t = alsoClear[i];
-                        if (t != null && t.gameObject.activeInHierarchy) Cam360Keep.OfferBattle(AlsoKeys[i], t.position + Vector3.up * 0.15f, t.position + Vector3.up * HeightOfK(t));
-                    }
-                else if (_heightK.Count > 0) _heightK.Clear();
-                bool battle;
-                int n = Cam360Keep.Gather(now, target.position, out battle);
-                _tYaw = _tLook = _tFov = 0f;
-                if (n > 0)
-                {
-                    if (_shiftK == null && now >= _shiftTryK) { _shiftK = c.GetComponent<PanelLensShift>(); _shiftTryK = now + 1f; }
-                    float shift = _shiftK != null ? Mathf.Max(_shiftK.Target, _shiftK.Current) : 0f;
-                    Vector3 fw = transform.forward;
-                    float yaw = Mathf.Atan2(fw.x, fw.z) * Mathf.Rad2Deg, pitch = Mathf.Asin(Mathf.Clamp(-fw.y, -1f, 1f)) * Mathf.Rad2Deg;
-                    float baseFov = c.fieldOfView - _fovAdd;
-                    Cam360Keep.Result r = Cam360Keep.Solve(transform.position, yaw, pitch, baseFov, c.aspect > 0.1f ? c.aspect : 1.78f, shift, n);
-                    float k = battle ? 1f : Cam360.StandWeight((transform.position - (target.position + Vector3.up * 1.5f)).magnitude);   // an interaction target only counts while the lens is pulled in (under 3 m)
-                    _tYaw = r.DYaw * k; _tLook = r.DLook * k; _tFov = r.DFov * k;
-                    _keepLine = n + ":" + _kYaw.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + ":" + _kLook.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + ":" + _kFov.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
-                }
-                else _keepLine = "0";
-            }
-            float dt = Time.unscaledDeltaTime;
-            _kYaw = Mathf.SmoothDamp(_kYaw, _tYaw, ref _kYawV, 0.3f, 200f, dt);
-            _kLook = Mathf.SmoothDamp(_kLook, _tLook, ref _kLookV, 0.3f, 200f, dt);
-            _kFov = Mathf.SmoothDamp(_kFov, _tFov, ref _kFovV, 0.3f, 200f, dt);
-            if (Mathf.Abs(_kYaw) > 0.05f || Mathf.Abs(_kLook) > 0.05f)
-            {
-                Vector3 fw = transform.forward;
-                float yaw = Mathf.Atan2(fw.x, fw.z) * Mathf.Rad2Deg, pitch = Mathf.Asin(Mathf.Clamp(-fw.y, -1f, 1f)) * Mathf.Rad2Deg;
-                transform.rotation = Quaternion.Euler(pitch - _kLook, yaw + _kYaw, 0f);
-            }
-            if (Cam360Parts.Far > 0f && !Mathf.Approximately(c.farClipPlane, Cam360Parts.Far)) c.farClipPlane = Cam360Parts.Far;   // test only: the 21 MB bisect (what does a nearer far clip do to the native memory)
-            float wantAdd = _kFov < 0.05f ? 0f : _kFov;
-            if (Mathf.Abs(wantAdd - _fovAdd) > 0.01f) { c.fieldOfView = c.fieldOfView - _fovAdd + wantAdd; _fovAdd = wantAdd; }
         }
 
         /// <summary>CAM360E: the place this camera is in: its own scene, or (a camera carried over into another place, so in the persistent scene) the active one.</summary>
@@ -324,8 +242,8 @@ namespace WorldTour.World
         {
             bool on = Cam360.Enabled(_scene360);
             if (on == _c360) return;
-            if (on) { _c360 = Cam360.Begin(_scene360); if (_c360) { Camera c3 = GetComponent<Camera>(); Cam360.SetBase(RawRest.magnitude, c3 != null ? c3.fieldOfView - _fovAdd : 45f); Cam360Dress.Show(true); } }
-            else { Cam360.End(); _c360 = false; KeepReset(); }
+            if (on) { _c360 = Cam360.Begin(_scene360); if (_c360) { Camera c3 = GetComponent<Camera>(); Cam360.SetBase(RawRest.magnitude, c3 != null ? c3.fieldOfView : 45f); Cam360Dress.Show(true); } }
+            else { Cam360.End(); _c360 = false; }
             _freeValid = false; vel = Vector3.zero;
             if (!frozen && target != null) { transform.position = target.position + RestOffset; transform.rotation = FollowRotation; }
         }
@@ -334,10 +252,9 @@ namespace WorldTour.World
         {
             if (target == null) return;
             string pk = PlaceKey();
-            if (pk != _scene360) { if (_c360) { Cam360.End(); _c360 = false; KeepReset(); } _scene360 = pk; _freeValid = false; _gait.Reset(); _paneLike.Clear(); }   // CAM360E: a camera carried into another place (Brasswick) gets that place's map
+            if (pk != _scene360) { if (_c360) { Cam360.End(); _c360 = false; } _scene360 = pk; _freeValid = false; _gait.Reset(); _paneLike.Clear(); }   // CAM360E: a camera carried into another place (Brasswick) gets that place's map
             if (_c360 != Cam360.Enabled(_scene360)) Switch360();
             StepFades();
-            if (U360 != _u360Was) { _u360Was = U360; _freeValid = false; vel = Vector3.zero; if (!_u360Was) KeepReset(); }   // CAM360K: into and out of the home's whole-room view while decorating
             if (frozen) { if (_c360) Cam360.NoteCard(); return; }
             if (_pc == null) _pc = target.GetComponent<PlayerController>();
             Vector3 want = Vector3.zero;
@@ -350,17 +267,17 @@ namespace WorldTour.World
             if (LogFades) LogCam12();   // test page only
             leadNow = Vector3.SmoothDamp(leadNow, want, ref leadVel, 0.6f);
             _bz = Mathf.SmoothDamp(_bz, BattleZoom, ref _bzVel, 0.45f, 10f, Time.unscaledDeltaTime);   // GREMFIX
-            if (U360)
+            if (_c360)
             {
-                Cam360.SetBase(RawRest.magnitude, GetComponent<Camera>() != null ? GetComponent<Camera>().fieldOfView - _fovAdd : 45f);
+                Cam360.SetBase(RawRest.magnitude, GetComponent<Camera>() != null ? GetComponent<Camera>().fieldOfView : 45f);
                 // CAM360H: walking = she steers (key held or click walk) and really gets somewhere (smoothed velocity), not one frame's step: a push-out jitter while she stands is not a walk
                 bool walking = _pc != null && Cam360Follow.Walking(_gait, target.position, Time.deltaTime, Cam360.KeysHeld || _pc.HasTarget);
                 Vector3 fw = target.forward;
                 Vector3 rr = RawRest;
-                if (!Cam360Parts.Off("tick")) Cam360.Tick(Time.unscaledDeltaTime, walking, Mathf.Atan2(fw.x, fw.z) * Mathf.Rad2Deg, Mathf.Atan2(rr.x, rr.z) * Mathf.Rad2Deg);
+                Cam360.Tick(Time.unscaledDeltaTime, walking, Mathf.Atan2(fw.x, fw.z) * Mathf.Rad2Deg, Mathf.Atan2(rr.x, rr.z) * Mathf.Rad2Deg);
             }
             Vector3 off = CurrentOffset;
-            if (U360)
+            if (_c360)
             {
                 // CAM360: follow her (the focus glides, the turn is the Cam360 state's own easing), then keep the lens out of solid things by shortening the line from her head
                 Vector3 want360 = target.position + leadNow;
@@ -404,10 +321,9 @@ namespace WorldTour.World
             // CAM360: look from where the lens really is (pulled in or raised) at her. CAM360H: the focus glides behind her as she walks (smoothing); with the lens pulled in to about 1.3 m
             // that lagging point sits under the lens and the view tipped down and swung its heading round (t_h6s town A: fwd 0.09,0.17 while she walked -0.74,0.59). The lens looks at her
             // own spot (plus the lead) the more it is pulled in; at its full distance it looks at the glide as before.
-            Vector3 aim = U360 ? Vector3.Lerp(target.position + leadNow, _focus, Mathf.Clamp01((_cs - 0.25f) / 0.5f)) : Vector3.zero;
-            if (U360) aim = Cam360.AimPast(aim, transform.position, target.position + Vector3.up * 1.5f);   // CAM360I: pulled in against a wall, the lens looks level (20 deg down) instead of at her feet, so what is on the wall beyond her stays on screen
-            transform.rotation = RotationFor(U360 ? transform.position - aim : off);
-            if (U360) Keep360();   // CAM360K: what the child must see stays on screen
+            Vector3 aim = _c360 ? Vector3.Lerp(target.position + leadNow, _focus, Mathf.Clamp01((_cs - 0.25f) / 0.5f)) : Vector3.zero;
+            if (_c360) aim = Cam360.AimPast(aim, transform.position, target.position + Vector3.up * 1.5f);   // CAM360I: pulled in against a wall, the lens looks level (20 deg down) instead of at her feet, so what is on the wall beyond her stays on screen
+            transform.rotation = RotationFor(_c360 ? transform.position - aim : off);
             if (!fadeOccluders) return;
 
             bool first = _nextScan < 0f;   // the first look at a new place: what already stands in her way is simply not drawn, nothing fades in front of her on arrival
@@ -609,7 +525,7 @@ namespace WorldTour.World
                 Bounds b = r.bounds;
                 // a tracked prop that has not moved stays exactly as it was (its size drifting across the candidate limit must not drop it and bring it back)
                 if (tracked && (b.center - it.B.center).sqrMagnitude < 0.75f * 0.75f) { seen.Add(r); fresh.Add(it); continue; }
-                if (!IsCandidate(b) && !(_c12 && b.max.y >= 0.3f && b.size.x < 6f && b.size.z < 6f && InWardrobe(r)) && !(Cam360.Active && !Cam360Parts.Off("fade") && PaneLike(r))) continue;   // CAM360I: PaneLike caches the name test (r.name made a new string for every renderer every Rescan)   // 12 (CAM12FIX): the trunk's low box counts too
+                if (!IsCandidate(b) && !(_c12 && b.max.y >= 0.3f && b.size.x < 6f && b.size.z < 6f && InWardrobe(r)) && !(Cam360.Active && PaneLike(r))) continue;   // CAM360I: PaneLike caches the name test (r.name made a new string for every renderer every Rescan)   // 12 (CAM12FIX): the trunk's low box counts too
                 if (fadeOnly != null && fadeOnly.Length > 0 && !Listed(r, b)) continue;
                 string root = r.transform.root.name;
                 if (root == "Player" || root == "Riff" || r.name.StartsWith("String")) continue;   // the string lights are one thin mesh spanning the street: never worth hiding
@@ -637,7 +553,7 @@ namespace WorldTour.World
             if (added || drop.Count > 0) foreach (Item it in fresh) it.Attached = null;   // the indices moved
             _items.Clear();
             _items.AddRange(fresh);
-            if (Cam360.Active && !Cam360Parts.Off("fade"))
+            if (Cam360.Active)
             {
                 _paneIdx.Clear();
                 for (int i = 0; i < _items.Count; i++) if (_items[i].R != null && PaneLike(_items[i].R)) _paneIdx[_items[i].R.name] = i;

@@ -11,7 +11,6 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './server.mjs';
-import { makeCamKeys } from './camkeys.mjs';   // CAM360K: keys that mean a world direction even with the follow camera on
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const project = path.resolve(here, '..', '..');
@@ -151,11 +150,7 @@ if (only === '' || only === 'furniture') shops.push(async () => {
   check(/furn:sofa/.test(boxOf(save1)), 'the sofa waits in her put-away box: ' + boxOf(save1));
   // out by the mat
   let mark = s.lines.length;
-  // CAM360K: with the follow camera on, a click at the bottom of the screen walks her AWAY from the mat (the lens is behind her, the mat is behind the lens): walk south with the keys until the mat is on screen
-  const ckS = makeCamKeys({ page: s.page, lines: s.lines, sleep });
-  const csS = await ckS.camState();
-  if (csS && csS.active) await ckS.holdWorld(0, -1, 20000, () => { const t = s.spot('door_out'); return !!t && t.x > 40 && t.x < W - 40 && t.y > 90 && t.y < H - 70; });
-  else for (let k = 0; k < 6; k++) { const t = s.spot('door_out'); if (t && t.y < H - 70) break; await s.click({ x: W / 2, y: H - 80 }); await sleep(2500); }
+  for (let k = 0; k < 6; k++) { const t = s.spot('door_out'); if (t && t.y < H - 70) break; await s.click({ x: W / 2, y: H - 80 }); await sleep(2500); }
   const mat = s.spot('door_out');
   await s.shot('exit_tag');
   await s.click(mat || { x: W / 2, y: H - 60 });

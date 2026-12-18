@@ -547,7 +547,7 @@ namespace WorldTour.World.Gameplay
                 if (k.deleteKey.wasPressedThisFrame || k.backspaceKey.wasPressedThisFrame) { PutAway(); return; }
                 ArrowKeys(k);
             }
-            if (m != null && !_colorOpen && !Cam360.Active)   // CAM360K FALLBACK: while the look-around camera is on, furniture is moved with the keys only (Tab, arrows, Enter, R, Delete); picking by the mouse is off
+            if (m != null && !_colorOpen)
             {
                 Vector2 mp = m.position.ReadValue();
                 bool overUi = _ui.PointerOverUi();

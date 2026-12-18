@@ -231,7 +231,6 @@ if (only === '' || only === 'mouse') {
   const riffI = put(home0).findIndex(p => p[0] === 'furn:riff_bed');
   let it = s.item(riffI);
   check(!!it && it.id === 'furn:riff_bed', 'riff\'s bed shows on screen at ' + (it ? it.x + ',' + it.y : '?'));
-  check(!!it && it.x > 20 && it.x < 1366 - 20 && it.y > 20 && it.y < 768 - 20, 'the bed\'s centre is inside the picture (not above or beside it): ' + (it ? it.x + ',' + it.y : '?'));   // CAM360K: the old check passed at y = -15
   mark = s.lines.length;
   await s.click(it);
   check((await s.wait(/^WT_HOME_DECO lift id=furn:riff_bed/, 4000, mark)) >= 0, 'a click on a piece picks it up');

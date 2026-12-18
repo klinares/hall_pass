@@ -73,7 +73,7 @@ namespace WorldTour.Core.Progress
         public bool OrbitCamera;
         /// <summary>Stage CAM360D: she has seen the one-time hint about the orbit camera. Written only when true.</summary>
         public bool OrbitHintSeen;
-        /// <summary>Stage CAM360E / CAM360K FALLBACK: the look-around camera is an optional setting that starts OFF: null = off (the old fixed view; an old save that stored orbitCamera = true or nothing reads as off), "follow" (the follow camera) or "free" (orbit only). Written only for "follow" and "free".</summary>
+        /// <summary>Stage CAM360E: the look-around camera: null = "follow" (the default; an old save that stored orbitCamera = true, or nothing, reads as follow), "free" (orbit only) or "off" (the old fixed view). Written only when not null.</summary>
         public string LookCam;
     }
 

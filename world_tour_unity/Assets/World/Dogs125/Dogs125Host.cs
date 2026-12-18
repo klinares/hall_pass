@@ -441,13 +441,12 @@ namespace WorldTour.World.Dogs125
                 return;
             }
             Vector3 p = _game.Player.transform.position;
-            Dogs125Dog nearest = null; float best = float.MaxValue; int nKeep = 0;
+            Dogs125Dog nearest = null; float best = float.MaxValue;
             foreach (Dogs125Dog d in _dogs)
             {
                 if (d == null || !d.gameObject.activeInHierarchy || d.Hidden) continue;
                 float dd = Flat(p, d.transform.position);
                 if (dd < best) { best = dd; nearest = d; }
-                if (dd < Cam360Keep.InteractRange && nKeep < DogKeys.Length) { float hk = d.Model.Look.H; Cam360Keep.OfferBody(DogKeys[nKeep++], d.transform.position + Vector3.up * hk * 0.3f, d.transform.position + Vector3.up * (hk + 0.35f)); }   // CAM360K: the dogs near her (click targets and the pet prompt) stay on screen while the lens is pulled in
             }
             // a lead dog's owner waits while she is by it (the walker is paused, its Speed set to 0)
             foreach (Dogs125Dog d in _dogs) if (d != null && d.Kind == Dogs125Dog.Role.Lead) HoldOwner(d, d == nearest && best < 3.2f);
@@ -529,7 +528,6 @@ namespace WorldTour.World.Dogs125
             return false;
         }
 
-        static readonly string[] DogKeys = { "dog125a", "dog125b", "dog125c", "dog125d" };
         bool OnClick(Vector2 screen)
         {
             if (_dogs.Count == 0 || _game == null || !_game.IsFree || _game.Cam == null || _game.Player == null || _busy) return false;

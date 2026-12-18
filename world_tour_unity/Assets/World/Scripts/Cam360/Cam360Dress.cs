@@ -13,17 +13,6 @@ namespace WorldTour.World
     public static class Cam360Dress
     {
         static Cam360Set.Dress s_Data; static string s_Scene; static bool s_Pending; static GameObject s_Root;
-        // CAM360K: the six combined meshes are made with new Mesh(): a scene unload destroys the objects that use them but NOT the meshes (they live until the next unused-assets sweep). They are listed here and destroyed with
-        // their scene (sceneUnloaded) or when a place is begun again; one set per scene load, no growth over repeated visits.
-        static readonly List<Mesh> s_Meshes = new List<Mesh>(); static bool s_Hooked;
-        static void OnUnloaded(Scene sc) { if (sc.name == s_Scene) Release(); }
-        static void Release()
-        {
-            for (int i = 0; i < s_Meshes.Count; i++) if (s_Meshes[i] != null) Object.Destroy(s_Meshes[i]);
-            s_Meshes.Clear();
-            if (s_Root != null) Object.Destroy(s_Root);
-            s_Root = null; s_Pending = false;
-        }
 
         /// <summary>CAM360D: the dressing shows only while the orbit camera is on (it can be switched off in the card while she stands in the town).</summary>
         public static void Show(bool on) { if (s_Root != null) s_Root.SetActive(on); }
@@ -31,10 +20,9 @@ namespace WorldTour.World
         public static void Begin(string scene, Cam360Set set)
         {
             if (s_Root != null && s_Scene == scene) { s_Root.SetActive(true); return; }   // already built for this scene load (the card's switch turned on again)
-            if (!s_Hooked) { s_Hooked = true; SceneManager.sceneUnloaded += OnUnloaded; }
-            Release();   // CAM360K: the last place's meshes go (a scene load of the same name has already destroyed its objects)
+            s_Root = null;
             s_Data = set != null ? set.DressFor(scene) : null;
-            if (Cam360.TestMode && ((Application.absoluteURL ?? "").IndexOf("cam360dress=off", System.StringComparison.OrdinalIgnoreCase) >= 0 || Cam360Parts.Off("dress"))) s_Data = null;   // test only: measure the dressing's cost
+            if (Cam360.TestMode && (Application.absoluteURL ?? "").IndexOf("cam360dress=off", System.StringComparison.OrdinalIgnoreCase) >= 0) s_Data = null;   // test only: measure the dressing's cost
             s_Scene = scene; s_Pending = s_Data != null;
         }
 
@@ -103,7 +91,7 @@ namespace WorldTour.World
         {
             if (mb.v.Count == 0 || mat == null) return;
             var go = new GameObject(name); go.transform.SetParent(parent, false);
-            var mesh = new Mesh { name = name }; s_Meshes.Add(mesh);
+            var mesh = new Mesh { name = name };
             mesh.SetVertices(mb.v); mesh.SetNormals(mb.n); mesh.SetUVs(0, mb.uv); mesh.SetTriangles(mb.t, 0);
             mesh.RecalculateBounds();
             go.AddComponent<MeshFilter>().sharedMesh = mesh;

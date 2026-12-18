@@ -11,7 +11,6 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './server.mjs';
-import { makeCamKeys } from './camkeys.mjs';   // CAM360K: keys that mean a world direction even with the follow camera on
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const project = path.resolve(here, '..', '..');
@@ -119,10 +118,9 @@ if (only === '' || only === 'keyboard') {
 
   // walk down onto the mat and go out
   mark = s.lines.length;
-  // CAM360K: down the screen in the room's own view = world -z; with the follow camera on the keys are relative to the lens, so hold the keys that go south
-  const ckB = makeCamKeys({ page: s.page, lines: s.lines, sleep });
-  await ckB.holdWorld(0, -1, 20000, () => s.lines.slice(mark).some(l => /^WT_BOUTIQUE_DOOR ask=leave/.test(l)));
-  const ask = await s.wait(/^WT_BOUTIQUE_DOOR ask=leave/, 3000, mark);
+  await s.page.keyboard.down('ArrowDown');
+  const ask = await s.wait(/^WT_BOUTIQUE_DOOR ask=leave/, 20000, mark);
+  await s.page.keyboard.up('ArrowDown');
   check(ask >= 0, 'walking onto the mat asks "go out"');
   await sleep(900);
   await s.shot('go_out_card');
@@ -194,16 +192,15 @@ if (only === '' || only === 'mouse') {
   // the mat is off the bottom of the screen from the mirror: click the ground toward it until it shows, like a hand would
   // TEST12C (camera-agnostic): when the mat is not on the screen, walk toward it with the key (down the screen, the mat is at the door side) until it shows; then click it
   const matOn = t => !!t && t.x > 40 && t.x < W - 40 && t.y > 90 && t.y < H - 60;
-  const ckB2 = makeCamKeys({ page: s.page, lines: s.lines, sleep });
   for (let k = 0; k < 8; k++) {
     const t = s.spot('door_out'); if (matOn(t) || s.lines.slice(mark).some(l => /^WT_BOUTIQUE_DOOR ask=leave/.test(l))) break;
-    await ckB2.holdWorld(0, -1, 700); await sleep(500);   // CAM360K: south by the world, whichever way the lens looks
+    await s.page.keyboard.down('KeyS'); await sleep(700); await s.page.keyboard.up('KeyS'); await sleep(500);
   }
   const mat = s.spot('door_out');
   console.log('  mat target ' + JSON.stringify(mat) + ' ' + s.last(/^WT_BOUTIQUE_TARGETS/));
   if (s.lines.slice(mark).some(l => /^WT_BOUTIQUE_DOOR ask=leave/.test(l))) console.log('  the walk by key reached the mat: the card is already up');
   else if (matOn(mat)) await s.click(mat);
-  else { console.log('  mat still off screen: finishing the walk with the key'); await ckB2.holdWorld(0, -1, 3000); }
+  else { console.log('  mat still off screen: finishing the walk with the key'); await s.page.keyboard.down('KeyS'); await sleep(3000); await s.page.keyboard.up('KeyS'); }
   check((await s.wait(/^WT_BOUTIQUE_DOOR ask=leave/, 25000, mark)) >= 0, 'a click on the mat walks her onto it and asks "go out"');
   await sleep(900);
   b = s.button('go_out');

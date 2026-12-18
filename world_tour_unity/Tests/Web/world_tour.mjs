@@ -63,17 +63,6 @@ const target = name => {
   const t = targets(); const m = t && new RegExp(`${name}=(-?\\d+):(-?\\d+)(?:;(\\w*))?`).exec(t); return m ? { x: +m[1], y: +m[2], mode: m[3] || '' } : null; };
 const modeNow = () => { const t = targets(); const m = t && / mode=(\w+)/.exec(t); return m ? m[1] : ''; };
 const shot = async (name) => { try { await page.screenshot({ path: path.join(shotsDir, `${name}_${vw}x${vh}.png`) }); } catch (e) {} };
-// CAM360K: with the follow camera on, W goes away from the lens, not north; the key walk below reads the lens heading from the Cam360Hook state line (only present with ?wt_test) and presses the keys that go the wanted WORLD way. Camera off or no line: the old W = +z mapping.
-let camFwdAt = 0, camFwd = null;
-const camHeading = async () => {
-  if (Date.now() - camFwdAt < 250) return camFwd;
-  camFwdAt = Date.now();
-  try { await page.evaluate(() => window.__wtInstance.SendMessage('Cam360Hook', 'Cmd', 'state')); } catch (e) { return camFwd; }
-  await sleep(60);
-  const l = lastLine(/^WT_CAM360 state/), m = l && / fwd=(-?[\d.]+):(-?[\d.]+):(-?[\d.]+)/.exec(l), a = l && /active=(\d)/.exec(l);
-  if (m && a && +a[1] === 1) { const n = Math.hypot(+m[1], +m[3]) || 1; camFwd = { x: +m[1] / n, z: +m[3] / n }; } else camFwd = null;
-  return camFwd;
-};
 const focus = async () => { await page.evaluate(() => { const c = document.getElementById('unity-canvas'); if (c) c.focus(); }); };
 const saveJson = async () => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('worldtour.v1')); } catch (e) { return null; } });
 const key = async (k, d = 120) => { await page.keyboard.press(k); await sleep(d); };
@@ -243,11 +232,7 @@ async function approach(name, doneRe, label, tries = 150) {   // 8.4: 90 tries (
           }
         }
         if (Date.now() < escapeUntil) { dx = escapeDir[0] * 5; dz = escapeDir[1] * 5; }
-        const cf = await camHeading();
-        if (cf) {   // the lens heading cf: forward part f and right part r of the way to go
-          const dd = Math.hypot(dx, dz) || 1, f = (dx * cf.x + dz * cf.z) / dd, r = (dx * cf.z - dz * cf.x) / dd;
-          await set('KeyD', r > 0.35); await set('KeyA', r < -0.35); await set('KeyW', f > 0.35); await set('KeyS', f < -0.35);
-        } else { await set('KeyD', dx > 0.6); await set('KeyA', dx < -0.6); await set('KeyW', dz > 0.6); await set('KeyS', dz < -0.6); }
+        await set('KeyD', dx > 0.6); await set('KeyA', dx < -0.6); await set('KeyW', dz > 0.6); await set('KeyS', dz < -0.6);
       }
       const hit = await waitLine(doneRe, 300, m0);
       if (hit) return hit;

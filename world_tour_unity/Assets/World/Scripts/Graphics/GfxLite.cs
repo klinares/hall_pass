@@ -111,25 +111,14 @@ namespace WorldTour.World.Graphics
         static readonly HashSet<int> s_Pinned = new HashSet<int>();   // walkers kept shown for good (lead dogs' owners)
 
         /// <summary>
-        /// Keeps this walker shown (the owner of a lead dog must not be one of the hidden ones). If the thinning had hidden it, it is shown again and one other walker that is
-        /// shown, not pinned and not a talkable townsperson is hidden in its place, so Lite does not draw more figures. Returns true when the walker is shown afterwards.
+        /// Keeps this shown walker shown for good (the owner of a lead dog must not be thinned out later). A walker the thinning had already hidden is NOT brought back: that
+        /// would draw one more figure on Lite. Returns true when the walker is shown.
         /// </summary>
         public static bool Pin(GameObject g)
         {
             if (!s_On || g == null) return g != null && g.activeInHierarchy;
             s_Pinned.Add(g.GetInstanceID()); s_Seen.Add(g.GetInstanceID());
-            if (!s_Thinned.Contains(g)) return g.activeInHierarchy;
-            s_Thinned.Remove(g); g.SetActive(true);
-            GameObject sub = null;
-            foreach (GameObject w in LiteLevel.Walkers)
-            {
-                if (w == null || w == g || !w.activeInHierarchy || s_Pinned.Contains(w.GetInstanceID())) continue;
-                if (w.GetComponentInChildren<Townsperson>(true) != null || w.GetComponentInParent<Townsperson>() != null) continue;
-                if (sub == null || string.CompareOrdinal(w.name, sub.name) > 0) sub = w;
-            }
-            if (sub != null) { sub.SetActive(false); s_Thinned.Add(sub); s_Seen.Add(sub.GetInstanceID()); }
-            Debug.Log("WT_GFX_LITE pin walker=" + g.name + " swapped_with=" + (sub != null ? sub.name : "none"));
-            return true;
+            return g.activeInHierarchy;
         }
 
         static void Restore()

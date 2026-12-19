@@ -208,7 +208,8 @@ namespace WorldTour.World.Dogs125
             _build = new Build12(7000, 36000);
             foreach (Dog125Entry e in Data.dogs) _ids.Add(e.id);
             HideOldRunDogs(scene);
-            List<Town12Walker> owners = PickOwners();
+            int leadsWanted = 0; foreach (Dog125Entry en in Data.dogs) if (en.place != "run" && en.place != "bakery" && en.place != "basket" && en.place != "window") leadsWanted++;
+            List<Town12Walker> owners = PickOwners(leadsWanted);
             Town12Walker rider = PickRider();
             Hub12Walk walk = UnityEngine.Object.FindFirstObjectByType<Hub12Walk>();
             int nextOwner = 0, runIndex = 0;
@@ -284,12 +285,13 @@ namespace WorldTour.World.Dogs125
         }
 
         /// <summary>The walkers (people on foot, not riders) whose whole path lies on the main street or its sidewalks: the owners the lead dogs walk with.</summary>
-        static List<Town12Walker> PickOwners()
+        static List<Town12Walker> PickOwners(int wanted)
         {
             var list = new List<Town12Walker>();
             foreach (Town12Walker w in UnityEngine.Object.FindObjectsByType<Town12Walker>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (w == null || w.path == null || w.path.Length < 2 || w.GetComponent<Town12Pose>() != null) continue;
+                if (WorldTour.World.LiteLevel.On && !w.gameObject.activeInHierarchy) continue;   // Lite hides every second walker: no dog on a hidden owner
                 Char12Body body = w.GetComponentInChildren<Char12Body>(true);
                 if (body == null || body.kind != Char12Body.Kind.Human) continue;
                 float len = 0f; bool onStreet = true;
@@ -301,6 +303,27 @@ namespace WorldTour.World.Dogs125
                 if (onStreet && len > 12f && w.speed <= 1.5f) list.Add(w);
             }
             list.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+            if (WorldTour.World.LiteLevel.On && list.Count < wanted)
+            {
+                // Lite hides every second walker, so fewer than the lead dogs need are left on the street. Take the shown walkers whose path keeps closest to the street
+                // (no hidden walker is brought back: Lite draws no more people than before).
+                var extra = new List<KeyValuePair<float, Town12Walker>>();
+                foreach (Town12Walker w in UnityEngine.Object.FindObjectsByType<Town12Walker>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                {
+                    if (w == null || list.Contains(w) || w.path == null || w.path.Length < 2 || w.GetComponent<Town12Pose>() != null || !w.gameObject.activeInHierarchy || w.speed > 1.5f) continue;
+                    Char12Body body = w.GetComponentInChildren<Char12Body>(true);
+                    if (body == null || body.kind != Char12Body.Kind.Human) continue;
+                    float len = 0f, off = 0f;
+                    for (int i = 0; i < w.path.Length; i++)
+                    {
+                        if (i > 0) len += Vector3.Distance(w.path[i - 1], w.path[i]);
+                        off = Mathf.Max(off, Mathf.Max(9.0f - w.path[i].z, w.path[i].z - 22.5f, 0f));
+                    }
+                    if (len > 12f) extra.Add(new KeyValuePair<float, Town12Walker>(off, w));
+                }
+                extra.Sort((a, b) => a.Key != b.Key ? a.Key.CompareTo(b.Key) : string.CompareOrdinal(a.Value.name, b.Value.name));
+                for (int i = 0; i < extra.Count && list.Count < wanted; i++) list.Add(extra[i].Value);
+            }
             return list;
         }
 

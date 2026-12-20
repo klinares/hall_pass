@@ -11,6 +11,19 @@ mergeInto(LibraryManager.library, {
       return 0;
     } catch (e) { return 0; }
   },
+  // Stage 21 (IPAD3): what the page knows about its own box, in CSS pixels. what: 0 inner width, 1 inner height, 2..5 safe-area inset top, right, bottom, left (env(safe-area-inset-*), 0 when the page is not drawn edge to edge).
+  WT_ViewInfo: function (what) {
+    try {
+      if (what === 0) return Math.round(window.innerWidth || 0);
+      if (what === 1) return Math.round(window.innerHeight || 0);
+      var side = ["top", "right", "bottom", "left"][what - 2];
+      if (!side) return 0;
+      var d = window.__wtInsetProbe;
+      if (!d) { d = document.createElement("div"); d.setAttribute("aria-hidden", "true"); d.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;"; document.body.appendChild(d); window.__wtInsetProbe = d; }
+      d.style.paddingTop = "env(safe-area-inset-" + side + ", 0px)";
+      return Math.round(parseFloat(getComputedStyle(d).paddingTop) || 0);
+    } catch (e) { return 0; }
+  },
   // heapbar=on (iPad profile only): a small figure in a corner, the wasm heap in MB and the peak, updated twice a second. Digits only, no words.
   WT_HeapBarShow: function () {
     try {

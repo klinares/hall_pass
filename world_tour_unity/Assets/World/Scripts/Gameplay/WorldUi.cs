@@ -905,6 +905,18 @@ namespace WorldTour.World.Gameplay
             if (PanelOpen || DialogOpen) return true;
             return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
         }
+
+        static readonly List<RaycastResult> s_Hits = new List<RaycastResult>();
+        /// <summary>The click-position version: a mouse click asks the event system as before; a finger tap (Stage 21) is tested by a ray cast at its own position, since the mouse pointer says nothing about it.</summary>
+        public bool PointerOverUi(Vector2 screenPos)
+        {
+            if (!TouchInput.CurrentIsTouch) return PointerOverUi();
+            if (PanelOpen || DialogOpen) return true;
+            if (EventSystem.current == null) return false;
+            s_Hits.Clear();
+            EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = screenPos }, s_Hits);
+            return s_Hits.Count > 0;
+        }
     }
 
     /// <summary>

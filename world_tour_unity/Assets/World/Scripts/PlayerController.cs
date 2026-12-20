@@ -107,11 +107,23 @@ namespace WorldTour.World
 
             Vector2 key = ReadKeys();
             Vector3 move = Vector3.zero;
+            float stickScale = 1f;
+            TouchInput.Poll();
+            if (key.sqrMagnitude <= 0.01f && TouchInput.Stick.sqrMagnitude > 0.0001f)
+            {
+                key = TouchInput.Stick;   // Stage 21: the on-screen joystick (analog; full push = key speed)
+                stickScale = Mathf.Clamp01(key.magnitude);
+                key = key.normalized;
+            }
 
             var mouse = Mouse.current;
-            if (mouse != null && mouse.leftButton.wasPressedThisFrame && cam != null)
+            // a click, or (Stage 21) a finger tap: both go down the same pick path below
+            bool pressed = false, fromTouch = false; Vector2 sp = default(Vector2);
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame) { pressed = true; sp = mouse.position.ReadValue(); }
+            else if (TouchInput.Tap) { pressed = true; fromTouch = true; sp = TouchInput.TapPos; }
+            if (pressed && cam != null)
             {
-                Vector2 sp = mouse.position.ReadValue();
+                TouchInput.CurrentIsTouch = fromTouch;
                 // the click that closed a card or a panel arrives in the first frame the world is hers again (a quick click is down and up in one frame): it must not also walk her
                 bool closedACard = Time.frameCount - lastPausedFrame <= 1;
                 bool onUi = !closedACard && WorldInput.ClickIsOnUi != null && WorldInput.ClickIsOnUi(sp);
@@ -124,6 +136,7 @@ namespace WorldTour.World
                         SetTarget(ray.GetPoint(t));
                     }
                 }
+                TouchInput.CurrentIsTouch = false;
             }
 
             if (key.sqrMagnitude > 0.01f)
@@ -145,7 +158,7 @@ namespace WorldTour.World
             }
 
             Vector3 before = transform.position;
-            Vector3 delta = move * (speed * Time.deltaTime);
+            Vector3 delta = move * (speed * stickScale * Time.deltaTime);
             Vector3 pos = Obstacle.SlideStep(before, delta, pushOutFn, blockedFn);
             pos.y = 0;
             transform.position = pos;

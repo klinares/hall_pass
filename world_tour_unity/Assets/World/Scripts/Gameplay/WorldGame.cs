@@ -141,11 +141,13 @@ namespace WorldTour.World.Gameplay
 
             _ui = WorldUi.Create(_assets);
             _ui.AddHud(store);
+            TouchMode.Init(Application.absoluteURL ?? "");   // Stage 21: touch tablets (or touch=on) get the joystick and the action button
+            if (TouchMode.On) TouchControls.Create(_ui);
             gameObject.AddComponent<PlayTimer>();
             ThemeSkin.Attach(gameObject, _ui.Stack);
             gameObject.AddComponent<FocusNavigator>().Init(_ui.Stack, _ui.Hud);
             _ui.Stack.TopChanged += OnTopChanged;
-            WorldInput.ClickIsOnUi = _ => _ui != null && _ui.PointerOverUi();
+            WorldInput.ClickIsOnUi = p => _ui != null && _ui.PointerOverUi(p);
             WorldInput.ClickUsed = OnWorldClick;
             SceneManager.sceneLoaded += OnSceneLoaded;
             _shop = gameObject.AddComponent<WorldShop>();   // phase 8.3: the wardrobe trunk and the backstage shop (see the wardrobe region below)
@@ -1148,6 +1150,15 @@ namespace WorldTour.World.Gameplay
 
         /// <summary>Test hook (only with ?wt_test, stage 12.5 DOGS): "where", "pet:&lt;n&gt;", "tp:&lt;n&gt;", "visit", "sheet", "unsheet" or "reset" for the dogs in town (Dogs125Host, through <see cref="Dogs125Bridge"/>). Nothing happens with the dogs switch off.</summary>
         public void TestDogs125(string cmd) { if (TestMode) Dogs125Bridge.Test(cmd); }
+
+        /// <summary>Test hook (only with ?wt_test, stage 21): "state" logs the touch layer (WT_TOUCH state ...), "rects" the size of every tappable control in CSS pixels.</summary>
+        public void TestTouch(string cmd)
+        {
+            if (!TestMode) return;
+            var tc = TouchControls.Instance;
+            if (cmd == "state") Debug.Log(tc != null ? tc.StateLine() : "WT_TOUCH state on=0");
+            else if (cmd == "rects" && tc != null) tc.LogRects();
+        }
 
         /// <summary>Test hook (only with ?wt_test, 12.5 part 3): "state" logs <c>WT_EPROMPT state winner=&lt;id&gt; verb=&lt;verb&gt; d=&lt;m&gt; shown=&lt;n&gt; texts=&lt;a|b&gt;</c>: the E winner of the last completed frame and every "E:" prompt now on screen (never more than one).</summary>
         public void TestEPrompt(string cmd)

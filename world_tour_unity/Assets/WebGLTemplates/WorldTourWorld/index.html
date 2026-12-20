@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>{{{ PRODUCT_NAME }}}</title>
   <link rel="icon" href="data:,">
   <style>
@@ -12,9 +12,16 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      touch-action: none;
+      overscroll-behavior: none;
       background: #fdb1cb;
     }
     #unity-canvas {
+      touch-action: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
       display: block;
       width: 100%;
       height: 100%;

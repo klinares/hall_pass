@@ -84,6 +84,15 @@ namespace WorldTour.World
                 Merge(req.downloadHandler.text);
                 _fileLoaded = true;
             }
+            if (IpadProfile.On && IndexName == "places.json")
+            {
+                // Stage 21: an optional second index for the iPad profile (places_ipad.json): bundles built for the texture formats iOS has (ETC2) replace the desktop ones. A site without it keeps places.json.
+                using (var req2 = UnityWebRequest.Get(BaseUrl + "places_ipad.json"))
+                {
+                    yield return req2.SendWebRequest();
+                    if (req2.result == UnityWebRequest.Result.Success) Merge(req2.downloadHandler.text);
+                }
+            }
         }
 
         static IEnumerator Download(Entry e)

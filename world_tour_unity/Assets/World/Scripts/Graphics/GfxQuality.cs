@@ -203,7 +203,7 @@ namespace WorldTour.World.Graphics
         {
             Shader.SetGlobalFloat("_WT_Sway", 1f);
             Shader.SetGlobalFloat("_WT_Lite", s_Level == GfxLevel.Lite ? 1f : 0f);
-            QualitySettings.globalTextureMipmapLimit = s_Level == GfxLevel.Lite ? 1 : 0;
+            QualitySettings.globalTextureMipmapLimit = IpadProfile.On ? IpadProfile.TextureLimit : (s_Level == GfxLevel.Lite ? 1 : 0);   // Stage 21: the iPad profile caps textures one step lower than Lite
             ApplyPipeline();
             ApplyVolume();
             ApplySun();

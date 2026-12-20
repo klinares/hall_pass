@@ -17,9 +17,9 @@ namespace WorldTour.World
         /// <summary>The reason it is on or off (logged): "device", "url on", "url off", "desktop".</summary>
         public static string Why = "desktop";
         /// <summary>Texture quality cap on the iPad profile (QualitySettings.globalTextureMipmapLimit): 1 halves each side, 2 quarters it.</summary>
-        public const int TextureLimit = 1;
-        /// <summary>The extra thinning of crowd figures on the iPad profile: this fraction of what Lite keeps (Lite keeps 0.5).</summary>
-        public const float CrowdFactor = 0.5f;
+        public const int TextureLimit = 2;
+        /// <summary>The share of venue crowd figures the iPad profile keeps (Lite keeps 0.5). Ambient walkers and Brasswick's people stay as Lite has them (dog owners and the sticker hunt need them).</summary>
+        public const float CrowdFraction = 0.35f;
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         [DllImport("__Internal")] static extern int WT_IpadHint();

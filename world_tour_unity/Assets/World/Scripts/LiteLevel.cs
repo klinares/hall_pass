@@ -12,8 +12,8 @@ namespace WorldTour.World
         /// <summary>True while the Lite graphics level is in effect.</summary>
         public static bool On;
 
-        /// <summary>1 normally, 0.5 in Lite: far crowd figures and ambient walkers are halved.</summary>
-        public static float CrowdScale { get { return On ? 0.5f : 1f; } }
+        /// <summary>1 normally, 0.5 in Lite (0.35 on the iPad profile): far crowd figures and ambient walkers are halved.</summary>
+        public static float CrowdScale { get { return On ? (IpadProfile.On ? IpadProfile.CrowdFraction : 0.5f) : 1f; } }
 
         /// <summary>Ambient walkers (Town12Walker holders), registered when they wake.</summary>
         public static readonly List<GameObject> Walkers = new List<GameObject>();

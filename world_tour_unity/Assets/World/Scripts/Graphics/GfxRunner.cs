@@ -59,6 +59,7 @@ namespace WorldTour.World.Graphics
         {
             string url = Application.absoluteURL ?? "";
             _test = url.IndexOf("wt_test", StringComparison.OrdinalIgnoreCase) >= 0;
+            IpadProfile.Init(url);   // Stage 21: before the level, so an iPad starts in Lite
             GfxQuality.Init(_test ? Query(url, "wt_gfx") : null);
             _fixedTime = _test ? Query(url, "wt_time") : null;
             if (!string.IsNullOrEmpty(_fixedTime) && !GameClock.Set(_fixedTime)) Debug.LogWarning("[gfx] unknown wt_time " + _fixedTime);

@@ -122,11 +122,13 @@ namespace WorldTour.World.Graphics
             s_Inited = true;
             GraphicsPrefs.Changed += OnPrefsChanged;
             string why = "start";
+            bool ipad = IpadProfile.On && string.IsNullOrEmpty(forced);   // Stage 21: iPad starts in Lite, the same switch ?wt_gfx=lite uses
+            if (ipad) forced = "lite";
             if (forced == "fast" || forced == "pretty" || forced == "lite")
             {
                 s_Forced = true; s_Measured = true;
                 s_Level = forced == "lite" ? GfxLevel.Lite : (forced == "fast" ? GfxLevel.Fast : GfxLevel.Pretty);
-                if (s_Level == GfxLevel.Lite) s_LiteWhy = "forced";
+                if (s_Level == GfxLevel.Lite) s_LiteWhy = ipad ? "ipad" : "forced";
             }
             else
             {

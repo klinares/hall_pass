@@ -101,6 +101,31 @@ namespace WorldTour.World.Graphics.Tests
             Assert.AreEqual(GfxQuality.LiteMinScale, GfxQuality.LiteScaleFor(3840, 2160), 0.001f);   // never below the floor
             Assert.AreEqual(0.7f, GfxQuality.LiteScaleFor(800, 600), 0.001f);       // small canvases are never scaled up past 0.7
             Assert.AreEqual(0.7f, GfxQuality.LiteScaleFor(0, 0), 0.001f);
+    
+        [Test]
+        public void IpadProfileDecidesFromTheUrlFirstThenTheDevice()
+        {
+            string why;
+            Assert.IsFalse(IpadProfile.Decide(null, false, out why)); Assert.AreEqual("desktop", why);   // a desktop never selects it
+            Assert.IsTrue(IpadProfile.Decide(null, true, out why)); Assert.AreEqual("device", why);
+            Assert.IsTrue(IpadProfile.Decide("on", false, out why)); Assert.AreEqual("url on", why);     // test override, desktop
+            Assert.IsFalse(IpadProfile.Decide("off", true, out why)); Assert.AreEqual("url off", why);   // test override, an iPad
+            Assert.IsTrue(IpadProfile.Decide("1", false, out why));
+            Assert.IsFalse(IpadProfile.Decide("0", true, out why));
+            Assert.IsFalse(IpadProfile.Decide("maybe", false, out why));    // nonsense falls back to the device
+            Assert.IsTrue(IpadProfile.Decide("maybe", true, out why));
         }
+
+        [Test]
+        public void IpadProfileReadsItsUrlKeys()
+        {
+            Assert.AreEqual("on", IpadProfile.Query("https://x/index.html?wt_test=1&ipad=on&heapbar=on", "ipad"));
+            Assert.AreEqual("off", IpadProfile.Query("https://x/?IPAD=off#top", "ipad"));
+            Assert.IsNull(IpadProfile.Query("https://x/index.html", "ipad"));
+            Assert.IsNull(IpadProfile.Query("", "ipad"));
+            Assert.IsNull(IpadProfile.Query(null, "ipad"));
+            Assert.IsFalse(IpadProfile.On, "edit-mode (desktop) is never the iPad profile");
+        }
+    }
 }
 }

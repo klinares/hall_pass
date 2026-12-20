@@ -177,6 +177,20 @@ namespace WorldTour.World.Steam15.Editor
             string outDir = Arg("-bundleOut") ?? "D:/repos/scratchbuild/steam15/site1/Bundles";
             string scene = Arg("-scene") ?? ScenePath;
             string id = Arg("-placeId") ?? "steam15";
+            // Stage 21 (IPAD2): -webglTex astc|etc2|dxt|generic picks the WebGL texture compression the bundle's textures are built for (same flag as BuildWeb.BuildWorld; kept in Library/, not in ProjectSettings)
+            string tex = Arg("-webglTex");
+            if (!string.IsNullOrEmpty(tex))
+            {
+                switch (tex.ToLowerInvariant())
+                {
+                    case "astc": EditorUserBuildSettings.webGLBuildSubtarget = WebGLTextureSubtarget.ASTC; break;
+                    case "etc2": EditorUserBuildSettings.webGLBuildSubtarget = WebGLTextureSubtarget.ETC2; break;
+                    case "dxt": EditorUserBuildSettings.webGLBuildSubtarget = WebGLTextureSubtarget.DXT; break;
+                    case "generic": EditorUserBuildSettings.webGLBuildSubtarget = WebGLTextureSubtarget.Generic; break;
+                    default: Debug.LogError("S15B -webglTex must be astc, etc2, dxt or generic"); EditorApplication.Exit(1); return;
+                }
+            }
+            Debug.Log("S15B texture subtarget " + EditorUserBuildSettings.webGLBuildSubtarget);
             string tmp = outDir + "_tmp"; if (Directory.Exists(tmp)) Directory.Delete(tmp, true); Directory.CreateDirectory(tmp); Directory.CreateDirectory(outDir);
             var m = BuildPipeline.BuildAssetBundles(tmp, new[] { new AssetBundleBuild { assetBundleName = id + ".bundle", assetNames = new[] { scene } } }, (Arg("-uncompressed") == "1" ? BuildAssetBundleOptions.UncompressedAssetBundle : BuildAssetBundleOptions.ChunkBasedCompression) | BuildAssetBundleOptions.StrictMode, BuildTarget.WebGL);
             if (m == null) { Debug.LogError("S15B bundle build failed"); EditorApplication.Exit(1); return; }

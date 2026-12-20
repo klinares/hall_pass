@@ -92,9 +92,13 @@ namespace WorldTour.World.Audio
 
         static AudioClip Clip(string name, float[] data)
         {
-            AudioClip clip = AudioClip.Create(name, data.Length, 1, WorldSynth.SampleRate, false);
-            clip.SetData(data, 0);
-            return clip;
+            try
+            {
+                AudioClip clip = AudioClip.Create(name, data.Length, 1, WorldSynth.SampleRate, false);
+                clip.SetData(data, 0);
+                return clip;
+            }
+            catch (System.Exception e) { Debug.LogWarning("[sound] could not make clip " + name + ": " + e.Message); return null; }   // Stage 21: a failing clip must not stop the game starting
         }
 
         /// <summary>The five cue clips. In the Editor straight from the project; in the 3D build from the WorldAudioBank scene (no Resources folder, so the 2D build has none of it).</summary>

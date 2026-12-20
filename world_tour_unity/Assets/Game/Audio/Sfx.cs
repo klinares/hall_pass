@@ -141,7 +141,7 @@ namespace WorldTour.Game.Audio
                 catch (Exception e) { Debug.LogWarning("[sound] could not make " + (SfxId)k + ": " + e.Message); data = null; }
                 if (data != null)
                 {
-                    _clips[k] = MakeClip("wt_" + ((SfxId)k).ToString().ToLowerInvariant(), data, sr);
+                    _clips[k] = TryMakeClip("wt_" + ((SfxId)k).ToString().ToLowerInvariant(), data, sr);
                     _gain[k] = GainFor((SfxId)k, data);
                 }
                 yield return null;
@@ -224,6 +224,21 @@ namespace WorldTour.Game.Audio
             AudioClip clip = AudioClip.Create(name, data.Length, 1, sr, false);
             clip.SetData(data, 0);
             return clip;
+        }
+
+        /// <summary>MakeClip that never throws (Stage 21: a browser with no working Web Audio, or a failing SetData, must not stop the game starting). Null when the clip could not be made.</summary>
+        static AudioClip TryMakeClip(string name, float[] data, int sr)
+        {
+            try { return MakeClip(name, data, sr); }
+            catch (Exception e) { Debug.LogWarning("[sound] could not make clip " + name + ": " + e.Message); return null; }
+        }
+
+        /// <summary>True on the frame a mouse button, a key, a finger or a pen goes down (the gesture that lets a browser start sound). Stage 21: touch counts.</summary>
+        public static bool AnyPressThisFrame()
+        {
+            Mouse m = Mouse.current; Keyboard k = Keyboard.current; Pointer p = Pointer.current; Touchscreen t = Touchscreen.current;
+            return (m != null && m.leftButton.wasPressedThisFrame) || (k != null && k.anyKey.wasPressedThisFrame)
+                || (p != null && p.press.wasPressedThisFrame) || (t != null && t.primaryTouch.press.wasPressedThisFrame);
         }
 
         /// <summary>Lets sound play from now on. Called by the start card's click; the first press anywhere does it too.</summary>
@@ -334,9 +349,7 @@ namespace WorldTour.Game.Audio
         {
             if (s_Unlocked) return;
             // main.js: addEventListener('pointerdown', unlock, { once: true }). Keyboard counts too: she can play from the keys alone.
-            Mouse m = Mouse.current;
-            Keyboard k = Keyboard.current;
-            if ((m != null && m.leftButton.wasPressedThisFrame) || (k != null && k.anyKey.wasPressedThisFrame)) Unlock();
+            if (AnyPressThisFrame()) Unlock();
         }
     }
 }

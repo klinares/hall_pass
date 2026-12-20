@@ -134,8 +134,10 @@ namespace WorldTour.World.Gameplay
             yield return Boot.BootForWorld();
             SaveStore store = Boot.Store;
             if (store != null) GameSettings.Bind(store); else GameSettings.Apply();
-            Sfx.Prepare();
-            _audio = WorldAudio.Attach(gameObject);
+            try { Sfx.Prepare(); }
+            catch (Exception e) { Debug.LogWarning("[sound] Sfx.Prepare failed: " + e.Message); }   // Stage 21: sound trouble must never stop the boot
+            try { _audio = WorldAudio.Attach(gameObject); }
+            catch (Exception e) { Debug.LogWarning("[sound] WorldAudio failed: " + e.Message); _audio = null; }
 
             _ui = WorldUi.Create(_assets);
             _ui.AddHud(store);
@@ -424,8 +426,7 @@ namespace WorldTour.World.Gameplay
         void UnlockSoundOnFirstPress()
         {
             if (_soundUnlocked) return;
-            Mouse m = Mouse.current; Keyboard k = Keyboard.current;
-            if ((m != null && m.leftButton.wasPressedThisFrame) || (k != null && k.anyKey.wasPressedThisFrame))
+            if (Sfx.AnyPressThisFrame())   // Stage 21: a finger tap counts as well as a click or a key
             {
                 _soundUnlocked = true;
                 Sfx.Unlock();

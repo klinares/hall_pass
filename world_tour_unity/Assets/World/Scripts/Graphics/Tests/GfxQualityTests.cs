@@ -101,7 +101,8 @@ namespace WorldTour.World.Graphics.Tests
             Assert.AreEqual(GfxQuality.LiteMinScale, GfxQuality.LiteScaleFor(3840, 2160), 0.001f);   // never below the floor
             Assert.AreEqual(0.7f, GfxQuality.LiteScaleFor(800, 600), 0.001f);       // small canvases are never scaled up past 0.7
             Assert.AreEqual(0.7f, GfxQuality.LiteScaleFor(0, 0), 0.001f);
-    
+        }
+
         [Test]
         public void IpadProfileDecidesFromTheUrlFirstThenTheDevice()
         {
@@ -126,6 +127,5 @@ namespace WorldTour.World.Graphics.Tests
             Assert.IsNull(IpadProfile.Query(null, "ipad"));
             Assert.IsFalse(IpadProfile.On, "edit-mode (desktop) is never the iPad profile");
         }
-    }
 }
 }

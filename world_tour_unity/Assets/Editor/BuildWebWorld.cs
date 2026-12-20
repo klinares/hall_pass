@@ -241,6 +241,23 @@ public static partial class BuildWeb
                 !EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.WebGL, BuildTarget.WebGL))
                 throw new Exception("could not switch the active build target to Web");
             UnityEditor.WebGL.UserBuildSettings.codeOptimization = UnityEditor.WebGL.WasmCodeOptimization.DiskSizeLTO;
+            // Stage 21 (IPAD2): -webglTex astc|etc2|dxt|generic picks the WebGL texture compression for this build (EditorUserBuildSettings, kept in Library/, so ProjectSettings is not touched). Without the flag the setting stays as it is.
+            string texArg = Arg("-webglTex");
+            if (!string.IsNullOrEmpty(texArg))
+            {
+                WebGLTextureSubtarget want;
+                switch (texArg.ToLowerInvariant())
+                {
+                    case "astc": want = WebGLTextureSubtarget.ASTC; break;
+                    case "etc2": want = WebGLTextureSubtarget.ETC2; break;
+                    case "dxt": want = WebGLTextureSubtarget.DXT; break;
+                    case "generic": want = WebGLTextureSubtarget.Generic; break;
+                    default: throw new Exception("-webglTex must be astc, etc2, dxt or generic, not " + texArg);
+                }
+                Debug.Log("WT_WEBGLTEX was " + EditorUserBuildSettings.webGLBuildSubtarget + " now " + want);
+                EditorUserBuildSettings.webGLBuildSubtarget = want;
+            }
+            Debug.Log("WT_WEBGLTEX subtarget=" + EditorUserBuildSettings.webGLBuildSubtarget);
             EditorUserBuildSettings.development = false;
             string[] playerScenes = WorldScenes;
             string[] bundleScenes = SplitBundleScenes126(ref playerScenes);   // 12.6 (SPEED126): empty unless -bundles126 on

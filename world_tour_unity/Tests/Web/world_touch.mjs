@@ -277,7 +277,18 @@ if (st.verb === '') { mk = S.lines.length; const p1 = (await S.state()).presses;
   const folks = () => { const tl = S.last(/^WT_HUB_TARGETS/); return tl ? [...tl.matchAll(/ folk(\d+)=(-?\d+):(-?\d+):(-?[\d.]+):(-?[\d.]+):(on|off)/g)].map(m => ({ i: +m[1], sx: +m[2], sy: +m[3], wx: +m[4], wz: +m[5], on: m[6] === "on" })) : []; };
   let fl = folks(); results.notes.folk = fl.length;
   const css = (await S.state()).css;
-  const vis = fl.filter(f => f.on && f.sx * css > 120 && f.sx * css < W - 220 && f.sy * css > 140 && f.sy * css < H - 220);
+  const inView = f => f.on && f.sx * css > 120 && f.sx * css < W - 220 && f.sy * css > 140 && f.sy * css < H - 220;
+  // a dog standing at the tap spot takes the click (its card opens instead of the talk), so only a person with no dog near is tapped.
+  // The game's click radius for a dog is 7% of the screen height; 0.1 leaves room for the logged point being mid-body.
+  const dogsOn = () => { const tl = S.last(/^WT_DOGS125_TARGETS/); return tl ? [...tl.matchAll(/ \d+=(-?\d+):(-?\d+):(on|off)/g)].filter(m => m[3] === 'on').map(m => ({ x: +m[1] * css, y: +m[2] * css })) : []; };
+  const clear = f => dogsOn().every(d => Math.hypot(d.x - f.sx * css, d.y - f.sy * css) > H * 0.1);
+  let vis = fl.filter(inView);
+  if (vis.length) {
+    let pick = vis.find(clear);
+    for (let n = 0; n < 60 && !pick; n++) { await sleep(500); fl = folks(); vis = fl.filter(inView); pick = vis.find(clear); }
+    check(!!pick, "a townsperson with no dog at the tap spot is on screen");
+    if (pick) vis = [pick, ...vis.filter(f => f !== pick)];
+  }
   if (vis.length) {
     mk = S.lines.length; await S.tap(vis[0].sx * css, vis[0].sy * css);
     const t = await S.wait(/^WT_HUB_TALK who=/, 30000, mk);

@@ -4,7 +4,9 @@
 //   1. science round, questions 1 to 4 by number keys; at the fill-in a page <input> lies over the box (16 px or more, no autocorrect), not focused until tapped;
 //   2. a tap focuses it; the faked keyboard slides the page so the box stays above it; letters (w a s d e too) reach the box; turning to portrait hides it, landscape brings it back;
 //   3. a wrong answer by the Check button gets its line, a right one by Enter is graded; the input goes, the page has no offset, scroll or zoom left;
-//   4. the notebook: a plan note (input) and the writing box (textarea): tap, type, Enter / leave, saved; page back to normal.
+//   4. the notebook: a plan note (input) and the writing box (textarea): tap, type, Enter / leave, saved; page back to normal;
+//      then the grown-up's note on the parent star page: tap, type, Enter, mark read, saved.
+//   5. the spelling songs in a venue gig (missing letters or vowels, and the studio): the input lies over the box, the word typed and Enter is graded clean.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -237,9 +239,87 @@ if (a) {
   await keyboardDown(N);
   await normal(N, 'after writing');
   await N.shot('21_ipad4_write_after');
+  // the grown-up's note
+  await press('Pages', /^WT_NOTE_VIEW view=pages/);
+  await press('Star', /^WT_NOTE_VIEW view=star/);
+  await sleep(800);
+  let ins = await lineBoxes(N);
+  check(ins.length === 1 && ins[0].shown && !ins[0].focused && ins[0].ac === 'off' && ins[0].font >= 16, 'parent star: one page input over the note box, not focused until tapped: ' + JSON.stringify(ins));
+  if (ins.length === 1) {
+    await N.tap(ins[0].x, ins[0].y); await sleep(400);
+    await keyboardUp(N, KB_H); await sleep(700);
+    ins = await lineBoxes(N);
+    check(ins[0].focused && ins[0].top >= 0 && ins[0].bottom <= KB_H, `the note is above the keyboard: ${Math.round(ins[0].top)} to ${Math.round(ins[0].bottom)}`);
+    await N.page.keyboard.type('nice work', { delay: 40 }); await sleep(200);
+    await N.shot('21_ipad4_note_keyboard');
+    await N.page.keyboard.press('Enter'); await sleep(300);
+    await keyboardDown(N);
+    ins = await lineBoxes(N);
+    check(!ins[0].focused && ins[0].value === 'nice work', 'Enter closes the keyboard and the note stays');
+    await normal(N, 'after the grown-up note');
+    const mk = N.lines.length;
+    await press('MarkRead', /^WT_NOTE_STAR /);
+    check((await N.wait(/^WT_NOTE_STAR piece=\d+ read=true note=9/, 4000, mk)) >= 0, 'the note is saved with the star: ' + N.last(/^WT_NOTE_STAR/));
+    check((await lineBoxes(N)).length === 0, 'the input is gone after mark read');
+  }
 }
 check(N.errs.length === 0, 'no console errors in the notebook' + (N.errs.length ? ': ' + N.errs[0] : ''));
 await N.ctx.close();
+
+// ================================================================ the spelling songs (a venue gig)
+for (const [name, modes] of [['missing letters', ['slots', 'vowels']], ['studio', ['studio']]]) {
+  const P = await open('iPad Pro 11 landscape', 'wt_goto=coffee&wt_fans=2000000');
+  check((await P.wait(/^WT_WORLD_(ARRIVED|GAME_READY) place=coffee/, 120000)) >= 0, name + ': she is in the coffee shop');
+  await sleep(3000);
+  const PK = await canvasScale(P);
+  const button = async label => { for (let n = 0; n < 20; n++) { const l = P.last(/^WT_WORLD_BUTTONS/); const m = l && new RegExp(`(?:^WT_WORLD_BUTTONS |\\|)${label}:(-?\\d+):(-?\\d+)`).exec(l); if (m) return { x: +m[1] * PK, y: +m[2] * PK }; await sleep(200); } return null; };
+  const crew = i => { const l = P.last(/^WT_WORLD_TARGETS/); const m = l && new RegExp(` crew${i}=(-?\\d+):(-?\\d+);(\\w*)`).exec(l); return m ? { x: +m[1] * PK, y: +m[2] * PK, mode: m[3] } : null; };
+  let got = null;
+  for (let i = 1; i <= 3 && !got; i++) {
+    const c = crew(i);
+    if (!c || c.x < 60 || c.x > W - 60 || c.y < 100 || c.y > H - 100) continue;
+    const mk = P.lines.length; await P.tap(c.x, c.y);
+    if ((await P.wait(new RegExp(`^WT_WORLD_TALK crew=Crew_${i} `), 30000, mk)) < 0) continue;
+    await sleep(900);
+    for (let g = 0; g < 10; g++) {
+      const cur = crew(i);
+      if (cur && modes.includes(cur.mode)) { got = cur.mode; break; }
+      const b = await button('another_gig'); if (!b) break;
+      await P.tap(b.x, b.y); await sleep(900);
+    }
+    if (!got) { const b = await button('not_now'); if (b) { await P.tap(b.x, b.y); await sleep(700); const ok = await button('ok'); if (ok) await P.tap(ok.x, ok.y); await sleep(900); } }
+  }
+  check(!!got, name + ': a crew member offers it: ' + got);
+  if (got) {
+    const play = await button('play'); const mk = P.lines.length;
+    if (play) await P.tap(play.x, play.y);
+    const si = await P.wait(/^WT_SONG i=1 word=/, 30000, mk);
+    const word = si >= 0 ? /word=(.+)$/.exec(P.lines[si])[1] : null;
+    check(!!word, name + ': the gig starts with a word');
+    let ins = [];
+    for (let n = 0; n < 60 && !(ins.length === 1 && ins[0].shown); n++) { await sleep(250); ins = await lineBoxes(P); }
+    check(ins.length === 1 && ins[0].shown && !ins[0].focused, name + ': one page input over the answer box, not focused until tapped: ' + JSON.stringify(ins));
+    if (word && ins.length === 1) {
+      const b = ins[0];
+      check(b.ac === 'off' && b.cap === 'off' && b.spell === 'false' && b.hint === 'go' && b.font >= 16, `${name}: no autocorrect, capitals or spell check, Go key, ${b.font} px`);
+      await sleep(800);
+      ins = await lineBoxes(P);
+      await P.tap(ins[0].x, ins[0].y); await sleep(400);
+      await keyboardUp(P, KB_H); await sleep(700);
+      ins = await lineBoxes(P);
+      check(ins[0].focused && ins[0].top >= 0 && ins[0].bottom <= KB_H, `${name}: the box is above the keyboard: ${Math.round(ins[0].top)} to ${Math.round(ins[0].bottom)}`);
+      await P.page.keyboard.type(word.toLowerCase(), { delay: 60 }); await sleep(300);
+      await P.shot('21_ipad4_spell_' + got + '_keyboard');
+      const m2 = P.lines.length; await P.page.keyboard.press('Enter');
+      const r = await P.wait(/^WT_SONG_RESULT i=1 /, 8000, m2);
+      check(r >= 0 && /kind=clean/.test(P.lines[r]), name + ': the word is graded clean: ' + (r >= 0 ? P.lines[r] : 'none'));
+      await keyboardDown(P);
+      await normal(P, name + ': after the answer');
+    }
+  }
+  check(P.errs.length === 0, name + ': no console errors' + (P.errs.length ? ': ' + P.errs[0] : ''));
+  await P.ctx.close();
+}
 await browser.close(); await server.close();
 console.log(fails.length ? 'FAILED ' + fails.length : 'PASSED');
 if (outFile) fs.writeFileSync(outFile, JSON.stringify({ ...results, fails }, null, 1));

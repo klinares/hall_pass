@@ -65,7 +65,7 @@ namespace WorldTour.World.Gameplay
         /// <summary>ART-B: when above zero, a dog bubble keeps at least this many canvas units above the bottom edge (the bark button is up, touch only). Zero = the usual floor.</summary>
         public float BubbleKeepAbove;
         bool _low;
-        Vector2 _pressLocal, _pressSize; int _pressFrame = -100;   // ART-A: where the pressed answer button was (canvas units), for the cheer
+        Vector2 _pressLocal; int _pressFrame = -100;   // ART-A: where the pressed answer button was (canvas units), for the cheer
         static readonly List<TMP_Text> s_Words = new List<TMP_Text>();
         static readonly List<float> s_Sizes = new List<float>();
         float _fitScale = 1f;   // ROOMS2: below 1 only for a "fit" card taller than the screen
@@ -582,9 +582,9 @@ namespace WorldTour.World.Gameplay
             int pi = _buttons.IndexOf(b);
             if (pi >= 0 && pi < _buttonViews.Count && _buttonViews[pi] != null && _canvasRt != null)
             {
-                RectTransform pr = _buttonViews[pi].Rect; Vector3 ls = pr.lossyScale; float cs = Mathf.Max(0.0001f, _canvasRt.lossyScale.x);
+                RectTransform pr = _buttonViews[pi].Rect;
                 _pressLocal = _canvasRt.InverseTransformPoint(pr.TransformPoint(pr.rect.center));
-                _pressSize = new Vector2(pr.rect.width * ls.x / cs, pr.rect.height * ls.y / cs); _pressFrame = Time.frameCount;
+                _pressFrame = Time.frameCount;
             }
             if (!b.Closes) _nextFocus = Mathf.Max(0, _buttons.IndexOf(b));   // "change set" and "another gig" keep the focus where it was
             if (b.Closes) CloseDialog();
@@ -867,25 +867,22 @@ namespace WorldTour.World.Gameplay
         }
 
         /// <summary>
-        /// ART-A: feedback for an answer, called from the answer's own click (before or after the next card opens). Right: a ring pops out of the button just pressed (1 to 1.12 over Tokens.TMed) and a small burst of confetti flies
-        /// from it. Wrong: the new card gives a short shake, no red. Nothing under reduce motion; a handful of rects, no per-frame allocation.
+        /// ART-A: feedback for an answer, called from the answer's own click (before or after the next card opens). Right: a small burst of confetti flies from the button just pressed.
+        /// Wrong: the new card gives a short shake, no red. Nothing under reduce motion; a handful of rects, no per-frame allocation.
         /// </summary>
         public void Cheer(bool right)
         {
             if (GameSettings.ReducedMotion || _canvasRt == null) return;
-            if (right) StartCoroutine(CheerRight(Time.frameCount - _pressFrame <= 2 ? _pressLocal : new Vector2(0f, -60f), _pressSize.x > 1f ? _pressSize : new Vector2(220f, 56f)));
+            if (right) StartCoroutine(CheerRight(Time.frameCount - _pressFrame <= 2 ? _pressLocal : new Vector2(0f, -60f)));
             else StartCoroutine(CheerWrong());
         }
 
-        IEnumerator CheerRight(Vector2 at, Vector2 size)
+        IEnumerator CheerRight(Vector2 at)
         {
             const int N = 32; const float Life = 1.15f, Gravity = 900f;
             ColorRole[] roles = { ColorRole.PaperDeep, ColorRole.Accent, ColorRole.Accent2, ColorRole.Card, ColorRole.Ink };
             RectTransform layer = ShowUi.Rect("Cheer", _canvasRt);
             ShowUi.Stretch(layer);
-            RectTransform ring = ShowUi.Rect("Ring", layer);
-            ShowUi.Place(ring, new Vector2(.5f, .5f), size, at);
-            UnityEngine.UI.Image ringImg = ShowUi.Panel(ring, ColorRole.Accent, 0.55f); ringImg.raycastTarget = false;
             var bits = new RectTransform[N]; var vx = new float[N]; var vy = new float[N]; var spin = new float[N];
             var rng = new System.Random(31);
             for (int i = 0; i < N; i++)
@@ -905,9 +902,6 @@ namespace WorldTour.World.Gameplay
             while (t < Life)
             {
                 t += Time.unscaledDeltaTime;
-                float s = CardLayout.PopScale(t, Tokens.TMed);
-                ring.localScale = new Vector3(s, s, 1f);
-                if (t < Tokens.TMed) { Color c = ringImg.color; c.a = 0.55f * (1f - t / Tokens.TMed); ringImg.color = c; } else if (ring.gameObject.activeSelf) ring.gameObject.SetActive(false);
                 float dt = Time.unscaledDeltaTime;
                 for (int i = 0; i < N; i++)
                 {

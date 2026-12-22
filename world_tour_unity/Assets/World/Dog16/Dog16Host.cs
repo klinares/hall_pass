@@ -36,7 +36,7 @@ namespace WorldTour.World.Dog16
         readonly List<GameObject> _carried = new List<GameObject>();
         bool _inPlace, _busy, _test, _bound;
         WorldGame _game; WorldUi _ui;
-        Transform _lot; Vector3 _stand; int _lotScene = -1;
+        Transform _lot; Vector3 _stand; int _lotScene = -1; Renderer _signRend;   // POLISH1: the sign panel, so the door tag keeps off its letters
         bool _pending;
         // DOG16B: meeting the town dogs (the breed book's cards)
         public const float MeetRange = 2.4f;
@@ -129,6 +129,8 @@ namespace WorldTour.World.Dog16
                 bool near = d <= Range;
                 bool show = near && sp.z > 0f && sp.x > 140f && sp.x < Screen.width - 140f && sp.y > 60f && sp.y < Screen.height - 110f;
                 if (near) WorldInput.OfferE("d16door", d, "go in", new Vector2(sp.x, sp.y), false);
+                if (_signRend == null) { Transform se = _lot.Find("SignEdge"); if (se != null) _signRend = se.GetComponent<Renderer>(); }
+                if (_signRend != null) _ui.KeepClear("d16_sign", cam, _signRend.bounds);   // POLISH1
                 _ui.SetPin("d16_door", WorldInput.EText("d16door", ClubSign), sp, show);
             }
             Keyboard k = Keyboard.current;
@@ -198,7 +200,7 @@ namespace WorldTour.World.Dog16
             GameObject pets = GameObject.Find("ShopDoor_pets");
             if (pets != null) { x = pets.transform.position.x + 6.9f; front = pets.transform.position.z - 1.5f; }
             var root = new GameObject(LotName).transform; root.position = new Vector3(x, 0, front);
-            _lot = root;
+            _lot = root; _signRend = null;
             var pb = new MaterialPropertyBlock();
             Color wall = new Color(0.86f, 0.93f, 0.80f), trim = new Color(0.24f, 0.44f, 0.30f), wood = new Color(0.55f, 0.34f, 0.20f), glass = new Color(0.62f, 0.80f, 0.90f), cream = Color.white, gold = new Color(0.95f, 0.78f, 0.28f);
             Box(root, "Body", new Vector3(0, 1.6f, 1.0f), new Vector3(4.2f, 3.2f, 2.0f), mat, wall, pb);

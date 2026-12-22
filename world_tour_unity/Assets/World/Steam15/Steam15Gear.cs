@@ -195,6 +195,7 @@ namespace WorldTour.World.Steam15
                 l.Add(new DialogButton { Label = Ui12.Sentence(cap.Label), Ghost = cap.Ghost, OnClick = () => { _opened = false; if (cap.Act != null) cap.Act(); if (!_opened) _game.EndCard(); } });
             }
             _opened = true;
+            _ui.CardLow = true;   // ART-A: the card sits in the lower third, so the gear board it asks about stays in view
             _ui.OpenDialog(Ui12.Sentence(who), Ui12.Question(line), Ui12.Question(sub), l, null, false, bs.Count >= 4 ? 780f : 0f, 0, true);   // ACT2: fit = no text runs under the buttons
             if (Test) Debug.Log("WT_WORLD_BUTTONS " + _ui.ButtonCentres());
         }
@@ -271,7 +272,7 @@ namespace WorldTour.World.Steam15
                     if (removed.Contains(cap)) continue;
                     bs.Add(new Btn(_data.Label(q, cap), () =>
                     {
-                        if (Steam15GearMath.Same(cap, right)) { done(!wrong && hintLevel == 0, !wrong && hintLevel > 0); }
+                        if (Steam15GearMath.Same(cap, right)) { if (_ui != null) _ui.Cheer(true); done(!wrong && hintLevel == 0, !wrong && hintLevel > 0); }
                         else { wrong = true; removed.Add(cap); note = "\n" + _data.U("try_again"); Debug.Log("S15G_ANSWER ok=0"); show(); }
                     }));
                 }

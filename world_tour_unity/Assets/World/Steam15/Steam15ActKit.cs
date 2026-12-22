@@ -27,14 +27,15 @@ namespace WorldTour.World.Steam15
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>(); if (_plain != null) r.sharedMaterial = _plain;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
-            Tint(r, c);
+            Material skin = Steam15Skin.Pick(c, Mathf.Max(scale.x, Mathf.Max(scale.y, scale.z)));   // ARTC: brass, iron and wood take the pack's material (when it is loaded), the rest keep the flat tint
+            if (skin != null) r.sharedMaterial = skin; else Tint(r, c);
             return go.transform;
         }
 
         public Transform Cube(Transform parent, string name, Vector3 local, Vector3 scale, Color c) { return Part(parent, name, Steam15GearMeshes.Cube(), local, scale, c); }
         public Transform Rod(Transform parent, string name, Vector3 local, Vector3 scale, Color c) { return Part(parent, name, Steam15GearMeshes.Cylinder(), local, scale, c); }
 
-        public void Tint(Renderer r, Color c) { if (r == null) return; _pb.Clear(); _pb.SetColor("_BaseColor", c); _pb.SetColor("_Color", c); r.SetPropertyBlock(_pb); }
+        public void Tint(Renderer r, Color c) { if (r == null) return; if (_plain != null && r.sharedMaterial != _plain) r.sharedMaterial = _plain; _pb.Clear(); _pb.SetColor("_BaseColor", c); _pb.SetColor("_Color", c); r.SetPropertyBlock(_pb); }   // ARTC: a part that changes colour later goes back to the flat material
         public void Tint(Transform t, Color c) { if (t != null) Tint(t.GetComponent<Renderer>(), c); }
 
         /// <summary>A sphere of diameter 1 (12 by 8), smooth.</summary>

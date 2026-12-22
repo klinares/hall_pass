@@ -77,6 +77,7 @@ namespace WorldTour.World.Rest20
                 l.Add(new DialogButton { Label = Ui12.Sentence(cap.Label), Ghost = cap.Ghost, OnClick = () => { _opened = false; if (cap.Act != null) cap.Act(); if (!_opened) _game.EndCard(); } });
             }
             _opened = true;
+            _ui.CardLow = true;   // ART-A: the card sits in the lower third, so the counter it asks about stays in view
             _ui.OpenDialog(Ui12.Sentence(who), Ui12.Question(line), Ui12.Question(sub), l, null, false, bs.Count >= 4 ? 780f : 0f, 0, true);
             if (Test) Debug.Log("WT_WORLD_BUTTONS " + _ui.ButtonCentres());
         }
@@ -103,6 +104,7 @@ namespace WorldTour.World.Rest20
                     {
                         if (Rest20Questions.Same(cap, right))   // TEXT1: equal forms are the same answer
                         {
+                            _ui.Cheer(true);   // ART-A: a small pop and confetti
                             bool ft = !wrong && !hinted, h = !wrong && hinted;
                             if (!count) { Debug.Log("R20_BOX ok=1"); done(wrong, hinted); return; }
                             _answers++; if (ft) _firstTry++; if (h) _hinted++;
@@ -110,7 +112,7 @@ namespace WorldTour.World.Rest20
                             Debug.Log("R20_ANSWER ok=1 first=" + (ft ? 1 : 0) + " hinted=" + (h ? 1 : 0) + " pending=" + _coins);
                             done(ft, h);
                         }
-                        else { wrong = true; removed.Add(cap); Debug.Log("R20_ANSWER ok=0"); shown = (sub.Length > 0 ? sub + "\n" : "") + "not quite. try again."; show(); }
+                        else { _ui.Cheer(false); wrong = true; removed.Add(cap); Debug.Log("R20_ANSWER ok=0"); shown = (sub.Length > 0 ? sub + "\n" : "") + "not quite. try again."; show(); }
                     }));
                 }
                 if (!hinted && !string.IsNullOrEmpty(hint)) bs.Add(new Btn("hint", () => { hinted = true; shown = (sub.Length > 0 ? sub + "\n" : "") + hint; show(); }, true));

@@ -219,6 +219,7 @@ namespace WorldTour.World.Steam15
 
         void OnDestroy()
         {
+            Steam15CardClear.Restore(); Steam15CardClear.RestoreNear();   // ARTC (items 5, 25)
             if (Instance == this) Instance = null;
             if (_ui != null && _pinKey.Length > 0) _ui.SetPin(_pinKey, "", Vector2.zero, false);
             foreach (Dog125Model m in _models.Values) if (m.Mesh != null) Destroy(m.Mesh);   // the dogs' meshes belong to no scene
@@ -667,6 +668,7 @@ namespace WorldTour.World.Steam15
             if (_game == null || _ui == null || !_game.IsFree) return;
             if (_game.Player != null) { _game.Player.StopWalking(); _game.Player.Face(who.position); }
             _game.BeginCard();
+            Steam15CardClear.Begin(_game.Cam, _game.Player != null ? _game.Player.transform.position : who.position, who.position);   // ARTC (item 5)
             Vector2? head = null;
             if (_game.Cam != null) { Vector3 s = _game.Cam.WorldToScreenPoint(who.position + Vector3.up * 1.7f); if (s.z > 0f) head = new Vector2(s.x, s.y); }
             var buttons = new List<DialogButton> { new DialogButton { Label = "bye", OnClick = EndTalk, OnEscape = EndTalk } };
@@ -759,22 +761,48 @@ namespace WorldTour.World.Steam15
             Box(b, "PostR", new Vector3(0.9f, 1.0f, 0), new Vector3(0.1f, 2.0f, 0.1f), Iron);
             Box(b, "Board", new Vector3(0, 1.55f, 0), new Vector3(2.0f, 1.1f, 0.08f), DarkWood);
             Box(b, "Frame", new Vector3(0, 1.55f, -0.02f), new Vector3(1.8f, 0.9f, 0.05f), Cream);
+            // ARTC (item 9): the title sits on a dark-wood header plank fixed to the top of the board, in cream; its bounds are the board's width
+            Box(b, "Header", HeaderCentre, HeaderSize, DarkWood);
+            Box(b, "HeaderTrim", new Vector3(0f, HeaderCentre.y - HeaderSize.y * 0.5f + 0.02f, HeaderCentre.z - HeaderSize.z * 0.5f - 0.004f), new Vector3(HeaderSize.x - 0.06f, 0.03f, 0.012f), Brass);
+            foreach (float bx in new[] { -0.9f, 0.9f }) Box(b, "HeaderBolt", new Vector3(bx, HeaderCentre.y, HeaderCentre.z - HeaderSize.z * 0.5f - 0.008f), new Vector3(0.06f, 0.06f, 0.02f), Brass);
             for (int i = 0; i < 3; i++)
             {
-                float y = 1.85f - i * 0.3f;
+                if (!BoardRowOn(i)) continue;   // POLISH1: a row only for an activity that is on (the boxes are joined into one mesh right below, so an off row has to be left out here)
+                float y = 1.85f - BoardSlot(i) * 0.3f;
                 Box(b, "Line" + i, new Vector3(0.1f, y, -0.06f), new Vector3(1.2f, 0.06f, 0.02f), Wood);
                 Box(b, "Tick" + i, new Vector3(-0.65f, y, -0.06f), new Vector3(0.14f, 0.14f, 0.02f), Brass);   // an empty box: the three are not built yet
             }
-            var t = new GameObject("BoardText"); t.transform.SetParent(b, false); t.transform.localPosition = new Vector3(0, 2.25f, -0.07f);
+            var t = new GameObject("BoardText"); t.transform.SetParent(b, false); t.transform.localPosition = new Vector3(0f, HeaderCentre.y, HeaderCentre.z - HeaderSize.z * 0.5f - 0.02f);   // ARTC: on the header plank, not floating above the board
             var tmp = t.AddComponent<TextMeshPro>();
             Join(b);
             TMP_FontAsset font = Theme.Font(FontRole.Display); if (font != null) tmp.font = font;
             tmp.text = Steam15Text.Sign("B01"); tmp.enableAutoSizing = true; tmp.fontSizeMin = 1f; tmp.fontSizeMax = 3f; tmp.alignment = TextAlignmentOptions.Center;
-            tmp.color = new Color32(0x3b, 0x28, 0x18, 255); tmp.rectTransform.sizeDelta = new Vector2(1.8f, 0.3f); tmp.textWrappingMode = TextWrappingModes.NoWrap;
+            tmp.color = new Color32(0xf4, 0xe8, 0xcf, 255); tmp.rectTransform.sizeDelta = new Vector2(HeaderSize.x - 0.3f, HeaderSize.y - 0.06f); tmp.textWrappingMode = TextWrappingModes.NoWrap;   // ARTC: cream on the plank
             t.transform.localRotation = Quaternion.identity;
             foreach (float dz in new[] { -0.8f, 0f, 0.8f }) { var o = new GameObject("Block"); o.transform.SetParent(b, false); o.transform.localPosition = new Vector3(dz, 0, 0); var ob = o.AddComponent<Obstacle>(); ob.radius = 0.7f; }
             _items.Add(new Item { Key = "s15_board", Verb = "read notice", T = b, Reach = 2.6f, Act = ReadBoard });
             Debug.Log("S15_BOARD at " + b.position.x.ToString("F1", CultureInfo.InvariantCulture) + " " + b.position.z.ToString("F1", CultureInfo.InvariantCulture));
+        }
+
+        /// <summary>ARTC (item 9): the header plank of the 3D board, in the board's own frame (the board is 2.0 wide and its top edge is y 2.1): centre and size. Pure constants: the tests check the plank stands on the board's top, inside its width, and leaves the three rows alone.</summary>
+        public static readonly Vector3 HeaderCentre = new Vector3(0f, 2.25f, -0.01f), HeaderSize = new Vector3(2.0f, 0.3f, 0.1f);
+        /// <summary>ARTC (item 9): where the "day pass" gold tag hangs on the board (board frame) and its scale: below the third row (y 1.25), on the board's lower right edge, not over any row's line (x -0.5 to 0.7).</summary>
+        public static readonly Vector3 PassTagAt = new Vector3(0.78f, 1.01f, -0.08f);
+        public const float PassTagScale = 0.74f;
+
+        /// <summary>POLISH1: row i of the 3D board (0 gear, 1 dispatcher, 2 airship, the order of ReadBoard and BoardMark) is drawn only when its activity is on; with none on all three stay, as ReadBoard prints them.</summary>
+        public static bool BoardRowOn(int i)
+        {
+            bool g = Steam15GearSwitch.On, d = Steam15DispatchSwitch.On, a = Steam15AirshipSwitch.On;
+            if (!g && !d && !a) return true;
+            return i == 0 ? g : i == 1 ? d : a;
+        }
+
+        /// <summary>POLISH1: the slot (0 = top) of activity row i among the rows that are drawn, so a missing row leaves no gap; the done mark uses the same slot.</summary>
+        public static int BoardSlot(int i)
+        {
+            int s = 0; for (int j = 0; j < i; j++) if (BoardRowOn(j)) s++;
+            return s;
         }
 
         void ReadBoard()
@@ -782,6 +810,7 @@ namespace WorldTour.World.Steam15
             if (_game == null || _ui == null || !_game.IsFree) return;
             _game.Player.StopWalking(); _game.Player.Face(_board.position);
             _game.BeginCard();
+            Steam15CardClear.Begin(_game.Cam, _game.Player.transform.position, _board.position);   // ARTC (item 5)
             var buttons = new List<DialogButton> { new DialogButton { Label = "bye", OnClick = EndTalk, OnEscape = EndTalk } };
             // three jobs, each with its empty tick box (the activities are not built yet)
             // ACT2 (go-live 5b): a line only for an activity that is switched on, so a child never reads about one she cannot do; with none on, the three lines stay as they were
@@ -800,6 +829,7 @@ namespace WorldTour.World.Steam15
             if (_game == null || _ui == null || !_game.IsFree) return;
             _game.Player.StopWalking(); _game.Player.Face(_stall.position);
             _game.BeginCard();
+            Steam15CardClear.Begin(_game.Cam, _game.Player.transform.position, _stall.position);   // ARTC (item 5)
             ShowStall(Steam15Text.T(hello));
             Debug.Log("S15_STALL open " + hello);
         }
@@ -1180,6 +1210,8 @@ namespace WorldTour.World.Steam15
         void Update()
         {
             UpdateHearts(); UpdateHops();
+            Steam15CardClear.Tick(_game == null || _game.IsFree);   // ARTC (item 5): the hidden props come back the frame the card is closed (any way it closes)
+            if (_done && _game != null) Steam15CardClear.NearTick(_game.Cam, Time.unscaledTime);   // ARTC (item 25): a street gear within 2.5 m of the lens is out of the picture
             if (!_done || _game == null || _game.Player == null || _game.Cam == null || _ui == null) return;
             if (LiteLevel.On)
             {   // TOWN3 (Lite): with nothing of the town in her reach (no prompt up) the scan runs 20 times a second; with a prompt up, every frame as before (so the E key is read every frame)

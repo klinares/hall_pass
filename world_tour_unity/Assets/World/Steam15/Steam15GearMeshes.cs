@@ -9,14 +9,30 @@ namespace WorldTour.World.Steam15
     {
         static readonly Dictionary<string, Mesh> s_Cache = new Dictionary<string, Mesh>();
 
-        public static void Clear() { foreach (Mesh m in s_Cache.Values) if (m != null) { if (Application.isPlaying) Object.Destroy(m); else Object.DestroyImmediate(m); } s_Cache.Clear(); }
+        public static void Clear() { foreach (Mesh m in s_Cache.Values) if (m != null) { if (Application.isPlaying) Object.Destroy(m); else Object.DestroyImmediate(m); } s_Cache.Clear(); Steam15Skin.Clear(); }   // ARTC: the skin materials live as long as the meshes
         public static int Count { get { return s_Cache.Count; } }
 
-        static Mesh Make(string name, List<Vector3> v, List<Vector3> n, List<int> t)
+        static Mesh Make(string name, List<Vector3> v, List<Vector3> n, List<int> t, List<Vector2> uv = null)
         {
             var m = new Mesh { name = name };
-            m.SetVertices(v); m.SetNormals(n); m.SetTriangles(t, 0); m.RecalculateBounds();
+            m.SetVertices(v); m.SetNormals(n); m.SetTriangles(t, 0);
+            if (uv == null) uv = Planar(v, n, 1f);
+            m.SetUVs(0, uv);   // ARTC: UVs for the pack material's atlas swatch (Steam15Skin); the plain material ignores them
+            m.RecalculateBounds();
             return m;
+        }
+
+        /// <summary>ARTC: one UV per vertex by projecting along the normal's strongest axis (a cube face fills 0..1 at scale 1). Pure: the tests check the count and the range.</summary>
+        public static List<Vector2> Planar(List<Vector3> v, List<Vector3> n, float scale)
+        {
+            var uv = new List<Vector2>(v.Count);
+            for (int i = 0; i < v.Count; i++)
+            {
+                Vector3 p = v[i], a = n[i]; float ax = Mathf.Abs(a.x), ay = Mathf.Abs(a.y), az = Mathf.Abs(a.z);
+                Vector2 q = ax >= ay && ax >= az ? new Vector2(p.z, p.y) : ay >= az ? new Vector2(p.x, p.z) : new Vector2(p.x, p.y);
+                uv.Add(q * scale + new Vector2(0.5f, 0.5f));
+            }
+            return uv;
         }
 
         /// <summary>A cube of side 1 centred on the origin, flat shaded (24 vertices).</summary>
@@ -43,22 +59,22 @@ namespace WorldTour.World.Steam15
         public static Mesh Cylinder(int sides = 16)
         {
             string key = "cyl" + sides; Mesh m; if (s_Cache.TryGetValue(key, out m) && m != null) return m;
-            var v = new List<Vector3>(); var n = new List<Vector3>(); var t = new List<int>();
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var t = new List<int>(); var uv = new List<Vector2>();
             for (int i = 0; i <= sides; i++)
             {
                 float a = i * Mathf.PI * 2f / sides, c = Mathf.Cos(a) * 0.5f, s = Mathf.Sin(a) * 0.5f;
-                v.Add(new Vector3(c, s, -0.5f)); n.Add(new Vector3(c, s, 0f).normalized);
-                v.Add(new Vector3(c, s, 0.5f)); n.Add(new Vector3(c, s, 0f).normalized);
+                v.Add(new Vector3(c, s, -0.5f)); n.Add(new Vector3(c, s, 0f).normalized); uv.Add(new Vector2((float)i / sides, 0f));
+                v.Add(new Vector3(c, s, 0.5f)); n.Add(new Vector3(c, s, 0f).normalized); uv.Add(new Vector2((float)i / sides, 1f));
             }
             for (int i = 0; i < sides; i++) { int b = i * 2; t.Add(b); t.Add(b + 2); t.Add(b + 1); t.Add(b + 1); t.Add(b + 2); t.Add(b + 3); }   // outward is the side the cross product of the first two edges points to (Unity: clockwise seen from outside)
             for (int cap = 0; cap < 2; cap++)
             {
                 float z = cap == 0 ? -0.5f : 0.5f; int c0 = v.Count;
-                v.Add(new Vector3(0, 0, z)); n.Add(new Vector3(0, 0, cap == 0 ? -1f : 1f));
-                for (int i = 0; i < sides; i++) { float a = i * Mathf.PI * 2f / sides; v.Add(new Vector3(Mathf.Cos(a) * 0.5f, Mathf.Sin(a) * 0.5f, z)); n.Add(new Vector3(0, 0, cap == 0 ? -1f : 1f)); }
+                v.Add(new Vector3(0, 0, z)); n.Add(new Vector3(0, 0, cap == 0 ? -1f : 1f)); uv.Add(new Vector2(0.5f, 0.5f));
+                for (int i = 0; i < sides; i++) { float a = i * Mathf.PI * 2f / sides; v.Add(new Vector3(Mathf.Cos(a) * 0.5f, Mathf.Sin(a) * 0.5f, z)); n.Add(new Vector3(0, 0, cap == 0 ? -1f : 1f)); uv.Add(new Vector2(0.5f + Mathf.Cos(a) * 0.5f, 0.5f + Mathf.Sin(a) * 0.5f)); }
                 for (int i = 0; i < sides; i++) { int p = c0 + 1 + i, q = c0 + 1 + (i + 1) % sides; if (cap == 0) { t.Add(c0); t.Add(q); t.Add(p); } else { t.Add(c0); t.Add(p); t.Add(q); } }
             }
-            m = Make("Steam15Gear_Cylinder", v, n, t); s_Cache[key] = m; return m;
+            m = Make("Steam15Gear_Cylinder", v, n, t, uv); s_Cache[key] = m; return m;
         }
 
         /// <summary>The pitch radius of a gear with this many teeth at module <paramref name="module"/> (the tooth pitch in metres divided by pi): neighbours that mesh stand this far apart, radius to radius.</summary>
@@ -97,7 +113,7 @@ namespace WorldTour.World.Steam15
                 for (int k = 0; k < 4; k++) n.Add(nrm);
                 t.Add(c0); t.Add(c0 + 2); t.Add(c0 + 1); t.Add(c0); t.Add(c0 + 3); t.Add(c0 + 2);
             }
-            m = Make("Steam15Gear_" + teeth, v, n, t); s_Cache[key] = m; return m;
+            m = Make("Steam15Gear_" + teeth, v, n, t, Planar(v, n, 1f / (2f * tip))); s_Cache[key] = m; return m;
         }
 
         static Vector2 Pol(float r, float a) { return new Vector2(Mathf.Cos(a) * r, Mathf.Sin(a) * r); }
@@ -108,7 +124,8 @@ namespace WorldTour.World.Steam15
             string nm = "DoneMark" + idx; Transform have = board.Find(nm);
             if (!done) { if (have != null) UnityEngine.Object.Destroy(have.gameObject); return; }
             if (have != null) return;
-            var go = new GameObject(nm); go.transform.SetParent(board, false); go.transform.localPosition = new Vector3(-0.65f, 1.85f - idx * 0.3f, -0.085f); go.transform.localScale = new Vector3(0.2f, 0.2f, 0.02f);
+            var go = new GameObject(nm); go.transform.SetParent(board, false); go.transform.localPosition = new Vector3(-0.65f, 1.85f - Steam15Town.BoardSlot(idx) * 0.3f, -0.085f);   // POLISH1: the slot among the rows that are drawn
+            go.transform.localScale = new Vector3(0.2f, 0.2f, 0.02f);   // ARTC: this statement shared POLISH1's comment line and never ran (the mark would be a metre cube)
             go.AddComponent<MeshFilter>().sharedMesh = Cube(); var r = go.AddComponent<MeshRenderer>(); if (plain != null) r.sharedMaterial = plain;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
             var pb = new MaterialPropertyBlock(); Color c = new Color(0.30f, 0.80f, 0.35f); pb.SetColor("_BaseColor", c); pb.SetColor("_Color", c); r.SetPropertyBlock(pb);

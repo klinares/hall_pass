@@ -1108,7 +1108,7 @@ namespace WorldTour.World.Gameplay
                 });
             if (MapStops.Has) buttons.Add(new DialogButton { Label = MapStops.Label, Ghost = buttons.Count > 0, OnClick = MapStops.Go });   // 15G: the steampunk place (registered only with its switch on)
             buttons.Add(new DialogButton { Label = "stay here", Ghost = buttons.Count > 0, OnClick = () => SetMode(Mode.Free) });
-            _ui.OpenDialog(HubRules.BusTitle, HubRules.BusLine(pick), HubRules.BusDetail, buttons, null);
+            _ui.OpenDialog(HubRules.BusTitle, HubRules.BusLine(pick), HubRules.BusDetail, buttons, null, false, 0f, buttons.Count >= 4 ? 2 : 0);   // ART-A: four buttons go in two columns, not one cramped row
         }
 
         string PosText()

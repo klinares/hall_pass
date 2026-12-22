@@ -60,6 +60,12 @@ namespace WorldTour.World.Gameplay
         public bool PanelOpen { get { return PanelRoot != null && PanelRoot.gameObject.activeSelf; } }
         /// <summary>Phase 10B.1: shifts a card that has no head to hang over (the boutique keeps the mirror view clear). Zero for every other card.</summary>
         public Vector2 CardOffset;
+        /// <summary>ART-A: the next centred card (taken by the next OpenDialog, then cleared) sits in the lower part of the screen, so the chart, board or counter it asks about stays in view.</summary>
+        public bool CardLow;
+        bool _low;
+        Vector2 _pressLocal, _pressSize; int _pressFrame = -100;   // ART-A: where the pressed answer button was (canvas units), for the cheer
+        static readonly List<TMP_Text> s_Words = new List<TMP_Text>();
+        static readonly List<float> s_Sizes = new List<float>();
         float _fitScale = 1f;   // ROOMS2: below 1 only for a "fit" card taller than the screen
         /// <summary>Phase 10B.2: the canvas root and the shared button prefab, for the home's decorate bar (HomeGame builds its own small panels).</summary>
         public RectTransform CanvasRect { get { return _canvasRt; } }
@@ -80,6 +86,9 @@ namespace WorldTour.World.Gameplay
         bool _selectPending;
         sealed class Pin { public RectTransform Rt; public TMP_Text Text; public float Phase; }
         readonly Dictionary<string, Pin> _pins = new Dictionary<string, Pin>();
+        // POLISH1: keep-clear rects. A sign (anything with letters) registers its screen rect every frame it is in view; a prompt tag that would cover it hangs just below it instead.
+        struct ClearRect { public Rect R; public int Frame; }
+        readonly Dictionary<string, ClearRect> _clear = new Dictionary<string, ClearRect>();
         RectTransform _hint;
         TMP_Text _hintText;
         CanvasGroup _hintGroup;
@@ -231,6 +240,19 @@ namespace WorldTour.World.Gameplay
             if (p.Rt.localScale.x != k) p.Rt.localScale = new Vector3(k, k, 1f);
             float bob = Mathf.Sin(Time.unscaledTime * 3f + p.Phase) * 5f * k;
             Vector2 pos = ToLocal(screenPoint, new Vector2(0, (TagH * 0.5f + 16f) * k + bob), p.Rt.sizeDelta * k);
+            // POLISH1: a pin never covers a registered sign: if it overlaps one (registered this frame or last) it hangs just under the sign
+            if (_clear.Count > 0)
+            {
+                Vector2 half2 = p.Rt.sizeDelta * k * 0.5f;
+                foreach (var kc in _clear)
+                {
+                    if (Time.frameCount - kc.Value.Frame > 1) continue;
+                    RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvasRt, kc.Value.R.min, null, out Vector2 lo);
+                    RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvasRt, kc.Value.R.max, null, out Vector2 hi);
+                    if (pos.x + half2.x > lo.x && pos.x - half2.x < hi.x && pos.y + half2.y > lo.y && pos.y - half2.y - 12f * k < hi.y) pos.y = lo.y - half2.y - 14f * k;
+                }
+                pos.y = Mathf.Max(pos.y, -Mathf.Max(0f, _canvasRt.rect.height * 0.5f - half2.y - 16f));
+            }
             // 12 (CAM12FIX, UI12 on): a pin never sits on the hint line (boutique and home: the "Exit" pill over "Walk with the arrow keys"); it rides just above the line instead
             if (Ui12.On && _hint != null && _hint.gameObject.activeSelf)
             {
@@ -249,6 +271,23 @@ namespace WorldTour.World.Gameplay
                 if (kv.Value.Rt != null && kv.Value.Rt.gameObject.activeSelf && kv.Value.Text.text.StartsWith("e:", StringComparison.OrdinalIgnoreCase)) { n++; if (texts != null) { if (texts.Length > 0) texts.Append('|'); texts.Append(kv.Value.Text.text.Replace(' ', '_')); } }
             if (_tag != null && _tag.gameObject.activeSelf && _tagText.text.StartsWith("e:", StringComparison.OrdinalIgnoreCase)) { n++; if (texts != null) { if (texts.Length > 0) texts.Append('|'); texts.Append(_tagText.text.Replace(' ', '_')); } }
             return n;
+        }
+
+        /// <summary>POLISH1: say where a sign's letters are on screen (pixels) this frame; call again every frame it is visible. Prompt tags (SetPin) then stay off it.</summary>
+        public void KeepClear(string key, Rect screenRect) { _clear[key] = new ClearRect { R = screenRect, Frame = Time.frameCount }; }
+
+        /// <summary>POLISH1: the same from a world-space box (the sign's renderer bounds); nothing is registered when any corner is behind the camera.</summary>
+        public void KeepClear(string key, Camera cam, Bounds world)
+        {
+            if (cam == null) { _clear.Remove(key); return; }
+            Vector3 c = world.center, e = world.extents; float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 s = cam.WorldToScreenPoint(c + new Vector3((i & 1) == 0 ? -e.x : e.x, (i & 2) == 0 ? -e.y : e.y, (i & 4) == 0 ? -e.z : e.z));
+                if (s.z <= 0f) { _clear.Remove(key); return; }
+                x0 = Mathf.Min(x0, s.x); x1 = Mathf.Max(x1, s.x); y0 = Mathf.Min(y0, s.y); y1 = Mathf.Max(y1, s.y);
+            }
+            KeepClear(key, Rect.MinMaxRect(x0, y0, x1, y1));
         }
 
         public void HidePins()
@@ -366,6 +405,7 @@ namespace WorldTour.World.Gameplay
         /// </summary>
         public void OpenDialog(string who, string line, string sub, IList<DialogButton> buttons, Vector2? screenPoint, bool quiet = false, float width = 0f, int columns = 0, bool fit = false)
         {
+            _low = CardLow; CardLow = false;
             if (!quiet && !DialogOpen) WorldAudio.Play(Cue.CardOpen);
             if (BubbleHost != null) BubbleHost.gameObject.SetActive(false);   // a card never sits on top of riff's bubble: his lines wait until it closes
             HidePins(); HideHint();
@@ -422,6 +462,7 @@ namespace WorldTour.World.Gameplay
 
             // buttons: equal widths in a row
             int n = _buttons.Count;
+            s_Words.Clear();
             if (n > 0)
             {
                 float room = bw - 2 * Pad - (n - 1) * ButtonGap, total = 0f, x = 0f;
@@ -429,7 +470,7 @@ namespace WorldTour.World.Gameplay
                 for (int i = 0; i < n; i++)
                 {
                     DialogButton b = _buttons[i];
-                    float w = room * Mathf.Max(9, b.Label.Length) / total;
+                    float w = fit && columns == 0 ? CardLayout.EqualWidth(room, n) : room * Mathf.Max(9, b.Label.Length) / total;   // ART-A: an answer card's buttons are all one width
                     RectTransform box = ShowUi.Rect("Button " + (i + 1), _buttonRow);
                     box.anchorMin = new Vector2(0, 0); box.anchorMax = new Vector2(0, 1); box.pivot = new Vector2(0, .5f);
                     box.offsetMin = new Vector2(x, 0); box.offsetMax = new Vector2(x + w, 0);
@@ -446,7 +487,7 @@ namespace WorldTour.World.Gameplay
                     ShowButton sb = ShowUi.Button(_assets != null ? _assets.buttonPrefab : null, box, "Offer" + (i + 1), b.Label, b.Ghost, () => Press(captured));
                     ShowUi.Stretch(sb.Rect);
                     TMP_Text words = fit ? box.GetComponentInChildren<TMP_Text>(true) : null;
-                    if (words != null) { words.textWrappingMode = TextWrappingModes.Normal; words.fontSizeMax = words.fontSize; words.fontSizeMin = 12f; words.enableAutoSizing = true; }
+                    if (words != null) { words.textWrappingMode = TextWrappingModes.Normal; words.fontSizeMax = words.fontSize; words.fontSizeMin = 12f; words.enableAutoSizing = true; s_Words.Add(words); }
                     _buttonViews.Add(sb);
                 }
             }
@@ -454,6 +495,7 @@ namespace WorldTour.World.Gameplay
             _dialogAnchor = screenPoint;
             _tail.gameObject.SetActive(screenPoint.HasValue);
             _dialog.gameObject.SetActive(true);
+            if (fit) ShareAnswerSize();
             _dialog.SetAsLastSibling();
             if (_fade != null) _fade.SetAsLastSibling();
             _openedFrame = Time.frameCount;
@@ -462,6 +504,17 @@ namespace WorldTour.World.Gameplay
             _nextFocus = 0;
             _selectPending = _buttons.Count > 0;   // selected one frame later, so the key that opened the card cannot also press its button
             PlaceDialog();
+        }
+
+        /// <summary>ART-A: every button of an answer card has the same font size: the smallest the auto-fit gave any of them ("Clockwise" no longer looks bigger than "Counterclockwise"). Runs once when the card opens.</summary>
+        void ShareAnswerSize()
+        {
+            if (s_Words.Count < 2) { s_Words.Clear(); return; }
+            s_Sizes.Clear();
+            for (int i = 0; i < s_Words.Count; i++) { s_Words[i].ForceMeshUpdate(); s_Sizes.Add(s_Words[i].fontSize); }
+            float shared = CardLayout.SharedSize(s_Sizes, 0f);
+            if (shared > 0f) for (int i = 0; i < s_Words.Count; i++) { s_Words[i].enableAutoSizing = false; s_Words[i].fontSize = shared; }
+            s_Words.Clear();
         }
 
         /// <summary>Test only: where each button of the open card is, "label:x:y|label:x:y" in page pixels, or null when no card is open (WorldGame logs it as WT_WORLD_BUTTONS).</summary>
@@ -484,6 +537,7 @@ namespace WorldTour.World.Gameplay
             if (_dialogAnchor.HasValue)
             {
                 Vector2 p = ToLocal(_dialogAnchor.Value, new Vector2(0, size.y * 0.5f + 34f), size);
+                p.y = CardLayout.ClampBelowHud(p.y, size.y * _dialog.localScale.y, _canvasRt.rect.height);   // ART-A: the bubble's top stays under the hearts/coins and sound row
                 _dialog.anchoredPosition = p;
                 // keep the tail over the head even when the bubble is clamped to the screen
                 Vector2 head = ToLocal(_dialogAnchor.Value, Vector2.zero, Vector2.zero);
@@ -494,7 +548,9 @@ namespace WorldTour.World.Gameplay
             {
                 // a card: the middle of the screen, or of the part beside the docked panel
                 float cx = PanelCompact ? (_canvasRt.rect.xMin + OpenRightLocal()) / 2f : 0f;
-                _dialog.anchoredPosition = new Vector2(cx, 20f) + CardOffset;
+                Vector2 off = CardOffset;
+                if (_low) off.y += CardLayout.LowerOffsetY(_canvasRt.rect.height, size.y * _dialog.localScale.y, 20f + CardOffset.y);   // ART-A: an activity card in the lower third
+                _dialog.anchoredPosition = new Vector2(cx, 20f) + off;
             }
         }
 
@@ -521,6 +577,13 @@ namespace WorldTour.World.Gameplay
         void Press(DialogButton b)
         {
             if (b == null) return;
+            int pi = _buttons.IndexOf(b);
+            if (pi >= 0 && pi < _buttonViews.Count && _buttonViews[pi] != null && _canvasRt != null)
+            {
+                RectTransform pr = _buttonViews[pi].Rect; Vector3 ls = pr.lossyScale; float cs = Mathf.Max(0.0001f, _canvasRt.lossyScale.x);
+                _pressLocal = _canvasRt.InverseTransformPoint(pr.TransformPoint(pr.rect.center));
+                _pressSize = new Vector2(pr.rect.width * ls.x / cs, pr.rect.height * ls.y / cs); _pressFrame = Time.frameCount;
+            }
             if (!b.Closes) _nextFocus = Mathf.Max(0, _buttons.IndexOf(b));   // "change set" and "another gig" keep the focus where it was
             if (b.Closes) CloseDialog();
             if (b.OnClick != null) b.OnClick();
@@ -599,7 +662,7 @@ namespace WorldTour.World.Gameplay
             PanelRoot.pivot = new Vector2(.5f, fromTop ? 1f : .5f);
             PanelRoot.localScale = new Vector3(scale, scale, 1f);
             PanelRoot.SetAsLastSibling();
-            if (Hud != null) Hud.Rect.SetAsLastSibling();
+            if (Hud != null) { Hud.Rect.SetAsLastSibling(); Hud.SetPanelOpen(true); }   // ART-A: the sticker-book button and its pill hide while a panel is open
             _dialog.SetAsLastSibling();
             _fade.SetAsLastSibling();
         }
@@ -618,10 +681,10 @@ namespace WorldTour.World.Gameplay
             PanelRoot.pivot = new Vector2(1f, .5f);
             PanelRoot.sizeDelta = new Vector2(ShowLayout.LayoutWidth(c.width), ShowLayout.LayoutHeight(c.height));
             ShowLayout.PanelSize = PanelRoot.sizeDelta;   // the screens inside lay themselves out (and fit) to this
-            PanelRoot.anchoredPosition = new Vector2(-ShowLayout.PanelMargin, 0f);
+            PanelRoot.anchoredPosition = new Vector2(-ShowLayout.PanelMargin, -ShowLayout.TopInset * 0.5f);   // ART-A: inset below the sound button, which stays top right
             PanelRoot.localScale = new Vector3(ShowLayout.PanelScale, ShowLayout.PanelScale, 1f);
             PanelRoot.SetAsLastSibling();
-            if (Hud != null) Hud.Rect.SetAsLastSibling();
+            if (Hud != null) { Hud.Rect.SetAsLastSibling(); Hud.SetPanelOpen(true); }
             _dialog.SetAsLastSibling();
             _fade.SetAsLastSibling();
         }
@@ -631,6 +694,7 @@ namespace WorldTour.World.Gameplay
             PanelCompact = false;
             _dim.gameObject.SetActive(false);
             PanelRoot.gameObject.SetActive(false);
+            if (Hud != null) Hud.SetPanelOpen(false);
         }
 
         /// <summary>The world-side edge of the compact panel in screen pixels (the right edge of the open part), for placing the dog bubble.</summary>
@@ -797,6 +861,74 @@ namespace WorldTour.World.Gameplay
             if (GameSettings.ReducedMotion || !DialogOpen) return;
             StartCoroutine(PopDialog());
             StartCoroutine(Confetti());
+        }
+
+        /// <summary>
+        /// ART-A: feedback for an answer, called from the answer's own click (before or after the next card opens). Right: a ring pops out of the button just pressed (1 to 1.12 over Tokens.TMed) and a small burst of confetti flies
+        /// from it. Wrong: the new card gives a short shake, no red. Nothing under reduce motion; a handful of rects, no per-frame allocation.
+        /// </summary>
+        public void Cheer(bool right)
+        {
+            if (GameSettings.ReducedMotion || _canvasRt == null) return;
+            if (right) StartCoroutine(CheerRight(Time.frameCount - _pressFrame <= 2 ? _pressLocal : new Vector2(0f, -60f), _pressSize.x > 1f ? _pressSize : new Vector2(220f, 56f)));
+            else StartCoroutine(CheerWrong());
+        }
+
+        IEnumerator CheerRight(Vector2 at, Vector2 size)
+        {
+            const int N = 32; const float Life = 1.15f, Gravity = 900f;
+            ColorRole[] roles = { ColorRole.PaperDeep, ColorRole.Accent, ColorRole.Accent2, ColorRole.Card, ColorRole.Ink };
+            RectTransform layer = ShowUi.Rect("Cheer", _canvasRt);
+            ShowUi.Stretch(layer);
+            RectTransform ring = ShowUi.Rect("Ring", layer);
+            ShowUi.Place(ring, new Vector2(.5f, .5f), size, at);
+            UnityEngine.UI.Image ringImg = ShowUi.Panel(ring, ColorRole.Accent, 0.55f); ringImg.raycastTarget = false;
+            var bits = new RectTransform[N]; var vx = new float[N]; var vy = new float[N]; var spin = new float[N];
+            var rng = new System.Random(31);
+            for (int i = 0; i < N; i++)
+            {
+                RectTransform b = ShowUi.Rect("Bit", layer);
+                float w = 9f + (float)rng.NextDouble() * 9f;
+                ShowUi.Place(b, new Vector2(.5f, .5f), new Vector2(w, w * 0.55f), at);
+                ShowUi.Panel(b, roles[i % roles.Length]).raycastTarget = false;
+                b.localRotation = Quaternion.Euler(0, 0, (float)rng.NextDouble() * 360f);
+                bits[i] = b;
+                float ang = (0.15f + 0.7f * (float)rng.NextDouble()) * Mathf.PI, sp = 330f + (float)rng.NextDouble() * 330f;
+                vx[i] = Mathf.Cos(ang) * sp * (rng.NextDouble() < 0.5 ? -1f : 1f); vy[i] = Mathf.Sin(ang) * sp; spin[i] = (float)(rng.NextDouble() - 0.5) * 700f;
+            }
+            layer.SetAsLastSibling();
+            if (_fade != null) _fade.SetAsLastSibling();
+            float t = 0f;
+            while (t < Life)
+            {
+                t += Time.unscaledDeltaTime;
+                float s = CardLayout.PopScale(t, Tokens.TMed);
+                ring.localScale = new Vector3(s, s, 1f);
+                if (t < Tokens.TMed) { Color c = ringImg.color; c.a = 0.55f * (1f - t / Tokens.TMed); ringImg.color = c; } else if (ring.gameObject.activeSelf) ring.gameObject.SetActive(false);
+                float dt = Time.unscaledDeltaTime;
+                for (int i = 0; i < N; i++)
+                {
+                    vy[i] -= Gravity * dt;
+                    bits[i].anchoredPosition += new Vector2(vx[i], vy[i]) * dt;
+                    bits[i].Rotate(0, 0, spin[i] * dt);
+                }
+                yield return null;
+            }
+            Destroy(layer.gameObject);
+        }
+
+        IEnumerator CheerWrong()
+        {
+            yield return null;   // the next card is up by now
+            if (!DialogOpen) yield break;
+            int frame = _openedFrame; Vector2 home = _dialog.anchoredPosition; float t = 0f;
+            while (t < 0.22f && DialogOpen && frame == _openedFrame)
+            {
+                t += Time.unscaledDeltaTime;
+                _dialog.anchoredPosition = home + new Vector2(CardLayout.ShakeX(t, 0.22f, 9f), 0f);
+                yield return null;
+            }
+            if (DialogOpen && frame == _openedFrame) _dialog.anchoredPosition = home;
         }
 
         IEnumerator PopDialog()

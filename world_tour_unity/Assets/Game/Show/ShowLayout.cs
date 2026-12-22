@@ -19,6 +19,8 @@ namespace WorldTour.Game.Show
 
         /// <summary>The compact panel's rendered width in canvas units (about 48% of 1366), and the gap around it.</summary>
         public const float PanelWidth = 660f, PanelMargin = 12f;
+        /// <summary>ART-A: the docked panel starts this far below the top edge, so the sound button (top right, always) and the hearts/coins row never sit on it.</summary>
+        public const float TopInset = 64f;
         /// <summary>The panel's content is laid out larger and drawn at this scale (the 18.4 px prompt then lands at 16 px).</summary>
         public const float PanelScale = 0.87f;
 
@@ -29,7 +31,7 @@ namespace WorldTour.Game.Show
         public static float LayoutWidth(float canvasWidth) { return WidthFor(canvasWidth) / PanelScale; }
 
         /// <summary>The height the screens are laid out in for a canvas this tall.</summary>
-        public static float LayoutHeight(float canvasHeight) { return (canvasHeight - 2f * PanelMargin) / PanelScale; }
+        public static float LayoutHeight(float canvasHeight) { return (canvasHeight - 2f * PanelMargin - TopInset) / PanelScale; }
 
         /// <summary>Gutter of the compact screens (the show bar and the play area).</summary>
         public const float Gutter = 16f;

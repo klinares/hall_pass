@@ -157,6 +157,7 @@ namespace WorldTour.World.Steam15
                 l.Add(new DialogButton { Label = Ui12.Sentence(cap.Label), Ghost = cap.Ghost, OnClick = () => { _opened = false; if (cap.Act != null) cap.Act(); if (!_opened) Game.EndCard(); } });
             }
             _opened = true;
+            Ui.CardLow = true;   // ART-A: the card sits in the lower third, so the chart or board it asks about stays in view
             Ui.OpenDialog(Ui12.Sentence(who), Ui12.Question(line), Ui12.Question(sub), l, null, false, bs.Count >= 4 ? 780f : 0f, 0, true);   // ACT2: fit = no text runs under the buttons
             if (Test) Debug.Log("WT_WORLD_BUTTONS " + Ui.ButtonCentres());
         }
@@ -237,8 +238,8 @@ namespace WorldTour.World.Steam15
                     if (removed.Contains(cap)) continue;
                     bs.Add(new Btn(Data.Label(q, cap), () =>
                     {
-                        if (ActNum.Same(cap, right)) { done(!wrong && hintLevel == 0, !wrong && hintLevel > 0); }
-                        else { wrong = true; removed.Add(cap); note = "\n" + Data.U("try_again"); Log("ANSWER ok=0"); show(); }
+                        if (ActNum.Same(cap, right)) { if (Ui != null) Ui.Cheer(true); done(!wrong && hintLevel == 0, !wrong && hintLevel > 0); }   // ART-A: a small pop and confetti
+                        else { if (Ui != null) Ui.Cheer(false); wrong = true; removed.Add(cap); note = "\n" + Data.U("try_again"); Log("ANSWER ok=0"); show(); }
                     }));
                 }
                 if (hintLevel < 2) bs.Add(new Btn(hintLevel == 0 ? Data.U("hint") : Data.U("hint_more"), () =>

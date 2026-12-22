@@ -120,11 +120,12 @@ namespace WorldTour.World.Steam15
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>(); if (_plain != null) r.sharedMaterial = _plain;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
-            Tint(r, c);
+            Material skin = Steam15Skin.Pick(c, Mathf.Max(scale.x, Mathf.Max(scale.y, scale.z)));   // ARTC: brass, iron, wood, copper and steel take the pack's material (when it is loaded)
+            if (skin != null) r.sharedMaterial = skin; else Tint(r, c);
             return go.transform;
         }
 
-        void Tint(Renderer r, Color c) { _pb.Clear(); _pb.SetColor("_BaseColor", c); _pb.SetColor("_Color", c); r.SetPropertyBlock(_pb); }
+        void Tint(Renderer r, Color c) { if (_plain != null && r.sharedMaterial != _plain) r.sharedMaterial = _plain; _pb.Clear(); _pb.SetColor("_BaseColor", c); _pb.SetColor("_Color", c); r.SetPropertyBlock(_pb); }
 
         /// <summary>The lamp on the lectern: red while the machine is stopped, green while it runs.</summary>
         public void SetLamp(bool running) { foreach (Renderer r in _lamps) if (r != null) Tint(r, running ? Green : Red); }

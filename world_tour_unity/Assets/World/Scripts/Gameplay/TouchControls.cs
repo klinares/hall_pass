@@ -157,7 +157,7 @@ namespace WorldTour.World.Gameplay
             var body = Shape("Tablet", prt, Round(), Ink, new Vector2(170f, 236f), Image.Type.Sliced); _tablet = body.rectTransform;
             Shape("Screen", _tablet, Round(), new Color(.62f, .83f, .97f, 1f), new Vector2(142f, 200f), Image.Type.Sliced);
             Shape("Sun", _tablet, Disc(), new Color(1f, .86f, .35f, 1f), new Vector2(44f, 44f)).rectTransform.anchoredPosition = new Vector2(24f, 50f);
-            Shape("Hill", _tablet, Disc(), new Color(.45f, .78f, .52f, 1f), new Vector2(120f, 120f)).rectTransform.anchoredPosition = new Vector2(-10f, -92f);
+            Shape("Hill", _tablet, Disc(), new Color(.45f, .78f, .52f, 1f), new Vector2(64f, 64f)).rectTransform.anchoredPosition = new Vector2(-30f, -66f);   // POLISH1: the hill stays inside the 142 x 200 screen
             Shape("Button", _tablet, Disc(), new Color(.7f, .7f, .8f, 1f), new Vector2(14f, 14f)).rectTransform.anchoredPosition = new Vector2(0f, -110f);
             // arc of dots from 15 to 75 degrees at radius 190, an arrow head at the end
             for (int i = 0; i < 8; i++)
@@ -185,7 +185,7 @@ namespace WorldTour.World.Gameplay
             _portrait = TouchMath.IsPortrait(Screen.width, Screen.height);
             if (_card.gameObject.activeSelf != _portrait) _card.gameObject.SetActive(_portrait);
             TouchInput.Blocked = _portrait;
-            if (_portrait) { float c = Mathf.Repeat(Time.unscaledTime, 3.2f); float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((c - .6f) / 1.4f)); _tablet.localRotation = Quaternion.Euler(0, 0, -90f * k); }
+            if (_portrait) { float c = Mathf.Repeat(Time.unscaledTime, 3.2f); float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((c - .6f) / 1.4f)); _tablet.localRotation = Quaternion.Euler(0, 0, 90f * k); }   // POLISH1: +90 = counter-clockwise, the way the dotted arc and arrow go
 
             _hidden = _portrait || WorldInput.Paused;
             if (_root.gameObject.activeSelf == _hidden) _root.gameObject.SetActive(!_hidden);   // the canvas children hide with it

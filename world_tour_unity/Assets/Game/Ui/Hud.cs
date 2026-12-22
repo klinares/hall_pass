@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using WorldTour.Game.Prefs;
 using WorldTour.Game.Save;
+using WorldTour.Game.Show;
 
 namespace WorldTour.Game.Ui
 {
@@ -81,7 +82,7 @@ namespace WorldTour.Game.Ui
         void PlaceSound()
         {
             if (_sound == null) return;
-            _atShow = s_ShowScreens > 0;
+            _atShow = AtShow();   // ART-A: in the 3D world (a docked panel, ShowLayout.Compact) it stays top-right; the panel is inset below it
             var srt = (RectTransform)_sound.transform;
             if (_atShow)
             {
@@ -97,7 +98,25 @@ namespace WorldTour.Game.Ui
             }
         }
 
-        void Update() { if (_atShow != (s_ShowScreens > 0)) PlaceSound(); }
+        static bool AtShow() { return s_ShowScreens > 0 && !ShowLayout.Compact; }
+
+        bool _panelOpen; Transform _book;
+
+        /// <summary>
+        /// ART-A: a panel (the ticket, the sticker book, a docked gig) is open in the 3D world. The sticker-book button and its counter pill hide meanwhile (they sat over the panel's top right);
+        /// the hearts/coins and sound button stay. The button is scaled to zero, not deactivated: the sticker hunt switches it on and off itself every frame, and the touch controls fade it with a CanvasGroup.
+        /// </summary>
+        public void SetPanelOpen(bool open) { _panelOpen = open; HideBook(open); }
+
+        void HideBook(bool hide)
+        {
+            if (_book == null) _book = transform.Find("Stk125Book");
+            if (_book == null) return;
+            Vector3 want = hide ? Vector3.zero : Vector3.one;
+            if (_book.localScale != want) _book.localScale = want;
+        }
+
+        void Update() { if (_atShow != AtShow()) PlaceSound(); if (_panelOpen) HideBook(true); }
 
         void OnDestroy()
         {

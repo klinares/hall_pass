@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Natalia's World Tour</title>
   <link rel="icon" href="data:,">
   <style>
@@ -12,9 +12,16 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      touch-action: none;
+      overscroll-behavior: none;
       background: #fff4df;
     }
     #unity-canvas {
+      touch-action: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
       display: block;
       width: 100%;
       height: 100%;
@@ -183,9 +190,9 @@
     }
 
     var config = {
-      dataUrl: "Build/ac2e55bdae932ddb9a6809102ef1a03c.data.unityweb",
-      frameworkUrl: "Build/8060e25d966222369c449335d32375e2.framework.js.unityweb",
-      codeUrl: "Build/3a2c999718c2327ed6a18bad62771227.wasm.unityweb",
+      dataUrl: "Build/ec9a4014fa9054174450be42a96aa70c.data.unityweb",
+      frameworkUrl: "Build/958b2a02fc8cf83468b17a7bdac55ac4.framework.js.unityweb",
+      codeUrl: "Build/76bae46010098b3fc0b4d96369ac7505.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
       // 10B perf: never draw more than 1.5 device pixels per CSS pixel (a 2x or 3x laptop screen otherwise draws 4 to 9 times the pixels of the heavy places for no visible gain)
       devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
@@ -210,7 +217,7 @@
     };
 
     var script = document.createElement("script");
-    script.src = "Build/d08b76a39dd92de4a075f661ea9e93be.loader.js";
+    script.src = "Build/44174bd1466ab9fcbdd802c45630eab3.loader.js";
     script.onload = function () {
       createUnityInstance(canvas, config, function (progress) {
         fill.style.width = Math.round(100 * progress) + "%";

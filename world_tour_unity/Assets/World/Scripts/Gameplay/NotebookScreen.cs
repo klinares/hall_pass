@@ -75,6 +75,7 @@ namespace WorldTour.World.Gameplay
         string _htmlKnown = "";
         bool _htmlFocused;
         Image _textRing;
+        bool _htmlShown = true;
 
         /// <summary>True while the writing box is the browser's text box (spell check) instead of the game's own.</summary>
         public bool HtmlBox { get { return _html; } }
@@ -351,6 +352,8 @@ namespace WorldTour.World.Gameplay
             hide.alpha = 0f;
             hide.blocksRaycasts = false;
             _textRing = _text.transform.parent != null ? _text.transform.parent.GetComponent<Image>() : null;
+            if (TouchWords.Touch) NotebookTextBox.Touch();   // IPAD4: no autocorrect, 16 px at least, kept above the keyboard
+            _htmlShown = true;
             _html = NotebookTextBox.Show(shown, "start writing here...", "#" + ColorUtility.ToHtmlStringRGB(Theme.Color(ColorRole.Ink)), WritingRules.MaxPieceChars);
             if (!_html) { _text.interactable = true; hide.alpha = 1f; hide.blocksRaycasts = true; return; }
             _htmlKnown = shown;
@@ -374,7 +377,7 @@ namespace WorldTour.World.Gameplay
         System.Collections.IEnumerator FocusHtmlLater()
         {
             yield return null;
-            if (_html) NotebookTextBox.Focus(true);
+            if (_html && !TouchWords.Touch) NotebookTextBox.Focus(true);   // IPAD4: on a tablet her finger raises the keyboard
         }
 
         /// <summary>Text both ways: her typing into the game's box (which counts, autosaves and checks the caps as before), and any change the game makes back into hers.</summary>
@@ -409,6 +412,12 @@ namespace WorldTour.World.Gameplay
             if (_text == null || !Open) { HtmlBoxOff(); return; }
             SyncHtmlBox();
             PlaceHtmlBox();
+            if (TouchWords.Touch)
+            {
+                // IPAD4: the page's box sits above the canvas, so it hides while the turn-your-iPad card or another panel is drawn over the writing box
+                bool show = !DomLine.Covered((RectTransform)_text.transform);
+                if (show != _htmlShown) { _htmlShown = show; NotebookTextBox.Visible(show); }
+            }
             bool f = NotebookTextBox.Focused();
             if (f != _htmlFocused)
             {
@@ -424,6 +433,7 @@ namespace WorldTour.World.Gameplay
         {
             yield return null;
             if (f == null || !f.isActiveAndEnabled) yield break;
+            if (f.GetComponent<DomLine>() != null) yield break;   // IPAD4: the page input over it takes her finger
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(f.gameObject);
             f.ActivateInputField();
             yield return null;
@@ -518,7 +528,7 @@ namespace WorldTour.World.Gameplay
             }
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(s2.gameObject);
             var f = s2 as TMP_InputField;
-            if (f != null) f.ActivateInputField();
+            if (f != null && f.GetComponent<DomLine>() == null) f.ActivateInputField();
         }
 
         /// <summary>Writes the notebook into the save and saves (logs WT_NOTE_AUTOSAVE).</summary>
@@ -831,6 +841,16 @@ namespace WorldTour.World.Gameplay
             face.gameObject.SetActive(true);
             f.onSelect.AddListener(_ => ring.color = Theme.Color(ColorRole.Accent));
             f.onDeselect.AddListener(_ => ring.color = Theme.Color(ColorRole.Ink));
+            if (!multi)
+            {
+                // IPAD4: the one-line boxes (her plan notes, the grown-up's note) get a page input on a tablet; Enter / Go closes the keyboard
+                DomLine d = DomLine.Attach(f, false, 400, 0f);
+                if (d != null)
+                {
+                    d.Entered += d.Blur;
+                    d.FocusChanged += on => ring.color = Theme.Color(on ? ColorRole.Accent : ColorRole.Ink);
+                }
+            }
             _controls[name] = root;
             _tabOrder.Add(f);
             return f;
@@ -948,6 +968,8 @@ namespace WorldTour.World.Gameplay
         [DllImport("__Internal")] static extern int WT_TextBoxFocus(int caretToEnd);
         [DllImport("__Internal")] static extern void WT_TextBoxBlur();
         [DllImport("__Internal")] static extern void WT_TextBoxHide();
+        [DllImport("__Internal")] static extern void WT_TextBoxTouch();
+        [DllImport("__Internal")] static extern void WT_TextBoxVisible(int on);
 
         static int s_Init;   // 0 not tried, 1 ready, -1 not available
 
@@ -983,6 +1005,8 @@ namespace WorldTour.World.Gameplay
         public static bool Focus(bool caretToEnd) { return WT_TextBoxFocus(caretToEnd ? 1 : 0) == 1; }
         public static void Blur() { WT_TextBoxBlur(); }
         public static void Hide() { WT_TextBoxHide(); WebGLInput.captureAllKeyboardInput = true; }
+        public static void Touch() { if (Available) WT_TextBoxTouch(); }
+        public static void Visible(bool on) { WT_TextBoxVisible(on ? 1 : 0); }
 #else
         public static bool Available { get { return false; } }
         public static bool Show(string text, string placeholder, string ink, int maxChars) { return false; }
@@ -995,6 +1019,8 @@ namespace WorldTour.World.Gameplay
         public static bool Focus(bool caretToEnd) { return false; }
         public static void Blur() { }
         public static void Hide() { }
+        public static void Touch() { }
+        public static void Visible(bool on) { }
 #endif
 
         /// <summary>Forgets every key the game thinks is down (a key pressed in one place and let go in the other would otherwise stay held).</summary>

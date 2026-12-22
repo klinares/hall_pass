@@ -31,6 +31,7 @@ namespace WorldTour.Game.Modes
         private RectTransform _body;
         private Look _look = Look.Normal;
         private bool _pendingSubmit, _wantFocus;
+        private DomLine _dom;   // IPAD4: the page input over the box on a touch tablet; null on a desktop
 
         /// <summary>Enter was pressed in the field (raw text).</summary>
         public event Action<string> Submitted;
@@ -100,6 +101,9 @@ namespace WorldTour.Game.Modes
             f._input.onValidateInput = (s, i, c) => TypedAnswer.Filter(c);
             f._input.onSubmit.AddListener(_ => f.OnFieldSubmit());
             face.gameObject.SetActive(true);
+            // IPAD4: with the touch flag, a real page input lies over the box, so a finger tap raises the tablet's keyboard
+            f._dom = DomLine.Attach(f._input, true, 700, .06f);
+            if (f._dom != null) f._dom.Entered += f.OnFieldSubmit;
             return f;
         }
 
@@ -137,12 +141,14 @@ namespace WorldTour.Game.Modes
         /// <summary>Keyboard focus in the field (parts.js:66 inp.focus).</summary>
         public void Focus()
         {
+            if (_dom != null) return;   // IPAD4: only her finger can raise the keyboard; the game's own box must not take the focus under the page input
             _wantFocus = true;
         }
 
         /// <summary>parts.js:60 inp.select(): focus with every letter selected, so typing replaces the try.</summary>
         public void SelectAll()
         {
+            if (_dom != null) { _dom.SelectAll(); return; }   // IPAD4: selects only when her keyboard is already up
             if (_input != null && _input.isFocused) { _input.MoveTextStart(false); _input.MoveTextEnd(true); return; }
             _wantFocus = true;                                 // activation selects all (onFocusSelectAll)
         }
@@ -153,6 +159,7 @@ namespace WorldTour.Game.Modes
             _wantFocus = false;
             _pendingSubmit = false;
             if (_input == null) return;
+            if (_dom != null) _dom.Release();   // IPAD4: closes the keyboard
             _input.DeactivateInputField();
             _input.interactable = false;
         }
@@ -196,7 +203,7 @@ namespace WorldTour.Game.Modes
                 case Look.Shown: _face.color = Theme.Color(ColorRole.Accent); break;
                 default: _face.color = Theme.Color(ColorRole.Card); break;
             }
-            bool focused = _input != null && _input.isFocused;
+            bool focused = _input != null && (_input.isFocused || (_dom != null && _dom.Focused));
             _ring.color = Theme.Color(focused ? ColorRole.Accent : ColorRole.Card);
         }
     }

@@ -30,7 +30,7 @@ namespace WorldTour.World.Gameplay
         Canvas _canvas, _cardCanvas;
         CanvasScaler _scaler;
         RectTransform _root, _stickRt, _knobRt, _btnRt, _labelRt, _card, _tablet;
-        Image _btnImg, _btnGlyph1, _btnGlyph2;
+        Image _btnImg, _btnGlyph1, _btnGlyph2, _btnRing;   // ART-B: _btnRing
         CanvasGroup _btnGroup, _stickGroup;
         TMP_Text _label;
         float _cssPerPx = 1f, _cssPerUnit = 1f;
@@ -107,13 +107,14 @@ namespace WorldTour.World.Gameplay
             var stick = Shape("Stick", _root, Disc(), new Color(1f, 1f, 1f, .30f), new Vector2(StickR * 2f, StickR * 2f));
             _stickRt = stick.rectTransform; _stickGroup = stick.gameObject.AddComponent<CanvasGroup>(); _stickGroup.blocksRaycasts = false; _stickGroup.interactable = false;
             Shape("Ring", _stickRt, Ring(), new Color(Ink.r, Ink.g, Ink.b, .75f), _stickRt.sizeDelta);
+            Shape("Halo", _stickRt, Ring(), new Color(Ink.r, Ink.g, Ink.b, .25f), _stickRt.sizeDelta + new Vector2(12f, 12f));   // ART-B: a soft dark ring 6 px outside the disc, so the stick reads on pale cobbles
             _knobRt = Shape("Knob", _stickRt, Disc(), new Color(Cream.r, Cream.g, Cream.b, .95f), new Vector2(KnobR * 2f, KnobR * 2f)).rectTransform;
             Shape("KnobRing", _knobRt, Ring(), Ink, _knobRt.sizeDelta);
 
             // action button: a big coral disc, cream ring, a small hand-like glyph (two discs), the verb on a pill above it
             var btn = Shape("Action", _root, Disc(), Coral, new Vector2(ButtonD, ButtonD));
             _btnRt = btn.rectTransform; _btnImg = btn; _btnGroup = btn.gameObject.AddComponent<CanvasGroup>(); _btnGroup.blocksRaycasts = false; _btnGroup.interactable = false;
-            Shape("Ring", _btnRt, Ring(), Cream, _btnRt.sizeDelta);
+            _btnRing = Shape("Ring", _btnRt, Ring(), Cream, _btnRt.sizeDelta);
             _btnGlyph1 = Shape("Glyph1", _btnRt, Disc(), Cream, new Vector2(46f, 46f));
             _btnGlyph2 = Shape("Glyph2", _btnRt, Ring(), Coral, new Vector2(24f, 24f));
             var pill = Shape("Label", _btnRt, Round(), new Color(Cream.r, Cream.g, Cream.b, .96f), new Vector2(220f, 40f), Image.Type.Sliced);
@@ -126,6 +127,7 @@ namespace WorldTour.World.Gameplay
             _label = t;
             _labelRt.gameObject.SetActive(false);
 
+            PaintButton(false);
             BuildCard();
             TouchInput.ZoneAt = ZoneAt;
             Relayout(true);
@@ -201,8 +203,9 @@ namespace WorldTour.World.Gameplay
                 _label.SetLower(verb);
                 _labelRt.gameObject.SetActive(verb.Length > 0);
                 if (verb.Length > 0) { Vector2 pref = _label.GetPreferredValues(_label.text); _labelRt.sizeDelta = new Vector2(Mathf.Max(120f, pref.x + 36f), 40f); }
+                PaintButton(verb.Length > 0);
             }
-            _btnGroup.alpha = verb.Length > 0 ? 1f : .32f;
+            _btnGroup.alpha = verb.Length > 0 ? 1f : .55f;   // ART-B: .55 (was .32); the idle disc is cream, not coral
             float pulse = verb.Length > 0 ? 1f + .05f * Mathf.Sin(Time.unscaledTime * 5f) : 1f;
             _btnRt.localScale = new Vector3(pulse, pulse, 1f) * (TouchInput.ButtonHeld ? .92f : 1f);
             if (TouchInput.ButtonPressedThisFrame && verb.Length > 0)
@@ -218,6 +221,15 @@ namespace WorldTour.World.Gameplay
             TouchInput.StickCentre = _stickRt.TransformPoint(_stickRt.rect.center);
             TouchInput.StickRadius = StickR * _stickRt.lossyScale.x;
             PadPass();
+        }
+
+        /// <summary>ART-B: idle = a cream disc with an ink ring and no glyph (it no longer reads as a muddy coral stain); a verb in reach = the coral disc, cream ring and glyph as before.</summary>
+        void PaintButton(bool active)
+        {
+            _btnImg.color = active ? Coral : Cream;
+            if (_btnRing != null) _btnRing.color = active ? Cream : Ink;
+            if (_btnGlyph1 != null) _btnGlyph1.enabled = active;
+            if (_btnGlyph2 != null) _btnGlyph2.enabled = active;
         }
 
         TouchInput.Zone ZoneAt(Vector2 p)

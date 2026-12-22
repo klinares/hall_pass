@@ -142,6 +142,7 @@ namespace WorldTour.World.Gameplay
             _ui = WorldUi.Create(_assets);
             _ui.AddHud(store);
             TouchMode.Init(Application.absoluteURL ?? "");   // Stage 21: touch tablets (or touch=on) get the joystick and the action button
+            WorldTour.Game.Ui.TouchWords.Touch = TouchMode.On;   // ART-B: the Game assembly cannot see TouchMode; it reads this copy (keycaps, the pointer-up tint)
             if (TouchMode.On) TouchControls.Create(_ui);
             gameObject.AddComponent<PlayTimer>();
             ThemeSkin.Attach(gameObject, _ui.Stack);
@@ -509,7 +510,7 @@ namespace WorldTour.World.Gameplay
             if (_hintOn)
             {
                 if (FlatDist(p, _hintFrom) > 0.8f || Time.time >= _hintUntil) { _hintOn = false; _ui.HideHint(); }
-                else _ui.ShowHint(WalkHint, Mathf.Clamp01((_hintUntil - Time.time) / HintFade));
+                else if (TouchMath.WalkHintShown(TouchMode.On)) _ui.ShowHint(WalkHint, Mathf.Clamp01((_hintUntil - Time.time) / HintFade));   // ART-B: a keyboard hint, never on touch
             }
         }
 

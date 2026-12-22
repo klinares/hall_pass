@@ -472,6 +472,7 @@ namespace WorldTour.World.Gremlins13
                 RectTransform root = _ui.CanvasRect;
                 _pill = ShowUi.Rect("Gremlins13Counter", root);
                 ShowUi.Place(_pill, new Vector2(0f, 0f), new Vector2(360f, 40f), new Vector2(262f, 34f));
+                if (TouchMode.On) ShowUi.Place(_pill, new Vector2(0f, 1f), new Vector2(360f, 40f), TouchMath.PillBelowHud(360f, 40f, Tokens.GutterMin, 38f, 8f));   // ART-B: on touch it sits under the hearts and coins row, not under the joystick
                 ShowUi.Panel(_pill, ColorRole.Card, 0.92f);
                 _pillText = ShowUi.Label(_pill, "Text", text, 19f, FontRole.BodyBold, ColorRole.Ink);
                 _pillText.textWrappingMode = TextWrappingModes.NoWrap;

@@ -171,7 +171,7 @@ namespace WorldTour.Game.Modes
         }
 
         /// <summary>The number key that picks a button, small and grey before its label (a key, not a step number: an order item's steps are shuffled).</summary>
-        static string KeyChip(int n) { return n > 0 ? "<size=72%><color=#8a83a0>[" + n + "]</color></size> " : ""; }
+        static string KeyChip(int n) { return TouchWords.KeyChip(n, TouchWords.Touch); }   // ART-B: no keycap on a touch device (desktop text unchanged)
 
         static void SetLabel(ShowButton b, string text)
         {

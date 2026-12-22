@@ -128,6 +128,7 @@ namespace WorldTour.Game.Ui
             base.OnPointerUp(e);
             if (e.button != PointerEventData.InputButton.Left) return;
             if (_pressed) ReleaseVisual();
+            if (TouchWords.Touch) OnPointerExit(e);   // ART-B: a finger lifted leaves no hover tint behind (a parked mouse hover does not exist on touch)
         }
 
         public void OnPointerClick(PointerEventData e)

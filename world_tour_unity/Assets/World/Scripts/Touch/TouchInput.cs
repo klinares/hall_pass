@@ -44,6 +44,22 @@ namespace WorldTour.World
         public static float Margin(float comfortUnits, float insetCss, float cssPerUnit) { return Mathf.Max(comfortUnits, UnitsFor(insetCss, cssPerUnit)); }
 
         public static bool IsPortrait(float width, float height) { return height > width * 1.0001f; }
+
+        /// <summary>ART-B: a pin or tag text on a touch device. The "E: " keyboard prefix is dropped (the verb stays); any other text is returned as it is. Nothing is added.</summary>
+        public static string PinText(string text)
+        {
+            if (text != null && text.StartsWith("E: ", StringComparison.Ordinal)) return text.Substring(3);
+            return text;
+        }
+
+        /// <summary>ART-B: the "walk with the arrow keys or click the ground" strip is a keyboard hint: it is not shown on a touch device.</summary>
+        public static bool WalkHintShown(bool touch) { return !touch; }
+
+        /// <summary>ART-B: the lowest a dog bubble may sit above the canvas bottom: the usual floor, or <paramref name="keepAbove"/> when a button that must stay clear (the bark button) is up (0 = none).</summary>
+        public static float BubbleFloor(float normalFloor, float keepAbove) { return keepAbove > 0f ? Mathf.Max(normalFloor, keepAbove) : normalFloor; }
+
+        /// <summary>ART-B: the centre (anchor top-left, pivot centre) of a pill that sits under the hearts and coins row: one gutter in, below the row's height and a small gap.</summary>
+        public static Vector2 PillBelowHud(float pillW, float pillH, float gutter, float hudH, float gap) { return new Vector2(gutter + pillW * .5f, -(gutter + hudH + gap + pillH * .5f)); }
     }
 
     /// <summary>Stage 21 (IPAD3): is the touch layer on. Only on a touch tablet (the iPad profile) or with touch=on in the URL; touch=off forces it off.</summary>

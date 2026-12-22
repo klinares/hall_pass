@@ -37,7 +37,7 @@ namespace WorldTour.World
 
         public static void OfferE(string id, float dist, string verb, Vector2 anchor, bool battle) { E.Offer(Time.frameCount, id, dist, verb, anchor, battle); }
         public static bool EWins(string id) { return E.Wins(Time.frameCount, id); }
-        public static string EText(string id, string plain) { return E.Text(Time.frameCount, id, plain); }
+        public static string EText(string id, string plain) { string t = E.Text(Time.frameCount, id, plain); return TouchMode.On ? TouchMath.PinText(t) : t; }   // ART-B: no "E: " on a touch device
         public static bool EOtherWithin(string id, float dist) { return E.OtherWithin(Time.frameCount, id, dist); }
 
         // ---- 12.5 part 3 (EPROMPT): the keep-out lane between her and the dog she faces within talk range (set each frame by Dogs125Host). A walker (Townsperson,

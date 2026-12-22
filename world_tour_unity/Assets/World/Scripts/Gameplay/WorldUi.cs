@@ -62,6 +62,8 @@ namespace WorldTour.World.Gameplay
         public Vector2 CardOffset;
         /// <summary>ART-A: the next centred card (taken by the next OpenDialog, then cleared) sits in the lower part of the screen, so the chart, board or counter it asks about stays in view.</summary>
         public bool CardLow;
+        /// <summary>ART-B: when above zero, a dog bubble keeps at least this many canvas units above the bottom edge (the bark button is up, touch only). Zero = the usual floor.</summary>
+        public float BubbleKeepAbove;
         bool _low;
         Vector2 _pressLocal, _pressSize; int _pressFrame = -100;   // ART-A: where the pressed answer button was (canvas units), for the cheer
         static readonly List<TMP_Text> s_Words = new List<TMP_Text>();
@@ -502,7 +504,7 @@ namespace WorldTour.World.Gameplay
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
             _focus = _nextFocus < _buttons.Count ? _nextFocus : 0;
             _nextFocus = 0;
-            _selectPending = _buttons.Count > 0;   // selected one frame later, so the key that opened the card cannot also press its button
+            _selectPending = _buttons.Count > 0 && !TouchMode.On;   // ART-B: no first-button focus on a touch device (it showed as a darker button). Selected one frame later, so the key that opened the card cannot also press its button
             PlaceDialog();
         }
 
@@ -624,7 +626,7 @@ namespace WorldTour.World.Gameplay
             if (_selectPending) { _selectPending = false; SelectButton(_focus); justSelected = true; }
             // the focus is ours alone: the UI module also moves the selection on W, A, S, D and the arrows (held as she walked onto the spot, they repeat), which put it on
             // "stay here" or on the sound button in the corner, so Enter pressed the wrong thing. Put it back on the focused button (Tab and the arrows below change _focus).
-            else if (SelectedButton() != _focus && Time.frameCount > _openedFrame + 1) { SelectButton(_focus); justSelected = true; }
+            else if (!TouchMode.On && SelectedButton() != _focus && Time.frameCount > _openedFrame + 1) { SelectButton(_focus); justSelected = true; }
             if (k == null) return;
             _focus = Mathf.Clamp(_focus, 0, _buttons.Count - 1);
 
@@ -719,6 +721,7 @@ namespace WorldTour.World.Gameplay
             if (BubbleHost == null) return;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvasRt, screenPoint, null, out Vector2 local);
             Rect r = _canvasRt.rect;
+            float lowY = r.yMin + TouchMath.BubbleFloor(80f, BubbleKeepAbove);   // ART-B: 80 as before; higher while the bark button is up on touch
             Rect? her = null;
             if (playerFeet.HasValue && playerHead.HasValue)
             {
@@ -732,7 +735,7 @@ namespace WorldTour.World.Gameplay
                 if (rt == null || !rt.gameObject.activeSelf) continue;
                 float w = rt.rect.width, h = rt.rect.height;
                 float minX = r.xMin + 16f + w / 2f, maxX = Mathf.Max(minX, OpenRightLocal() - w / 2f);
-                float y = Mathf.Clamp(local.y + 34f, r.yMin + 80f, Mathf.Max(r.yMin + 80f, r.yMax - 16f - h));
+                float y = Mathf.Clamp(local.y + 34f, lowY, Mathf.Max(lowY, r.yMax - 16f - h));
                 float x = Mathf.Clamp(local.x, minX, maxX);
                 if (her.HasValue)
                 {
@@ -745,9 +748,9 @@ namespace WorldTour.World.Gameplay
                     {
                         float lo = c == 3 ? Mathf.Max(minX, r.xMin + 110f + w / 2f) : minX;   // the mute button sits in the bottom-left corner
                         float cx = Mathf.Clamp(xs[c], lo, Mathf.Max(lo, maxX));
-                        float cy = c < 2 ? Mathf.Clamp(local.y + 34f, r.yMin + 80f, Mathf.Max(r.yMin + 80f, r.yMax - 16f - h))
-                                 : c == 2 ? Mathf.Clamp(local.y + 34f + lift, r.yMin + 80f, Mathf.Max(r.yMin + 80f, r.yMax - 16f - h))
-                                 : Mathf.Max(r.yMin + 16f, belowY);
+                        float cy = c < 2 ? Mathf.Clamp(local.y + 34f, lowY, Mathf.Max(lowY, r.yMax - 16f - h))
+                                 : c == 2 ? Mathf.Clamp(local.y + 34f + lift, lowY, Mathf.Max(lowY, r.yMax - 16f - h))
+                                 : Mathf.Max(BubbleKeepAbove > 0f ? lowY : r.yMin + 16f, belowY);
                         Rect box = new Rect(cx - w / 2f, cy, w, h);
                         float ox = Mathf.Max(0f, Mathf.Min(box.xMax, her.Value.xMax) - Mathf.Max(box.xMin, her.Value.xMin));
                         float oy = Mathf.Max(0f, Mathf.Min(box.yMax, her.Value.yMax) - Mathf.Max(box.yMin, her.Value.yMin));
@@ -755,7 +758,7 @@ namespace WorldTour.World.Gameplay
                         if (score < bestScore) { bestScore = score; x = cx; y = cy; }
                     }
                 }
-                else y = Mathf.Clamp(local.y + 34f + lift, r.yMin + 80f, Mathf.Max(r.yMin + 80f, r.yMax - 16f - h));
+                else y = Mathf.Clamp(local.y + 34f + lift, lowY, Mathf.Max(lowY, r.yMax - 16f - h));
                 rt.anchoredPosition = new Vector2(x, y);
             }
         }

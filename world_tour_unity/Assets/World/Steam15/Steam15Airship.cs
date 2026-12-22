@@ -135,7 +135,7 @@ namespace WorldTour.World.Steam15
             var rim = k.Rod(s, "Rim", Vector3.zero, new Vector3(0.46f, 0.01f, 0.46f) * Steam15Town.PassTagScale, new Color(0.62f, 0.42f, 0.10f)); rim.localRotation = Quaternion.Euler(90f, 0f, 0f);
             var disc = k.Rod(s, "Disc", new Vector3(0f, 0f, -0.006f), new Vector3(0.42f, 0.01f, 0.42f) * Steam15Town.PassTagScale, Steam15ActKit.Gold); disc.localRotation = Quaternion.Euler(90f, 0f, 0f);
             var t = new GameObject("PassText"); t.transform.SetParent(s, false); t.transform.localPosition = new Vector3(0f, 0f, -0.015f); t.transform.localRotation = Quaternion.identity;
-            var tmp = t.AddComponent<TMPro.TextMeshPro>(); tmp.text = Data.U("pass_sticker"); tmp.enableAutoSizing = true; tmp.fontSizeMin = 0.5f; tmp.fontSizeMax = 1.6f;
+            var tmp = t.AddComponent<TMPro.TextMeshPro>(); tmp.text = Data.U("pass_sticker"); tmp.enableAutoSizing = true; tmp.fontSizeMin = 0.3f; tmp.fontSizeMax = 1.6f;
             tmp.alignment = TMPro.TextAlignmentOptions.Center; tmp.color = new Color32(0x3b, 0x28, 0x18, 255); tmp.rectTransform.sizeDelta = new Vector2(0.34f, 0.3f) * Steam15Town.PassTagScale;
             Log("STICKER on=1");
         }

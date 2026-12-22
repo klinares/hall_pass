@@ -95,6 +95,9 @@ const lineBoxes = S => S.page.evaluate(() => [...document.querySelectorAll('inpu
   ac: t.getAttribute('autocorrect'), cap: t.getAttribute('autocapitalize'), spell: t.getAttribute('spellcheck'), hint: t.getAttribute('enterkeyhint') }; }));
 const canvasScale = S => S.page.evaluate(() => { const c = document.getElementById('unity-canvas'); return c.getBoundingClientRect().width / c.width; });
 
+// the audio stub (no Web Audio in this WebKit) rejects its decodes on purpose (world_touch filters the same)
+const realErrs = list => list.filter(e => !/Error: stub|status of 404/.test(e));
+
 const S = await open('iPad Pro 11 landscape', 'wt_goto=hub&wt_subjects=1&wt_subj_kinds=1');
 check((await S.wait(/^WT_WORLD_ARRIVED place=hub /, 120000)) >= 0, 'she is on the hub');
 await sleep(3000);
@@ -189,7 +192,7 @@ if (fill) {
   await normal(S, 'after the answer');
   await S.shot('21_ipad4_fill_after');
 }
-check(S.errs.length === 0, 'no console errors' + (S.errs.length ? ': ' + S.errs[0] : ''));
+check(realErrs(S.errs).length === 0, 'no console errors' + (realErrs(S.errs).length ? ': ' + realErrs(S.errs)[0] : ''));
 await S.ctx.close();
 
 // ================================================================ the notebook
@@ -263,7 +266,7 @@ if (a) {
     check((await lineBoxes(N)).length === 0, 'the input is gone after mark read');
   }
 }
-check(N.errs.length === 0, 'no console errors in the notebook' + (N.errs.length ? ': ' + N.errs[0] : ''));
+check(realErrs(N.errs).length === 0, 'no console errors in the notebook' + (realErrs(N.errs).length ? ': ' + realErrs(N.errs)[0] : ''));
 await N.ctx.close();
 
 // ================================================================ the spelling songs (a venue gig)
@@ -317,7 +320,7 @@ for (const [name, modes] of [['missing letters', ['slots', 'vowels']], ['studio'
       await normal(P, name + ': after the answer');
     }
   }
-  check(P.errs.length === 0, name + ': no console errors' + (P.errs.length ? ': ' + P.errs[0] : ''));
+  check(realErrs(P.errs).length === 0, name + ': no console errors' + (realErrs(P.errs).length ? ': ' + realErrs(P.errs)[0] : ''));
   await P.ctx.close();
 }
 await browser.close(); await server.close();

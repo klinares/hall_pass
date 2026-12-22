@@ -45,6 +45,16 @@ public sealed class Home12Light : MonoBehaviour
         Apply(false);
     }
 
+    /// <summary>ART-E item 20: window renderers added at run time (Home12Space's street view) join the glow and take the present state at once.</summary>
+    public void AddWindows(Renderer[] more)
+    {
+        if (more == null || more.Length == 0) return;
+        var all = new Renderer[windows.Length + more.Length];
+        windows.CopyTo(all, 0); more.CopyTo(all, windows.Length);
+        windows = all;
+        if (_night >= 0f) Set(_night, true);
+    }
+
     /// <summary>0 = full day, 1 = full night (also the editor stills).</summary>
     public float Night { get { return _night; } }
 

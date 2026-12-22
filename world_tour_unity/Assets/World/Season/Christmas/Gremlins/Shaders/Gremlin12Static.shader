@@ -57,6 +57,10 @@ Shader "WorldTour/Gremlin12Static"
                 half n2 = hash13(cell * 1.7 + off + 11.0);
                 half n3 = hash13(cell + off + 23.0);
                 half cb = hash13(floor(i.posOS * (_Cells * 0.3)) + off * 0.5);
+                // ART-E item 26: far away a pixel covers a whole cell or more and the speckle shimmers. Fade it to its mean as the cells shrink toward a pixel (calm 0 near, 1 when a cell is under half a pixel); near stays as it was.
+                float cellsPerPixel = max(length(ddx(i.posOS)), length(ddy(i.posOS))) * _Cells;
+                half calm = (half)saturate((cellsPerPixel - 0.4) * 1.7);
+                n = lerp(n, (half)0.5, calm); n2 = lerp(n2, (half)0.5, calm); n3 = lerp(n3, (half)0.5, calm); cb = lerp(cb, (half)0.5, calm);
                 half3 gray = half3(n, n, n) * 0.72 + cb * 0.28;
                 half3 noise = lerp(gray, half3(n, n2, n3), 0.2);
                 half3 base = _Tint.rgb;

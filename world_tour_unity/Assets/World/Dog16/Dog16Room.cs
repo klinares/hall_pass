@@ -31,6 +31,9 @@ namespace WorldTour.World.Dog16
 
         Dog16Data _data; WorldGame _game; WorldUi _ui; bool _bound, _opened;
         static int s_Seed;
+        /// <summary>ART-E item 17 switch: the ring is outdoors, so the camera's empty space reads as a sky (a pale blue) instead of a brown void while the club is up. false = exactly as before.</summary>
+        public static bool RingSky = true;
+        Camera _skyCam; CameraClearFlags _skyFlags; Color _skyColor;
         static SaveBlob Blob { get { return WorldTour.Game.Boot.Store != null ? WorldTour.Game.Boot.Store.Blob : null; } }
         static bool Test { get { return WorldGame.TestMode; } }
 
@@ -62,6 +65,7 @@ namespace WorldTour.World.Dog16
         void OnDestroy()
         {
             StopTyping(); ClearRun();
+            RingSkyOff();
             if (Dog16Host.RoomHook == (Func<string, bool>)Hook) Dog16Host.RoomHook = null;
             if (_ui != null) { _ui.SetPin("d16_e", "", Vector2.zero, false); _ui.SetPin("d16_typed", "", Vector2.zero, false); _ui.SetPin("d16_timer", "", Vector2.zero, false); _ui.SetPin("d16_st", "", Vector2.zero, false); }
         }
@@ -75,9 +79,27 @@ namespace WorldTour.World.Dog16
             _game = WorldGame.Instance; _bound = true;
             _game.Player.bounds = 11.5f;
             var f = _game.Follow; if (f != null) f.fadeOccluders = false;
+            RingSkyOn();
             RebuildRibbons();
             Debug.Log("D16_ROOM ready items=" + _data.Items.Count);
             return true;
+        }
+
+        // ---------------------------------------------------------------- ART-E item 17: sky over the ring
+
+        void RingSkyOn()
+        {
+            if (!RingSky || _skyCam != null || _game == null || _game.Cam == null) return;
+            Camera c = _game.Cam;
+            _skyCam = c; _skyFlags = c.clearFlags; _skyColor = c.backgroundColor;
+            c.clearFlags = CameraClearFlags.SolidColor;
+            c.backgroundColor = new Color(0.66f, 0.82f, 0.97f);   // the same pale sky the home rooms use
+        }
+
+        void RingSkyOff()
+        {
+            if (_skyCam == null) return;
+            _skyCam.clearFlags = _skyFlags; _skyCam.backgroundColor = _skyColor; _skyCam = null;
         }
 
         // ---------------------------------------------------------------- cards

@@ -107,6 +107,8 @@ namespace WorldTour.Game.Meta
 
         // ------------------------------------------------------------------ build
 
+        const float ArrowFont = 28f;   // ART-E item 22
+
         void Build()
         {
             if (_root != null) { _root.gameObject.SetActive(false); Destroy(_root.gameObject); }
@@ -131,8 +133,8 @@ namespace WorldTour.Game.Meta
 
             // the bottom row: the pager in the middle, "more stickers to stick in: backstage." on the right
             float rowY = vh - 20f - Tokens.Tap;
-            _prev = MetaUi.Button(buttonPrefab, _root, "PrevPage", JournalText.Prev, StickerButton.Style.Ghost, Tokens.FontButtonSm, new Vector2(x0, rowY), Tokens.Tap, 64f);
-            _next = MetaUi.Button(buttonPrefab, _root, "NextPage", JournalText.Next, StickerButton.Style.Ghost, Tokens.FontButtonSm, new Vector2(x0 + 64f + 180f, rowY), Tokens.Tap, 64f);
+            _prev = MetaUi.Button(buttonPrefab, _root, "PrevPage", JournalText.Prev, StickerButton.Style.Ghost, ArrowFont, new Vector2(x0, rowY), Tokens.Tap, 64f);   // ART-E item 22: the arrow glyphs were tiny in their tiles
+            _next = MetaUi.Button(buttonPrefab, _root, "NextPage", JournalText.Next, StickerButton.Style.Ghost, ArrowFont, new Vector2(x0 + 64f + 180f, rowY), Tokens.Tap, 64f);
             if (_prev != null) _prev.OnClick.AddListener(() => Turn(-1));
             if (_next != null) _next.OnClick.AddListener(() => Turn(1));
             _pager = UiKit.Text(_root, "Pager", "", FontRole.BodyBold, 15f, ColorRole.Ink, TextAlignmentOptions.Center, false);
@@ -198,7 +200,8 @@ namespace WorldTour.Game.Meta
 
             // empty slots first, then the stickers on top (so a moved sticker can sit over an empty slot)
             float slotW = Mathf.Min(150f, _pw / JournalBook.Cols - 42f), slotH = Mathf.Min(196f, _ph * 0.5f - 40f);
-            foreach (JournalSlot sl in page.Slots) if (!sl.Earned) EmptySlot(sl, slotW, slotH);
+            bool framed = !string.IsNullOrEmpty(JournalExtraPages.TitleOf(Blob, page.Number));   // ART-E item 22: the found-stickers pages frame a found sticker's slot like an empty one (solid, not dashed)
+            foreach (JournalSlot sl in page.Slots) { if (!sl.Earned) EmptySlot(sl, slotW, slotH); else if (framed) FoundFrame(sl, slotW, slotH); }
             var fresh = new List<JournalSticker>();
             foreach (JournalSlot sl in page.Slots)
             {
@@ -255,6 +258,19 @@ namespace WorldTour.Game.Meta
             TextMeshProUGUI how = UiKit.Text(root, "How", sl.Note, FontRole.BodyBold, 16f, ColorRole.Ink, TextAlignmentOptions.Top);
             UiKit.Place(how.rectTransform, new Vector2(8f, y), new Vector2(w - 16f, Mathf.Max(20f, h - y - 6f)), UiKit.TopLeft);
             how.overflowMode = TextOverflowModes.Ellipsis;
+        }
+
+        /// <summary>ART-E item 22: the slot of a found sticker on a found-stickers page: the empty slot's frame and faint fill with a solid ink line, no art and no words. The sticker sits on it and can still be moved off.</summary>
+        void FoundFrame(JournalSlot sl, float w, float h)
+        {
+            RectTransform root = UiKit.Rect("Frame_" + sl.Key, _page);
+            root.anchorMin = root.anchorMax = new Vector2(0f, 1f);
+            root.pivot = new Vector2(0.5f, 0.5f);
+            root.sizeDelta = new Vector2(w, h);
+            root.anchoredPosition = PagePos((sl.Index % JournalBook.Cols + .5) / JournalBook.Cols, sl.Index < JournalBook.Cols ? .27 : .73);
+            Image fill = UiKit.Box(root, "Fill", ColorRole.Card, 0.55f);
+            UiKit.Stretch(fill.rectTransform);
+            MetaUi.Outline(root, "Solid", new Vector2(w, h), ColorRole.Ink, 2.5f);
         }
 
         JournalSticker Sticker(JournalSlot sl)

@@ -1235,6 +1235,11 @@ namespace WorldTour.World.Steam15
             if (best == null || !_game.IsFree) return;
             Vector3 sp = _game.Cam.WorldToScreenPoint(best.T.position + Vector3.up * 2.0f);
             bool show = sp.z > 0f && sp.x > 100f && sp.x < Screen.width - 100f && sp.y > 60f && sp.y < Screen.height - 110f;
+            if (!show && sp.z > 0f && sp.y >= Screen.height - 110f)
+            {   // a camera looking down (the lens guard by a wall) puts the point over a head past the top while they are in view: keep the prompt at the top of its window
+                Vector3 body = _game.Cam.WorldToScreenPoint(best.T.position + Vector3.up);
+                if (body.z > 0f && body.x > 100f && body.x < Screen.width - 100f && body.y > 60f && body.y < Screen.height) { sp.y = Screen.height - 111f; show = sp.x > 100f && sp.x < Screen.width - 100f; }
+            }
             bool inReach = bd <= best.Reach;
             if (inReach) WorldInput.OfferE(best.Key, bd, best.Verb, new Vector2(sp.x, sp.y), false);
             _ui.SetPin(best.Key, inReach ? WorldInput.EText(best.Key, best.Verb) : best.Verb, sp, show);

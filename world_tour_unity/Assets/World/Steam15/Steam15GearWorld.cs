@@ -18,7 +18,7 @@ namespace WorldTour.World.Steam15
         public static bool PlankBoard = true;
         /// <summary>BUILD25 switch: the back board in a pale flat colour, so the gears, their teeth and the turn arrows read against it (the wood was too dark, worst on Lite). False = the wood of before.</summary>
         public static bool LightBoard = true;
-        public static readonly Color PaleBoard = new Color(0.93f, 0.83f, 0.62f);
+        public static readonly Color PaleBoard = new Color(1.6f, 1.45f, 1.15f);   // above 1 on purpose: the board faces away from the light
         static Material s_Board, s_BoardFrom;
 
         static Material BoardWood()

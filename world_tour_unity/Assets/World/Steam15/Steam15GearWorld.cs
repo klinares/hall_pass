@@ -16,6 +16,9 @@ namespace WorldTour.World.Steam15
         public static readonly int[] TeethRow = { 12, 16, 12, 20, 12, 16 };
         /// <summary>ART-G switch: the back board in lighter wood (the pack's bench wood, already loaded) with plank seams (not on Lite). False = the dark board of before.</summary>
         public static bool PlankBoard = true;
+        /// <summary>BUILD25 switch: the back board in a pale flat colour, so the gears, their teeth and the turn arrows read against it (the wood was too dark, worst on Lite). False = the wood of before.</summary>
+        public static bool LightBoard = true;
+        public static readonly Color PaleBoard = new Color(0.93f, 0.83f, 0.62f);
         static Material s_Board, s_BoardFrom;
 
         static Material BoardWood()
@@ -92,8 +95,9 @@ namespace WorldTour.World.Steam15
             var back = w.Part(frame, "Board", Steam15GearMeshes.Cube(), new Vector3(0f, 2.2f, -0.16f), new Vector3(6.9f, 3.6f, 0.12f), DarkWood);
             if (PlankBoard)
             {
-                Material wood = BoardWood(); var br = back.GetComponent<Renderer>();
-                if (wood != null) { br.SetPropertyBlock(null); br.sharedMaterial = wood; } else w.Tint(br, new Color(0.52f, 0.36f, 0.22f));
+                Material wood = LightBoard ? null : BoardWood(); var br = back.GetComponent<Renderer>();
+                if (LightBoard) w.Tint(br, PaleBoard);
+                else if (wood != null) { br.SetPropertyBlock(null); br.sharedMaterial = wood; } else w.Tint(br, new Color(0.52f, 0.36f, 0.22f));
                 if (!LiteLevel.On)
                     for (int i = 1; i < 9; i++) w.Part(frame, "Seam" + i, Steam15GearMeshes.Cube(), new Vector3(-3.45f + i * 6.9f / 9f, 2.2f, -0.095f), new Vector3(0.035f, 3.6f, 0.012f), DarkWood);
             }

@@ -24,6 +24,13 @@ namespace WorldTour.World
         public float lead = 1.2f;
         [Tooltip("Phase 8.1: while true another script (the stage view) drives the camera and this one leaves it alone.")]
         public bool frozen;
+        /// <summary>ART-G: a place with no wall map may shorten the follow offset (her position, offset) to keep the lens out of its walls. Not used with the orbit camera.</summary>
+        public System.Func<Vector3, Vector3, Vector3> OffsetGuard;
+        /// <summary>ART-G switch: on arrival in the hub the view is tilted a little up until she walks, so the hearts and coins pills do not cover the shop sign.</summary>
+        public static bool ArrivalLift = true;
+        public const float ArrivalDegrees = 2.2f;
+        float _arrive; bool _arriveEnding;
+        Vector3 Guarded(Vector3 off) { return OffsetGuard != null && !_c360 && target != null ? OffsetGuard(target.position, off) : off; }
         [Tooltip("Radius of the clear tube between the lens and her, metres.")]
         public float clearRadius = 0.9f;
         [Tooltip("How much the lens rises (and 0.6 of it backs off) when it is inside something tall, metres.")]
@@ -213,11 +220,11 @@ namespace WorldTour.World
         bool Wall(Vector3 from, Vector3 dir, float t) { return _grid.Solid(from.x + dir.x * t, from.z + dir.z * t); }
 
         /// <summary>Where this camera sits when it follows the target now (no lead: used when handing the camera back).</summary>
-        public Vector3 FollowPosition { get { return target != null ? target.position + RestOffset : transform.position; } }
+        public Vector3 FollowPosition { get { return target != null ? target.position + Guarded(RestOffset) : transform.position; } }
         /// <summary>The fixed follow rotation.</summary>
-        public Quaternion FollowRotation { get { return RotationFor(RestOffset); } }
+        public Quaternion FollowRotation { get { return RotationFor(Guarded(RestOffset)); } }
 
-        Quaternion RotationFor(Vector3 off) { return Quaternion.LookRotation(-off, Vector3.up) * Quaternion.Euler(-TiltNow, 0f, 0f); }
+        Quaternion RotationFor(Vector3 off) { return Quaternion.LookRotation(-off, Vector3.up) * Quaternion.Euler(-(TiltNow + _arrive), 0f, 0f); }
 
         void Start()
         {
@@ -225,6 +232,7 @@ namespace WorldTour.World
             _scene360 = PlaceKey();
             _c360 = Cam360.Begin(_scene360);
             if (_c360) { Camera c3 = GetComponent<Camera>(); Cam360.SetBase(RawRest.magnitude, c3 != null ? c3.fieldOfView : 45f); }
+            _arrive = ArrivalLift && !_c360 && _scene360.StartsWith("Hub", System.StringComparison.Ordinal) ? ArrivalDegrees : 0f;
             transform.rotation = FollowRotation;
             if (target != null) { transform.position = target.position + RestOffset; _pc = target.GetComponent<PlayerController>(); }
         }
@@ -257,6 +265,12 @@ namespace WorldTour.World
             StepFades();
             if (frozen) { if (_c360) Cam360.NoteCard(); return; }
             if (_pc == null) _pc = target.GetComponent<PlayerController>();
+            if (_arrive > 0f)
+            {
+                if (_pc != null && _pc.planarSpeed > 0.3f) _arriveEnding = true;
+                if (!_scene360.StartsWith("Hub", System.StringComparison.Ordinal)) _arrive = 0f;
+                else if (_arriveEnding) _arrive = Mathf.MoveTowards(_arrive, 0f, Time.unscaledDeltaTime * 1.5f);
+            }
             Vector3 want = Vector3.zero;
             if (_pc != null && _pc.planarSpeed > 0.3f)
             {
@@ -276,7 +290,7 @@ namespace WorldTour.World
                 Vector3 rr = RawRest;
                 Cam360.Tick(Time.unscaledDeltaTime, walking, Mathf.Atan2(fw.x, fw.z) * Mathf.Rad2Deg, Mathf.Atan2(rr.x, rr.z) * Mathf.Rad2Deg);
             }
-            Vector3 off = CurrentOffset;
+            Vector3 off = Guarded(CurrentOffset);
             if (_c360)
             {
                 // CAM360: follow her (the focus glides, the turn is the Cam360 state's own easing), then keep the lens out of solid things by shortening the line from her head

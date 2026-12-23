@@ -141,6 +141,7 @@ namespace WorldTour.World.Steam15
         void IdleLook()
         {
             if (_world == null) return;
+            if (_world.Frame != null) { var show = _world.Frame.GetComponent<Steam15GearShow>(); if (show != null) show.Clear(); }   // ART-G: back to the six-gear machine
             bool done = Steam15GearRules.DoneToday(Blob, Today);
             _world.Turner.Show(done ? Steam15GearWorld.TeethRow.Length : 3);
             _world.Turner.Run(done, 10f);
@@ -197,6 +198,8 @@ namespace WorldTour.World.Steam15
             _opened = true;
             _ui.CardLow = true;   // ART-A: the card sits in the lower third, so the gear board it asks about stays in view
             _ui.OpenDialog(Ui12.Sentence(who), Ui12.Question(line), Ui12.Question(sub), l, null, false, bs.Count >= 4 ? 780f : 0f, 0, true);   // ACT2: fit = no text runs under the buttons
+            if (_inRound && Steam15Frame.Gear && _world != null && _world.Frame != null)   // ART-G: the whole machine board, square-on above the card
+                Steam15Frame.Show(new Steam15Frame.View(_world.Frame.TransformPoint(0f, 2.345f, 0f), _world.Frame.forward, 3.6f, 2.09f, 6.9f), _ui, _game);
             if (Test) Debug.Log("WT_WORLD_BUTTONS " + _ui.ButtonCentres());
         }
 
@@ -244,11 +247,13 @@ namespace WorldTour.World.Steam15
             if (_round == null || _job >= _round.Count) { FinishRound(); return; }
             GearQuestion q = _round[_job];
             Debug.Log("S15G_JOB n=" + (_job + 1) + " id=" + q.id + " kind=" + q.kind + " level=" + q.level);
+            Steam15GearShow.Present(_world, q, false);   // ART-G: only what the question states
             Ask(q, 100 + _job * 13 + (s_Seed % 7), (ft, h) =>
             {
                 _answers++; if (ft) _firstTry++; if (h) _hinted++;
                 _coins += Steam15GearRules.AnswerCoins(ft, h);
                 _world.Turner.Show(_job + 1); _world.Turner.Run(true, 14f);
+                Steam15GearShow.Present(_world, q, true);   // ART-G: the true result
                 Debug.Log("S15G_ANSWER ok=1 first=" + (ft ? 1 : 0) + " hinted=" + (h ? 1 : 0) + " pending=" + _coins + " installed=" + (_job + 1));
                 if (_job + 1 >= _round.Count) { NextJob(); return; }
                 Card(_data.U("name"), _data.U("good"), JobLine(), new List<Btn> { new Btn(_data.U("ok"), NextJob), new Btn(_data.U("later"), LeaveRound, true) });

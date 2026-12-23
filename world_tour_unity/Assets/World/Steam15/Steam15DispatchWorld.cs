@@ -127,6 +127,12 @@ namespace WorldTour.World.Steam15
             }
         }
 
+        /// <summary>ART-G: the platforms in use by the question, none said to be busy or free; dark beyond them.</summary>
+        public void SetWaiting(int platforms)
+        {
+            for (int i = 0; i < _lamps.Count; i++) { _lampBusy[i] = false; _kit.Tint(_lamps[i], i + 1 > platforms ? Steam15ActKit.Iron : Steam15ActKit.Cream); }
+        }
+
         /// <summary>A train is sent: the lever goes down and the locomotive puffs.</summary>
         public void Depart() { if (_lever != null) _lever.localRotation = Quaternion.Euler(-50f, 0f, 0f); if (Puffs != null) Puffs.Fire(); }
 

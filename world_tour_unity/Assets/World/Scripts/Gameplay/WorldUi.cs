@@ -763,6 +763,72 @@ namespace WorldTour.World.Gameplay
             }
         }
 
+        // ---------- ART-G: the card's top edge, and confetti above the card ----------
+
+        static readonly Vector3[] s_Corners = new Vector3[4];
+
+        /// <summary>The top edge of the open card in the middle of the screen, as a share of the screen height from the bottom; 0 with no such card.</summary>
+        public float CardTopViewport()
+        {
+            if (_dialog == null || !_dialog.gameObject.activeSelf || _dialogAnchor.HasValue || Screen.height <= 0) return 0f;
+            _dialog.GetWorldCorners(s_Corners);   // an overlay canvas: these are screen pixels
+            return s_Corners[1].y / Screen.height;
+        }
+
+        /// <summary>Switch: false = the confetti of before (from the pressed button, behind the next card).</summary>
+        public static bool CheerAboveCard = true;
+
+        /// <summary>A right answer: bright confetti up from the top edge of the card for under a second, drawn above it; a bit that would fall back onto the card is put away, so no word is covered.</summary>
+        IEnumerator CheerTop()
+        {
+            yield return null;   // the next card is up by now
+            const float Life = 0.85f, Gravity = 700f;
+            int n = LiteLevel.On ? 20 : 36;
+            RectTransform layer = ShowUi.Rect("Cheer", _canvasRt);
+            ShowUi.Stretch(layer);
+            CanvasGroup group = layer.gameObject.AddComponent<CanvasGroup>(); group.blocksRaycasts = false; group.interactable = false;
+            float left = -300f, right = 300f, top = -40f;
+            if (_dialog.gameObject.activeSelf)
+            {
+                _dialog.GetWorldCorners(s_Corners);
+                Vector3 a = layer.InverseTransformPoint(s_Corners[1]), c = layer.InverseTransformPoint(s_Corners[2]);
+                left = a.x; right = c.x; top = a.y;
+            }
+            layer.SetAsLastSibling();
+            if (_fade != null) _fade.SetAsLastSibling();
+            Color[] colours = { new Color(1f, 0.74f, 0.10f), new Color(0.95f, 0.30f, 0.28f), new Color(0.20f, 0.45f, 0.95f), new Color(0.20f, 0.72f, 0.35f), new Color(0.93f, 0.35f, 0.68f) };
+            var bits = new RectTransform[n]; var vx = new float[n]; var vy = new float[n]; var spin = new float[n];
+            var rng = new System.Random(31);
+            for (int i = 0; i < n; i++)
+            {
+                RectTransform b = ShowUi.Rect("Bit", layer);
+                float w = 15f + (float)rng.NextDouble() * 9f, at = (i + 0.5f) / n;
+                ShowUi.Place(b, new Vector2(.5f, .5f), new Vector2(w, w * 0.6f), new Vector2(Mathf.Lerp(left, right, at), top + w));
+                var img = b.gameObject.AddComponent<UnityEngine.UI.Image>(); img.color = colours[i % colours.Length]; img.raycastTarget = false;
+                b.localRotation = Quaternion.Euler(0, 0, (float)rng.NextDouble() * 360f);
+                bits[i] = b;
+                vx[i] = (at - 0.5f) * 260f + (float)(rng.NextDouble() - 0.5) * 120f; vy[i] = 260f + (float)rng.NextDouble() * 280f; spin[i] = (float)(rng.NextDouble() - 0.5) * 700f;
+            }
+
+            float t = 0f;
+            while (t < Life)
+            {
+                t += Time.unscaledDeltaTime;
+                float dt = Time.unscaledDeltaTime;
+                group.alpha = Mathf.Clamp01((Life - t) / 0.25f);
+                for (int i = 0; i < n; i++)
+                {
+                    if (!bits[i].gameObject.activeSelf) continue;
+                    vy[i] -= Gravity * dt;
+                    bits[i].anchoredPosition += new Vector2(vx[i], vy[i]) * dt;
+                    bits[i].Rotate(0, 0, spin[i] * dt);
+                    if (vy[i] < 0f && bits[i].anchoredPosition.y < top + 12f) bits[i].gameObject.SetActive(false);
+                }
+                yield return null;
+            }
+            Destroy(layer.gameObject);
+        }
+
         // ---------- the tour bus and the unlock confetti (phase 8.3) ----------
 
         RectTransform _travel, _bus, _wheelA, _wheelB;
@@ -873,6 +939,7 @@ namespace WorldTour.World.Gameplay
         public void Cheer(bool right)
         {
             if (GameSettings.ReducedMotion || _canvasRt == null) return;
+            if (right && CheerAboveCard) { StartCoroutine(CheerTop()); return; }   // ART-G
             if (right) StartCoroutine(CheerRight(Time.frameCount - _pressFrame <= 2 ? _pressLocal : new Vector2(0f, -60f)));
             else StartCoroutine(CheerWrong());
         }

@@ -483,7 +483,7 @@ if (argv.includes('--dispatch')) {
       await sleep(300); let q = lastQ(); bt = lastButtons(); kinds.push(q.id);
       if (job === 1 && label === 'first') await shot('15D_dispatch_card');
       const jl = lines.slice(m00).filter(l => /^S15D_JOB /.test(l)).pop() || '';
-      if (/kind=platform/.test(jl)) { const st = await dstate(); const reds = (st.lamps.match(/r/g) || []).length; check(reds >= 2, label + ': the platform question shows busy platforms on the board lamps (' + st.lamps + ')'); if (label === 'first') await camD(20.6, 2.1, 23.2, 22.9, 1.8, 27.8, '15D_dispatch_board'); }
+      if (/kind=platform/.test(jl)) { const st = await dstate(); check(!/r/.test(st.lamps || 'r'), label + ': before the answer no platform lamp gives it away (' + st.lamps + ')'); if (label === 'first') await camD(20.6, 2.1, 23.2, 22.9, 1.8, 27.8, '15D_dispatch_board'); }
       if (opts.wrongFirst && job === 1) {
         const before = bt.b.length; const wrong = bt.b.slice(0, q.n).find((x, i) => i !== q.right); const m1 = lines.length; await clickAt(wrong); await sleep(400);
         check(lines.slice(m1).some(l => /^S15D_ANSWER ok=0/.test(l)), label + ': a wrong choice says no'); q = lastQ(); bt = lastButtons();
@@ -497,6 +497,7 @@ if (argv.includes('--dispatch')) {
       }
       q = lastQ(); const m3 = lines.length; await clickAt(bt.b[q.right]);
       const ok = await wait(/^S15D_ANSWER ok=1/, 5000, m3); check(ok >= 0, label + ': job ' + job + ' the right choice is taken');
+      if (job < 6 && /kind=platform/.test(jl)) { await sleep(300); const st = await dstate(); const reds = (st.lamps.match(/r/g) || []).length; check(reds >= 2, label + ': after the answer the platform question shows busy platforms on the board lamps (' + st.lamps + ')'); }   // ART-G: the lamps are the answer, so they come after it; job 6 ends the round at once
       if (job < 6) {
         await sleep(400); const st = await dstate(); check(+st.sent === job && +st.puffs >= job, label + ': after job ' + job + ' ' + job + ' train(s) sent and the locomotive has puffed (' + st.sent + '/' + st.puffs + ')');
         if (job === 1 && label === 'first') {

@@ -160,7 +160,7 @@ namespace WorldTour.World
                 if (k >= 0.999f) { sl.r.SetPropertyBlock(null, sl.idx); continue; }
                 sl.r.GetPropertyBlock(_mpb, sl.idx);
                 _mpb.Clear();
-                float dim = Mathf.Lerp(0.3f, 1f, k);
+                float dim = Mathf.Lerp(0.6f, 1f, k);
                 Color b = sl.baseColor * dim; b.a = sl.baseColor.a;
                 if (sl.emissive)
                 {

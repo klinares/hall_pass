@@ -89,6 +89,15 @@ namespace WorldTour.World.Steam15
 
         protected override void RoundStarted() { _tokens = 0; }
 
+        /// <summary>ART-G: the chart, square-on from the west (its front), north up, numbers included.</summary>
+        protected override bool FrameView(out Steam15Frame.View view)
+        {
+            view = default(Steam15Frame.View);
+            if (!Steam15Frame.Airship || _world == null || _world.Board == null) return false;
+            view = new Steam15Frame.View(_world.Board.TransformPoint(0f, 2.0f, 0f), -_world.Board.forward, 1.46f, 1.42f, 8f);
+            return true;
+        }
+
         /// <summary>The flight comes first: the dialog mode of the start card stays on (she is at the board, the game is paused for her), the airship leaves its mooring and the card for the first chart job follows the landing.</summary>
         protected override void BeforeJobs(Action start)
         {
@@ -104,7 +113,9 @@ namespace WorldTour.World.Steam15
 
         string JobWord() { return Data.U("job", 1, Steam15AirshipMath.Sequence.Length); }
 
-        protected override void JobShown(ActQuestion q, int index) { _world.ShowQuestion(q); }
+        protected override void JobShown(ActQuestion q, int index) { _asked = q; _world.ShowQuestion(q); }
+        ActQuestion _asked;
+        protected override void JobRight(int index, int total) { _world.ShowQuestion(_asked, true); }   // ART-G: what was asked for may now be drawn
 
         protected override void RoundFinished(int stars, bool pays) { _world.ShowQuestion(null); }
 

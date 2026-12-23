@@ -170,8 +170,12 @@ namespace WorldTour.World.Dog16
             return string.IsNullOrEmpty(id) ? id : char.ToUpperInvariant(id[0]) + id.Substring(1);
         }
 
+        /// <summary>ART-G switch: only the town's own dogs (those in dogs125.json) have a breed card. Brasswick's street dogs have none and were announced as "New breed card: dog".</summary>
+        public static bool TownDogsOnly = true;
+
         void Meet(string id, string name)
         {
+            if (TownDogsOnly && (Dogs125Host.Data == null || Dogs125Host.Data.ById(id) == null)) return;
             var st = Dog16Save.Read(Blob);
             if (!Dog16Breeds.Meet(st, id)) return;
             Dog16Save.Write(Blob, st);

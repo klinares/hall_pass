@@ -115,11 +115,11 @@ namespace WorldTour.World.Steam15
         public void FreeMeshes() { foreach (Mesh m in _own) if (m != null) { if (Application.isPlaying) Object.Destroy(m); else Object.DestroyImmediate(m); } _own.Clear(); }
 
         /// <summary>Puts the question's own map on the board: its markers (in their colours) and its routes (gold, and sky blue for a second one); null clears the board.</summary>
-        public void ShowQuestion(ActQuestion q)
+        public void ShowQuestion(ActQuestion q, bool answered = false)
         {
             foreach (Transform m in _marks) m.gameObject.SetActive(false); foreach (Transform b in _bars) b.gameObject.SetActive(false);
             ShownMarks = 0; ShownBars = 0; if (q == null) return;
-            List<ChartMark> marks = Steam15AirshipMath.Marks(q);
+            List<ChartMark> marks = Steam15AirshipMath.Marks(q, answered);
             foreach (ChartMark cm in marks)
             {
                 if (ShownMarks >= MaxMarks) break; Transform t = _marks[ShownMarks++]; t.gameObject.SetActive(true); t.localPosition = GridLocal(cm.X, cm.Y, -0.035f); _kit.Tint(t, ColorOf(cm.Color));
@@ -133,6 +133,7 @@ namespace WorldTour.World.Steam15
                     if (ShownBars >= MaxBars) break; int[] a = routes[r][i - 1], b = routes[r][i];
                     Transform t = _bars[ShownBars++]; t.gameObject.SetActive(true);
                     Vector3 pa = GridLocal(a[0], a[1], zo), pb = GridLocal(b[0], b[1], zo); t.localPosition = (pa + pb) * 0.5f + (r == 0 ? new Vector3(0f, 0.012f, 0f) : new Vector3(0f, -0.012f, 0f));
+                    if (Steam15AirshipMath.MatchCard && routes.Count > 1) t.localPosition += new Vector3(r == 0 ? 0.015f : -0.015f, r == 0 ? 0.014f : -0.014f, 0f);   // ART-G: a leg both routes share shows both colours
                     t.localScale = new Vector3(Mathf.Abs(pb.x - pa.x) + 0.05f, Mathf.Abs(pb.y - pa.y) + 0.05f, 0.03f); _kit.Tint(t, c);
                 }
                 if (routes[r].Count > 0 && ShownMarks < MaxMarks) { }   // the route's start is simply the first bar's end: no marker needed

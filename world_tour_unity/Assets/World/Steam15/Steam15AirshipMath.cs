@@ -133,7 +133,26 @@ namespace WorldTour.World.Steam15
         }
 
         /// <summary>The markers the chart board shows for a question (before it, the child sees the question's own map): derived from calc, so the board and the answer can never disagree.</summary>
-        public static List<ChartMark> Marks(ActQuestion q)
+        public static List<ChartMark> Marks(ActQuestion q, bool answered = false)
+        {
+            List<ChartMark> all = AllMarks(q);
+            if (!MatchCard || all.Count < 2) return all;
+            string op = Sv(q.calc, "op");
+            if (op == "scale_div" && !answered) all.RemoveRange(1, all.Count - 1);   // how many squares is the question: the far marker is the answer
+            if (op == "dir_to" || op == "dir_back")
+            {   // the card names the two markers: from the first named to the second
+                var named = new List<string>();
+                foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(q.text ?? "", @"\b(red|blue|green|yellow)\b"))
+                    if (!named.Contains(m.Value)) named.Add(m.Value);
+                if (named.Count >= 2) for (int i = 0; i < 2; i++) all[i] = new ChartMark(named[i], all[i].X, all[i].Y);
+            }
+            return all;
+        }
+
+        /// <summary>ART-G switch: the chart shows the colours the card names, keeps an asked-for marker back until the answer, and draws a shared route leg in both colours. False = as before.</summary>
+        public static bool MatchCard = true;
+
+        static List<ChartMark> AllMarks(ActQuestion q)
         {
             var l = new List<ChartMark>(); JsonValue c = q != null ? q.calc : null; if (c == null || c.Kind != JsonKind.Object) return l;
             string op = Sv(c, "op");

@@ -50,6 +50,8 @@ namespace WorldTour.World.Steam15
         protected virtual bool ExtraCommand(string verb) { return false; }
         protected virtual int AfterFinish(SaveBlob blob, ActState st, string today) { return 0; }
         protected virtual void Leaving() { }
+        /// <summary>ART-G: the board the camera frames while a round's card is up (none = the camera stays).</summary>
+        protected virtual bool FrameView(out Steam15Frame.View view) { view = default(Steam15Frame.View); return false; }
 
         protected WorldGame Game; protected WorldUi Ui; protected Steam15Place Place; protected Steam15Set Set;
         protected ActData Data; protected Transform Root;
@@ -159,6 +161,8 @@ namespace WorldTour.World.Steam15
             _opened = true;
             Ui.CardLow = true;   // ART-A: the card sits in the lower third, so the chart or board it asks about stays in view
             Ui.OpenDialog(Ui12.Sentence(who), Ui12.Question(line), Ui12.Question(sub), l, null, false, bs.Count >= 4 ? 780f : 0f, 0, true);   // ACT2: fit = no text runs under the buttons
+            Steam15Frame.View view;
+            if (InRound && FrameView(out view)) Steam15Frame.Show(view, Ui, Game);   // ART-G
             if (Test) Debug.Log("WT_WORLD_BUTTONS " + Ui.ButtonCentres());
         }
 
@@ -191,6 +195,7 @@ namespace WorldTour.World.Steam15
             last.Clear(); foreach (ActQuestion q in _round) last.Add(q.id);
             InRound = true; _roundStart = Time.realtimeSinceStartup;
             RoundStarted();
+            Steam15Frame.Cancel();   // ART-G: whatever comes first (the airship's flight) starts from the follow camera
             Log("ROUND_START calm=" + (calm ? 1 : 0) + " level=" + Level + " jobs=" + _round.Count + " pays=" + (ActRules.PaysToday(st, Today) ? 1 : 0));
             BeforeJobs(NextJob);
         }

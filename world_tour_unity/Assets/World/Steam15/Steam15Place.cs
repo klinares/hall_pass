@@ -91,7 +91,11 @@ namespace WorldTour.World.Steam15
         }
 
         void Start() { PlayerHeight = 0f; Steam15Town.FixStickerHeights(this); Steam15Town.NameStickers(); }   // 15D: the ten floor stickers sit on the walking surface; the book's names (text switch)
-        void OnDestroy() { PlayerHeight = 0f; if (_ui != null) _ui.SetPin("s15_leave", "", Vector2.zero, false); }
+        /// <summary>ART-G: whether the walk mask is open at a point (true with no mask).</summary>
+        public bool OpenAt(float x, float z) { return mask == null || mask.Length == 0 || Open(x, z); }
+        System.Func<float, float, bool> _openAt;
+
+        void OnDestroy() { Steam15LensGuard.Detach(); PlayerHeight = 0f; if (_ui != null) _ui.SetPin("s15_leave", "", Vector2.zero, false); }
 
         void LateUpdate()
         {
@@ -99,6 +103,8 @@ namespace WorldTour.World.Steam15
             var pc = g.Player; if (pc == null) return;
             if (pc.bounds < walkBounds) pc.bounds = walkBounds;
             var f = g.Follow; if (f != null && f.fadeOccluders) f.fadeOccluders = false;
+            if (_openAt == null) _openAt = OpenAt;
+            Steam15LensGuard.Attach(f, _openAt);   // ART-G: the lens stays out of the buildings behind her
             Vector3 p = pc.transform.position;
             _hPlayer = Mathf.MoveTowards(_hPlayer, HeightAt(p, _hPlayer), 12f * Time.deltaTime);
             p.y = _hPlayer; pc.transform.position = p; PlayerHeight = _hPlayer;

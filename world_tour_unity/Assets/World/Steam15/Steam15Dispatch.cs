@@ -84,15 +84,37 @@ namespace WorldTour.World.Steam15
 
         protected override void RoundStarted() { _sent = 0; }
 
+        /// <summary>ART-G: the departures board and the station clock together, square-on from the side she stands on.</summary>
+        protected override bool FrameView(out Steam15Frame.View view)
+        {
+            view = default(Steam15Frame.View);
+            if (!Steam15Frame.Dispatch || _world == null || _world.Desk == null) return false;
+            view = new Steam15Frame.View(_world.Desk.TransformPoint(0f, 2.04f, 0f), -_world.Desk.forward, 2.15f, 1.0f, 7f);
+            return true;
+        }
+
         protected override void JobShown(ActQuestion q, int index)
         {
             int m = Steam15DispatchMath.ShownMinutes(q); if (m >= 0) _world.SetClock(m);
             List<int> busy = Steam15DispatchMath.BusyAt(q);
             int platforms = 4; if (q.calc != null && q.calc["platforms"] != null) platforms = Mathf.Clamp(q.calc["platforms"].Int, 2, 4);
             _world.SetLamps(q.kind == "platform" ? busy : null, q.kind == "platform" ? platforms : 4);
+            _asked = q;
+            if (NeutralLamps && q.kind == "platform") _world.SetWaiting(platforms);   // ART-G: red and green lamps are the answer, so they come after it
         }
 
-        protected override void JobRight(int index, int total) { _sent++; _world.Depart(); }
+        protected override void JobRight(int index, int total)
+        {
+            _sent++; _world.Depart();
+            if (NeutralLamps && _asked != null && _asked.kind == "platform")
+            {
+                var pc = _asked.calc != null ? _asked.calc["platforms"] : null;
+                _world.SetLamps(Steam15DispatchMath.BusyAt(_asked), pc != null ? Mathf.Clamp((int)pc.Number, 2, 4) : 4);
+            }
+        }
+        /// <summary>ART-G switch: a platform question's lamps stay one colour until she has answered. False = red and green with the question, as before.</summary>
+        public static bool NeutralLamps = true;
+        ActQuestion _asked;
 
         protected override void RoundFinished(int stars, bool pays) { _world.SetLamps(null, 4); }
 

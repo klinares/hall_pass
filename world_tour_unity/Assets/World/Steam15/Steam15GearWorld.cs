@@ -14,6 +14,23 @@ namespace WorldTour.World.Steam15
     public sealed class Steam15GearWorld
     {
         public static readonly int[] TeethRow = { 12, 16, 12, 20, 12, 16 };
+        /// <summary>ART-G switch: the back board in lighter wood (the pack's bench wood, already loaded) with plank seams (not on Lite). False = the dark board of before.</summary>
+        public static bool PlankBoard = true;
+        static Material s_Board, s_BoardFrom;
+
+        static Material BoardWood()
+        {
+            Material src = Steam15Skin.CurrentTier == Steam15Skin.Tier.Off ? null : Steam15Skin.For(Steam15Skin.Role.DarkWood);
+            if (src == null) return null;
+            if (s_Board != null && s_BoardFrom == src) return s_Board;
+            s_BoardFrom = src; s_Board = new Material(src) { name = "Steam15Skin_Board" };
+            if (s_Board.HasProperty("_BaseColor"))
+            {
+                Color c = src.GetColor("_BaseColor"), t = Steam15Skin.TintOf(Steam15Skin.Role.DarkWood);
+                s_Board.SetColor("_BaseColor", new Color(c.r / t.r * 1.15f, c.g / t.g * 1.05f, c.b / t.b * 0.95f, 1f));
+            }
+            return s_Board;
+        }
         public const float Module = 0.09f, Thick = 0.14f, ZigZag = 0.8f;
         /// <summary>Where the row's centre stands in the yard, and where the lectern stands (candidates; the first one the walk mask calls standable is used).</summary>
         public static readonly Vector3 FrameAt = new Vector3(2.4f, 0f, 10.0f);
@@ -72,7 +89,14 @@ namespace WorldTour.World.Steam15
             var frame = new GameObject("GearFrame").transform; frame.SetParent(root, false); frame.position = f; frame.rotation = Quaternion.Euler(0f, 90f, 0f);   // local +x runs south, local +z faces east
             w.Frame = frame;
             // the back board, a top beam, two end posts, two pipes
-            w.Part(frame, "Board", Steam15GearMeshes.Cube(), new Vector3(0f, 2.2f, -0.16f), new Vector3(6.9f, 3.6f, 0.12f), DarkWood);
+            var back = w.Part(frame, "Board", Steam15GearMeshes.Cube(), new Vector3(0f, 2.2f, -0.16f), new Vector3(6.9f, 3.6f, 0.12f), DarkWood);
+            if (PlankBoard)
+            {
+                Material wood = BoardWood(); var br = back.GetComponent<Renderer>();
+                if (wood != null) { br.SetPropertyBlock(null); br.sharedMaterial = wood; } else w.Tint(br, new Color(0.52f, 0.36f, 0.22f));
+                if (!LiteLevel.On)
+                    for (int i = 1; i < 9; i++) w.Part(frame, "Seam" + i, Steam15GearMeshes.Cube(), new Vector3(-3.45f + i * 6.9f / 9f, 2.2f, -0.095f), new Vector3(0.035f, 3.6f, 0.012f), DarkWood);
+            }
             w.Part(frame, "TopBeam", Steam15GearMeshes.Cube(), new Vector3(0f, 4.06f, -0.1f), new Vector3(7.1f, 0.16f, 0.3f), Brass);
             w.Part(frame, "BottomBeam", Steam15GearMeshes.Cube(), new Vector3(0f, 0.34f, -0.1f), new Vector3(7.1f, 0.16f, 0.3f), Iron);
             w.Part(frame, "PostL", Steam15GearMeshes.Cube(), new Vector3(-3.5f, 2.2f, -0.1f), new Vector3(0.18f, 3.9f, 0.3f), Iron);
@@ -114,7 +138,7 @@ namespace WorldTour.World.Steam15
         }
 
         /// <summary>A mesh part: filter, renderer with the plain material tinted by a property block, no collider, no shadows (the town's own choice for runtime parts).</summary>
-        Transform Part(Transform parent, string name, Mesh mesh, Vector3 local, Vector3 scale, Color c)
+        internal Transform Part(Transform parent, string name, Mesh mesh, Vector3 local, Vector3 scale, Color c)
         {
             var go = new GameObject(name); go.transform.SetParent(parent, false); go.transform.localPosition = local; go.transform.localScale = scale;
             go.AddComponent<MeshFilter>().sharedMesh = mesh;

@@ -60,6 +60,13 @@ namespace WorldTour.World
 
         /// <summary>ART-B: the centre (anchor top-left, pivot centre) of a pill that sits under the hearts and coins row: one gutter in, below the row's height and a small gap.</summary>
         public static Vector2 PillBelowHud(float pillW, float pillH, float gutter, float hudH, float gap) { return new Vector2(gutter + pillW * .5f, -(gutter + hudH + gap + pillH * .5f)); }
+
+        /// <summary>BUILD24: the centre (anchor top-right, pivot centre) of a pill under the "stickers n/10" pill, right-aligned with it: left of the round button's column
+        /// (one gutter, the button, 6), below the sound button and the sticker button under it (48 + 10 + 48) and a gap of 4. extraRight and extraTop are what the page's safe area asks beyond the gutter.</summary>
+        public static Vector2 PillUnderStickers(float pillW, float pillH, float gutter, float tap, float extraRight, float extraTop)
+        {
+            return new Vector2(-(extraRight + gutter + tap + 6f + pillW * .5f), -(extraTop + gutter + tap + 10f + tap + 4f + pillH * .5f));
+        }
     }
 
     /// <summary>Stage 21 (IPAD3): is the touch layer on. Only on a touch tablet (the iPad profile) or with touch=on in the URL; touch=off forces it off.</summary>

@@ -105,6 +105,17 @@ namespace WorldTour.World.Tests
         }
 
         [Test]
+        public void PillUnderStickers_ClearsTheSoundAndStickerButtonsAndKeepsTheSafeArea()
+        {
+            Vector2 p = TouchMath.PillUnderStickers(360f, 40f, 16f, 48f, 0f, 0f);
+            Assert.AreEqual(-70f, p.x + 180f, 0.001f);                     // its right edge = the sticker pill's right edge
+            Assert.Greater(-p.y - 20f, 16f + 48f + 10f + 48f);            // its top is below the sticker button, which is below the sound button
+            Vector2 q = TouchMath.PillUnderStickers(360f, 40f, 16f, 48f, 30f, 12f);
+            Assert.AreEqual(p.x - 30f, q.x, 0.001f);
+            Assert.AreEqual(p.y - 12f, q.y, 0.001f);
+        }
+
+        [Test]
         public void TouchFlagsStartOff()
         {
             TouchWords.Touch = false; TouchMode.On = false;

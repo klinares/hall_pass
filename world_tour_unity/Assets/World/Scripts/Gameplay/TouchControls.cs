@@ -34,6 +34,9 @@ namespace WorldTour.World.Gameplay
         CanvasGroup _btnGroup, _stickGroup;
         TMP_Text _label;
         float _cssPerPx = 1f, _cssPerUnit = 1f;
+        /// <summary>BUILD24: how far beyond the usual gutter the page's safe area reaches in from the top and the right, in canvas units (0 on most screens).</summary>
+        public static float ExtraTop { get; private set; }
+        public static float ExtraRight { get; private set; }
         int _lastW = -1, _lastH = -1;
         bool _portrait, _hidden;
         string _verb = "";
@@ -250,6 +253,8 @@ namespace WorldTour.World.Gameplay
             _cssPerUnit = _cssPerPx * sf;
             float top = View(2), right = View(3), bottom = View(4), left = View(5);
             float mL = TouchMath.Margin(ComfortSide, left, _cssPerUnit), mR = TouchMath.Margin(ComfortSide + 8f, right, _cssPerUnit), mB = TouchMath.Margin(ComfortBottom, bottom + 12f, _cssPerUnit);
+            ExtraTop = TouchMath.Margin(Tokens.GutterMin, top, _cssPerUnit) - Tokens.GutterMin;
+            ExtraRight = TouchMath.Margin(Tokens.GutterMin, right, _cssPerUnit) - Tokens.GutterMin;
             _stickRt.anchorMin = _stickRt.anchorMax = Vector2.zero; _stickRt.pivot = new Vector2(.5f, .5f);
             _stickRt.anchoredPosition = new Vector2(mL + StickR, mB + StickR + 8f);
             _btnRt.anchorMin = _btnRt.anchorMax = new Vector2(1f, 0f); _btnRt.pivot = new Vector2(.5f, .5f);

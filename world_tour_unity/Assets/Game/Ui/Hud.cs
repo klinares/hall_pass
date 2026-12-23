@@ -108,6 +108,9 @@ namespace WorldTour.Game.Ui
         /// </summary>
         public void SetPanelOpen(bool open) { _panelOpen = open; HideBook(open); }
 
+        /// <summary>BUILD24: the sound card is open (it opens under the sound button, top right).</summary>
+        public bool SoundPanelOpen { get { return _panel != null && _panel.IsOpen; } }
+
         void HideBook(bool hide)
         {
             if (_book == null) _book = transform.Find("Stk125Book");

@@ -89,7 +89,10 @@ namespace WorldTour.World.Gameplay
         sealed class Pin { public RectTransform Rt; public TMP_Text Text; public float Phase; }
         readonly Dictionary<string, Pin> _pins = new Dictionary<string, Pin>();
         // POLISH1: keep-clear rects. A sign (anything with letters) registers its screen rect every frame it is in view; a prompt tag that would cover it hangs just below it instead.
-        struct ClearRect { public Rect R; public int Frame; }
+        struct ClearRect { public Rect R; public int Frame; public bool Head; }
+        /// <summary>ART-H switch: a prompt pin that would cover her head moves beside or above it (the shortest way that stays on screen). false = as before.</summary>
+        public static bool PinsOffFace = true;
+        const string HeadKey = "her_head";
         readonly Dictionary<string, ClearRect> _clear = new Dictionary<string, ClearRect>();
         RectTransform _hint;
         TMP_Text _hintText;
@@ -248,12 +251,21 @@ namespace WorldTour.World.Gameplay
                 Vector2 half2 = p.Rt.sizeDelta * k * 0.5f;
                 foreach (var kc in _clear)
                 {
-                    if (Time.frameCount - kc.Value.Frame > 1) continue;
+                    if (Time.frameCount - kc.Value.Frame > 1 || kc.Value.Head) continue;
                     RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvasRt, kc.Value.R.min, null, out Vector2 lo);
                     RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvasRt, kc.Value.R.max, null, out Vector2 hi);
                     if (pos.x + half2.x > lo.x && pos.x - half2.x < hi.x && pos.y + half2.y > lo.y && pos.y - half2.y - 12f * k < hi.y) pos.y = lo.y - half2.y - 14f * k;
                 }
                 pos.y = Mathf.Max(pos.y, -Mathf.Max(0f, _canvasRt.rect.height * 0.5f - half2.y - 16f));
+                // ART-H: and never her face. Decided on the unbobbed spot, so a pin at the edge does not jump back and forth
+                ClearRect head;
+                if (PinsOffFace && _clear.TryGetValue(HeadKey, out head) && Time.frameCount - head.Frame <= 1)
+                {
+                    RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvasRt, head.R.min, null, out Vector2 lo);
+                    RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvasRt, head.R.max, null, out Vector2 hi);
+                    var still = new Vector2(pos.x, pos.y - bob);
+                    pos += OffFace(still, half2, lo, hi, 14f * k, _canvasRt.rect.size * 0.5f) - still;
+                }
             }
             // 12 (CAM12FIX, UI12 on): a pin never sits on the hint line (boutique and home: the "Exit" pill over "Walk with the arrow keys"); it rides just above the line instead
             if (Ui12.On && _hint != null && _hint.gameObject.activeSelf)
@@ -290,6 +302,30 @@ namespace WorldTour.World.Gameplay
                 x0 = Mathf.Min(x0, s.x); x1 = Mathf.Max(x1, s.x); y0 = Mathf.Min(y0, s.y); y1 = Mathf.Max(y1, s.y);
             }
             KeepClear(key, Rect.MinMaxRect(x0, y0, x1, y1));
+        }
+
+        /// <summary>ART-H: register her head for this frame (call every frame she walks freely). Pins stay off it.</summary>
+        public void KeepHeadClear(Camera cam, Vector3 feet)
+        {
+            if (cam == null) return;
+            KeepClear(HeadKey, cam, new Bounds(feet + new Vector3(0f, 1.48f, 0f), new Vector3(0.46f, 0.52f, 0.46f)));
+            ClearRect c; if (_clear.TryGetValue(HeadKey, out c)) { c.Head = true; _clear[HeadKey] = c; }
+        }
+
+        /// <summary>ART-H, pure: where a pin (centre, half size; canvas units from the middle) goes so that it and its pointer leave the box lo..hi alone:
+        /// unchanged when they already do, else the shortest of above, left and right that stays inside the canvas (half size <paramref name="canvasHalf"/>).</summary>
+        public static Vector2 OffFace(Vector2 pos, Vector2 half, Vector2 lo, Vector2 hi, float gap, Vector2 canvasHalf)
+        {
+            if (!(pos.x + half.x > lo.x && pos.x - half.x < hi.x && pos.y + half.y > lo.y && pos.y - half.y - gap < hi.y)) return pos;
+            Vector2[] to = { new Vector2(pos.x, hi.y + half.y + gap), new Vector2(lo.x - half.x - gap, pos.y), new Vector2(hi.x + half.x + gap, pos.y) };
+            Vector2 best = pos; float far = float.MaxValue;
+            foreach (Vector2 t in to)
+            {
+                if (Mathf.Abs(t.x) + half.x > canvasHalf.x || Mathf.Abs(t.y) + half.y > canvasHalf.y) continue;
+                float d = (t - pos).sqrMagnitude;
+                if (d < far) { far = d; best = t; }
+            }
+            return best;
         }
 
         public void HidePins()

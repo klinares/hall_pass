@@ -124,12 +124,16 @@ namespace WorldTour.World.Rest20
             return 1;
         }
 
+        /// <summary>BUILD25 switch: while the price line is off (Rest20Room.ShowTillPrices), the two bill questions that name no price cannot be answered from the screen, so they are not picked. false = as before.</summary>
+        public static bool LeaveOutPricelessBills = true;
+        public static bool LeftOut(Question q) { return LeaveOutPricelessBills && !Rest20Room.ShowTillPrices && (q.id == "rest.till.001" || q.id == "rest.till.003"); }
+
         /// <summary>A question of the kind at her level (or one below), the same one for the same seed; null when the file has none.</summary>
         public static Question Pick(Rest20Data d, string kind, int level, Random rnd)
         {
             var pool = new List<Question>();
-            foreach (Question q in d.questions) if (q.kind == kind && q.level <= level && q.level >= level - 1) pool.Add(q);
-            if (pool.Count == 0) foreach (Question q in d.questions) if (q.kind == kind && q.level <= level) pool.Add(q);
+            foreach (Question q in d.questions) if (q.kind == kind && q.level <= level && q.level >= level - 1 && !LeftOut(q)) pool.Add(q);
+            if (pool.Count == 0) foreach (Question q in d.questions) if (q.kind == kind && q.level <= level && !LeftOut(q)) pool.Add(q);
             if (pool.Count == 0) return null;
             return pool[rnd.Next(pool.Count)];
         }

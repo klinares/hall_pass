@@ -172,6 +172,9 @@ namespace WorldTour.World.Dog16
 
         /// <summary>ART-G switch: only the town's own dogs (those in dogs125.json) have a breed card. Brasswick's street dogs have none and were announced as "New breed card: dog".</summary>
         public static bool TownDogsOnly = true;
+        /// <summary>ART-H switch: the club's name sits a little higher and smaller, so the Christmas garland in front of the booth no longer crosses its letters. false = as before.</summary>
+        public static bool SignClearOfGarland = true;
+        public const float SignTextY = 2.83f, SignTextMax = 3.4f, SignTextYBefore = 2.75f, SignTextMaxBefore = 4f;
 
         void Meet(string id, string name)
         {
@@ -217,10 +220,10 @@ namespace WorldTour.World.Dog16
             Box(root, "Ribbon", new Vector3(-1.7f, 2.0f, -0.16f), new Vector3(0.22f, 0.7f, 0.05f), mat, gold, pb);
             Box(root, "Ribbon", new Vector3(1.7f, 2.0f, -0.16f), new Vector3(0.22f, 0.7f, 0.05f), mat, gold, pb);
             foreach (float sd in new[] { -1f, 1f }) Box(root, "Planter", new Vector3(sd * 1.0f, 0.25f, -0.55f), new Vector3(0.7f, 0.5f, 0.5f), mat, wood, pb);
-            var sign = new GameObject("Text_Club"); sign.transform.SetParent(root, false); sign.transform.localPosition = new Vector3(0, 2.75f, -0.3f);
+            var sign = new GameObject("Text_Club"); sign.transform.SetParent(root, false); sign.transform.localPosition = new Vector3(0, SignClearOfGarland ? SignTextY : SignTextYBefore, -0.3f);
             var tmp = sign.AddComponent<TextMeshPro>();
             TMP_FontAsset font = Theme.Font(FontRole.Display); if (font != null) tmp.font = font;
-            tmp.text = ClubSign; tmp.fontSize = 3f; tmp.enableAutoSizing = true; tmp.fontSizeMin = 1f; tmp.fontSizeMax = 4f;
+            tmp.text = ClubSign; tmp.fontSize = 3f; tmp.enableAutoSizing = true; tmp.fontSizeMin = 1f; tmp.fontSizeMax = SignClearOfGarland ? SignTextMax : SignTextMaxBefore;
             tmp.alignment = TextAlignmentOptions.Center; tmp.color = new Color32(0x1c, 0x3a, 0x26, 255); tmp.rectTransform.sizeDelta = new Vector2(3.0f, 0.55f); tmp.textWrappingMode = TextWrappingModes.NoWrap;
             sign.transform.localRotation = Quaternion.identity;   // TMP faces away from the camera by default; the sign reads from the street
             _stand = new Vector3(x, 0, front - 1.7f);

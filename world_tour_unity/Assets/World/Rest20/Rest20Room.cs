@@ -172,7 +172,7 @@ namespace WorldTour.World.Rest20
             Action scale = () =>
             {
                 string right = Rest20Questions.Amount(c.Amount, c.Ing.unit, c.Ing.name);
-                var opts = Rest20Questions.Options(_data, new Question { kind = "scale", calc = null }, c.Amount.Mixed(), 100 + _ci * 13 + (s_Seed % 7));
+                var opts = Rest20Questions.Options(_data, new Question { kind = "scale", calc = null }, c.Amount.Mixed(), Order(c.Dish.id + c.Ing.name, 0, 100 + _ci * 13 + (s_Seed % 7)));
                 var labels = new List<string>(); foreach (string o in opts) labels.Add(Rest20Questions.Amount(Fr.Parse(o), c.Ing.unit, c.Ing.name));
                 string what = c.Ing.unit == "count" ? Rest20Questions.Amount(c.Ing.amount, "count", c.Ing.name) : Rest20Questions.Amount(c.Ing.amount, c.Ing.unit) + " of " + c.Ing.name;
                 string line = "the recipe card is for " + c.Dish.serves + " people and says " + what + ".";
@@ -184,11 +184,16 @@ namespace WorldTour.World.Rest20
             else scale();
         }
 
+        /// <summary>ART-H switch: two bill questions (rest.till.001, .003) ask for a total and no price is anywhere on screen; show the menu's prices under the question. false = as before.</summary>
+        public static bool ShowTillPrices = false;   // BUILD25: off until the price line is approved
+        /// <summary>ART-H: the seed of one card's button order (AnswerOrder.Mixed false = the old seed).</summary>
+        int Order(string id, int box, int plain) { return AnswerOrder.Seed(id, s_Seed + _ci * 31 + box * 977 + Rest20Save.Read(Blob).Shifts * 131, plain); }
+
         void AskQ(Question q, Action<bool, bool> done)
         {
             string right = Rest20Questions.Compute(_data, q);
             string unit = q.answer != null && q.answer["unit"] != null && q.answer["unit"].Kind == WorldTour.Core.Maths.Gen.JsonKind.String ? q.answer["unit"].String : "";
-            var opts = Rest20Questions.Options(_data, q, right, 7 + _ci * 31 + (s_Seed % 11));
+            var opts = Rest20Questions.Options(_data, q, right, Order(q.id, 1, 7 + _ci * 31 + (s_Seed % 11)));
             Func<string, string> label = o => q.kind == "till" ? "$" + o : unit.Length > 0 ? Rest20Questions.Amount(Fr.Parse(o), unit) : q.kind == "clock" && q.calc["op"].String == "elapsed_min" ? o + " minutes" : o;
             var labels = new List<string>(); foreach (string o in opts) labels.Add(label(o));
             string who = q.kind == "till" ? "till" : q.kind == "clock" ? "oven clock" : "counter";
@@ -199,13 +204,13 @@ namespace WorldTour.World.Rest20
                 // TEXT1 (advisor 110): clock.008 has two answer boxes, labelled bread and eggs; one answer (it pays and counts once)
                 string[] r2 = right.Split('|'); string l0 = q.labels[0], l1 = q.labels[1];
                 string v1 = l1.EndsWith("s") ? " start at: " : " starts at: ";   // ROOMS2: "Eggs start at", "Bread starts at"
-                var o0 = Rest20Questions.Options(_data, new Question { kind = "clock", calc = q.calc }, r2[0], 3 + _ci * 17 + (s_Seed % 5));
-                var o1 = Rest20Questions.Options(_data, new Question { kind = "clock", calc = q.calc }, r2[1], 5 + _ci * 19 + (s_Seed % 5));
+                var o0 = Rest20Questions.Options(_data, new Question { kind = "clock", calc = q.calc }, r2[0], Order(q.id, 2, 3 + _ci * 17 + (s_Seed % 5)));
+                var o1 = Rest20Questions.Options(_data, new Question { kind = "clock", calc = q.calc }, r2[1], Order(q.id, 3, 5 + _ci * 19 + (s_Seed % 5)));
                 Ask(who, q.text, l0 + " starts at: ?\n" + l1 + v1 + "?", r2[0], o0, q.hint, (w0, h0) =>
                     Ask(who, q.text, l0 + " starts at: " + r2[0] + "\n" + l1 + v1 + "?", r2[1], o1, h0 ? "" : q.hint, fin, true, w0, h0), false);
                 return;
             }
-            Ask(who, q.text, "", label(right), labels, q.hint, fin);
+            Ask(who, q.text, ShowTillPrices ? Rest20Questions.PriceLine(_data, q) : "", label(right), labels, q.hint, fin);   // ART-H: a bill question that names no price gets the menu's
         }
 
         void Serve()

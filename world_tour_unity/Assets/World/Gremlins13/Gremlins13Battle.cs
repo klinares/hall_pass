@@ -35,6 +35,8 @@ namespace WorldTour.World.Gremlins13
         public const string BarkLabel = "bark (F2)";
         /// <summary>ART-B: the button text: the key hint " (F2)" is dropped on a touch device ("bark" stays). Desktop is BarkLabel exactly.</summary>
         public static string BarkText { get { return WorldTour.Game.Ui.TouchWords.StripKeyHint(BarkLabel, TouchMode.On); } }
+        /// <summary>ART-H switch (review item 15): on desktop too the dog's bubble stays above the bark button. false = as before.</summary>
+        public static bool BubbleClearOfBarkOnDesktop = true;
         const float BarkTop = 131f, BarkClear = 12f;   // ART-B: the bark button spans y 69..131 from the bottom; a bubble stays 12 above it on touch
         /// <summary>Where she may stand, as a direction from the gremlin (x to the right of the screen, z away from the lens), best first.</summary>
         static readonly Vector2[] ClearSides = { new Vector2(-1f, -1f), new Vector2(-0.5f, -1.1f), new Vector2(1f, -1f), new Vector2(-1.6f, -0.6f), new Vector2(-1f, -0.4f), new Vector2(0.6f, -1.2f), new Vector2(-1.4f, 0.3f), new Vector2(1.2f, 0.3f), new Vector2(0f, 1.2f) };
@@ -388,7 +390,7 @@ namespace WorldTour.World.Gremlins13
             ShowUi.Place(_barkBtn, new Vector2(0f, 0f), new Vector2(230f, 62f), new Vector2(150f, 100f));
             _barkButton = ShowUi.Button(_ui.Assets != null ? _ui.Assets.buttonPrefab : null, _barkBtn, "BarkButton", BarkText, false, () => Bark());
             ShowUi.Stretch(_barkButton.Rect);
-            if (TouchMode.On) _ui.BubbleKeepAbove = BarkTop + BarkClear;   // ART-B: riff's bubble is no longer clipped by the button
+            if (TouchMode.On || BubbleClearOfBarkOnDesktop) _ui.BubbleKeepAbove = BarkTop + BarkClear;   // ART-B: riff's bubble is no longer clipped by the button
         }
 
         /// <summary>Bellatrix barks: once per battle, it stuns the gremlin for a moment and shows a free hint for the question on screen.</summary>

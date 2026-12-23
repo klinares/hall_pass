@@ -216,7 +216,7 @@ namespace WorldTour.World.Steam15
             Log("JOB n=" + (Job + 1) + " id=" + q.id + " kind=" + q.kind + " level=" + q.level);
             JobShown(q, Job);
             int seed; s_Seed.TryGetValue(Tag, out seed);
-            Ask(q, 100 + Job * 13 + (seed % 7), (ft, h) =>
+            Ask(q, AnswerOrder.Seed(q.id, seed + Job * 31 + ActSave.Read(Blob, SaveKey).Rounds * 131, 100 + Job * 13 + (seed % 7)), (ft, h) =>   // ART-H
             {
                 Answers++; if (ft) FirstTry++; if (h) Hinted++;
                 AnswerCoinsSum += ActRules.AnswerCoins(ft, h);

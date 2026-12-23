@@ -64,6 +64,7 @@ namespace WorldTour.World.Rest20
         public int tipPercent = 10, shiftsPerDay = 3;
         public List<Dish> dishes = new List<Dish>();
         public Dictionary<string, decimal> prices = new Dictionary<string, decimal>();
+        public Dictionary<string, string> menuNames = new Dictionary<string, string>();   // ART-H: menu id -> the name on the menu (dishes and sides)
         public Dictionary<string, long> conversions = new Dictionary<string, long>();   // "from>to" -> factor
         public List<Question> questions = new List<Question>();
         public List<string> Problems = new List<string>();
@@ -104,9 +105,9 @@ namespace WorldTour.World.Rest20
                     if (!Measurable(ing.amount, ing.unit)) { d.Problems.Add("card " + dish.id + "/" + ing.name + ": " + ing.amountText + " " + ing.unit + " is not measurable"); ok = false; }
                     dish.ingredients.Add(ing);
                 }
-                if (ok) { d.dishes.Add(dish); d.prices[dish.id] = dish.price; } else d.Problems.Add("dish skipped: " + dish.id);
+                if (ok) { d.dishes.Add(dish); d.prices[dish.id] = dish.price; d.menuNames[dish.id] = dish.name; } else d.Problems.Add("dish skipped: " + dish.id);
             }
-            foreach (JsonValue s in menu["sides"].Items) d.prices[S(s["id"])] = Dec(S(s["price"]));
+            foreach (JsonValue s in menu["sides"].Items) { d.prices[S(s["id"])] = Dec(S(s["price"])); d.menuNames[S(s["id"])] = S(s["name"]); }
             foreach (JsonValue j in root["questions"].Items)
             {
                 var q = new Question { id = S(j["id"]), kind = S(j["kind"]), text = S(j["text"]), skill = S(j["skill"]), hint = S(j["hint"]), level = j["level"] != null ? j["level"].Int : 0, calc = j["calc"], answer = j["answer"] };
@@ -153,6 +154,20 @@ namespace WorldTour.World.Rest20
         }
 
         public static string Money(decimal v) { return v.ToString("0.00", CultureInfo.InvariantCulture); }
+
+        /// <summary>ART-H: "Lemonade $2.00, Bread roll $1.50" for a bill question whose own words name no price at all (no "$"); "" for every other question. Only names and prices from the menu, never a sum.</summary>
+        public static string PriceLine(Rest20Data d, Question q)
+        {
+            if (d == null || q == null || q.kind != "till" || q.text.IndexOf('$') >= 0 || q.calc == null) return "";
+            var parts = new List<string>();
+            foreach (JsonValue l in q.calc["lines"].Items)
+            {
+                string id = l[0].String, name; decimal price;
+                if (!d.menuNames.TryGetValue(id, out name) || !d.prices.TryGetValue(id, out price)) return "";
+                parts.Add(name + " $" + Money(price));
+            }
+            return string.Join(", ", parts.ToArray());
+        }
 
         /// <summary>The till: lines of (menu id, count), what is asked. Same keys as check20: total, change, tip, total_tip, change_tip.</summary>
         public static decimal Till(Rest20Data d, JsonValue lines, string ask, string paid)

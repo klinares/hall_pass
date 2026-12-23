@@ -30,6 +30,25 @@ namespace WorldTour.World
         public static bool ArrivalLift = true;
         public const float ArrivalDegrees = 2.2f;
         float _arrive; bool _arriveEnding;
+        /// <summary>ART-H: the same lift in the cafe and the dog club (the hub's camera carried indoors): more tilt and the lens a little further into the room, so the front planter walls and the street leave the bottom of the view. Eases out as she walks.</summary>
+        public static bool VenueArrival = true;
+        public const float VenueArrivalDegrees = 4f, VenueArrivalNear = 0.925f;
+        float _arriveFull = 1f, _arriveNear = 1f;
+        /// <summary>ART-H: the arrival view of a place: degrees of extra tilt and the share of the lens distance. Hub: ART-G's tilt, same distance. No orbit camera anywhere.</summary>
+        public static void ArrivalFor(string place, bool orbit, bool closeCamera, out float degrees, out float near)
+        {
+            degrees = 0f; near = 1f;
+            if (orbit || string.IsNullOrEmpty(place)) return;
+            if (ArrivalLift && place.StartsWith("Hub", System.StringComparison.Ordinal)) degrees = ArrivalDegrees;
+            else if (VenueArrival && closeCamera && (place == "Rest20" || place == "Dog16")) { degrees = VenueArrivalDegrees; near = VenueArrivalNear; }
+        }
+        void SetArrival()
+        {
+            float near; ArrivalFor(_scene360, _c360, _c12, out _arrive, out near);
+            _arriveNear = near; _arriveFull = Mathf.Max(0.01f, _arrive); _arriveEnding = false;
+        }
+        /// <summary>ART-H: the follow offset with the arrival's shorter distance, fading with the tilt.</summary>
+        Vector3 Arrived(Vector3 o) { if (_arriveNear < 1f && _arrive > 0f && !Cam12Full) o.z *= Mathf.Lerp(1f, _arriveNear, _arrive / _arriveFull); return o; }
         Vector3 Guarded(Vector3 off) { return OffsetGuard != null && !_c360 && target != null ? OffsetGuard(target.position, off) : off; }
         [Tooltip("Radius of the clear tube between the lens and her, metres.")]
         public float clearRadius = 0.9f;
@@ -117,9 +136,9 @@ namespace WorldTour.World
         bool C12Now { get { return _c12 && !Cam12Full; } }
 
         /// <summary>The offset the follow uses now: the scene's own, or (Cam12 on) that scaled for this place and for how fast she moves.</summary>
-        Vector3 BaseOffset { get { return Orb(C12Now ? Cam12.Scale(offset, _p12, _move) : offset) * _bz; } }
+        Vector3 BaseOffset { get { return Arrived(Orb(C12Now ? Cam12.Scale(offset, _p12, _move) : offset)) * _bz; } }
         /// <summary>The offset when she stands still.</summary>
-        Vector3 RestOffset { get { return Orb(C12Now ? Cam12.Scale(offset, _p12, 0f) : offset); } }
+        Vector3 RestOffset { get { return Arrived(Orb(C12Now ? Cam12.Scale(offset, _p12, 0f) : offset)); } }
         float TiltNow { get { return (C12Now ? _p12.tilt : tiltUp) * (_c360 ? Cam360.TiltScale : 1f); } }
         // ---------- Stage CAM360: the orbit and zoom camera (town only, behind its own switch; off = every line of it is skipped) ----------
         bool _c360;
@@ -232,7 +251,7 @@ namespace WorldTour.World
             _scene360 = PlaceKey();
             _c360 = Cam360.Begin(_scene360);
             if (_c360) { Camera c3 = GetComponent<Camera>(); Cam360.SetBase(RawRest.magnitude, c3 != null ? c3.fieldOfView : 45f); }
-            _arrive = ArrivalLift && !_c360 && _scene360.StartsWith("Hub", System.StringComparison.Ordinal) ? ArrivalDegrees : 0f;
+            SetArrival();   // ART-H
             transform.rotation = FollowRotation;
             if (target != null) { transform.position = target.position + RestOffset; _pc = target.GetComponent<PlayerController>(); }
         }
@@ -260,7 +279,7 @@ namespace WorldTour.World
         {
             if (target == null) return;
             string pk = PlaceKey();
-            if (pk != _scene360) { if (_c360) { Cam360.End(); _c360 = false; } _scene360 = pk; _freeValid = false; _gait.Reset(); _paneLike.Clear(); }   // CAM360E: a camera carried into another place (Brasswick) gets that place's map
+            if (pk != _scene360) { if (_c360) { Cam360.End(); _c360 = false; } _scene360 = pk; _freeValid = false; _gait.Reset(); _paneLike.Clear(); SetArrival(); }   // CAM360E: a camera carried into another place (Brasswick) gets that place's map
             if (_c360 != Cam360.Enabled(_scene360)) Switch360();
             StepFades();
             if (frozen) { if (_c360) Cam360.NoteCard(); return; }
@@ -268,8 +287,7 @@ namespace WorldTour.World
             if (_arrive > 0f)
             {
                 if (_pc != null && _pc.planarSpeed > 0.3f) _arriveEnding = true;
-                if (!_scene360.StartsWith("Hub", System.StringComparison.Ordinal)) _arrive = 0f;
-                else if (_arriveEnding) _arrive = Mathf.MoveTowards(_arrive, 0f, Time.unscaledDeltaTime * 1.5f);
+                if (_arriveEnding) _arrive = Mathf.MoveTowards(_arrive, 0f, Time.unscaledDeltaTime * 1.5f);   // ART-H: another place sets its own value (SetArrival)
             }
             Vector3 want = Vector3.zero;
             if (_pc != null && _pc.planarSpeed > 0.3f)

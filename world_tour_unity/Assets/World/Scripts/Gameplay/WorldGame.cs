@@ -443,6 +443,7 @@ namespace WorldTour.World.Gameplay
             Keyboard k = Keyboard.current;
 
             Crew near = Nearest(p, TalkRange);
+            _ui.KeepHeadClear(_cam, p);   // ART-H: prompt pins stay off her face
             UpdateMarkers(p);
             if (near != null)
             {

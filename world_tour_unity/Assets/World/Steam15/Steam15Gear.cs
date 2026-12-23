@@ -248,7 +248,7 @@ namespace WorldTour.World.Steam15
             GearQuestion q = _round[_job];
             Debug.Log("S15G_JOB n=" + (_job + 1) + " id=" + q.id + " kind=" + q.kind + " level=" + q.level);
             Steam15GearShow.Present(_world, q, false);   // ART-G: only what the question states
-            Ask(q, 100 + _job * 13 + (s_Seed % 7), (ft, h) =>
+            Ask(q, AnswerOrder.Seed(q.id, s_Seed + _job * 31 + Steam15GearSave.Read(Blob).Rounds * 131, 100 + _job * 13 + (s_Seed % 7)), (ft, h) =>   // ART-H
             {
                 _answers++; if (ft) _firstTry++; if (h) _hinted++;
                 _coins += Steam15GearRules.AnswerCoins(ft, h);

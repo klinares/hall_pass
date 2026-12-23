@@ -223,11 +223,11 @@ namespace WorldTour.World.Dog16
             _state = "item";
             bool wrong = false, revealed = false; int hints = 0; string sub = "", hintText = "";
             var removed = new HashSet<string>();
-            var opts = q.Kind == SubjectKind.Choice ? Dog16Rules.Options(q, 17 + idx * 13 + s_Seed) : null;
+            var opts = q.Kind == SubjectKind.Choice ? Dog16Rules.Options(q, AnswerOrder.Seed(q.Id, s_Seed + idx * 31 + Dog16Save.Read(Blob).Answers * 131, 17 + idx * 13 + s_Seed)) : null;   // ART-H
             var picks = new List<string>(); var pairs = new Dictionary<string, string>(); var order = new List<string>(); int matchAt = 0;
             List<string> steps = null, rights = null;
             if (q.Kind == SubjectKind.Order) steps = SubjectRules.ShuffleNotSame(q.Steps, new System.Random(5 + idx + s_Seed).NextDouble);
-            if (q.Kind == SubjectKind.Match) { var r = new List<string>(); foreach (SubjectPair p in q.Pairs) r.Add(p.Right); rights = SubjectRules.Shuffle(r, new System.Random(9 + idx + s_Seed).NextDouble); }
+            if (q.Kind == SubjectKind.Match) { var r = new List<string>(); foreach (SubjectPair p in q.Pairs) r.Add(p.Right); var rr = new System.Random(AnswerOrder.Seed(q.Id, s_Seed + idx * 31 + Dog16Save.Read(Blob).Answers * 131, 9 + idx + s_Seed)); rights = AnswerOrder.Mixed ? SubjectRules.ShuffleNotSame(r, rr.NextDouble) : SubjectRules.Shuffle(r, rr.NextDouble); }   // ART-H: never "tap them in order"
             string who = whoOverride ?? ((buzzer ? "Buzzer round" : "Club leader") + ": question " + (idx + 1) + " of " + total);
             bool timed = buzzer && Dog16Save.Read(Blob).TimerOn;
             bool ended = false;

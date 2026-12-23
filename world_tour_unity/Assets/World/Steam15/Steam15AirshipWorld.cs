@@ -59,8 +59,8 @@ namespace WorldTour.World.Steam15
             Mesh grid = w.GridMesh(); k.Part(g, "Grid", grid, new Vector3(GridX + 10 * Cell * 0.5f, GridY + 10 * Cell * 0.5f, -0.012f), Vector3.one, Steam15ActKit.Iron);
             for (int n = 0; n <= 10; n++)
             {
-                k.Part(g, "X" + n, Steam15ActKit.Number(n), GridLocal(n, 0f, -0.02f) + new Vector3(0f, -0.15f, 0f), new Vector3(0.11f, 0.16f, 1f), Steam15ActKit.Wine);
-                k.Part(g, "Y" + n, Steam15ActKit.Number(n), GridLocal(0f, n, -0.02f) + new Vector3(-0.16f, 0f, 0f), new Vector3(0.11f, 0.16f, 1f), Steam15ActKit.Wine);
+                k.Part(g, "X" + n, Steam15ActKit.Number(n), GridLocal(n, 0f, -0.02f) + new Vector3(0f, -0.15f, 0f), new Vector3(0.11f, 0.14f, 1f), Steam15ActKit.Wine);
+                k.Part(g, "Y" + n, Steam15ActKit.Number(n), GridLocal(0f, n, -0.02f) + new Vector3(-0.14f, 0f, 0f), new Vector3(0.11f, 0.14f, 1f), Steam15ActKit.Wine);   // BUILD25: "10" clear of the paper edge; a little shorter so the stacked numbers stand apart
             }
             // the compass rose (top right): a north arrow and an N made of three bars
             Vector3 rose = new Vector3(1.05f, 3.0f, -0.03f);

@@ -75,10 +75,10 @@ namespace WorldTour.World.Steam15
                     case 'a': l.Add(new Rect(0f, h / 2 - th / 2, w - th, th)); break;
                     case 'd': l.Add(new Rect(0f, -h / 2 + th / 2, w - th, th)); break;
                     case 'g': l.Add(new Rect(0f, 0f, w - th, th)); break;
-                    case 'b': l.Add(new Rect(w / 2 - th / 2, h / 4, th, h / 2 - th)); break;
-                    case 'c': l.Add(new Rect(w / 2 - th / 2, -h / 4, th, h / 2 - th)); break;
-                    case 'e': l.Add(new Rect(-w / 2 + th / 2, -h / 4, th, h / 2 - th)); break;
-                    case 'f': l.Add(new Rect(-w / 2 + th / 2, h / 4, th, h / 2 - th)); break;
+                    case 'b': l.Add(new Rect(w / 2 - th / 2, h / 4, th, h / 2)); break;
+                    case 'c': l.Add(new Rect(w / 2 - th / 2, -h / 4, th, h / 2)); break;
+                    case 'e': l.Add(new Rect(-w / 2 + th / 2, -h / 4, th, h / 2)); break;
+                    case 'f': l.Add(new Rect(-w / 2 + th / 2, h / 4, th, h / 2)); break;
                 }
             }
             return l;

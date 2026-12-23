@@ -100,12 +100,6 @@ namespace WorldTour.World
             if (_loaded.ContainsKey(e.id)) yield break;
             float t0 = Time.realtimeSinceStartup;
             string url = BaseUrl + e.file;
-            if (BundleFile.Wanted(e.id))
-            {   // HEAP1: the file stays out of the wasm heap; on any failure the old download below runs
-                AssetBundle fromFile = null;
-                yield return BundleFile.Load(e.id, e.file, url, b => fromFile = b);
-                if (fromFile != null) { _loaded[e.id] = fromFile; LastDownloadSeconds += Time.realtimeSinceStartup - t0; yield break; }
-            }
             UnityWebRequest req = !string.IsNullOrEmpty(e.hash) ? UnityWebRequestAssetBundle.GetAssetBundle(url, Hash128.Parse(e.hash), 0u) : UnityWebRequestAssetBundle.GetAssetBundle(url);
             using (req)
             {
@@ -124,7 +118,6 @@ namespace WorldTour.World
             if (_index != null && _index.TryGetValue(id, out e) && !string.IsNullOrEmpty(e.needs))
                 foreach (string n in e.needs.Split(',')) if (_loaded.TryGetValue(n.Trim(), out b)) { _loaded.Remove(n.Trim()); if (b != null) b.Unload(false); }
             if (_loaded.TryGetValue(id, out b)) { _loaded.Remove(id); if (b != null) b.Unload(false); }
-            BundleFile.Drop(id);   // HEAP1
         }
 
         /// <summary>Downloads the place's bundle (once) and loads its scene as the only scene. Sets <see cref="LastError"/> and stops on any failure.</summary>

@@ -280,13 +280,13 @@ namespace WorldTour.World.Gremlins13
 
         // ---------- near a gremlin ----------
 
-        /// <summary>BUILD24 (touch only): the counter sits top right under the "stickers n/10" pill (top left it covered the shop signs).</summary>
+        /// <summary>BUILD24 (touch; BUILD25 desktop too): the counter sits top right under the "stickers n/10" pill (top left it covered the shop signs).</summary>
         void PlacePillOnTouch()
         {
             ShowUi.Place(_pill, new Vector2(1f, 1f), new Vector2(360f, 40f), TouchMath.PillUnderStickers(360f, 40f, Tokens.GutterMin, Tokens.Tap, TouchControls.ExtraRight, TouchControls.ExtraTop));
         }
 
-        /// <summary>BUILD24 (touch only): the counter is not drawn while a card, a panel or the sound card is open. It is scaled to zero, not switched off (SetPill owns that).</summary>
+        /// <summary>BUILD24 (touch; BUILD25 desktop too): the counter is not drawn while a card, a panel or the sound card is open. It is scaled to zero, not switched off (SetPill owns that).</summary>
         void PillOnTouch()
         {
             if (_pill == null) return;
@@ -300,7 +300,7 @@ namespace WorldTour.World.Gremlins13
         {
             if (BattleSkin.Active && (_battle == null || !_battle.Active)) BattleSkin.Clear();   // the panel words never outlive a battle
             if (_root == null || !TryBind()) return;
-            if (TouchMode.On) PillOnTouch();
+            if (PillTopRight) PillOnTouch();
             if (TestMode && Time.unscaledTime >= _nextTargets) { _nextTargets = Time.unscaledTime + 0.4f; try { LogTargets(); } catch (System.Exception) { Debug.Log("WT_TARGETS_SKIP gremlins13"); } }
             if (_battle != null)
             {
@@ -480,8 +480,9 @@ namespace WorldTour.World.Gremlins13
             SetPill(true, "static cleared here: " + n + "   (" + left + " hiding today)");
         }
 
-        /// <summary>ART-H switch (review item 12): on desktop too the counter sits under the hearts and coins row. false = bottom left as before.</summary>
-        public static bool PillUnderHudOnDesktop = true;
+        /// <summary>BUILD25 switch (review item 12): on desktop the counter has the same place and hiding rule as on touch (top right under the stickers pill; under the hearts it covered the shop signs). false = bottom left as before.</summary>
+        public static bool PillUnderStickersOnDesktop = true;
+        static bool PillTopRight { get { return TouchMode.On || PillUnderStickersOnDesktop; } }
 
         void SetPill(bool show, string text)
         {
@@ -492,9 +493,8 @@ namespace WorldTour.World.Gremlins13
                 RectTransform root = _ui.CanvasRect;
                 _pill = ShowUi.Rect("Gremlins13Counter", root);
                 ShowUi.Place(_pill, new Vector2(0f, 0f), new Vector2(360f, 40f), new Vector2(262f, 34f));
-                if (TouchMode.On || PillUnderHudOnDesktop) ShowUi.Place(_pill, new Vector2(0f, 1f), new Vector2(360f, 40f), TouchMath.PillBelowHud(360f, 40f, Tokens.GutterMin, 38f, 8f));   // ART-B: on touch it sits under the hearts and coins row, not under the joystick
                 ShowUi.Panel(_pill, ColorRole.Card, 0.92f);
-                if (TouchMode.On) PlacePillOnTouch();
+                if (PillTopRight) PlacePillOnTouch();
                 _pillText = ShowUi.Label(_pill, "Text", text, 19f, FontRole.BodyBold, ColorRole.Ink);
                 _pillText.textWrappingMode = TextWrappingModes.NoWrap;
                 _pillText.alignment = TextAlignmentOptions.Center;

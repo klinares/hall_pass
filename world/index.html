@@ -28,24 +28,121 @@
       background: #fdb1cb;
       outline: none;
     }
+    /* ART-E item 11: the loading page. Same family as the HUD pills (cream face, ink rim, coral). Pure CSS: no image, no font file, no words. */
     #loading {
       position: fixed;
-      left: 50%;
-      top: 50%;
-      width: 240px;
-      height: 14px;
-      margin: -7px 0 0 -120px;
-      border: 2px solid #e8806c;
-      border-radius: 999px;
+      left: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      overflow: hidden;
+      --p: 0;
+    }
+    #loading-stars::before, #loading-stars::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      border-radius: 50%;
       background: #fffaf0;
+      animation: wt-twinkle 2.4s ease-in-out infinite alternate;
+    }
+    #loading-stars::before {
+      width: 4px;
+      height: 4px;
+      box-shadow: 7vw 9vh #fffaf0, 19vw 31vh #e6a93a, 28vw 14vh #fffaf0, 36vw 6vh #fffaf0, 47vw 22vh #e6a93a, 58vw 8vh #fffaf0, 66vw 27vh #fffaf0,
+        76vw 12vh #e6a93a, 88vw 7vh #fffaf0, 94vw 24vh #fffaf0, 11vw 74vh #fffaf0, 23vw 88vh #e6a93a, 41vw 81vh #fffaf0, 57vw 91vh #fffaf0,
+        71vw 79vh #e6a93a, 84vw 90vh #fffaf0, 93vw 70vh #fffaf0, 4vw 52vh #e6a93a, 97vw 48vh #fffaf0;
+    }
+    #loading-stars::after {
+      width: 7px;
+      height: 7px;
+      animation-delay: -1.2s;
+      box-shadow: 14vw 19vh #fffaf0, 33vw 25vh #e6a93a, 52vw 11vh #fffaf0, 81vw 20vh #fffaf0, 7vw 63vh #fffaf0, 29vw 76vh #e6a93a, 63vw 70vh #fffaf0, 90vw 83vh #e6a93a;
+    }
+    @keyframes wt-twinkle { from { opacity: 0.35; } to { opacity: 1; } }
+    /* ADVISOR SLOT (default off): the game title for the loading page waits for the advisor. It stays hidden and empty until LOADER_TITLE_ON and LOADER_TITLE are set in the script below. */
+    #loading-title {
+      display: none;
+      position: relative;
+      margin: 0 16px 26px;
+      max-width: calc(100% - 32px);
+      font-family: "Trebuchet MS", Verdana, sans-serif;
+      font-size: 34px;
+      font-weight: bold;
+      line-height: 1.15;
+      text-align: center;
+      color: #3b2f4a;
+      text-shadow: 0 2px 0 #fffaf0;
+    }
+    #loading-road {
+      position: relative;
+      width: min(340px, 78vw);
+      height: 40px;
+    }
+    #loading-bus {
+      position: absolute;
+      bottom: 6px;
+      left: calc((100% - 54px) * var(--p));
+      width: 54px;
+      height: 26px;
       box-sizing: border-box;
+      border: 3px solid #3b2f4a;
+      border-radius: 9px 9px 5px 5px;
+      background: repeating-linear-gradient(90deg, #fffaf0 0 8px, transparent 8px 12px) 5px 4px / 34px 8px no-repeat, #3f6fb5;
+      animation: wt-bob 0.45s ease-in-out infinite alternate;
+    }
+    #loading-bus::before, #loading-bus::after {
+      content: "";
+      position: absolute;
+      bottom: -9px;
+      width: 8px;
+      height: 8px;
+      border: 3px solid #3b2f4a;
+      border-top-color: #e6a93a;
+      border-radius: 50%;
+      background: #fffaf0;
+      animation: wt-spin 0.5s linear infinite;
+    }
+    #loading-bus::before { left: 6px; }
+    #loading-bus::after { right: 6px; }
+    @keyframes wt-bob { from { transform: translateY(0); } to { transform: translateY(-1.5px); } }
+    @keyframes wt-spin { to { transform: rotate(360deg); } }
+    #loading-track {
+      position: relative;
+      width: min(340px, 78vw);
+      height: 26px;
+      box-sizing: border-box;
+      border: 3px solid #3b2f4a;
+      border-radius: 16px;
+      background: #fffaf0;
+      box-shadow: 0 3px 0 rgba(59, 47, 74, 0.25);
       overflow: hidden;
     }
     #loading-fill {
       width: 0;
       height: 100%;
       background: #e8806c;
-      border-radius: 999px;
+      border-radius: 0 13px 13px 0;
+      transition: width 0.25s ease-out;
+    }
+    #loading-pct {
+      position: relative;
+      margin-top: 12px;
+      font-family: "Trebuchet MS", Verdana, sans-serif;
+      font-size: 22px;
+      font-weight: bold;
+      font-variant-numeric: tabular-nums;
+      color: #3b2f4a;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #loading-stars::before, #loading-stars::after, #loading-bus, #loading-bus::before, #loading-bus::after { animation: none; }
+      #loading-fill { transition: none; }
     }
     #message {
       display: none;
@@ -90,12 +187,36 @@
 </head>
 <body>
   <canvas id="unity-canvas" width="1366" height="768" tabindex="-1"></canvas>
-  <div id="loading"><div id="loading-fill"></div></div>
+  <div id="loading">
+    <div id="loading-stars"></div>
+    <div id="loading-title"></div>
+    <div id="loading-road"><div id="loading-bus"></div></div>
+    <div id="loading-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="loading-fill"></div></div>
+    <div id="loading-pct">0%</div>
+  </div>
   <div id="message"></div>
   <script>
     var canvas = document.getElementById("unity-canvas");
     var loading = document.getElementById("loading");
     var fill = document.getElementById("loading-fill");
+    var track = document.getElementById("loading-track");
+    var pctText = document.getElementById("loading-pct");
+
+    // ADVISOR SLOT (default off): the loading page shows no title until the advisor supplies the words. Set LOADER_TITLE and flip LOADER_TITLE_ON to show it; nothing else changes.
+    var LOADER_TITLE_ON = false;
+    var LOADER_TITLE = "";
+    if (LOADER_TITLE_ON && LOADER_TITLE) {
+      var titleEl = document.getElementById("loading-title");
+      titleEl.textContent = LOADER_TITLE;
+      titleEl.style.display = "block";
+    }
+    function setProgress(progress) {
+      var pct = Math.max(0, Math.min(100, Math.round(100 * progress)));
+      fill.style.width = pct + "%";
+      loading.style.setProperty("--p", String(pct / 100));
+      pctText.textContent = pct + "%";
+      track.setAttribute("aria-valuenow", String(pct));
+    }
     var message = document.getElementById("message");
 
     var NO_3D = "this browser can't draw 3D right now. close the browser, open it again, and come back.";
@@ -190,9 +311,9 @@
     }
 
     var config = {
-      dataUrl: "Build/4913d88c4f30b579fe5cf1a8a1851503.data.unityweb",
-      frameworkUrl: "Build/958b2a02fc8cf83468b17a7bdac55ac4.framework.js.unityweb",
-      codeUrl: "Build/457de7435839d75466a45a977740e7d3.wasm.unityweb",
+      dataUrl: "Build/a3a8d4eb6e87483193375b3de60d77cd.data.unityweb",
+      frameworkUrl: "Build/2718d9063db826f10ef05b35b6125a49.framework.js.unityweb",
+      codeUrl: "Build/736bba10bc80d243f88331a805c8b312.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
       // 10B perf: never draw more than 1.5 device pixels per CSS pixel (a 2x or 3x laptop screen otherwise draws 4 to 9 times the pixels of the heavy places for no visible gain)
       devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
@@ -217,10 +338,10 @@
     };
 
     var script = document.createElement("script");
-    script.src = "Build/c8beee1f36cdb5dc67c183fed8972863.loader.js";
+    script.src = "Build/62d72dcea4749f7bf43ab0b130c774b7.loader.js";
     script.onload = function () {
       createUnityInstance(canvas, config, function (progress) {
-        fill.style.width = Math.round(100 * progress) + "%";
+        setProgress(progress);
       }).then(function (instance) {
         unityInstance = instance;
         window.__wtInstance = instance;

@@ -28,7 +28,7 @@ namespace WorldTour.World
         public System.Func<Vector3, Vector3, Vector3> OffsetGuard;
         /// <summary>ART-G switch: on arrival in the hub the view is tilted a little up until she walks, so the hearts and coins pills do not cover the shop sign.</summary>
         public static bool ArrivalLift = true;
-        public const float ArrivalDegrees = 2.2f;
+        public const float ArrivalDegrees = 1.1f;   // BUILD25: 2.2 cut the Christmas banner in half at the top edge; 1.1 leaves it out and the music shop sign still under the pills
         float _arrive; bool _arriveEnding;
         /// <summary>ART-H: the same lift in the cafe and the dog club (the hub's camera carried indoors): more tilt and the lens a little further into the room, so the front planter walls and the street leave the bottom of the view. Eases out as she walks.</summary>
         public static bool VenueArrival = true;

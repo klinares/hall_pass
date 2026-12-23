@@ -116,8 +116,7 @@ namespace WorldTour.World.Steam15
         public static bool NeutralLamps = true;
         ActQuestion _asked;
 
-        // BUILD25: when the 6th job is a platform question the round ends at once, so its red and green lamps stay on under the done card (OK sets every lamp green again, IdleLook)
-        protected override void RoundFinished(int stars, bool pays) { if (!(NeutralLamps && _asked != null && _asked.kind == "platform")) _world.SetLamps(null, 4); }
+        protected override void RoundFinished(int stars, bool pays) { _world.SetLamps(null, 4); }
 
         protected override string ExtraState() { return " sent=" + _sent + " clock=" + (_world != null ? _world.ClockMinutes : -1) + " puffs=" + (_world != null ? _world.Puffs.Fired : 0) + " lamps=" + Lamps(); }
 

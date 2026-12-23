@@ -181,7 +181,6 @@ namespace WorldTour.World.Stickers125
                 _bookBtn = RoundIconButton.Create(_ui.Hud.transform, "Stk125Book");
                 var rt = (RectTransform)_bookBtn.transform;
                 rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.one;
-                rt.anchoredPosition = new Vector2(-Tokens.GutterMin, -(Tokens.GutterMin + Tokens.Tap + 10f));
                 Transform ic = _bookBtn.transform.Find("Body/Icon");
                 if (ic != null)
                 {
@@ -209,6 +208,7 @@ namespace WorldTour.World.Stickers125
                 _bookBtn.Clicked += () => OpenBook(-1);
             }
             _bookBtn.gameObject.SetActive(show);
+            ((RectTransform)_bookBtn.transform).anchoredPosition = Hud.TopRight(Tokens.Tap + 10f);   // BUILD25: inside the safe area, like the sound button
             if (show) PaintBookLabel();
         }
 

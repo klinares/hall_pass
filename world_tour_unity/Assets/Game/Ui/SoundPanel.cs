@@ -67,7 +67,7 @@ namespace WorldTour.Game.Ui
             else
             {
                 _rt.anchorMin = _rt.anchorMax = _rt.pivot = Vector2.one;
-                _rt.anchoredPosition = new Vector2(-Tokens.GutterMin, -(Tokens.GutterMin + Tokens.Tap + 10f));
+                _rt.anchoredPosition = Hud.TopRight(Tokens.Tap + 10f);
             }
         }
 

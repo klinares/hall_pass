@@ -26,6 +26,12 @@ namespace WorldTour.Game.Ui
         GameObject _noSave;
         SaveStore _store;
 
+        /// <summary>BUILD25: how far the page's safe area reaches in beyond the usual gutter at the right and top, in canvas units (the touch layer sets it; 0 on most screens). The top-right buttons keep inside it.</summary>
+        public static float SafeRight, SafeTop;
+        /// <summary>The anchored position of something pinned to the top-right corner, <paramref name="below"/> units under the gutter.</summary>
+        public static Vector2 TopRight(float below) { return new Vector2(-(Tokens.GutterMin + SafeRight), -(Tokens.GutterMin + SafeTop + below)); }
+        float _safeRight, _safeTop;
+
         public RectTransform Rect { get { return (RectTransform)transform; } }
         public RoundIconButton SoundButton { get { return _sound; } }
         CoinChip _counters;
@@ -72,7 +78,7 @@ namespace WorldTour.Game.Ui
         public static void ShowScreenChanged(bool open) { s_ShowScreens = Mathf.Max(0, s_ShowScreens + (open ? 1 : -1)); }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { s_ShowScreens = 0; }
+        static void ResetStatics() { s_ShowScreens = 0; SafeRight = SafeTop = 0f; }
 
         /// <summary>
         /// The sound toggle sits in the top-right corner (where the web game keeps it, in its header), 16 px in, on every
@@ -82,6 +88,7 @@ namespace WorldTour.Game.Ui
         void PlaceSound()
         {
             if (_sound == null) return;
+            _safeRight = SafeRight; _safeTop = SafeTop;
             _atShow = AtShow();   // ART-A: in the 3D world (a docked panel, ShowLayout.Compact) it stays top-right; the panel is inset below it
             var srt = (RectTransform)_sound.transform;
             if (_atShow)
@@ -93,7 +100,7 @@ namespace WorldTour.Game.Ui
             else
             {
                 srt.anchorMin = srt.anchorMax = srt.pivot = Vector2.one;
-                srt.anchoredPosition = new Vector2(-Tokens.GutterMin, -Tokens.GutterMin);
+                srt.anchoredPosition = TopRight(0f);
                 if (_panel != null) _panel.Place(false);
             }
         }
@@ -119,7 +126,7 @@ namespace WorldTour.Game.Ui
             if (_book.localScale != want) _book.localScale = want;
         }
 
-        void Update() { if (_atShow != AtShow()) PlaceSound(); if (_panelOpen) HideBook(true); }
+        void Update() { if (_atShow != AtShow() || _safeRight != SafeRight || _safeTop != SafeTop) PlaceSound(); if (_panelOpen) HideBook(true); }
 
         void OnDestroy()
         {

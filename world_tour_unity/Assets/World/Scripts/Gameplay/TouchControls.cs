@@ -255,6 +255,7 @@ namespace WorldTour.World.Gameplay
             float mL = TouchMath.Margin(ComfortSide, left, _cssPerUnit), mR = TouchMath.Margin(ComfortSide + 8f, right, _cssPerUnit), mB = TouchMath.Margin(ComfortBottom, bottom + 12f, _cssPerUnit);
             ExtraTop = TouchMath.Margin(Tokens.GutterMin, top, _cssPerUnit) - Tokens.GutterMin;
             ExtraRight = TouchMath.Margin(Tokens.GutterMin, right, _cssPerUnit) - Tokens.GutterMin;
+            Hud.SafeRight = ExtraRight; Hud.SafeTop = ExtraTop;   // BUILD25: the sound and sticker buttons keep inside the safe area too
             _stickRt.anchorMin = _stickRt.anchorMax = Vector2.zero; _stickRt.pivot = new Vector2(.5f, .5f);
             _stickRt.anchoredPosition = new Vector2(mL + StickR, mB + StickR + 8f);
             _btnRt.anchorMin = _btnRt.anchorMax = new Vector2(1f, 0f); _btnRt.pivot = new Vector2(.5f, .5f);

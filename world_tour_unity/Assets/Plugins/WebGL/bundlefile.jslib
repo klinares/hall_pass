@@ -1,7 +1,7 @@
 // HEAP1: a place bundle is fetched by the page into the engine's in-memory file system (outside the wasm heap) and opened with LoadFromFile.
 // The bytes are kept in the browser's Cache storage under their hashed file name, so a second visit does not download them again.
 mergeInto(LibraryManager.library, {
-  $WTBundle: { state: {}, urls: {} },
+  $WTBundle: { state: {}, urls: {}, pending: {} },
 
   WT_BundleFetch__deps: ['$WTBundle', '$FS'],
   WT_BundleFetch: function (urlPtr, namePtr) {
@@ -21,8 +21,11 @@ mergeInto(LibraryManager.library, {
     function fromNet(cache) {
       return fetch(url).then(function (r) {
         if (!r.ok) throw new Error('http ' + r.status);
-        if (cache) store(cache, r.clone());
-        return r.arrayBuffer();
+        return r.arrayBuffer().then(function (buffer) {
+          // BUILD24: the cache is written after the bundle has been opened and dropped, not beside the load (beside it, the first open was slower in WebKit)
+          if (cache) WTBundle.pending[name] = function () { store(cache, new Response(buffer)); };
+          return buffer;
+        });
       });
     }
     var open = (typeof caches !== 'undefined' && caches.open) ? caches.open(box).catch(function () { return null; }) : Promise.resolve(null);
@@ -48,6 +51,9 @@ mergeInto(LibraryManager.library, {
     var name = UTF8ToString(namePtr), url = WTBundle.urls[name];
     try { FS.unlink('/tmp/' + name); } catch (e) {}
     if (forget && url && typeof caches !== 'undefined') caches.open('wt-bundles-v1').then(function (c) { return c.delete(url); }).catch(function () {});
+    var write = WTBundle.pending[name];
+    if (write && !forget) setTimeout(write, 2000);
+    delete WTBundle.pending[name];
     delete WTBundle.state[name];
     delete WTBundle.urls[name];
   }

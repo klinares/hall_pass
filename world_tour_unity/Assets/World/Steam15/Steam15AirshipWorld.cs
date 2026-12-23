@@ -133,7 +133,7 @@ namespace WorldTour.World.Steam15
                     if (ShownBars >= MaxBars) break; int[] a = routes[r][i - 1], b = routes[r][i];
                     Transform t = _bars[ShownBars++]; t.gameObject.SetActive(true);
                     Vector3 pa = GridLocal(a[0], a[1], zo), pb = GridLocal(b[0], b[1], zo); t.localPosition = (pa + pb) * 0.5f + (r == 0 ? new Vector3(0f, 0.012f, 0f) : new Vector3(0f, -0.012f, 0f));
-                    if (Steam15AirshipMath.MatchCard && routes.Count > 1) t.localPosition += new Vector3(r == 0 ? 0.015f : -0.015f, r == 0 ? 0.014f : -0.014f, 0f);   // ART-G: a leg both routes share shows both colours
+                    if (Steam15AirshipMath.MatchCard && routes.Count > 1) t.localPosition += new Vector3(r == 0 ? 0.026f : -0.026f, r == 0 ? 0.014f : -0.014f, 0f);   // ART-G: a leg both routes share shows both colours (BUILD25: side by side at full width)
                     t.localScale = new Vector3(Mathf.Abs(pb.x - pa.x) + 0.05f, Mathf.Abs(pb.y - pa.y) + 0.05f, 0.03f); _kit.Tint(t, c);
                 }
                 if (routes[r].Count > 0 && ShownMarks < MaxMarks) { }   // the route's start is simply the first bar's end: no marker needed

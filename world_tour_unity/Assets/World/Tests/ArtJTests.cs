@@ -32,6 +32,16 @@ namespace WorldTour.World.Tests
         }
 
         [Test]
+        public void StringLights_TheWireByTheCafe()
+        {
+            // where the lens stood when the bulbs filled the picture in front of the cafe (BUILD26)
+            var lens = new Vector3(-32.9f, 2.9f, 11.83f);
+            float d = GarlandGuard.Distance(lens, GarlandGuard.Strings());
+            Assert.Less(d, 0.8f);
+            Assert.AreEqual(GarlandGuard.MaxNear, GarlandGuard.Near(d, 7f, 0.3f, GarlandGuard.StringPast), 1e-4f);
+        }
+
+        [Test]
         public void ShelterGlass_PicksOnlyThePlazaPane()
         {
             var b = new Bounds(ShelterGlass.PaneCentre, new Vector3(3.5f, 2.2f, 0.03f));

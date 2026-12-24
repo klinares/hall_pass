@@ -100,7 +100,9 @@ namespace WorldTour.World.Dogs125
             Vector3 v = (transform.position - _lastPos) / Mathf.Max(dt, 1e-4f); v.y = 0f;
             _lastPos = transform.position;
             _speed = Mathf.Lerp(_speed, v.magnitude, 1f - Mathf.Exp(-10f * dt));
-            _phase += dt * Mathf.Lerp(0f, 13f, Mathf.Clamp01(_speed / 4f)) * (0.6f + 0.4f / Mathf.Max(0.3f, Model.Look.H * 1.6f));
+            // LIFE1: as many steps as the ground it covers needs (before: about a quarter of that at a walk, so it slid)
+            if (Steps) _phase += dt * LifeMath.GaitRate(_speed, Model.Pivot[Dog125Model.BFL].y, Swing(_speed), 26f);
+            else _phase += dt * Mathf.Lerp(0f, 13f, Mathf.Clamp01(_speed / 4f)) * (0.6f + 0.4f / Mathf.Max(0.3f, Model.Look.H * 1.6f));
             // states
             float wantSit = (Kind == Role.Basket || Kind == Role.Window) ? 1f : (Kind == Role.Lead && !petting && _stoppedAt >= 0f && Time.time - _stoppedAt > 2f ? 1f : 0f);
             float wantSleep = Kind == Role.Sleep && !(petting || Time.time < _petUntil + 5f) ? 1f : 0f;
@@ -119,6 +121,9 @@ namespace WorldTour.World.Dogs125
         }
 
         float _stoppedAt = -1f;
+        static bool Steps { get { return LifeSwitch.On && LifeSwitch.DogSteps; } }
+        /// <summary>LIFE1: how far the legs swing either way at this speed, degrees (with the switch on, a slow walk already has a full trot swing).</summary>
+        static float Swing(float speed) { return Mathf.Lerp(26f, 40f, Mathf.Clamp01((speed - 2f) / 2.5f)) * Mathf.Clamp01(speed / (Steps ? 0.6f : 2.5f)); }
 
         void LeadStep(float dt, bool petting, out Vector3 want, out float maxSpeed)
         {
@@ -213,7 +218,7 @@ namespace WorldTour.World.Dogs125
             body.localRotation = Quaternion.Euler(pitch, 0f, roll);
             body.localScale = new Vector3(1f + breathe * 0.5f, 1f + breathe, 1f);
             // legs: a trot (diagonal pairs), folded for a sit, laid out for a sleep
-            float swing = Mathf.Lerp(0f, Mathf.Lerp(26f, 40f, run01), moving);
+            float swing = Swing(_speed);   // LIFE1
             for (int l = 0; l < 4; l++)
             {
                 bool front = l < 2;
@@ -231,7 +236,10 @@ namespace WorldTour.World.Dogs125
             if (_sniff > 0f) _sniff -= Time.deltaTime;
             float headPitch = _lookPitch * (1f - sleep) + sleep * 38f + sniff * 30f + Mathf.Sin(t * 1.3f) * 2f + (happy > 0.05f ? -14f * happy : 0f) + bow * -14f - sit * -10f;
             float headYaw = _lookYaw * (1f - sleep * 0.8f) + (sleep > 0.5f ? 30f * sleep : 0f);
-            _bones[Dog125Model.BHead].localRotation = Quaternion.Euler(headPitch, headYaw, happy > 0.05f ? Mathf.Sin(t * 3f) * 7f * happy : 0f);
+            // LIFE1: a head tilt now and then while it looks at her
+            float tilt = 0f;
+            if (LifeSwitch.Live(LifeSwitch.Dogs) && !LiteLevel.On && _near > 0.3f) { float w01 = Mathf.Sin(t * 0.8f); tilt = Mathf.Clamp01((Mathf.Abs(w01) - 0.86f) / 0.1f) * Mathf.Sign(w01) * 15f * (1f - sleep) * (1f - moving); }
+            _bones[Dog125Model.BHead].localRotation = Quaternion.Euler(headPitch, headYaw, (happy > 0.05f ? Mathf.Sin(t * 3f) * 7f * happy : 0f) + tilt);
             // tail: wag from the root, the tip a beat behind
             float up = sleep > 0.5f ? 25f : (Mathf.Max(_near, happy) > 0.3f ? -12f : 0f);
             float w = Mathf.Sin(_wag) * _wagAmp;

@@ -143,6 +143,7 @@ namespace WorldTour.World.Characters12
 
         void Awake()
         {
+            if (Application.isPlaying) LifeRoster.AddBody(transform, kind == Kind.Dog);   // LIFE1
             if (_pending == null) _pending = look.ToAvatar();
             MarkDirty();
             EnsureShape();

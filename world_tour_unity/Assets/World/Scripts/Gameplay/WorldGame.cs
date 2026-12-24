@@ -879,6 +879,7 @@ namespace WorldTour.World.Gameplay
                 case ShowEventKind.Answered:
                     // every right answer: Star cheers; at the stage the crowd hops and a burst goes up
                     AnimSafe.Trigger(_player.animator, "Cheer");
+                    LifeRoster.Happy(true);   // LIFE1: the Cheering clip is her move here
                     if (_talking != null) AnimSafe.Trigger(_talking.Anim, "Cheer");
                     if (_run == Run.Show) WorldAudio.Play(Cue.Cheer);   // applause, as loud as the crowd is full
                     if (_run == Run.Show && _lights != null) _lights.Flare();

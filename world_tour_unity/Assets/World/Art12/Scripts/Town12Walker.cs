@@ -106,15 +106,19 @@ namespace WorldTour.World.Art12
                 else _s = s;
             }
             if (moving != _moving || !_animated) Animate(moving);
+            // LIFE1: the pose eases between walking and resting instead of snapping
+            if (Ease && _animated && animator != null && animator.isActiveAndEnabled) animator.SetFloat(SpeedId, _moving ? animSpeed : 0f, 0.12f, dt);
             Place(dt, false);
         }
+
+        static bool Ease { get { return WorldTour.World.LifeSwitch.On && WorldTour.World.LifeSwitch.People; } }
 
         void Animate(bool moving)
         {
             _moving = moving;
             if (animator == null || !animator.isActiveAndEnabled) return;
+            if (!_animated || !Ease) animator.SetFloat(SpeedId, moving ? animSpeed : 0f);   // LIFE1
             _animated = true;
-            animator.SetFloat(SpeedId, moving ? animSpeed : 0f);
             // phase 12 (LIVE12): times the new body's cadence (1.4 at a walk: the calm walk's shorter stride needs more steps a second), which Char12Body leaves
             // to a mover that sets its own rate
             animator.speed = moving && animSpeed > 0f ? Mathf.Clamp(speed / Mathf.Max(0.1f, clipSpeed), 0.6f, 1.5f) * (_body != null && _body.kind == WorldTour.World.Characters12.Char12Body.Kind.Human ? _body.CadenceAt(animSpeed) : 1f) : 1f;

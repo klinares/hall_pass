@@ -306,6 +306,7 @@ namespace WorldTour.World.Stickers125
             {
                 if (State.Has(area, s.N)) continue;
                 _live.Add(Make(s));
+                LifeRoster.AddInterest(_live[_live.Count - 1].T);   // LIFE1: she glances at it; nothing near it is moved
                 n++;
             }
             Debug.Log("WT_STICK125 spawn area=" + area + " n=" + n + " found=" + State.Count(area) + " of " + a.Stickers.Count);

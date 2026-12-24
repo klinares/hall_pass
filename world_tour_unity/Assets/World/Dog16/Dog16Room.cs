@@ -244,6 +244,7 @@ namespace WorldTour.World.Dog16
                 int result = revealed || wrong ? 2 : hints > 0 ? 1 : 0;
                 string line = ok ? T(q.Explanation) : T(SubjectRules.AnswerText(q));
                 Card(ok ? "Right!" : "The answer", line, ok ? q.SourceNote : T(q.Explanation) + "\n" + q.SourceNote, new List<Btn> { new Btn("Next", () => done(result)) });
+                if (ok) LifeRoster.Happy();   // LIFE1
                 if (Test) Debug.Log("D16_EXPLAIN id=" + q.Id + " ok=" + (ok ? 1 : 0));
             };
             Action reveal = () => { revealed = true; finish(false); };

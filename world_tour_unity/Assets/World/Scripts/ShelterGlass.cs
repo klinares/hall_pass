@@ -22,11 +22,23 @@ namespace WorldTour.World
         static void Hook() { SceneManager.sceneLoaded -= OnLoaded; SceneManager.sceneLoaded += OnLoaded; }
         static void OnLoaded(Scene s, LoadSceneMode mode) { if (On && s.name == "Hub12") Apply(s); }
 
+        /// <summary>
+        /// A renderer with a property block on an instancing material is drawn with the instanced shader variant, which nothing else needs: the browser built it the first
+        /// time the pane came into view (a 150 ms frame when the first battle opened). Without instancing it uses the variant every other glass uses. Both the day and the
+        /// night glass, because the time of day swaps them.
+        /// </summary>
+        static void NoInstancing()
+        {
+            foreach (Material m in Resources.FindObjectsOfTypeAll<Material>())
+                if (m != null && m.enableInstancing && m.name.StartsWith("t12_glass_shop", System.StringComparison.Ordinal)) m.enableInstancing = false;
+        }
+
         /// <summary>Returns how many renderers were changed.</summary>
         public static int Apply(Scene s)
         {
             int n = 0;
             var block = new MaterialPropertyBlock();
+            NoInstancing();
             foreach (GameObject root in s.GetRootGameObjects())
                 foreach (MeshRenderer r in root.GetComponentsInChildren<MeshRenderer>(true))
                 {

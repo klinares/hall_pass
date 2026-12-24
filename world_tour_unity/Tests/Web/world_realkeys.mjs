@@ -203,6 +203,9 @@ async function songs(S, done, from, o = {}) {
       const said = S.lines.slice(mk).filter(l => /^WT_/.test(l) && !NOISE.test(l)).slice(0, 3);
       results.keys.push({ part, card: 'a song in play', key: k, open: !S.lines.slice(mk).some(l => done.test(l)), buttons: '', said }); console.log(`  key  [a song] ${k}: ${said.join(' ; ') || 'nothing logged'}`);
     }
+    // a probe's Enter (or Space) can answer a choice song outright: then there is nothing left to answer
+    const answered = await S.wait(/^WT_SONG_RESULT/, 1, at + 1);
+    if (answered >= 0) { n++; m = answered + 1; if (o.stopAfter && n >= o.stopAfter) return { songs: n, words }; continue; }
     const before = S.lines.length;
     if (math >= 0) await mathAnswer(S, math);
     else {
@@ -317,8 +320,8 @@ const PARTS = {
         if (keys.length) { const k = keys.shift(); await probe(S, `a ${kind} question`, k); if (S.lines.slice(qi).some(l => /^WT_SUBJ_RESULT/.test(l))) note(k + ' answered the question'); }
         if (!S.lines.slice(qi).some(l => /^WT_SUBJ_RESULT/.test(l))) {
           if (kind === 'choice') await pick(+get('right'));
-          else if (kind === 'true_false_reason') { const v = get('value') === 'true'; if (!S.lines.slice(qi).some(l => /^WT_SUBJ_PICK value=/.test(l))) { if (ipad) { const r = await spot(v ? 't' : 'f'); await S.click(+r[1], +r[2]); await sleep(600); } else await S.key(v ? '1' : '2', 600); } await pick(+get('right')); }   // a probe's Space may already have chosen true or false
-          else for (const i of get('seq').split(',')) await pick(+i);
+          else if (kind === 'true_false_reason') { const v = get('value') === 'true'; if (S.lines.slice(qi).some(l => new RegExp(`^WT_SUBJ_PICK value=${!v}`).test(l))) { const r = await spot(v ? 't' : 'f'); await S.click(+r[1], +r[2]); await sleep(600); } if (!S.lines.slice(qi).some(l => /^WT_SUBJ_PICK value=/.test(l))) { if (ipad) { const r = await spot(v ? 't' : 'f'); await S.click(+r[1], +r[2]); await sleep(600); } else await S.key(v ? '1' : '2', 600); } await pick(+get('right')); }   // a probe's Space may already have chosen true or false
+          else for (let go = 0; go < 2 && !S.lines.slice(qi).some(l => /^WT_SUBJ_RESULT/.test(l)); go++) { for (const i of get('seq').split(',')) await pick(+i); await sleep(900); }   // a probe's Space takes the focused step as her first pick: the cards go back and she orders them again
         }
       }
       check((await S.wait(/^WT_SUBJ_RESULT/, 8000, qi)) >= 0, `a ${kind} question is answered`);

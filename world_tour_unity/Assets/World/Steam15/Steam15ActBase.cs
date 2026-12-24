@@ -189,7 +189,7 @@ namespace WorldTour.World.Steam15
         {
             ActState st = ActSave.Read(Blob, SaveKey); st.Calm = calm; ActSave.Write(Blob, SaveKey, st); SaveNow();
             Calm = calm; Answers = FirstTry = Hinted = AnswerCoinsSum = 0; Job = -1;
-            int seed; s_Seed.TryGetValue(Tag, out seed); seed++; s_Seed[Tag] = seed;
+            int seed; if (!s_Seed.TryGetValue(Tag, out seed)) seed = SessionSeed.Start; seed++; s_Seed[Tag] = seed;
             HashSet<string> last; if (!s_Last.TryGetValue(Tag, out last)) { last = new HashSet<string>(); s_Last[Tag] = last; }
             _round = ActRules.MakeRound(Data, Sequence, Level, seed + st.Rounds * 7, last);
             last.Clear(); foreach (ActQuestion q in _round) last.Add(q.id);

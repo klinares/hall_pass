@@ -225,6 +225,7 @@ namespace WorldTour.World.Steam15
         {
             GearState st = Steam15GearSave.Read(Blob); st.Calm = calm; Steam15GearSave.Write(Blob, st); SaveNow();
             _calm = calm; _answers = _firstTry = _hinted = _coins = 0; _job = -1;
+            if (s_Seed == 0) s_Seed = SessionSeed.Start;
             _round = Steam15GearRules.MakeRound(_data, Level, ++s_Seed + st.Rounds * 7, s_Last);
             s_Last.Clear(); foreach (GearQuestion q in _round) s_Last.Add(q.id);
             _inRound = true; _roundStart = Time.realtimeSinceStartup;

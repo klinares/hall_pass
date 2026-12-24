@@ -125,6 +125,7 @@ namespace WorldTour.World.Gameplay
             string url = Application.absoluteURL ?? "";
             TestMode = url.IndexOf("wt_test", StringComparison.OrdinalIgnoreCase) >= 0;
             FollowCamera.LogFades = TestMode;
+            Debug.Log("WT_SEED start=" + SessionSeed.Start);   // BUILD26: 0 on a ?wt_test page, else a changing value
             if (TestMode) WorldInput.E.WinnerChanged = w => Debug.Log("WT_EPROMPT winner=" + w);   // 12.5 part 3: each change of the E winner (id|verb|distance), test only
         }
 

@@ -175,6 +175,7 @@ namespace WorldTour.World.Dog16
         {
             var st = Dog16Save.Read(Blob);
             _mode = m; _div = d; _unit = unit;
+            if (s_Seed == 0) s_Seed = SessionSeed.Start;
             _round = Dog16Rules.Draw(_data.Items, d, unit, ++s_Seed * 7919 + st.Answers * 31 + st.Rounds, st.Seen);
             _ri = -1; _first = _hinted = _missed = 0;
             var kinds = new Dictionary<string, int>(); foreach (SubjectQuestion q in _round) { string k = SubjectRules.KindName(q.Kind); kinds[k] = kinds.ContainsKey(k) ? kinds[k] + 1 : 1; }
@@ -367,6 +368,7 @@ namespace WorldTour.World.Dog16
         {
             var list = new List<SubjectQuestion>();
             foreach (SubjectQuestion q in _data.Items) if (unit == Dog16Rules.Mixed || q.Unit == unit) list.Add(q);
+            if (s_Seed == 0) s_Seed = SessionSeed.Start;
             list = SubjectRules.Shuffle(list, new System.Random(++s_Seed).NextDouble);
             if (list.Count > 40) list.RemoveRange(40, list.Count - 40);
             Debug.Log("D16_STUDY unit=" + unit + " cards=" + list.Count);
@@ -486,6 +488,7 @@ namespace WorldTour.World.Dog16
             if (c.Questions)
             {
                 var st = Dog16Save.Read(Blob);
+                if (s_Seed == 0) s_Seed = SessionSeed.Start;
                 _ringItems = Dog16Rules.Draw(_data.Items, st.Intermediate ? Division.Intermediate : Division.Junior, Dog16Rules.Mixed, ++s_Seed * 6151 + st.Answers * 17 + st.RingWalks, st.Seen, c.Stations.Length);
             }
             BuildMarkers(); UpdateMarkers(); _state = "ring";

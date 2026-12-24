@@ -136,6 +136,7 @@ namespace WorldTour.World.Rest20
         {
             var st = Rest20Save.Read(Blob); st.Calm = calm; Rest20Save.Write(Blob, st); if (Boot.Store != null) Boot.Store.Save();
             _calm = calm; _answers = _firstTry = _hinted = _coins = _tips = 0;
+            if (s_Seed == 0) s_Seed = SessionSeed.Start;
             _shift = Rest20Rules.MakeShift(_data, Blob, ++s_Seed + st.Shifts * 7);
             if (_shiftLen < _shift.Count) _shift.RemoveRange(_shiftLen, _shift.Count - _shiftLen);
             _ci = -1; _shiftStart = Time.realtimeSinceStartup;

@@ -120,7 +120,7 @@ namespace WorldTour.World.Gremlins
             _framed = true;
             if (_game.Follow != null) { _game.Follow.BattleZoom = BattleFrame.CamZoom; _game.Follow.alsoClear.Clear(); _game.Follow.alsoClear.Add(_g.transform); if (_game.Dog != null) _game.Follow.alsoClear.Add(_game.Dog.transform); }
             _home = _g.Position;
-            Vector3 camRight = _game.Cam != null ? _game.Cam.transform.right : Vector3.right;
+            Vector3 camRight = WorldTour.World.MouseLook.StandardRight(_game.Cam != null ? _game.Cam.transform.right : Vector3.right);   // LOOK1: as seen once the view is back
             Vector3? spot = BattleFrame.SideSpot(_game.Player.transform.position, camRight, v => WorldTour.World.Obstacle.IsBlocked(v, 0.35f));
             // GREM1: no free ground beside her (spot 1's thief hides in a planter): it still hops in beside her. Left where it hid, it stood 1.8 m off and its right half went behind the question panel.
             if (!spot.HasValue) spot = BattleFrame.SideSpot(_game.Player.transform.position, camRight, null);

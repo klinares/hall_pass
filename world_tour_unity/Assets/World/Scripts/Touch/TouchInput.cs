@@ -151,14 +151,21 @@ namespace WorldTour.World
                 var t = touches[i];
                 bool down = t.press.isPressed;
                 Vector2 pos = t.position.ReadValue();
+                if (!down && !s_Down[i] && t.press.wasPressedThisFrame && MouseLook.Live && !Blocked && !WorldInput.Paused && (ZoneAt == null || ZoneAt(pos) == Zone.World)) { Tap = true; TapPos = pos; }   // LOOK1: down and up inside one frame
                 if (down && !s_Down[i])
                 {
                     Zone z = Zone.World;
                     if (Blocked || WorldInput.Paused) z = Zone.Ignored;
                     else if (ZoneAt != null) z = ZoneAt(pos);
                     s_Owner[i] = z;
-                    if (z == Zone.World) { Tap = true; TapPos = pos; }
+                    if (z == Zone.World) { if (MouseLook.Live) MouseLook.TouchDown(i, pos); else { Tap = true; TapPos = pos; } }   // LOOK1: with the look on, a tap counts when the finger lifts
                     else if (z == Zone.Button) { ButtonPressedThisFrame = true; }
+                }
+                // LOOK1: a finger that began on the world: it turns the view while it drags, and is a tap if it lifts where it began
+                if (s_Owner[i] == Zone.World && MouseLook.TouchOwned(i))
+                {
+                    if (down) MouseLook.TouchMove(i, pos);
+                    else { bool tap; Vector2 at; MouseLook.TouchUp(i, out tap, out at); if (tap) { Tap = true; TapPos = at; } }
                 }
                 s_Down[i] = down;
                 if (!down) continue;
@@ -170,6 +177,7 @@ namespace WorldTour.World
                 }
                 else if (s_Owner[i] == Zone.Button) btn = true;
             }
+            MouseLook.TouchPinch();   // LOOK1
             Stick = stick; StickHeld = stickHeld; ButtonHeld = btn;
             if (!stickHeld) StickRaw = Vector2.zero;
         }

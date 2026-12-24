@@ -368,5 +368,7 @@
     };
     document.body.appendChild(script);
   </script>
+<!-- LOOK1: a right drag turns the view, so the browser's own menu stays closed over the game -->
+<script>document.addEventListener('contextmenu', function (e) { if (e.target && e.target.tagName === 'CANVAS') e.preventDefault(); });</script>
 </body>
 </html>

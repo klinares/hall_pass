@@ -155,7 +155,7 @@ namespace WorldTour.World.Gremlins13
             _frameH = h > 0.05f ? h * k : BattleFrame.DefaultHeight * BattleFrame.Fraction((int)_l.Size);
             _framed = true;
             if (_game.Follow != null) { _game.Follow.BattleZoom = BattleFrame.CamZoom; _game.Follow.alsoClear.Clear(); _game.Follow.alsoClear.Add(g.transform); if (_game.Dog != null) _game.Follow.alsoClear.Add(_game.Dog.transform); }
-            Vector3? spot = BattleFrame.SideSpot(_game.Player.transform.position, _game.Cam != null ? _game.Cam.transform.right : Vector3.right, v => Obstacle.IsBlocked(v, 0.35f));
+            Vector3? spot = BattleFrame.SideSpot(_game.Player.transform.position, WorldTour.World.MouseLook.StandardRight(_game.Cam != null ? _game.Cam.transform.right : Vector3.right), v => Obstacle.IsBlocked(v, 0.35f));   // LOOK1
             if (spot.HasValue) _hunt.StartCoroutine(BattleFrame.Hop(g.transform, spot.Value, _game.Player.transform, 0.55f));
             else BattleFrame.Turn(g.transform, _game.Player.transform);
             Debug.Log("WT_GREM13 frame id=" + Id + " scale=" + k.ToString("0.00", CultureInfo.InvariantCulture) + " height=" + _frameH.ToString("0.00", CultureInfo.InvariantCulture) + " her=" + her.ToString("0.00", CultureInfo.InvariantCulture) + " hop=" + (spot.HasValue ? 1 : 0));

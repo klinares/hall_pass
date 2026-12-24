@@ -282,11 +282,12 @@ namespace WorldTour.World
         void LateUpdate()
         {
             if (target == null) return;
+            MouseLook.Restore(transform);   // LOOK1: its own last pose back, before anything here eases from it
             string pk = PlaceKey();
             if (pk != _scene360) { if (_c360) { Cam360.End(); _c360 = false; } _scene360 = pk; _freeValid = false; _gait.Reset(); _paneLike.Clear(); SetArrival(); }   // CAM360E: a camera carried into another place (Brasswick) gets that place's map
             if (_c360 != Cam360.Enabled(_scene360)) Switch360();
             StepFades();
-            if (frozen) { if (_c360) Cam360.NoteCard(); return; }
+            if (frozen) { if (_c360) Cam360.NoteCard(); else MouseLook.Cut(_scene360); return; }   // LOOK1
             if (_pc == null) _pc = target.GetComponent<PlayerController>();
             if (_arrive > 0f)
             {
@@ -360,6 +361,13 @@ namespace WorldTour.World
             Vector3 aim = _c360 ? Vector3.Lerp(target.position + leadNow, _focus, Mathf.Clamp01((_cs - 0.25f) / 0.5f)) : Vector3.zero;
             if (_c360) aim = Cam360.AimPast(aim, transform.position, target.position + Vector3.up * 1.5f);   // CAM360I: pulled in against a wall, the lens looks level (20 deg down) instead of at her feet, so what is on the wall beyond her stays on screen
             transform.rotation = RotationFor(_c360 ? transform.position - aim : off);
+            // LOOK1: the mouse look, on top of the pose above (nothing changes while the view is standard); before the fades, so they use the real lens
+            if (!_c360)
+            {
+                bool noInput = Cam12Full || BattleZoom != 1f;
+                var shift = GetComponent<PanelLensShift>();
+                MouseLook.Apply(GetComponent<Camera>(), target, leadNow, CurrentOffset, TiltNow + _arrive, _c12 ? _p12.smooth : smoothTime, _scene360, noInput || WorldInput.Paused || (shift != null && shift.Target != 0f), noInput);
+            }
             if (!fadeOccluders) return;
 
             bool first = _nextScan < 0f;   // the first look at a new place: what already stands in her way is simply not drawn, nothing fades in front of her on arrival

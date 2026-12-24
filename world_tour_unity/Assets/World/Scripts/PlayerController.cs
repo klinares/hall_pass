@@ -101,6 +101,7 @@ namespace WorldTour.World
                 planarSpeed = 0f;
                 AnimSafe.Float(animator, "Speed", 0f);
                 lastPausedFrame = Time.frameCount;
+                MouseLook.Cancel();   // LOOK1: a held button or finger does nothing more
                 if (marker != null) marker.gameObject.SetActive(false);
                 return;
             }
@@ -119,8 +120,11 @@ namespace WorldTour.World
             var mouse = Mouse.current;
             // a click, or (Stage 21) a finger tap: both go down the same pick path below
             bool pressed = false, fromTouch = false; Vector2 sp = default(Vector2);
-            if (mouse != null && mouse.leftButton.wasPressedThisFrame) { pressed = true; sp = mouse.position.ReadValue(); }
-            else if (TouchInput.Tap) { pressed = true; fromTouch = true; sp = TouchInput.TapPos; }
+            // LOOK1: with the mouse look on, a left press that stays put is a click when it is let go, one that moves turns the view
+            bool clicked; Vector2 at;
+            if (MouseLook.PollMouse(mouse, Time.frameCount - lastPausedFrame <= 1, out clicked, out at)) { if (clicked) { pressed = true; sp = at; } }
+            else if (mouse != null && mouse.leftButton.wasPressedThisFrame) { pressed = true; sp = mouse.position.ReadValue(); }
+            if (!pressed && TouchInput.Tap) { pressed = true; fromTouch = true; sp = TouchInput.TapPos; }
             if (pressed && cam != null)
             {
                 TouchInput.CurrentIsTouch = fromTouch;
@@ -142,7 +146,7 @@ namespace WorldTour.World
             if (key.sqrMagnitude > 0.01f)
             {
                 hasTarget = false;
-                move = Cam360.WalkDir(key, cam != null ? cam.transform : null);
+                move = MouseLook.Turned ? MouseLook.WalkDir(key) : Cam360.WalkDir(key, cam != null ? cam.transform : null);   // LOOK1: away from the lens, as seen on screen
             }
             else if (hasTarget)
             {

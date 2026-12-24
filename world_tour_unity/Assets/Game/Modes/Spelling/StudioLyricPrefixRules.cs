@@ -307,7 +307,7 @@ namespace WorldTour.Game.Modes
         /// <summary>parts.js:97 optionsFrom(correct, pool, n = 4): the word and up to three others, shuffled (two shuffles, in the JS order).</summary>
         public static List<string> OptionsFrom(string correct, IEnumerable<string> pool, Func<double> random, int n = 4)
         {
-            var others = ShowPicker.Shuffle((pool ?? Enumerable.Empty<string>()).Where(x => x != correct), random).Take(n - 1);
+            var others = ShowPicker.Shuffle((pool ?? Enumerable.Empty<string>()).Where(x => x != correct), random).Where(x => !NearWords.Together(correct, x)).Take(n - 1);   // FIX3
             return ShowPicker.Shuffle(new[] { correct }.Concat(others), random);
         }
 

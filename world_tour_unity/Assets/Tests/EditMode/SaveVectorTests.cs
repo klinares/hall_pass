@@ -90,7 +90,8 @@ namespace WorldTour.Core.Tests
                     case "noteMistake": ProgressRules.NoteMistake(s, a[1].String, a[2].String); break;
                     case "recordWord": ProgressRules.RecordWord(s, a[1].String, a[2].BoolValue, a[3].BoolValue, a[4].BoolValue, a[5].BoolValue, today); break;
                     case "recordMath":
-                        var item = new MathItem(a[2].String, a[3].Int, a[4].Long, Generators.Generate(a[2].String, a[3].Int, a[4].Long));
+                        // FIX3: the saved review problem holds its choices; the web's save has the web's choices (IntendedDifferences.md 45)
+                        var item = new MathItem(a[2].String, a[3].Int, a[4].Long, IntendedDifferences.WithWebChoices(() => Generators.Generate(a[2].String, a[3].Int, a[4].Long)));
                         ProgressRules.RecordMath(s, a[1].String, item, a[5].BoolValue, a[6].BoolValue, a[7].BoolValue);
                         break;
                     case "finishShow":

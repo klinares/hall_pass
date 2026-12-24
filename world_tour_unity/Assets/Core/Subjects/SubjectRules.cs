@@ -90,7 +90,7 @@ namespace WorldTour.Core.Subjects
             string t = Normalize(typed);
             if (t.Length == 0) return false;
             foreach (string a in q.Accepted) if (Normalize(a) == t) return true;
-            return false;
+            return TypedForms.Accepts(q, t);   // FIX3
         }
 
         /// <summary>
@@ -100,6 +100,7 @@ namespace WorldTour.Core.Subjects
         public static string SpelledLine(SubjectQuestion q, string typed)
         {
             if (!FillRight(q, typed) || q.Accepted.Count == 0) return null;
+            if (TypedForms.IsRight(q, Normalize(typed))) return null;   // FIX3: right as written, not a spelling slip
             return Normalize(typed) == Normalize(q.Accepted[0]) ? null : "spelled: " + q.Accepted[0];
         }
 

@@ -43,6 +43,11 @@ namespace WorldTour.Core.Maths.Gen
             return r;
         }
 
+        /// <summary>FIX3: at quotient 10 the old first hint ("multiply it by 10") was the answer; the ordinary hint shows instead. Off: false.</summary>
+        public static bool NoAnswerHintAtTen = true;
+        /// <summary>FIX3: the full-rows partial step listed the right number of rows first every time; now either may come first. Off: false.</summary>
+        public static bool MixRowChoices = true;
+
         public static Problem Generate(int level, long seed) => Guard.Guarded(Build, level, seed);
 
         private static Problem Build(int level, long seed, Rng r)
@@ -189,14 +194,15 @@ namespace WorldTour.Core.Maths.Gen
                 long first = lower ?? tens, rest = q - first, after = N - first * d;
                 Func<long, string> tensWord = n => F(n / 10) + " ten" + (n == 10 ? "" : "s");
                 string ds = S(d);
+                bool ten = q == 10 && NoAnswerHintAtTen;   // FIX3
                 steps = new List<string>
                 {
                     // Unity (QUESTIONS 8, intended differences from the JS): hint 1 never reaches the answer.
                     // q = 10: the JS printed "d x 10 = N", the dividend itself. q = 2 or 3: the JS "try a few" list
                     // ran up to d x q = N. The list now stops below the answer and hands the next try to her.
-                    q == 10
+                    q == 10 && !ten
                         ? "what happens to a number when you multiply it by 10? try it with " + ds + "."
-                    : q >= 10
+                    : q >= 10 && !ten
                         ? "how many tens of " + ds + " fit in " + F(N) + "? one ten of " + ds + " is " + ds + times + "10 = " + F(d * 10L) + "."
                     : q <= 3
                         ? "how many " + ds + "s fit in " + F(N) + "? " + ds + times + S(q - 1) + " = " + F(d * (q - 1L)) + ". is there room for another?"
@@ -233,13 +239,15 @@ namespace WorldTour.Core.Maths.Gen
                 long N = (long)d * q + rem;
                 answer = Answer.Int(q);
                 string ds = S(d);
+                string under = ds + times + F(q) + " = " + F((long)d * q), over = ds + times + F(q + 1) + " = " + F((long)d * (q + 1));
+                if (MixRowChoices && new Rng(seed ^ 0x51EDL).Chance(.5)) { string t = under; under = over; over = t; }   // FIX3
                 prompt = F(N) + " fans are coming and each row has " + ds + " seats. how many rows will be completely full?";
                 label = "full rows of " + ds;
                 work = JsonValue.Obj().Set("kind", "remainder").Set("d", d).Set("N", N).Set("q", q).Set("rem", rem);
                 steps = new List<string>
                 {
                     "divide " + F(N) + " by " + ds + ". the leftover fans won" + Glyph.Apos + "t fill a whole row.",
-                    ds + times + F(q) + " = " + F((long)d * q) + " and " + ds + times + F(q + 1) + " = " + F((long)d * (q + 1)) + ". which one fits under " + F(N) + "?",
+                    under + " and " + over + ". which one fits under " + F(N) + "?",
                     F(N) + " " + Glyph.Divide + " " + ds + " = " + F(q) + " remainder " + S(rem) + ". the last " + S(rem) +
                         " fans sit in a row that isn" + Glyph.Apos + "t full, so <b>" + F(q) + "</b> full rows."
                 };

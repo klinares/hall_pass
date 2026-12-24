@@ -69,6 +69,7 @@ namespace WorldTour.Game.Modes
             if (can) ctx.Later(PlayWord, SpeechRules.FirstPlayDelay);          // studio.js:27
             var floor = new HintFloor(w, ctx.Item.S);                            // QUESTIONS 11 across hints and ladder
             Round = new TypedRound(w, new SongTypedHost(ctx, () => Feedback.Wobble(ctx.Area), floor), new View(this));
+            if (!can) Round.Gentle = NearWords.Retry(w, ctx.Clue);   // FIX3: clue only (no voice), so a word with the same meaning is fair to try
             _field.Submitted += raw => Round.Submit(raw);
             ctx.Later(() => { if (_field != null) _field.Focus(); }, TypedRound.FocusDelay);
 

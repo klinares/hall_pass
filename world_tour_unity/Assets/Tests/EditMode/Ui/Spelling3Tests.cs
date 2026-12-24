@@ -62,7 +62,11 @@ namespace WorldTour.Game.EditTests
         public void Lyric_OptionsAndCrossOuts_MatchTheWebGame(string week, string word, int seed, string opts, string crossed, double nextAfter)
         {
             var r = new Rng(seed);
-            List<string> o = LyricRules.Options(word, LiveWeek(week), r.Next);
+            // FIX3: the web deals near words together; compare with that dealing. Fix3SpellingTests checks the filtered deals.
+            bool near = NearWords.On; NearWords.On = false;
+            List<string> o;
+            try { o = LyricRules.Options(word, LiveWeek(week), r.Next); }
+            finally { NearWords.On = near; }
             Assert.AreEqual(opts, string.Join(",", o));
             var round = new LyricChoiceRound(word, o);
             var got = new List<string>();

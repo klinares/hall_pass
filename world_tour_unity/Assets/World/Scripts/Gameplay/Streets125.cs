@@ -20,6 +20,8 @@ namespace WorldTour.World.Gameplay
     {
         public string kind, title, line;
         public float x, z;
+        /// <summary>FIX3: true = the line is out of season at Christmas, so the spot is not offered then.</summary>
+        public bool notAtChristmas;
         public Vector3 Position { get { return new Vector3(x, 0f, z); } }
     }
 
@@ -48,6 +50,10 @@ namespace WorldTour.World.Gameplay
     {
         public const string ScenePrefix = "Street125_", InteriorPrefix = "street125_", DataFile = "streets125.json";
         public const float MaxLabel = 24f, MinGateToBack = 2.2f, MinArriveToLeave = 2.5f;
+
+        /// <summary>FIX3: hide out-of-season notices (the season switch: Season12). Off: false.</summary>
+        public static bool SeasonNotices = true;
+        public static bool Offered(Street125Spot s, bool christmas) { return !(SeasonNotices && christmas && s.notAtChristmas); }
 
         public readonly List<Street125Entry> Streets = new List<Street125Entry>();
         public readonly List<string> Problems = new List<string>();

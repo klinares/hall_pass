@@ -140,7 +140,12 @@ namespace WorldTour.Game.EditTests
         public void Tickets_ReplaysTheWebGame(int index)
         {
             JsonValue v = Vectors["tickets"][index];
-            Problem p = MultDiv.Generate((int)v["level"].Long, v["seed"].Long);
+            // FIX3: the web lists the right number of rows first; Unity now lists either first (IntendedDifferences.md 46), so the
+            // replay asks for the web's order. Fix3Tests checks the mix.
+            bool mix = MultDiv.MixRowChoices; MultDiv.MixRowChoices = false;
+            Problem p;
+            try { p = MultDiv.Generate((int)v["level"].Long, v["seed"].Long); }
+            finally { MultDiv.MixRowChoices = mix; }
             Assert.AreEqual(v["kind"].String, p.Kind);
             string at0 = "case " + index + " (" + p.Kind + " L" + p.Level + " seed " + p.Seed + ")";
             JsonValue head = v["head"];
@@ -302,7 +307,12 @@ namespace WorldTour.Game.EditTests
         public void Soundcheck_ReplaysTheWebGame_MeterAndBonusToo(int index)
         {
             JsonValue v = Vectors["soundcheck"][index];
-            Problem p = Fluency.Generate((int)v["level"].Long, v["seed"].Long);
+            // FIX3: this replays the web's presses on the web's four values, so it asks for the web's choice builder (the round's
+            // rules are what is under test). The new choices are tested in Fix3Tests.
+            bool spread = FluChoices.On; FluChoices.On = false;
+            Problem p;
+            try { p = Fluency.Generate((int)v["level"].Long, v["seed"].Long); }
+            finally { FluChoices.On = spread; }
             Assert.AreEqual(v["kind"].String, p.Kind);
             string at0 = "case " + index + " (" + p.Kind + " L" + p.Level + " seed " + p.Seed + ")";
             JsonValue head = v["head"];

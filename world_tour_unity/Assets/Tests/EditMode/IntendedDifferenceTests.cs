@@ -211,7 +211,8 @@ namespace WorldTour.Core.Tests
         {
             Problem p = MultDiv.Generate(2, 334599);                  // 290 / 29: the JS printed 29 x 10 = 290
             Assert.AreEqual(10.0, p.Answer.Value.Number);
-            Assert.AreEqual("what happens to a number when you multiply it by 10? try it with 29.", p.Steps[0]);
+            // FIX3: that line's answer was 10 itself; the ordinary "try a few" line shows instead
+            Assert.AreEqual("how many 29s fit in 290? try a few: 29" + X + "2 = 58, 29" + X + "3 = 87" + Glyph.Ellipsis, p.Steps[0]);
         }
 
         [Test]
@@ -256,6 +257,8 @@ namespace WorldTour.Core.Tests
             var want = new Dictionary<string, int>
             {
                 { IntendedDifferences.MdSmallQuotient, 28 }, { IntendedDifferences.MdQuotientTen, 49 },
+                // FIX3: full-rows steps that list the larger number first
+                { IntendedDifferences.MdRowsOrder, GeneratorContract.Seeds(3).Select(sd => MultDiv.Generate(3, sd)).Count(q => q.Kind == "rows" && q.Steps[1].StartsWith(q.Params["d"].Long.ToString(CultureInfo.InvariantCulture) + X + ((long)q.Answer.Value.Number + 1).ToString("#,##0", CultureInfo.InvariantCulture) + " = ", System.StringComparison.Ordinal)) },
                 { IntendedDifferences.VolOneLayer, 675 }, { IntendedDifferences.FluDecimalPoint, 529 + 245 },
                 { IntendedDifferences.FluBigNumberCommas, GeneratorContract.Seeds(3).Select(sd => Fluency.Generate(3, sd)).Count(q => q.Kind == "exp" && q.Label.Contains(".") && Rational.Num(Answers.ValueOf(q.Answer)) >= 1000) },
                 // QUESTIONS 14: hint 2 of every other decimal-point problem (x and / by 100 and 1,000) changed too.

@@ -14,6 +14,22 @@ namespace WorldTour.Core.Tests
     /// </summary>
     internal static class IntendedDifferences
     {
+        /// <summary>FIX3: the full-rows partial step may list the larger number of rows first (IntendedDifferences.md 46); the web always listed the answer first.</summary>
+        public const string MdRowsOrder = "md L3 full rows: hint 2's two candidates in either order (FIX3)";
+
+        /// <summary>
+        /// FIX3 (IntendedDifferences.md 45): soundcheck's wrong choices differ from the web game's on purpose, so a comparison
+        /// with the web runs with the web's choice builder. Fix3Tests proves the switch changes nothing but the choices and
+        /// their traps, and checks the new choices on their own.
+        /// </summary>
+        public static T WithWebChoices<T>(Func<T> make)
+        {
+            bool was = FluChoices.On;
+            FluChoices.On = false;
+            try { return make(); }
+            finally { FluChoices.On = was; }
+        }
+
         /// <summary>Shape names, for counting what was restored.</summary>
         public const string FluDecimalPoint = "flu L3 decimal point one place: hint 2 (9.1, 14)";
         public const string FluDecimalPointMore = "flu L3 decimal point 2 or 3 places: hint 2 (14)";
@@ -80,6 +96,15 @@ namespace WorldTour.Core.Tests
                 Uncomma(p);
                 return before == p.Steps[2] ? null : FluBigNumberCommas;
             }
+            if (p.Skill == MultDiv.Skill && p.Kind == "rows")
+            {
+                long q = (long)p.Answer.Value.Number, d = p.Params["d"].Long, n = p.Params["N"].Long;
+                string low = S(d) + Times + F(q) + " = " + F(d * q), high = S(d) + Times + F(q + 1) + " = " + F(d * (q + 1));
+                string tail = ". which one fits under " + F(n) + "?";
+                if (p.Steps[1] != high + " and " + low + tail) return null;
+                p.Steps[1] = low + " and " + high + tail;
+                return MdRowsOrder;
+            }
             if (p.Skill == MultDiv.Skill && p.Kind == "div")
             {
                 long q = (long)p.Answer.Value.Number, d = p.Params["d"].Long, n = p.Params["N"].Long;
@@ -127,7 +152,7 @@ namespace WorldTour.Core.Tests
         /// <summary>The canonical JSON the web game gives for this (skill, level, seed), as far as the C# can rebuild it.</summary>
         public static string JsCanon(string skill, int level, long seed, out string shape)
         {
-            Problem p = Generators.Generate(skill, level, seed);
+            Problem p = WithWebChoices(() => Generators.Generate(skill, level, seed));
             shape = ToJsForm(p);
             return p.ToCanonicalJson();
         }

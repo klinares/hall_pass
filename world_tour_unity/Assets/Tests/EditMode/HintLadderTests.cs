@@ -215,9 +215,6 @@ namespace WorldTour.Core.Tests
             if (shared != null) return shared;
             // beat maker, take notes out: "how far past [[1]] does it go?" names the one whole the measure must end on.
             if (p.Skill == Fractions.Skill && p.Kind == "takeout" && found == "[[1]]") return "frac takeout: [[1]] is the target";
-            // ticket sales, quotient 10: "multiply it by 10" names the strategy (QUESTIONS 8.2 wording), not the answer.
-            if (p.Skill == MultDiv.Skill && p.Kind == "div" && found == "10" && p.Steps[0].StartsWith("what happens to a number when you multiply it by 10", StringComparison.Ordinal))
-                return "md quotient 10: the advisor's wording names x 10";
             return null;
         }
 

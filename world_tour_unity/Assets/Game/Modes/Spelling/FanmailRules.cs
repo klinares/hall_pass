@@ -59,7 +59,7 @@ namespace WorldTour.Game.Modes
         {
             if (string.IsNullOrEmpty(word)) throw new ArgumentException("fan mail needs a word", nameof(word));
             if (random == null) throw new ArgumentNullException(nameof(random));
-            var others = ShowPicker.Shuffle((weekWords ?? Enumerable.Empty<string>()).Where(x => x != word), random).Take(Choices - 1);
+            var others = ShowPicker.Shuffle((weekWords ?? Enumerable.Empty<string>()).Where(x => x != word), random).Where(x => !NearWords.Together(word, x)).Take(Choices - 1);   // FIX3: filtered after the shuffle, so the random order is the web's
             var opts = new List<string> { word };
             opts.AddRange(others);
             List<string> options = ShowPicker.Shuffle(opts, random);

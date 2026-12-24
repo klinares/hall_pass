@@ -349,7 +349,9 @@ namespace WorldTour.Game.Modes
         /// <summary>A wrong try with tries left: the ladder line.</summary>
         Wrong,
         /// <summary>The third wrong try: the word is shown.</summary>
-        Revealed
+        Revealed,
+        /// <summary>FIX3: a word that also fits: the dog helps, nothing is counted.</summary>
+        Retry
     }
 
     /// <summary>What a typed round needs from the show (the web ctx).</summary>
@@ -410,6 +412,9 @@ namespace WorldTour.Game.Modes
             _view = view ?? throw new ArgumentNullException(nameof(view));
         }
 
+        /// <summary>FIX3: the dog's line for a stand-in word, or null for any other answer (<see cref="NearWords.Retry"/>).</summary>
+        public Func<string, string> Gentle;
+
         /// <summary>parts.js:40 done: answered or shown.</summary>
         public bool Done { get; private set; }
 
@@ -431,6 +436,13 @@ namespace WorldTour.Game.Modes
                 Safe(() => _host.Win());
                 _host.Next(NextAfterWin);
                 return Log(val, TypedResult.Right);
+            }
+            string gentle = Gentle != null ? Gentle(val) : null;   // FIX3
+            if (gentle != null)
+            {
+                Safe(() => _host.Say(gentle, "think"));
+                Safe(_view.SelectAll);
+                return Log(val, TypedResult.Retry);
             }
             int tries;
             try { tries = _host.Miss(); }

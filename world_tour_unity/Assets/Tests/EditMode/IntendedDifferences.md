@@ -222,3 +222,16 @@ Kept: "1 5/4" counts as 9/4 where simplest form isn't asked (7.4); equivalent de
     "@bellatrix_fan_club" (was "@riffs_biggest_fan"), and the fraction story "a solo is ... of a measure long" (the music
     word "riff" read as the old name). The web-vector tests put the web's words back: BackstageVectorTests.Web,
     IntendedCopy.ToWeb and IntendedDifferences.ToJsForm (FracSoloPrompt).
+
+## FIX3: fairness (the web game is unchanged)
+
+45. **Soundcheck's wrong choices (FluChoices).** The web never made a times fact's answer the largest or smallest
+    choice, so skipping two buttons was a coin flip. The right answer is now smallest, second, third and largest about
+    equally often; the question, answer, button and hints are the same. The vector tests run with the web's choice
+    builder (IntendedDifferences.WithWebChoices); Fix3Tests proves only choices and traps differ, and tests them.
+46. **Full rows hint 2** listed the right number first every time; now either may come first (MdRowsOrder).
+47. **Ticket sales, quotient 10, hint 1** ("multiply it by 10") was the answer: the ordinary hint shows (item 8.2's
+    shape, MdQuotientTen).
+48. **Near words** (NearWords) are not dealt together in lyric writer or fan mail, and typing one is not a miss; the
+    web-vector deal tests run with the switch off, Fix3SpellingTests covers the filtered deals.
+49. **More typed forms** for science, social studies and dog club fill-ins (TypedForms).

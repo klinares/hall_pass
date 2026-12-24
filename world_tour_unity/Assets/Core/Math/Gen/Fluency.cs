@@ -84,6 +84,7 @@ namespace WorldTour.Core.Maths.Gen
             List<Trap> traps;
             List<MathValue> fillers;
             List<string> steps;
+            Rational qx = Rational.Zero, qy = Rational.Zero; bool qt = false;   // FIX3: the question's numbers, for FluChoices
             string x = " " + Glyph.Times + " ", dv = " " + Glyph.Divide + " ";
 
             if (kind == "mul" || kind == "div")
@@ -92,6 +93,7 @@ namespace WorldTour.Core.Maths.Gen
                 int a = r.Int(2, top), b = r.Int(2, top), p = a * b;
                 if (kind == "mul")
                 {
+                    qx = R(a); qy = R(b);
                     answer = Answer.Int(p);
                     prompt = S(a) + x + S(b);
                     label = prompt;
@@ -106,6 +108,7 @@ namespace WorldTour.Core.Maths.Gen
                 }
                 else
                 {
+                    qx = R(p); qy = R(a);
                     answer = Answer.Int(b);
                     prompt = S(p) + dv + S(a);
                     label = prompt;
@@ -128,6 +131,7 @@ namespace WorldTour.Core.Maths.Gen
                 if (times)
                 {
                     long n = r.Int(2, 999);
+                    qx = R(n); qy = R(p); qt = true;
                     answer = Answer.Int(n * p);
                     prompt = F(n) + x + F(p);
                     traps = new List<Trap> { new Trap(N(n * p * 10), "zeros-off"), new Trap(N(k == 2 ? n * 10 : n * 100), "zeros-off"), new Trap(N(n + p), "added") };
@@ -142,6 +146,7 @@ namespace WorldTour.Core.Maths.Gen
                 else
                 {
                     long q = r.Int(2, 999), n = q * p;
+                    qx = R(n); qy = R(p);
                     answer = Answer.Int(q);
                     prompt = F(n) + dv + F(p);
                     traps = new List<Trap>
@@ -172,6 +177,7 @@ namespace WorldTour.Core.Maths.Gen
                     do m = r.Int(11, pl == 1 ? 99 : 999); while (m % 10 == 0);
                     Rational xv = R(m, Pow10(pl));
                     Rational ans = Rational.Mul(xv, R(p));
+                    qx = xv; qy = R(p);
                     answer = Answer.Decimal(ans);
                     prompt = Dec(xv) + x + F(p);
                     traps = new List<Trap>
@@ -196,6 +202,7 @@ namespace WorldTour.Core.Maths.Gen
                     int n = r.Int(2, 999);
                     Rational xv = R(n);
                     Rational ans = Rational.Div(xv, R(p));
+                    qx = xv; qy = R(p);
                     answer = Answer.Decimal(ans);
                     prompt = F(n) + dv + F(p);
                     traps = new List<Trap>
@@ -222,6 +229,7 @@ namespace WorldTour.Core.Maths.Gen
                 bool withX = r.Chance(.6);
                 if (!withX)
                 {
+                    qx = R(k);
                     answer = Answer.Decimal(R(Pow10(k)));
                     prompt = "10" + Sup(k);
                     traps = new List<Trap>
@@ -245,6 +253,7 @@ namespace WorldTour.Core.Maths.Gen
                     Rational xv = R(m, 10);
                     int kk = Math.Min(k, 3);
                     Rational ans = Rational.Mul(xv, R(Pow10(kk)));
+                    qx = xv; qy = R(kk);
                     answer = Answer.Decimal(ans);
                     prompt = Dec(xv) + x + "10" + Sup(kk);
                     traps = new List<Trap>
@@ -265,6 +274,7 @@ namespace WorldTour.Core.Maths.Gen
             }
 
             List<Choice> choices = Mistakes.ChoiceSet(r, answer, traps, fillers);
+            if (FluChoices.On) choices = FluChoices.Spread(choices, kind, level, seed, answer, qx, qy, qt);   // FIX3
             return new Problem
             {
                 Skill = Skill, Level = level, Kind = kind, Seed = seed,

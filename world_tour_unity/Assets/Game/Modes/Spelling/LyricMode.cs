@@ -52,6 +52,7 @@ namespace WorldTour.Game.Modes
                     () => { if (Round != null) Round.Submit(_field.Text); }));
                 var floor = new HintFloor(w, ctx.Item.S);                        // QUESTIONS 11 across hints and ladder
                 Round = new TypedRound(w, new SongTypedHost(ctx, () => Feedback.Wobble(_sheet), floor), new View(this));
+                Round.Gentle = NearWords.Retry(w, ctx.Clue);   // FIX3
                 _field.Submitted += raw => Round.Submit(raw);
                 ctx.Later(() => { if (_field != null) _field.Focus(); }, TypedRound.FocusDelay);
                 var hints = new LyricHints(w, ctx.Item.S, ctx.Clue, floor);

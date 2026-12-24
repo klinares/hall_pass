@@ -564,7 +564,11 @@ namespace WorldTour.Game.EditTests
         {
             string[] pool = week == "A" ? WeekA : week == "B" ? WeekB : WeekC;
             var r = new Rng(seed);
-            FanmailDeal d = FanmailRules.Deal(word, pool, r.Next);
+            // FIX3: the web deals near words together; compare with that dealing. Fix3SpellingTests checks the filtered deals.
+            bool near = NearWords.On; NearWords.On = false;
+            FanmailDeal d;
+            try { d = FanmailRules.Deal(word, pool, r.Next); }
+            finally { NearWords.On = near; }
             Assert.AreEqual(opts, string.Join(",", d.Options));
             Assert.AreEqual(handle, IntendedCopy.ToWeb(d.Handle));
             var round = new FanmailRound(word, d.Options);

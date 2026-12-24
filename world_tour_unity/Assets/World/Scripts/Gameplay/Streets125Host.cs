@@ -315,7 +315,7 @@ namespace WorldTour.World.Gameplay
         bool UpdateSpots(Vector3 p, bool e)
         {
             Street125Spot near = null; float best = float.MaxValue;
-            foreach (Street125Spot s in _spotList) { float d = Flat(p, s.Position); if (d < best) { best = d; near = s; } }
+            foreach (Street125Spot s in _spotList) { if (!Streets125.Offered(s, Season12.Active)) continue; float d = Flat(p, s.Position); if (d < best) { best = d; near = s; } }   // FIX3
             Camera cam = _game.Cam;
             if (near == null || cam == null || best > 7f) { _ui.SetPin("street125_spot", "", Vector2.zero, false); _spotPending = null; return false; }
             Vector3 sp = cam.WorldToScreenPoint(near.Position + Vector3.up * 2.9f);
@@ -337,7 +337,7 @@ namespace WorldTour.World.Gameplay
             Camera cam = _game.Cam;
             Street125Spot hit = null; float best = Screen.height * 0.07f;
             foreach (Street125Spot s in _spotList)
-                foreach (float h in new[] { 0.3f, 1.2f, 2.2f })
+                foreach (float h in Streets125.Offered(s, Season12.Active) ? new[] { 0.3f, 1.2f, 2.2f } : new float[0])   // FIX3
                 {
                     Vector3 sc = cam.WorldToScreenPoint(s.Position + Vector3.up * h);
                     if (sc.z <= 0f) continue;

@@ -43,6 +43,26 @@
       overflow: hidden;
       --p: 0;
     }
+    /* ART-K: an evening opening scene behind the bar: sky, moon, two stage beams and a lit town. CSS only, no image, no words. */
+    #loading { background: linear-gradient(180deg, #221b4a 0%, #4a2f6e 34%, #a4477f 62%, #ee7b73 80%, #ffb877 92%, #3b2f4a 92.2%, #2a2138 100%); }
+    #loading-scene { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; }
+    #loading-scene i { position: absolute; display: block; }
+    #loading-moon { right: 11vw; top: 9vh; width: 11vmin; height: 11vmin; border-radius: 50%; background: #fff3cf; box-shadow: 0 0 4vmin 1vmin rgba(255, 243, 207, 0.45); }
+    .loading-beam { bottom: 8%; width: 22vw; height: 90%; transform-origin: 50% 100%; background: linear-gradient(0deg, rgba(255, 236, 190, 0.34), rgba(255, 236, 190, 0));
+      clip-path: polygon(44% 100%, 56% 100%, 100% 0, 0 0); animation: wt-sweep 5s ease-in-out infinite alternate; }
+    #loading-beam-a { left: 4vw; }
+    #loading-beam-b { right: 4vw; animation-delay: -2.5s; }
+    @keyframes wt-sweep { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+    #loading-town { position: absolute; left: 0; right: 0; bottom: 8%; height: 24vh; display: flex; align-items: flex-end; }
+    #loading-town i { position: relative; flex: 1 1 0; height: var(--h);
+      background-image: linear-gradient(90deg, #33264f 0 7px, transparent 7px 15px, #33264f 15px), linear-gradient(180deg, transparent 0 9px, #33264f 9px 20px, transparent 20px);
+      background-size: 22px 100%, 100% 20px; background-color: #ffcf73; border-top: 8px solid #33264f; border-radius: 6px 6px 0 0; }
+    #loading-town i:nth-child(odd) { background-color: #ffe2a0; }
+    #loading-town i:nth-child(3n) { border-radius: 40% 40% 0 0; }
+    #loading-ground { left: 0; right: 0; bottom: 3.6%; height: 4px; background: repeating-linear-gradient(90deg, #ffe2a0 0 30px, transparent 30px 58px); opacity: 0.6; }
+    #loading-stars { position: absolute; left: 0; top: 0; right: 0; height: 58%; overflow: hidden; }
+    #loading #loading-title { color: #fffaf0; text-shadow: 0 2px 0 #3b2f4a; }
+    #loading-pct { padding: 2px 16px; border: 3px solid #3b2f4a; border-radius: 16px; background: #fffaf0; }
     #loading-stars::before, #loading-stars::after {
       content: "";
       position: absolute;
@@ -141,7 +161,7 @@
       color: #3b2f4a;
     }
     @media (prefers-reduced-motion: reduce) {
-      #loading-stars::before, #loading-stars::after, #loading-bus, #loading-bus::before, #loading-bus::after { animation: none; }
+      #loading-stars::before, #loading-stars::after, #loading-bus, #loading-bus::before, #loading-bus::after, .loading-beam { animation: none; }
       #loading-fill { transition: none; }
     }
     #message {
@@ -187,6 +207,11 @@
 <body>
   <canvas id="unity-canvas" width="{{{ WIDTH }}}" height="{{{ HEIGHT }}}" tabindex="-1"></canvas>
   <div id="loading">
+    <div id="loading-scene" aria-hidden="true">
+      <i id="loading-moon"></i><i id="loading-beam-a" class="loading-beam"></i><i id="loading-beam-b" class="loading-beam"></i>
+      <div id="loading-town"><i style="--h:52%"></i><i style="--h:78%"></i><i style="--h:44%"></i><i style="--h:96%"></i><i style="--h:60%"></i><i style="--h:38%"></i><i style="--h:84%"></i><i style="--h:56%"></i><i style="--h:100%"></i><i style="--h:48%"></i><i style="--h:72%"></i><i style="--h:58%"></i></div>
+      <i id="loading-ground"></i>
+    </div>
     <div id="loading-stars"></div>
     <div id="loading-title"></div>
     <div id="loading-road"><div id="loading-bus"></div></div>

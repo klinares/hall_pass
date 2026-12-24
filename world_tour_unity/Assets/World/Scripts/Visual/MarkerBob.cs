@@ -28,7 +28,7 @@ namespace WorldTour.World
             float t = Time.time * speed + phase;
             holder.localPosition = new Vector3(0f, Mathf.Sin(t) * amplitude, 0f);
             holder.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 0.5f) * sway);
-            float size = capNear > 0f && cam != null ? NearScale(Vector3.Distance(cam.transform.position, transform.position), capNear) : 1f;
+            float size = MarkerSize.Factor(cam, transform.position, capNear);   // ART-K
             holder.localScale = holderScale * ((1f + Mathf.Sin(t * 2f) * pulse) * size);
         }
     }

@@ -223,6 +223,7 @@ namespace WorldTour.World.Steam15
                 JobRight(Job, _round.Count);
                 Log("ANSWER ok=1 first=" + (ft ? 1 : 0) + " hinted=" + (h ? 1 : 0) + " pending=" + AnswerCoinsSum + " done=" + (Job + 1));
                 if (Job + 1 >= _round.Count) { NextJob(); return; }
+                CardKeys.StayOnEscape();   // CR1: Escape on "good" was "later", which drops the round's coins
                 Card(Data.U("name"), Data.U("good"), JobLine(), new List<Btn> { new Btn(Data.U("ok"), NextJob), new Btn(Data.U("later"), LeaveRound, true) });
             });
         }
@@ -251,6 +252,7 @@ namespace WorldTour.World.Steam15
                 {
                     hintLevel++; hintText = "\n" + (hintLevel == 1 ? q.hint1 : q.hint2); note = ""; Log("HINT n=" + hintLevel); show();
                 }, true));
+                CardKeys.StayOnEscape();   // CR1
                 Card(Data.U("name"), q.text, JobLine() + hintText + note, bs);
                 if (Test)
                 {

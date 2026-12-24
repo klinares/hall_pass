@@ -257,6 +257,7 @@ namespace WorldTour.World.Steam15
                 Steam15GearShow.Present(_world, q, true);   // ART-G: the true result
                 Debug.Log("S15G_ANSWER ok=1 first=" + (ft ? 1 : 0) + " hinted=" + (h ? 1 : 0) + " pending=" + _coins + " installed=" + (_job + 1));
                 if (_job + 1 >= _round.Count) { NextJob(); return; }
+                CardKeys.StayOnEscape();   // CR1: Escape on "good" was "later", which drops the round's coins
                 Card(_data.U("name"), _data.U("good"), JobLine(), new List<Btn> { new Btn(_data.U("ok"), NextJob), new Btn(_data.U("later"), LeaveRound, true) });
             });
         }
@@ -286,6 +287,7 @@ namespace WorldTour.World.Steam15
                 {
                     hintLevel++; hintText = "\n" + (hintLevel == 1 ? q.hint1 : q.hint2); note = ""; Debug.Log("S15G_HINT n=" + hintLevel); show();
                 }, true));
+                CardKeys.StayOnEscape();   // CR1
                 Card(_data.U("name"), q.text, JobLine() + hintText + note, bs);
                 if (Test)
                 {

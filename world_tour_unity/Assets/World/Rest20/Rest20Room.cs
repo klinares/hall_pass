@@ -116,6 +116,7 @@ namespace WorldTour.World.Rest20
                     }));
                 }
                 if (!hinted && !string.IsNullOrEmpty(hint)) bs.Add(new Btn("hint", () => { hinted = true; shown = (sub.Length > 0 ? sub + "\n" : "") + hint; show(); }, true));
+                CardKeys.StayOnEscape();   // CR1
                 Card(who, line, shown, bs);
                 if (Test) Debug.Log("R20_Q right=" + labels.IndexOf(right) + " label=" + Ui12.Sentence(right).Replace(' ', '_').Replace("|", "_") + " n=" + labels.Count);
             };

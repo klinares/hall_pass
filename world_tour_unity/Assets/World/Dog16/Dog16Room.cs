@@ -176,7 +176,7 @@ namespace WorldTour.World.Dog16
             var st = Dog16Save.Read(Blob);
             _mode = m; _div = d; _unit = unit;
             if (s_Seed == 0) s_Seed = SessionSeed.Start;
-            _round = Dog16Rules.Draw(_data.Items, d, unit, ++s_Seed * 7919 + st.Answers * 31 + st.Rounds, st.Seen);
+            _round = Dog16Rules.Draw(Dog16Askable.For(_data.Items, TouchMode.On), d, unit, ++s_Seed * 7919 + st.Answers * 31 + st.Rounds, st.Seen);
             _ri = -1; _first = _hinted = _missed = 0;
             var kinds = new Dictionary<string, int>(); foreach (SubjectQuestion q in _round) { string k = SubjectRules.KindName(q.Kind); kinds[k] = kinds.ContainsKey(k) ? kinds[k] + 1 : 1; }
             var ks = new List<string>(); foreach (var kv in kinds) ks.Add(kv.Key + "=" + kv.Value); ks.Sort(StringComparer.Ordinal);
@@ -321,6 +321,7 @@ namespace WorldTour.World.Dog16
                 if (hints < 2) bs.Add(new Btn("Hint " + (hints + 1), () => { hintText = (hints == 0 ? "" : hintText + "\n") + T(q.Hints[hints]); sub = hintText; hints++; Debug.Log("D16_HINT n=" + hints); show(); }, true));
                 if (wrong) bs.Add(new Btn("Show answer", reveal, true));
                 if (buzzer) bs.Add(new Btn("Read again", () => { ReadAloud.Say(q.Prompt); show(); }, true));
+                CardKeys.StayOnEscape();   // CR1
                 Card(who, line, sub, bs);
             };
             if (buzzer) { ReadAloud.Say(q.Prompt); Debug.Log("D16_READ id=" + q.Id + " text=" + q.Prompt.Replace(' ', '_')); }
@@ -334,6 +335,7 @@ namespace WorldTour.World.Dog16
 
         void StartTyping(Action submit)
         {
+            CardKeys.Typing = () => this != null && _typing && !TouchMode.On;   // CR1
             _submit = submit; _typed = "";
             if (!_typing) { _typing = true; var k = Keyboard.current; if (k != null) k.onTextInput += OnText; }
         }
@@ -489,7 +491,7 @@ namespace WorldTour.World.Dog16
             {
                 var st = Dog16Save.Read(Blob);
                 if (s_Seed == 0) s_Seed = SessionSeed.Start;
-                _ringItems = Dog16Rules.Draw(_data.Items, st.Intermediate ? Division.Intermediate : Division.Junior, Dog16Rules.Mixed, ++s_Seed * 6151 + st.Answers * 17 + st.RingWalks, st.Seen, c.Stations.Length);
+                _ringItems = Dog16Rules.Draw(Dog16Askable.For(_data.Items, TouchMode.On), st.Intermediate ? Division.Intermediate : Division.Junior, Dog16Rules.Mixed, ++s_Seed * 6151 + st.Answers * 17 + st.RingWalks, st.Seen, c.Stations.Length);
             }
             BuildMarkers(); UpdateMarkers(); _state = "ring";
             Debug.Log("D16_RING_START kind=" + k + " id=" + c.Id + " stations=" + c.Stations.Length + " questions=" + (c.Questions ? _ringItems.Count : 0) + " limit=" + c.Limit.ToString("F0", CultureInfo.InvariantCulture));

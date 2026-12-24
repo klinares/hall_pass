@@ -370,5 +370,14 @@
   </script>
 <!-- LOOK1: a right drag turns the view, so the browser's own menu stays closed over the game -->
 <script>document.addEventListener('contextmenu', function (e) { if (e.target && e.target.tagName === 'CANVAS') e.preventDefault(); });</script>
+<!-- CR1: the save is written the moment the page is hidden or closed (iPad Safari stops the game's loop then) -->
+<script>
+(function () {
+  var PAGE_FLUSH_ON = true;
+  function flush() { try { if (PAGE_FLUSH_ON && unityInstance && gameReady && !contextLost) unityInstance.SendMessage("PageFlush", "FlushFromPage"); } catch (e) {} }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") flush(); });
+  window.addEventListener("pagehide", flush);
+})();
+</script>
 </body>
 </html>

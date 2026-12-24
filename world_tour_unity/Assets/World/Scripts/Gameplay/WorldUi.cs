@@ -539,6 +539,7 @@ namespace WorldTour.World.Gameplay
             _dialog.SetAsLastSibling();
             if (_fade != null) _fade.SetAsLastSibling();
             _openedFrame = Time.frameCount;
+            CardKeys.Opened();   // CR1
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
             _focus = _nextFocus < _buttons.Count ? _nextFocus : 0;
             _nextFocus = 0;
@@ -659,6 +660,7 @@ namespace WorldTour.World.Gameplay
         void Update()
         {
             if (!DialogOpen || _buttons.Count == 0 || Time.frameCount <= _openedFrame) return;
+            if (CardKeys.Held) { if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null); return; }   // CR1: she is typing: no button may hold the selection Space presses
             Keyboard k = Keyboard.current;
             bool justSelected = false;
             if (_selectPending) { _selectPending = false; SelectButton(_focus); justSelected = true; }
@@ -678,7 +680,7 @@ namespace WorldTour.World.Gameplay
                 // with the focused button selected the StickerButton presses itself; press here only when it could not (just selected, or the selection was lost)
                 if (justSelected || SelectedButton() < 0) Press(_buttons[_focus]);
             }
-            else if (k.escapeKey.wasPressedThisFrame)
+            else if (k.escapeKey.wasPressedThisFrame && !CardKeys.StayOpen)   // CR1
             {
                 // Escape always closes a card: it presses the last button ("not now", "stay here", or the only "ok")
                 DialogButton last = _buttons[n - 1];

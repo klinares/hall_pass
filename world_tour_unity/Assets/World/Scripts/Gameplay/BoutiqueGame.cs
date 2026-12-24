@@ -641,6 +641,7 @@ namespace WorldTour.World.Gameplay
 
         void Buy(ShopGood g)
         {
+            if (!TapGuard.Once("buy:" + g.Id, Time.unscaledTime)) return;   // CR1: a double tap bought two
             SaveBlob s = Blob;
             BuyResult res = ShopRules.Buy(s, g.Id, _color, _pattern);
             Debug.Log("WT_BOUTIQUE_BUY id=" + g.Id + " result=" + res + " kind=" + g.Kind + " coins=" + CoinRules.Coins(s) + " fans=" + s.Fans.Lifetime + "/" + s.Fans.Balance

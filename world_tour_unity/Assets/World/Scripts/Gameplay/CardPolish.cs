@@ -7,7 +7,7 @@ namespace WorldTour.World.Gameplay
     /// <summary>ART-L: two small card faults. The bottom hint strip was 760 wide round a line half that long, and a long button label ("Neighborhood") touched both edges of its button.</summary>
     public static class CardPolish
     {
-        public static bool FitHint = true, PadButtons = true;
+        public static bool FitHint = true, PadButtons = false;
         public const float HintSide = 36f, HintMin = 320f, HintMax = 760f, ButtonSide = 14f, ButtonMinSize = 14f;
         public const int MaxShared = 5;
 

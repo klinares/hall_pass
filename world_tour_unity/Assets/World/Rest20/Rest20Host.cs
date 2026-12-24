@@ -24,6 +24,8 @@ namespace WorldTour.World.Rest20
     {
         /// <summary>TEXT1: the cafe's name on the sign, the door tag and the travel card (the advisor accepted it in CONTENT_20).</summary>
         public const string CafeName = "The Encore Cafe";
+        /// <summary>ART-L: the hub cafe's sign was turned 180 degrees and read in mirror writing from the street. Off: false.</summary>
+        public static bool CafeSignReadable = true;
         public const string ObjectName = "Rest20", PlaceId = "rest20", LotName = "Rest20_Lot";
         public const float Range = 2.6f;
         public static Rest20Host Instance { get; private set; }
@@ -170,7 +172,8 @@ namespace WorldTour.World.Rest20
             TMP_FontAsset font = Theme.Font(FontRole.Display); if (font != null) tmp.font = font;
             tmp.text = CafeName; tmp.fontSize = 4f; tmp.enableAutoSizing = true; tmp.fontSizeMin = 1f; tmp.fontSizeMax = 6f;
             tmp.alignment = TextAlignmentOptions.Center; tmp.color = new Color32(0x3a, 0x1c, 0x18, 255); tmp.rectTransform.sizeDelta = new Vector2(5.2f, 0.9f); tmp.textWrappingMode = TextWrappingModes.NoWrap;
-            sign.transform.localRotation = Quaternion.Euler(0, 180, 0);   // TMP faces away from the camera by default; the sign reads from the street (the studio sign does the same: the sign faces -z)
+            sign.transform.localRotation = Quaternion.Euler(0, CafeSignReadable ? 0 : 180, 0);   // ART-L: TMP reads from -z, the street (as the studio and dog club signs do)
+            LotTrim.Add(root, mat, 2.5f, 1.75f, new Vector2(1.6f, 1.7f), -0.14f, 2.5f, 1.5f, -0.21f, 3.2f, 0.6f);   // ART-L
             _stand = new Vector3(x, 0, front - 1.9f);
             Debug.Log("R20_LOT at=" + x.ToString("F1", CultureInfo.InvariantCulture) + ":" + front.ToString("F1", CultureInfo.InvariantCulture) + " stand=" + _stand.x.ToString("F1", CultureInfo.InvariantCulture) + ":" + _stand.z.ToString("F1", CultureInfo.InvariantCulture));
         }

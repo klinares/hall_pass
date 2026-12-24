@@ -389,6 +389,7 @@ namespace WorldTour.World.Gameplay
                 _hint.SetSiblingIndex(Mathf.Max(0, _canvasRt.childCount - 3));
             }
             _hintText.SetUi(text);
+            CardPolish.Hint(_hint, _hintText);   // ART-L
             _hintGroup.alpha = alpha;
             _hint.gameObject.SetActive(true);
         }
@@ -526,6 +527,7 @@ namespace WorldTour.World.Gameplay
                     ShowUi.Stretch(sb.Rect);
                     TMP_Text words = fit ? box.GetComponentInChildren<TMP_Text>(true) : null;
                     if (words != null) { words.textWrappingMode = TextWrappingModes.Normal; words.fontSizeMax = words.fontSize; words.fontSizeMin = 12f; words.enableAutoSizing = true; s_Words.Add(words); }
+                    CardPolish.Button(box, n, columns, s_Words);   // ART-L
                     _buttonViews.Add(sb);
                 }
             }
@@ -533,7 +535,7 @@ namespace WorldTour.World.Gameplay
             _dialogAnchor = screenPoint;
             _tail.gameObject.SetActive(screenPoint.HasValue);
             _dialog.gameObject.SetActive(true);
-            if (fit) ShareAnswerSize();
+            if (fit || s_Words.Count > 0) ShareAnswerSize();   // ART-L: padded buttons share one size too
             _dialog.SetAsLastSibling();
             if (_fade != null) _fade.SetAsLastSibling();
             _openedFrame = Time.frameCount;

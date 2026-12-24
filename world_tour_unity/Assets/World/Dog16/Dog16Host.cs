@@ -226,6 +226,7 @@ namespace WorldTour.World.Dog16
             tmp.text = ClubSign; tmp.fontSize = 3f; tmp.enableAutoSizing = true; tmp.fontSizeMin = 1f; tmp.fontSizeMax = SignClearOfGarland ? SignTextMax : SignTextMaxBefore;
             tmp.alignment = TextAlignmentOptions.Center; tmp.color = new Color32(0x1c, 0x3a, 0x26, 255); tmp.rectTransform.sizeDelta = new Vector2(3.0f, 0.55f); tmp.textWrappingMode = TextWrappingModes.NoWrap;
             sign.transform.localRotation = Quaternion.identity;   // TMP faces away from the camera by default; the sign reads from the street
+            LotTrim.Add(root, mat, 1.55f, 1.5f, new Vector2(0.9f, 0.9f), -0.09f, 2.1f, 1.2f, -0.16f, 1.0f, 0.5f);   // ART-L
             _stand = new Vector3(x, 0, front - 1.7f);
             Debug.Log("D16_LOT at=" + x.ToString("F1", CultureInfo.InvariantCulture) + ":" + front.ToString("F1", CultureInfo.InvariantCulture) + " stand=" + _stand.x.ToString("F1", CultureInfo.InvariantCulture) + ":" + _stand.z.ToString("F1", CultureInfo.InvariantCulture) + " pets=" + (pets != null ? "found" : "default"));
         }

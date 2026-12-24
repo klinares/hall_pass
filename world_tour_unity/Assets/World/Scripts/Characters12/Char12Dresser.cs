@@ -28,6 +28,9 @@ namespace WorldTour.World.Characters12
         [Tooltip("12.3 polish (POLA): build in Char12Queue's turn (one queued body a frame, after the Star's), as the venues' crew do.")]
         public bool queued;
 
+        /// <summary>ART-L: a new saved look re-hides the old rig's parts at once. The wardrobe rebuilds them with the same count, so the count check below missed them (rings round her in the try-on). Off: false.</summary>
+        public static bool HideNewParts = true;
+
         Char12Body _body;
         StarWardrobe _live;
         AvatarLook _last;
@@ -97,6 +100,7 @@ namespace WorldTour.World.Characters12
             {
                 _last = _live.AppliedAvatar;
                 _body.Apply(_last);
+                if (HideNewParts) _count = -1;   // ART-L
             }
             if (_live != null && _body != null && kind == Char12Body.Kind.Human && _body.guitar != _live.GuitarShown) _body.ShowGuitar(_live.GuitarShown);
             if (!_told && followPlayer && _body != null && _body.IsBuilt && (_live == null || _last != null))

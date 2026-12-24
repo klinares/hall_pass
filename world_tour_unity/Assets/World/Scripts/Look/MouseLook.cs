@@ -38,6 +38,19 @@ namespace WorldTour.World
             }
         }
 
+        /// <summary>BUILD26: a small thing that stands in the open (the street's signpost) and would fill the picture as a blank panel when a turned lens comes up against it.
+        /// It is not drawn while the lens is within <see cref="NearClear"/> metres of it; the standard view draws it as before.</summary>
+        public static Renderer[] NearLens;
+        public const float NearClear = 2.5f;
+
+        static void HideNear(bool turned, Vector3 lens)
+        {
+            if (NearLens == null) return;
+            bool near = false;
+            if (turned) foreach (Renderer r in NearLens) if (r != null && r.bounds.SqrDistance(lens) < NearClear * NearClear) { near = true; break; }
+            foreach (Renderer r in NearLens) if (r != null) r.forceRenderingOff = near;
+        }
+
         public static readonly LookState State = new LookState();
         static readonly MouseGesture s_Mouse = new MouseGesture();
         static readonly TouchGesture s_Touch = new TouchGesture();
@@ -49,7 +62,7 @@ namespace WorldTour.World
         static void ResetStatics()
         {
             State.Reset(); s_Mouse.Cancel(); s_Touch.Cancel(); s_Read = false; s_UrlOff = s_Test = false; s_LiveFrame = -10; s_DragTime = -10f;
-            s_Applied = false; s_Grids.Clear(); s_Place = ""; s_Cam = 0; s_TextDone = false; s_FrontOnly.Clear(); s_FarSaved = 0f; s_Hook = false; s_HasFocus = false; s_W = 0f; s_People = null;
+            s_Applied = false; s_Grids.Clear(); s_Place = ""; s_Cam = 0; s_TextDone = false; s_FrontOnly.Clear(); s_FarSaved = 0f; s_Hook = false; s_HasFocus = false; s_W = 0f; s_People = null; NearLens = null;
         }
 
         static void Read()
@@ -227,6 +240,7 @@ namespace WorldTour.World
             {
                 if (s_Applied && s_FarSaved > 0f) cam.farClipPlane = s_FarSaved;
                 s_FarSaved = 0f; s_Applied = false; s_HasFocus = false; s_W = 0f; s_Cs = 1f; s_Lift = 0f; s_Bump = 0f;
+                HideNear(false, tr.position);
                 return;
             }
             if (!s_TextDone) FrontTextOnly();
@@ -255,14 +269,26 @@ namespace WorldTour.World
             aim = Cam360.AimPast(aim, pos, head);
             Quaternion look = Quaternion.LookRotation(aim - pos, Vector3.up) * Quaternion.Euler(-(tilt * Mathf.Clamp01(2f - State.Zoom)), 0f, 0f);
             Quaternion rot = Quaternion.Slerp(s_BaseRot, look, s_W);
+            rot = KeepInView(rot, pos, her.position, cam.fieldOfView);
             tr.SetPositionAndRotation(pos, rot);
             s_SetPos = tr.position; s_Applied = true; s_Radius = (pos - head).magnitude;
+            HideNear(true, pos);
 
             if (TurnedFar > 0f)
             {
                 if (s_FarSaved <= 0f) s_FarSaved = cam.farClipPlane;
                 cam.farClipPlane = Mathf.Min(s_FarSaved, TurnedFar);
             }
+        }
+
+        /// <summary>BUILD26: a lens pulled in close (against a wall or a planter) looked past her and she left the bottom of the picture. The view tips down until her middle is
+        /// at least <see cref="ViewMargin"/> degrees inside the lower edge. Only while turned.</summary>
+        public const float ViewMargin = 8f;
+        public static Quaternion KeepInView(Quaternion rot, Vector3 lens, Vector3 feet, float fieldOfView)
+        {
+            Vector3 local = Quaternion.Inverse(rot) * (feet + Vector3.up * 0.9f - lens);
+            float below = Mathf.Atan2(-local.y, Mathf.Max(0.05f, local.z)) * Mathf.Rad2Deg, most = fieldOfView * 0.5f - ViewMargin;
+            return below > most ? rot * Quaternion.Euler(below - most, 0f, 0f) : rot;
         }
 
         /// <summary>A lens that has come in low (against a wall) must not sit inside a townsperson: it rises over whoever is there.</summary>

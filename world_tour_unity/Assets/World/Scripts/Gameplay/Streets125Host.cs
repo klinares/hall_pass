@@ -221,6 +221,10 @@ namespace WorldTour.World.Gameplay
                     if (n == "Board") { c.localScale = new Vector3(2.0f, 0.6f, src.localScale.z); c.localPosition = new Vector3(0f, 2.55f, 0f); Tint(c.gameObject); AddText(c, text); }
                 }
                 _sign = holder;
+                var near = new System.Collections.Generic.List<Renderer>(holder.GetComponentsInChildren<Renderer>(true));
+                TextMeshPro label;
+                if (_labels.TryGetValue(text, out label) && label != null && label.GetComponent<Renderer>() != null) { label.GetComponent<Renderer>().forceRenderingOff = false; near.Add(label.GetComponent<Renderer>()); }
+                WorldTour.World.MouseLook.NearLens = near.ToArray();
             }
             return root;
         }

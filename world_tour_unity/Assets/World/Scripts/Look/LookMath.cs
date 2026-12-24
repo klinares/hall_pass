@@ -26,7 +26,7 @@ namespace WorldTour.World
             {
                 l = new Limits { Yaw = place.StartsWith("Place_Theater", System.StringComparison.Ordinal) ? 45f : 75f, PitchDown = 10f, PitchUp = 18f, ZoomIn = 0.65f, ZoomOut = lite ? 1.1f : 1.25f };
             }
-            else if (place == "Dog16") l.Yaw = 45f;
+            else if (place == "Dog16") l.Yaw = 35f;
             return l;
         }
 

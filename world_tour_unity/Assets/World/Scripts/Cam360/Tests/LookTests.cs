@@ -18,6 +18,16 @@ namespace WorldTour.World.CamTests
         }
 
         // ---------- click against drag ----------
+        [Test] public void APulledInLensKeepsHerInThePicture()
+        {
+            Vector3 lens = new Vector3(-1.46f, 2.79f, 0f), feet = Vector3.zero;
+            Quaternion rot = MouseLook.KeepInView(Quaternion.LookRotation(new Vector3(1f, -0.17f, 0f)), lens, feet, 40f);
+            Vector3 local = Quaternion.Inverse(rot) * (feet + Vector3.up * 0.9f - lens);
+            Assert.LessOrEqual(Mathf.Atan2(-local.y, local.z) * Mathf.Rad2Deg, 20f - MouseLook.ViewMargin + 0.01f);
+            Quaternion far = Quaternion.LookRotation(new Vector3(1f, -0.3f, 0f));
+            Assert.AreEqual(0f, Quaternion.Angle(far, MouseLook.KeepInView(far, new Vector3(-8f, 3.4f, 0f), feet, 40f)), 0.01f, "a lens at its usual distance is left alone");
+        }
+
         [Test] public void Left_Press_That_Stays_Put_Is_A_Click_On_Release_Where_It_Went_Down()
         {
             var g = new MouseGesture(); bool c, d; Vector2 at;
@@ -105,7 +115,7 @@ namespace WorldTour.World.CamTests
             Assert.IsTrue(LookMath.LimitsFor("Hub12", false).Full);
             Assert.IsTrue(LookMath.LimitsFor("Steam15", true).Full);
             foreach (string p in new[] { "Home12", "Interior12_Pets", "Rest20", "SomewhereNew" }) Assert.AreEqual(35f, LookMath.LimitsFor(p, false).Yaw, p);
-            Assert.AreEqual(45f, LookMath.LimitsFor("Dog16", false).Yaw);
+            Assert.AreEqual(35f, LookMath.LimitsFor("Dog16", false).Yaw);
             Assert.AreEqual(45f, LookMath.LimitsFor("Place_Theater12", false).Yaw);
             Assert.AreEqual(75f, LookMath.LimitsFor("Place_Coffee12", false).Yaw);
             Assert.AreEqual(75f, LookMath.LimitsFor("Street125_club", false).Yaw);

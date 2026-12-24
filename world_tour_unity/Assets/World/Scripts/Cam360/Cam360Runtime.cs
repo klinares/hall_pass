@@ -24,6 +24,7 @@ namespace WorldTour.World
             Bounds wb = r.bounds;
             if (wb.size.y < 0.8f || (wb.size.x < 1.2f && wb.size.z < 1.2f) || wb.size.x > 160f || wb.size.z > 160f || wb.size.y > 90f) return false;
             if (go.name.StartsWith("Text_", StringComparison.Ordinal)) return false;
+            if (go.name.EndsWith("Blobs", StringComparison.Ordinal)) return false;   // BUILD26: Lite's one mesh of contact shadows spans the town and, with a figure up high, filled it solid for the lens
             var mf = r.GetComponent<MeshFilter>();
             if (mf == null || mf.sharedMesh == null) return false;
             if (!FirstLod(r)) return false;   // CAM360H: LOD1, LOD2 of the same thing are the same box again

@@ -618,6 +618,7 @@ namespace WorldTour.World.Gameplay
         void Press(DialogButton b)
         {
             if (b == null) return;
+            if (TapHold.Blocks(b.Label, Time.unscaledTime)) return;   // CR2: the second tap of a double tap
             int pi = _buttons.IndexOf(b);
             if (pi >= 0 && pi < _buttonViews.Count && _buttonViews[pi] != null && _canvasRt != null)
             {

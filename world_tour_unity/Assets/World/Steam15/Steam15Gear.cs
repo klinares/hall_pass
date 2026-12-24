@@ -258,6 +258,7 @@ namespace WorldTour.World.Steam15
                 Debug.Log("S15G_ANSWER ok=1 first=" + (ft ? 1 : 0) + " hinted=" + (h ? 1 : 0) + " pending=" + _coins + " installed=" + (_job + 1));
                 if (_job + 1 >= _round.Count) { NextJob(); return; }
                 CardKeys.StayOnEscape();   // CR1: Escape on "good" was "later", which drops the round's coins
+                TapHold.Hold(Ui12.Sentence(_data.U("later")), Time.unscaledTime);   // CR2
                 Card(_data.U("name"), _data.U("good"), JobLine(), new List<Btn> { new Btn(_data.U("ok"), NextJob), new Btn(_data.U("later"), LeaveRound, true) });
             });
         }

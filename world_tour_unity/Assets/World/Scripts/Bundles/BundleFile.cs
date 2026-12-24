@@ -25,12 +25,17 @@ namespace WorldTour.World
 #if UNITY_WEBGL && !UNITY_EDITOR
         [DllImport("__Internal")] static extern void WT_BundleFetch(string url, string name);
         [DllImport("__Internal")] static extern int WT_BundleState(string name);
+        [DllImport("__Internal")] static extern double WT_BundleGot(string name);
         [DllImport("__Internal")] static extern void WT_BundleDrop(string name, int forget);
 #else
         static void WT_BundleFetch(string url, string name) { }
         static int WT_BundleState(string name) { return -1; }
+        static double WT_BundleGot(string name) { return 0; }
         static void WT_BundleDrop(string name, int forget) { }
 #endif
+
+        /// <summary>CR2: the last <see cref="Load"/> was given up because no bytes came.</summary>
+        public static bool Stalled { get; private set; }
 
         public static bool Wanted(string id)
         {
@@ -45,7 +50,12 @@ namespace WorldTour.World
             Drop(id);
             WT_BundleFetch(url, file);
             int state;
-            while ((state = WT_BundleState(file)) == 0) yield return null;
+            Stalled = false; var watch = new StallWatch();   // CR2
+            while ((state = WT_BundleState(file)) == 0)
+            {
+                if (watch.Stalled(WT_BundleGot(file), Time.unscaledDeltaTime)) { Stalled = true; break; }
+                yield return null;
+            }
             if (state != 1) { Debug.Log("WT_BUNDLE_FILE id=" + id + " fetch failed, old way"); WT_BundleDrop(file, 0); done(null); yield break; }
             var op = AssetBundle.LoadFromFileAsync("/tmp/" + file);
             yield return op;

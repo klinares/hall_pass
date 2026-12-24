@@ -79,6 +79,7 @@ namespace WorldTour.World
             if (_fileLoaded) yield break;
             using (var req = UnityWebRequest.Get(BaseUrl + IndexName))
             {
+                req.timeout = 30;   // CR2
                 yield return req.SendWebRequest();
                 if (req.result != UnityWebRequest.Result.Success) { LastError = "index: " + req.error; yield break; }
                 Merge(req.downloadHandler.text);
@@ -89,6 +90,7 @@ namespace WorldTour.World
                 // Stage 21: an optional second index for the iPad profile (places_ipad.json): bundles built for the texture formats iOS has (ETC2) replace the desktop ones. A site without it keeps places.json.
                 using (var req2 = UnityWebRequest.Get(BaseUrl + "places_ipad.json"))
                 {
+                    req2.timeout = 30;   // CR2
                     yield return req2.SendWebRequest();
                     if (req2.result == UnityWebRequest.Result.Success) Merge(req2.downloadHandler.text);
                 }
@@ -104,12 +106,20 @@ namespace WorldTour.World
             {   // HEAP1: the file stays out of the wasm heap; on any failure the old download below runs
                 AssetBundle fromFile = null;
                 yield return BundleFile.Load(e.id, e.file, url, b => fromFile = b);
+                if (BundleFile.Stalled) { LastError = "bundle: stalled"; yield break; }   // CR2: the retry card, not a second wait
                 if (fromFile != null) { _loaded[e.id] = fromFile; LastDownloadSeconds += Time.realtimeSinceStartup - t0; yield break; }
             }
             UnityWebRequest req = !string.IsNullOrEmpty(e.hash) ? UnityWebRequestAssetBundle.GetAssetBundle(url, Hash128.Parse(e.hash), 0u) : UnityWebRequestAssetBundle.GetAssetBundle(url);
             using (req)
             {
-                yield return req.SendWebRequest();
+                var op = req.SendWebRequest();
+                var watch = new StallWatch();   // CR2
+                while (!op.isDone)
+                {
+                    float p = req.downloadProgress;
+                    if (p < 1f && watch.Stalled(req.downloadedBytes + (double)Mathf.Max(0f, p), Time.unscaledDeltaTime)) req.Abort();
+                    yield return null;
+                }
                 if (req.result != UnityWebRequest.Result.Success) { LastError = "bundle: " + req.error; yield break; }
                 _loaded[e.id] = DownloadHandlerAssetBundle.GetContent(req);
             }

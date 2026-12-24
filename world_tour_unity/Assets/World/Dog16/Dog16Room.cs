@@ -124,6 +124,7 @@ namespace WorldTour.World.Dog16
             }
             _opened = true;
             _ui.OpenDialog(who, line, sub, l, null, false, width > 0f ? width : bs.Count >= 4 ? 780f : 0f, 0, true);
+            Dog16Answer.Fit(_ui, _typing, text => { _typed = text; if (_submit != null) _submit(); });   // CR2: the page's answer box on touch
             if (Test) Debug.Log("WT_WORLD_BUTTONS " + _ui.ButtonCentres());
         }
 
@@ -176,7 +177,7 @@ namespace WorldTour.World.Dog16
             var st = Dog16Save.Read(Blob);
             _mode = m; _div = d; _unit = unit;
             if (s_Seed == 0) s_Seed = SessionSeed.Start;
-            _round = Dog16Rules.Draw(Dog16Askable.For(_data.Items, TouchMode.On), d, unit, ++s_Seed * 7919 + st.Answers * 31 + st.Rounds, st.Seen);
+            _round = Dog16Rules.Draw(Dog16Askable.For(_data.Items, Dog16Answer.LeaveOut(TouchMode.On)), d, unit, ++s_Seed * 7919 + st.Answers * 31 + st.Rounds, st.Seen);
             _ri = -1; _first = _hinted = _missed = 0;
             var kinds = new Dictionary<string, int>(); foreach (SubjectQuestion q in _round) { string k = SubjectRules.KindName(q.Kind); kinds[k] = kinds.ContainsKey(k) ? kinds[k] + 1 : 1; }
             var ks = new List<string>(); foreach (var kv in kinds) ks.Add(kv.Key + "=" + kv.Value); ks.Sort(StringComparer.Ordinal);
@@ -279,7 +280,7 @@ namespace WorldTour.World.Dog16
                             if (ok) { finish(true); return; }
                             wrong = true; sub = "Not quite. Try again."; _typed = ""; show();
                         });
-                        bs.Add(new Btn("Check", () => { if (_submit != null) _submit(); }));
+                        bs.Add(new Btn("Check", () => { _typed = Dog16Answer.Read(_typed); if (_submit != null) _submit(); }));
                         sub = (sub.Length > 0 ? sub + "\n" : "") + "Type your answer, then press Enter.";   // TEXT1: the scratch aid that printed the answer is gone
                         break;
                     case SubjectKind.Match:
@@ -338,13 +339,15 @@ namespace WorldTour.World.Dog16
         {
             CardKeys.Typing = () => this != null && _typing && !TouchMode.On;   // CR1
             _submit = submit; _typed = "";
-            if (!_typing) { _typing = true; var k = Keyboard.current; if (k != null) k.onTextInput += OnText; }
+            Dog16Answer.Clear();   // CR2
+            if (!_typing) { _typing = true; var k = Dog16Answer.Box ? null : Keyboard.current; if (k != null) k.onTextInput += OnText; }
         }
 
         void StopTyping()
         {
             if (_typing) { var k = Keyboard.current; if (k != null) k.onTextInput -= OnText; }
             _typing = false; _submit = null; _typed = "";
+            Dog16Answer.Close();   // CR2
             if (_ui != null) _ui.SetPin("d16_typed", "", Vector2.zero, false);
         }
 
@@ -492,7 +495,7 @@ namespace WorldTour.World.Dog16
             {
                 var st = Dog16Save.Read(Blob);
                 if (s_Seed == 0) s_Seed = SessionSeed.Start;
-                _ringItems = Dog16Rules.Draw(Dog16Askable.For(_data.Items, TouchMode.On), st.Intermediate ? Division.Intermediate : Division.Junior, Dog16Rules.Mixed, ++s_Seed * 6151 + st.Answers * 17 + st.RingWalks, st.Seen, c.Stations.Length);
+                _ringItems = Dog16Rules.Draw(Dog16Askable.For(_data.Items, Dog16Answer.LeaveOut(TouchMode.On)), st.Intermediate ? Division.Intermediate : Division.Junior, Dog16Rules.Mixed, ++s_Seed * 6151 + st.Answers * 17 + st.RingWalks, st.Seen, c.Stations.Length);
             }
             BuildMarkers(); UpdateMarkers(); _state = "ring";
             Debug.Log("D16_RING_START kind=" + k + " id=" + c.Id + " stations=" + c.Stations.Length + " questions=" + (c.Questions ? _ringItems.Count : 0) + " limit=" + c.Limit.ToString("F0", CultureInfo.InvariantCulture));
@@ -534,10 +537,12 @@ namespace WorldTour.World.Dog16
             }
         }
 
+        float _clockAt, _held;   // CR2
+
         void RunUpdate(Vector3 p)
         {
             if (_run == null) return;
-            if (_run.Course.Limit > 0f && _game.IsFree) _run.Tick(Time.unscaledDeltaTime);
+            if (_run.Course.Limit > 0f && _game.IsFree && _held <= 0f) _run.Tick(Time.unscaledDeltaTime);   // CR2
             Camera cam = _game.Cam;
             if (_run.Done) return;
             if (cam != null)
@@ -613,6 +618,9 @@ namespace WorldTour.World.Dog16
         void Update()
         {
             if (!TryBind() || _game.Player == null) return;
+            float now = Time.realtimeSinceStartup;   // CR2: nothing counts under the turn card or while the page slept
+            _held = Dog16Clock.Held(now - _clockAt, TouchControls.Instance != null && TouchControls.Instance.Portrait); _clockAt = now;
+            if (_timerRun) _timerEnd += _held;
             if (_timerRun && _ui.DialogOpen)
             {
                 float left = _timerEnd - Time.realtimeSinceStartup;
@@ -620,7 +628,7 @@ namespace WorldTour.World.Dog16
                 if (left <= 0f && _onTimeout != null) { _timerRun = false; var a = _onTimeout; _onTimeout = null; a(); }
             }
             else if (_run == null || _run.Course.Limit <= 0f) _ui.SetPin("d16_timer", "", Vector2.zero, false);
-            if (_typing && _ui.DialogOpen) _ui.SetPin("d16_typed", _typed.Length > 0 ? _typed : "...", new Vector2(Screen.width * 0.5f, Screen.height * 0.22f), true);
+            if (_typing && _ui.DialogOpen && !Dog16Answer.Showing) _ui.SetPin("d16_typed", _typed.Length > 0 ? _typed : "...", new Vector2(Screen.width * 0.5f, Screen.height * 0.22f), true);
             else _ui.SetPin("d16_typed", "", Vector2.zero, false);
             if (_typing && Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame && _submit != null) _submit();
             Camera cam = _game.Cam; if (cam == null) return;

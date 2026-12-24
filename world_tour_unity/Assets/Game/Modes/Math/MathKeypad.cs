@@ -403,6 +403,21 @@ namespace WorldTour.Game.Modes
         public void LogPositions()
         {
             if (this == null) return;
+            string now = Positions();
+            Debug.Log(now);
+            if (isActiveAndEnabled) StartCoroutine(Settled(now));
+        }
+
+        // the card can still be settling on a slow machine when it is first logged: say where the keys came to rest, if that changed
+        private System.Collections.IEnumerator Settled(string first)
+        {
+            yield return new WaitForSecondsRealtime(1.2f);
+            string now = Positions();
+            if (now != first) Debug.Log(now);
+        }
+
+        private string Positions()
+        {
             Canvas.ForceUpdateCanvases();
             var sb = new System.Text.StringBuilder("WT_KEYPAD pos=");
             bool first = true;
@@ -413,7 +428,7 @@ namespace WorldTour.Game.Modes
                 string name = kv.Key == " " ? "and" : kv.Key == "." ? "dot" : kv.Key == "/" ? "frac" : kv.Key;
                 sb.Append(name).Append(':').Append(MathUi.Centre((RectTransform)kv.Value.transform));
             }
-            Debug.Log(sb.ToString());
+            return sb.ToString();
         }
     }
 }

@@ -125,7 +125,7 @@ if (only.includes('typing')) {
     await S.wait(/^D16_ROUND_DONE/, 8000, rs); await sleep(500); await tapLabel(S, 'Done'); await sleep(800);
   }
   check(typed > 0, 'typed questions were asked on touch (' + typed + ')');
-  const bad = S.errs.filter(e => !/favicon|Failed to load resource/.test(e));
+  const bad = S.errs.filter(e => !/favicon|Failed to load resource|Error: stub/.test(e))   // 'stub' is the fake AudioContext above;
   check(bad.length === 0, 'no console errors' + (bad.length ? ': ' + bad[0] : ''));
   await S.ctx.close();
 }
@@ -155,7 +155,7 @@ if (only.includes('stall')) {
     await sleep(5000);
     hold = false;
     const m = S.lines.length; await S.send('WorldGame', 'TestTouch', 'rects'); const ri = await S.wait(/^WT_TOUCH rects/, 4000, m);
-    const hit = ri >= 0 ? S.lines[ri].split(' | ').slice(1).map(s => { const [name, r] = s.split(' '); const [x, y, w, h] = r.split(',').map(Number); return { name, x, y, w, h }; }).find(r => r.name === 'Offer1') : null;
+    const hit = ri >= 0 ? S.lines[ri].split(' | ').slice(1).map(s => { const [name, r] = s.split(' '); const [x, y, w, h] = r.split(',').map(Number); return { name: name.replace(/\[.*$/, ''), x, y, w, h }; }).find(r => r.name === 'Offer1') : null;
     if (check(!!hit, 'the retry card is up')) {
       mk = S.lines.length; await S.page.touchscreen.tap(hit.x + hit.w / 2, hit.y + hit.h / 2);
       check((await S.wait(new RegExp('^' + tag + '_READY'), 240000, mk)) >= 0, '"try again" gets her in');

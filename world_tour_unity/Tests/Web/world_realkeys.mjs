@@ -66,6 +66,8 @@ async function open(query) {
 
   // ---- real input. x,y in the game's canvas pixels (what the log lines give)
   S.click = async (x, y) => {
+    // the canvas's backing size can change while she plays (the game lowers it on a slow machine), so the scale is read at each press
+    S.K = await page.evaluate(() => { const c = document.getElementById('unity-canvas'); return c.getBoundingClientRect().width / c.width; });
     if (ipad) await page.touchscreen.tap(x * S.K, y * S.K);
     else { await page.mouse.move(x * S.K, y * S.K); await sleep(120); await page.mouse.down(); await sleep(90); await page.mouse.up(); }
   };
@@ -143,6 +145,9 @@ async function goTo(S, name, done, ms = 60000) {
   const m = S.lines.length, end = Date.now() + ms;
   while (Date.now() < end) {
     const hit = await S.wait(done, 200, m); if (hit >= 0) return S.lines[hit];
+    // the way there can pass her own front door, whose card stops the walk: say no and walk on, as she would
+    const door = await S.card(S.lines.length, 300);
+    if (S.find(door, /^go in$/)) { const no = S.find(door, /^not now$/); if (no) { await S.click(no.x, no.y); await sleep(700); continue; } }
     const t = S.last(/^WT_WORLD_TARGETS/), r = S.last(/^WT_WORLD_ROUTE/);
     let p = t && new RegExp(' ' + name + '=(-?\\d+):(-?\\d+)').exec(t);
     if (!p || !inside(S, +p[1], +p[2])) p = r && new RegExp(' click_' + name + '=(-?\\d+):(-?\\d+)').exec(r);
@@ -168,7 +173,7 @@ async function mathAnswer(S, hit) {
     if (pts.length && load) { for (const p of pts) for (let n = 0; n < +ans; n++) { await S.click(p[0], p[1]); await sleep(80); } await S.click(+load[1], +load[2]); return; }
   }
   if (ipad) {   // the pad's own keys by finger
-    const k = await S.line(/^WT_KEYPAD pos=/, 3000, hit); need(!!k, 'the number pad is logged');
+    need((await S.wait(/^WT_KEYPAD pos=/, 3000, hit)) >= 0, 'the number pad is logged'); await sleep(1600); const k = S.last(/^WT_KEYPAD pos=/, hit);   // the newest: where the keys came to rest
     const keys = {}; for (const x of k.slice('WT_KEYPAD pos='.length).split(',')) { const [n, px, py] = x.split(':'); keys[n] = [+px, +py]; }
     for (const ch of ans) { const n = ch === ' ' ? 'and' : ch === '.' ? 'dot' : ch === '/' ? 'frac' : ch; need(!!keys[n], 'the pad has the key ' + n); await S.click(keys[n][0], keys[n][1]); await sleep(180); }
     need(!!keys.go, 'the pad has its go key'); await S.click(keys.go[0], keys.go[1]);
@@ -213,7 +218,7 @@ async function songs(S, done, from, o = {}) {
     const r = await S.wait(/^WT_SONG_RESULT|^WT_GREM13 hit |^WT_GREM13 boss|^WT_GREM13 battle end|^WT_SHOW_DONE|^WT_GIG_DONE/, 12000, before);
     if (r < 0) { await S.shot('stuck'); need(false, `song ${n + 1}: the answer was taken (${S.lines[at]})`); }
     if (math < 0 && words === 2) check(/kind=clean/.test(S.lines[r]), 'the right word typed with a capital and spaces grades clean: ' + S.lines[r]);
-    n++; m = r + 1;
+    n++; m = done.test(S.lines[r]) ? r : r + 1;   // the line that ends it can be the one that answered the wait (a probe's Space had already answered the last song)
     if (o.stopAfter && n >= o.stopAfter) return { songs: n, words };
   }
   return { songs: n, words };
@@ -312,7 +317,7 @@ const PARTS = {
         if (keys.length) { const k = keys.shift(); await probe(S, `a ${kind} question`, k); if (S.lines.slice(qi).some(l => /^WT_SUBJ_RESULT/.test(l))) note(k + ' answered the question'); }
         if (!S.lines.slice(qi).some(l => /^WT_SUBJ_RESULT/.test(l))) {
           if (kind === 'choice') await pick(+get('right'));
-          else if (kind === 'true_false_reason') { const v = get('value') === 'true'; if (ipad) { const r = await spot(v ? 't' : 'f'); await S.click(+r[1], +r[2]); await sleep(600); } else await S.key(v ? '1' : '2', 600); await pick(+get('right')); }
+          else if (kind === 'true_false_reason') { const v = get('value') === 'true'; if (!S.lines.slice(qi).some(l => /^WT_SUBJ_PICK value=/.test(l))) { if (ipad) { const r = await spot(v ? 't' : 'f'); await S.click(+r[1], +r[2]); await sleep(600); } else await S.key(v ? '1' : '2', 600); } await pick(+get('right')); }   // a probe's Space may already have chosen true or false
           else for (const i of get('seq').split(',')) await pick(+i);
         }
       }

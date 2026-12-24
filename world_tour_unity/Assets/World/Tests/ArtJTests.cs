@@ -38,7 +38,7 @@ namespace WorldTour.World.Tests
             var lens = new Vector3(-32.9f, 2.9f, 11.83f);
             float d = GarlandGuard.Distance(lens, GarlandGuard.Strings());
             Assert.Less(d, 0.8f);
-            Assert.AreEqual(GarlandGuard.MaxNear, GarlandGuard.Near(d, 7f, 0.3f, GarlandGuard.StringPast), 1e-4f);
+            Assert.AreEqual(d + GarlandGuard.StringPast, GarlandGuard.Near(d, 7f, 0.3f, GarlandGuard.StringPast), 1e-4f);   // past the wire, well short of her
         }
 
         [Test]

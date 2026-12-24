@@ -195,6 +195,7 @@ namespace WorldTour.World.Steam15
             if (kb != null) { if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) dir -= 1f; if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) dir += 1f; if (kb.escapeKey.wasPressedThisFrame) { Finish(); return; } }
             var ms = Mouse.current;
             if (ms != null && ms.leftButton.isPressed) { float x = ms.position.ReadValue().x / Mathf.Max(1f, Screen.width); if (x < 0.33f) dir -= 1f; else if (x > 0.67f) dir += 1f; }
+            if (WorldTour.Game.Ui.TouchPoint.FlightOn) dir += WorldTour.Game.Ui.TouchPoint.HeldSide(Screen.width);   // RK1: a held finger steers too
             dir = Mathf.Clamp(dir, -1f, 1f);
             // small steps (at most 0.04 s of flight each), so a slow frame or the test's time warp never jumps over a token
             float left = dt;

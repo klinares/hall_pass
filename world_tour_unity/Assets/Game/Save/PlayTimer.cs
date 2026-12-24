@@ -40,7 +40,8 @@ namespace WorldTour.Game.Save
             Mouse m = Mouse.current;
             Keyboard k = Keyboard.current;
             if ((m != null && (m.leftButton.wasPressedThisFrame || m.rightButton.wasPressedThisFrame || m.middleButton.wasPressedThisFrame))
-                || (k != null && k.anyKey.wasPressedThisFrame))
+                || (k != null && k.anyKey.wasPressedThisFrame)
+                || (WorldTour.Game.Ui.TouchPoint.PlayTimeOn && WorldTour.Game.Ui.TouchPoint.Began(out _)))   // RK1: a finger is input
                 NoteInput();
             Step();
         }

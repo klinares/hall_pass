@@ -412,10 +412,14 @@ namespace WorldTour.Game.Ui
             Keyboard k = Keyboard.current;
             if (k != null && k.escapeKey.wasPressedThisFrame) { Close(); return; }
             Mouse m = Mouse.current;
-            if (m == null || !m.leftButton.wasPressedThisFrame) return;
+            Vector2 p;
+            if (!(TouchPoint.SoundOn && TouchPoint.Began(out p)))   // RK1: a tap outside closes it too
+            {
+                if (m == null || !m.leftButton.wasPressedThisFrame) return;
+                p = m.position.ReadValue();
+            }
             Canvas canvas = GetComponentInParent<Canvas>();
             Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-            Vector2 p = m.position.ReadValue();
             if (RectTransformUtility.RectangleContainsScreenPoint(_rt, p, cam) || RectTransformUtility.RectangleContainsScreenPoint(_button, p, cam)) return;
             Close();
         }

@@ -547,6 +547,14 @@ namespace WorldTour.World.Gameplay
                 if (k.deleteKey.wasPressedThisFrame || k.backspaceKey.wasPressedThisFrame) { PutAway(); return; }
                 ArrowKeys(k);
             }
+            Vector2 tap;
+            if (TouchPoint.HomeOn && TouchPoint.Began(out tap))   // RK1: a finger picks up and drops, as a click does
+            {
+                bool wasTouch = TouchInput.CurrentIsTouch; TouchInput.CurrentIsTouch = true;
+                bool onUi = _ui.PointerOverUi(tap); TouchInput.CurrentIsTouch = wasTouch;
+                if (!onUi) { if (_colorOpen) CloseColor(); else Click(cam, tap); }
+                return;
+            }
             if (m != null && !_colorOpen)
             {
                 Vector2 mp = m.position.ReadValue();

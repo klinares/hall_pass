@@ -80,12 +80,16 @@ namespace WorldTour.World.Dog16
             _game.Player.bounds = 11.5f;
             var f = _game.Follow; if (f != null) f.fadeOccluders = false;
             RingSkyOn();
+            if (OpenSky && _skyCam != null) Dog16Sky.HideBackdrop(UnityEngine.SceneManagement.SceneManager.GetSceneByName("Dog16"));   // ART-J
             RebuildRibbons();
             Debug.Log("D16_ROOM ready items=" + _data.Items.Count);
             return true;
         }
 
         // ---------------------------------------------------------------- ART-E item 17: sky over the ring
+
+        /// <summary>ART-J: no dark backdrop wall above the hedge; the pale sky shows. Off: false (RingSky off keeps the wall too).</summary>
+        public static bool OpenSky = true;
 
         void RingSkyOn()
         {

@@ -14,6 +14,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './server.mjs';
+import { judgeBuffers, needsMore } from './mem_judge.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const project = path.resolve(here, '..', '..');
@@ -89,11 +90,12 @@ try {
   const judge = (list, name, warmIndex, opts = {}) => {
     const ref = list[warmIndex];
     const slack = 1048576, tol = 1.10, bufTol = opts.bufTol || tol;
+    const bufOk = judgeBuffers(list.slice(warmIndex).map(s => s.buf), bufTol);   // ART-J: one level step is let through, a climbing count is not
     for (let i = warmIndex + 1; i < list.length; i++) {
       const s = list[i];
       const checks = [['gpu bytes', s.gpuBytes, ref.gpuBytes, s.gpuBytes <= ref.gpuBytes * tol + slack],
         ['textures', s.tex, ref.tex, s.tex <= ref.tex * tol + 5],
-        ['buffers', s.buf, ref.buf, s.buf <= ref.buf * bufTol + 5],
+        ['buffers', s.buf, ref.buf, bufOk[i - warmIndex - 1]],
         ['js heap', s.jsHeap, ref.jsHeap, s.jsHeap <= ref.jsHeap * tol + 2 * slack]];
       // the wasm heap only ever grows, in big steps, when the managed heap first outgrows it, so it is judged from the second sample on (the first lap may take one step)
       if (i > warmIndex + 1) { const r2 = list[warmIndex + 1]; checks.push(['wasm heap', s.wasmHeap, r2.wasmHeap, s.wasmHeap <= r2.wasmHeap * tol + slack]); }
@@ -131,8 +133,9 @@ try {
   await sample(results.editor, 'start');
   const tabs = ['Tab_top', 'Tab_bottom', 'Tab_hair', 'Tab_hat', 'Tab_shoes', 'Tab_glasses'];
   const picks0 = lines.filter(l => l.startsWith('WT_AVATAR_PICK')).length;
-  let changes = 0, tabAt = -1;
-  while (changes < CHANGES && !crashed) {
+  let changes = 0, tabAt = -1, goal = CHANGES;
+  const more = (list, tol) => needsMore(list.slice(1).map(s => s.buf), tol);   // ART-J: still climbing at the end: one more interval (two at most)
+  while (changes < goal && !crashed) {
     if (changes % 33 === 0 && tabAt !== (changes / 33 | 0)) {   // a new tab every 33 changes
       tabAt = changes / 33 | 0;
       const m = lines.length;
@@ -147,10 +150,11 @@ try {
     changes++;
     await sleep(380);   // the editor rebuilds and logs its new positions after 0.4 s
     if (changes % 50 === 0) await sample(results.editor, `${changes} changes`);
+    if (changes === goal && goal < CHANGES + 100 && more(results.editor, 1.15)) goal += 50;
   }
   const picks = lines.filter(l => l.startsWith('WT_AVATAR_PICK')).length - picks0;
   console.log(`editor: ${picks} picks logged for ${changes} clicks`);
-  if (picks < CHANGES * 0.9) fail(`only ${picks} of ${CHANGES} editor clicks changed anything`);
+  if (picks < changes * 0.9) fail(`only ${picks} of ${CHANGES} editor clicks changed anything`);
   judge(results.editor, 'editor', 1, { bufTol: 1.15, flatLast: true });
   // close it with Done
   { const m = lines.length; const h = hitsMap(); if (h.Back) await click(h.Back); if (await wait(/^WT_WARDROBE_CLOSE/, 8000, m) < 0) fail('Done did not close the editor'); await wait(/^WT_WORLD_MODE mode=Free/, 8000, m); }
@@ -169,7 +173,7 @@ try {
     }
     return -1;
   };
-  for (let v = 1; v <= VISITS && !crashed; v++) {
+  for (let v = 1, end = VISITS; v <= end && !crashed; v++) {
     let m = lines.length;
     if (await hook('in', /^WT_WORLD_ARRIVED place=coffee interior=boutique/, 2500) < 0) { fail(`visit ${v}: never got inside`); break; }
     if (await wait(/^WT_WORLD_MODE mode=Free/, 15000, m) < 0) { fail(`visit ${v}: not free inside`); break; }
@@ -184,6 +188,7 @@ try {
     if (await wait(/^WT_WORLD_MODE mode=Free/, 15000, m) < 0) { fail(`visit ${v}: not free outside`); break; }
     if (v <= 2) await sample(results.stages, `visit ${v} out`);
     if (v % 5 === 0) await sample(results.boutique, `${v} visits`);
+    if (v === end && end < VISITS + 10 && more(results.boutique, 1.10)) end += 5;
   }
   judge(results.boutique, 'boutique', 1);
 
@@ -201,7 +206,7 @@ try {
     }
     return -1;
   };
-  for (let v = 1; v <= VISITS && !crashed; v++) {
+  for (let v = 1, end = VISITS; v <= end && !crashed; v++) {
     let m = lines.length;
     if (await homeHook('in', /^WT_WORLD_ARRIVED place=coffee interior=home/, 2500) < 0) { fail(`home visit ${v}: never got inside`); break; }
     if (await wait(/^WT_WORLD_MODE mode=Free/, 15000, m) < 0) { fail(`home visit ${v}: not free inside`); break; }
@@ -213,6 +218,7 @@ try {
     if (await homeHook('out', /^WT_WORLD_ARRIVED place=coffee interior=none/, 2500) < 0) { fail(`home visit ${v}: never got back out`); break; }
     if (await wait(/^WT_WORLD_MODE mode=Free/, 15000, m) < 0) { fail(`home visit ${v}: not free outside`); break; }
     if (v % 5 === 0) await sample(results.home, `${v} visits`);
+    if (v === end && end < VISITS + 10 && more(results.home, 1.10)) end += 5;
   }
   judge(results.home, 'home', 1);
   if (errors.length) fail(`${errors.length} console error(s): ${errors.slice(0, 2).join(' | ').slice(0, 300)}`);

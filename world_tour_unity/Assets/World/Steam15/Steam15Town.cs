@@ -1339,6 +1339,7 @@ namespace WorldTour.World.Steam15
             Vector3 p = cmd.Contains("stall") || cmd.Contains("board") ? at.position + at.rotation * new Vector3(0f, 0f, cmd.Contains("stall") ? -2.3f : -1.8f) : t.SpotBeside(at);
             p.y = 0f;
             g.Player.Place(p);
+            var place = UnityEngine.Object.FindFirstObjectByType<Steam15Place>(); if (place != null) place.SnapHeight(p);   // ART-J
             Debug.Log("S15_NEAR " + cmd + " player " + p.x.ToString("F1", CultureInfo.InvariantCulture) + " " + p.z.ToString("F1", CultureInfo.InvariantCulture));
         }
     }

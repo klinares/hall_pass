@@ -83,7 +83,11 @@ namespace WorldTour.World
             public float Since = -999f;   // when Hidden last changed
             public int Order;        // when it was first seen: the list keeps this order between rescans, so the attached indices stay valid
             public int[] Attached;   // indices of the thin pieces (windows, posters, stripes) fixed to this one; null until first needed
+            public bool Whole;       // ART-J: a piece of the Christmas tree
         }
+        /// <summary>ART-J: the Christmas tree faded its body and left the ornaments hanging in the air (each piece was tested by itself). Now all pieces go together. Off: false.</summary>
+        public static bool TreeFadesWhole = true;
+        public static bool InTree(string name) { return name.StartsWith("Fade12_XmasTree_", System.StringComparison.Ordinal); }
         bool[] _mark = new bool[0];
         readonly Dictionary<Renderer, bool> _paneLike = new Dictionary<Renderer, bool>();   // CAM360I: renderer -> is it a shop pane or a Christmas cap (decided once; Renderer.name allocates a string on every read)
         bool PaneLike(Renderer r)
@@ -563,7 +567,7 @@ namespace WorldTour.World
                 if (root == "Player" || root == "Riff" || r.name.StartsWith("String")) continue;   // the string lights are one thin mesh spanning the street: never worth hiding
                 if (!tracked)
                 {
-                    it = new Item { R = r, Order = _nextOrder++ }; added = true;   // (its fade is made the first time it has to hide) crew and their markers too: nothing may stand in front of her
+                    it = new Item { R = r, Order = _nextOrder++, Whole = TreeFadesWhole && InTree(r.name) }; added = true;   // (its fade is made the first time it has to hide) crew and their markers too: nothing may stand in front of her
                     _byRenderer[r] = it;
                 }
                 // a thing that sways or bobs (a marker, a crowd figure) keeps the room it has swung through, so its bounds do not creep back and forth across the edge of the test
@@ -734,6 +738,9 @@ namespace WorldTour.World
                 for (int a = 0; a < att.Length; a++) _mark[att[a]] = true;
                 if (_pane.Length > i && _pane[i] >= 0 && _pane[i] < _mark.Length) _mark[_pane[i]] = true;
             }
+            bool tree = false;   // ART-J
+            for (int i = 0; i < _items.Count && !tree; i++) tree = _items[i].Whole && (_items[i].Hidden || _mark[i]);
+            if (tree) for (int i = 0; i < _items.Count; i++) if (_items[i].Whole) _mark[i] = true;
             int hidden = 0;
             for (int i = 0; i < _items.Count; i++)
             {

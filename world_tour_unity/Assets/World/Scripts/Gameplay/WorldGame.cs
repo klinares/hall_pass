@@ -308,7 +308,11 @@ namespace WorldTour.World.Gameplay
             // (a saved spot that is now inside a prop is not used: she starts at the spawn instead)
             bool savedSpot = _interior.Length == 0 && _world.Place == _placeId && _world.HasPosition && !Obstacle.IsBlocked(new Vector3(_world.X, 0, _world.Z), 0.2f);
             if (savedSpot) _player.Place(new Vector3(_world.X, 0, _world.Z));
-            else if (_spawn != null) { _player.Place(_spawn.position); _player.transform.rotation = _spawn.rotation; }
+            else if (_spawn != null)
+            {
+                Vector3 start = _interior.Length == 0 && HubRules.IsHub(_placeId) ? HubStart.Spot(_spawn.position, p => Obstacle.IsBlocked(p, 0.5f)) : _spawn.position;   // ART-J
+                _player.Place(start); _player.transform.rotation = _spawn.rotation;
+            }
             if (_follow != null) { _follow.frozen = false; _follow.transform.position = _follow.FollowPosition; _follow.ResetVelocity(); }
             _hintOn = !savedSpot;   // first visit: say how to walk until she has
             _hintFrom = _player.transform.position;

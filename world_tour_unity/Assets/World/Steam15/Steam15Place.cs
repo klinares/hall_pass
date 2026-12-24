@@ -49,6 +49,9 @@ namespace WorldTour.World.Steam15
             return best == float.NegativeInfinity ? 0f : best;
         }
 
+        /// <summary>ART-J: test moves only. Puts her and the dog on the top walking surface at once, so a hook that places her under the airship deck does not photograph her inside it.</summary>
+        public void SnapHeight(Vector3 p) { _hPlayer = _hDog = GroundAt(p); }
+
         /// <summary>15D: true when she (or a townsperson) can stand here with this much room round it (the walk mask; false with no mask baked).</summary>
         public bool IsStandable(Vector3 p, float margin) { return mask != null && mask.Length > 0 && !Blocked(p, margin); }
 
@@ -90,7 +93,7 @@ namespace WorldTour.World.Steam15
             if (_push != null && Obstacle.MaskPushOut == _push) Obstacle.MaskPushOut = null;
         }
 
-        void Start() { PlayerHeight = 0f; Steam15Town.FixStickerHeights(this); Steam15Town.NameStickers(); }   // 15D: the ten floor stickers sit on the walking surface; the book's names (text switch)
+        void Start() { PlayerHeight = 0f; Steam15Town.FixStickerHeights(this); Steam15Town.NameStickers(); if (Steam15Paving.On) Steam15Paving.Apply(); }   // 15D: the ten floor stickers sit on the walking surface; the book's names (text switch)
         /// <summary>ART-G: whether the walk mask is open at a point (true with no mask).</summary>
         public bool OpenAt(float x, float z) { return mask == null || mask.Length == 0 || Open(x, z); }
         System.Func<float, float, bool> _openAt;

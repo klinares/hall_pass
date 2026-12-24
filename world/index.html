@@ -311,9 +311,9 @@
     }
 
     var config = {
-      dataUrl: "Build/320051983fbb57020bf1129c694895ec.data.unityweb",
-      frameworkUrl: "Build/2718d9063db826f10ef05b35b6125a49.framework.js.unityweb",
-      codeUrl: "Build/80c3203acdfa533922dc3be28facb09a.wasm.unityweb",
+      dataUrl: "Build/ebb0a7b4a03bb8ab016e6ba570c93256.data.unityweb",
+      frameworkUrl: "Build/c8ab1322a5954873abd05687e393f94f.framework.js.unityweb",
+      codeUrl: "Build/9a0f728782d35e39f0d2d91edc4e546a.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
       // 10B perf: never draw more than 1.5 device pixels per CSS pixel (a 2x or 3x laptop screen otherwise draws 4 to 9 times the pixels of the heavy places for no visible gain)
       devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
@@ -338,7 +338,7 @@
     };
 
     var script = document.createElement("script");
-    script.src = "Build/8fd822a86a755bea1234223bb50c2924.loader.js";
+    script.src = "Build/d40ede01d3e48be3719b229541a4de48.loader.js";
     script.onload = function () {
       createUnityInstance(canvas, config, function (progress) {
         setProgress(progress);
@@ -358,5 +358,16 @@
     };
     document.body.appendChild(script);
   </script>
+<!-- LOOK1: a right drag turns the view, so the browser's own menu stays closed over the game -->
+<script>document.addEventListener('contextmenu', function (e) { if (e.target && e.target.tagName === 'CANVAS') e.preventDefault(); });</script>
+<!-- CR1: the save is written the moment the page is hidden or closed (iPad Safari stops the game's loop then) -->
+<script>
+(function () {
+  var PAGE_FLUSH_ON = true;
+  function flush() { try { if (PAGE_FLUSH_ON && unityInstance && gameReady && !contextLost) unityInstance.SendMessage("PageFlush", "FlushFromPage"); } catch (e) {} }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") flush(); });
+  window.addEventListener("pagehide", flush);
+})();
+</script>
 </body>
 </html>

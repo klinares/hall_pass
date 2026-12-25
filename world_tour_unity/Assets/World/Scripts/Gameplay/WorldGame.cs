@@ -1375,6 +1375,7 @@ namespace WorldTour.World.Gameplay
         public void TestMem(string tag)
         {
             if (!TestMode) return;
+            if (tag == "trimhard") WorldTour.World.Wardrobe.AvatarCtx.Hard = true;   // POL33
             long mb = 1048576;
             Debug.Log("WT_MEM tag=" + tag
                 + " meshes=" + Resources.FindObjectsOfTypeAll<Mesh>().Length
@@ -1384,7 +1385,8 @@ namespace WorldTour.World.Gameplay
                 + " mono=" + (UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong() / mb)
                 + " monoHeap=" + (UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong() / mb)
                 + " native=" + (UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / mb)
-                + " reserved=" + (UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / mb));
+                + " reserved=" + (UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / mb)
+                + WorldTour.World.Wardrobe.AvatarCtx.CacheReport());   // POL33
         }
 
         /// <summary>Test hook (only with ?wt_test): "in" goes through the home door, "out" leaves, "map" is the tour map's go home; "grant", "deco", "layout", "state", "room:n" and "cell:x:z" go to HomeGame.</summary>

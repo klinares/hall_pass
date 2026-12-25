@@ -40,7 +40,7 @@ namespace WorldTour.World.Wardrobe
     /// a child of that bone whose local space is the Star's own model space (units of the model, the rest pose), so a part is placed by where it sits on her in the dump
     /// (head top y 2.19, front of the torso z 0.33). Everything made is listed in <see cref="Made"/> so a slot can be cleared and rebuilt.
     /// </summary>
-    public sealed class AvatarCtx
+    public sealed partial class AvatarCtx
     {
         public WardrobeAssets A;
         public Func<string, Transform> Frame;

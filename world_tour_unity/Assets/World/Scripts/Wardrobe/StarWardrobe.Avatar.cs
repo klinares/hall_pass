@@ -108,6 +108,7 @@ namespace WorldTour.World.Wardrobe
                 if (_guitar != null) { if (Application.isPlaying) Destroy(_guitar); else DestroyImmediate(_guitar); _guitar = null; _guitarBody = null; }
                 if (_guitarOn) { BuildGuitar(); if (_guitar != null) _guitar.SetActive(true); }
             }
+            AvatarCtx.TrimCaches();   // POL33
         }
 
         static void Kill(Object o)

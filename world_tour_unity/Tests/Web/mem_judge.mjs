@@ -16,3 +16,25 @@ export function judgeBuffers(buf, tol) {
   const n = buf.length, stopped = n >= 2 && level(buf[n - 2], buf[n - 1]);
   return buf.slice(1).map(v => v <= usual(buf[0], tol) || (stopped && v <= usual(buf[0], tol) + POOL_STEP));
 }
+
+// BUILD31: the editor's "flat in the last third" rule. The pool's one step (about 110 buffers) can land anywhere, so the window may hold one level step:
+// a second rise fails (a climbing count), and a step in the very last interval is not yet known to be level, so the run takes one more interval.
+/** Where the window starts, from the number of samples the run plans to take (extra intervals must not move it). */
+export const flatFrom = planned => Math.floor(planned * 2 / 3);
+
+/** tail: the counts of the window, its first sample included. One boolean for each sample after the first. */
+export function judgeFlat(tail) {
+  let base = tail[0], steps = 0;
+  return tail.slice(1).map((v, i) => {
+    if (steps ? v <= base * 1.005 + 2 : level(base, v)) return true;   // after the step: half the usual slack, so a climb is not passed off as a step
+    const first = ++steps === 1, seenLevel = i + 2 < tail.length, small = v <= base + POOL_STEP;
+    base = v;
+    return first && seenLevel && small;
+  });
+}
+
+/** True when the window's only rise is in its last interval: take one more before judging. */
+export function needsMoreFlat(tail) {
+  const n = tail.length;
+  return n >= 2 && judgeFlat(tail.slice(0, -1)).every(Boolean) && tail.slice(0, -1).every(v => level(tail[0], v)) && !level(tail[0], tail[n - 1]) && tail[n - 1] <= tail[0] + POOL_STEP;
+}

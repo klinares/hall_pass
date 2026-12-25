@@ -14,7 +14,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './server.mjs';
-import { judgeBuffers, needsMore } from './mem_judge.mjs';
+import { judgeBuffers, needsMore, judgeFlat, needsMoreFlat, flatFrom } from './mem_judge.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const project = path.resolve(here, '..', '..');
@@ -86,7 +86,8 @@ try {
   };
   // HILL12: opts.bufTol = allowance for the GL buffer COUNT against the warm-up sample (default 10 percent). The avatar editor's new body (Body12, 12.1) adds its
   // vertex/index buffers ONCE in the first laps (+13.9 percent, then a plateau; the old body +6.5 percent), so the editor is judged at 15 percent. A real leak keeps rising,
-  // so opts.flatLast also demands that the buffers of the last third of the samples are flat (no more than 1 percent and 2 buffers above the first of them).
+  // so opts.flatLast also demands that the buffers of the last third of the planned samples are flat (no more than 1 percent and 2 buffers above the first of
+  // them), except for one step that then stays level (BUILD31, mem_judge.mjs). opts.planned is the number of samples before any extra interval.
   const judge = (list, name, warmIndex, opts = {}) => {
     const ref = list[warmIndex];
     const slack = 1048576, tol = 1.10, bufTol = opts.bufTol || tol;
@@ -113,9 +114,9 @@ try {
       }
     }
     if (opts.flatLast && list.length >= 4) {
-      const from = Math.floor(list.length * 2 / 3), base = list[from];
+      const from = flatFrom(opts.planned || list.length), base = list[from], flat = judgeFlat(list.slice(from).map(s => s.buf));
       for (let i = from + 1; i < list.length; i++) {
-        const s = list[i], ok = s.buf <= base.buf * 1.01 + 2;
+        const s = list[i], ok = flat[i - from - 1];
         console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${name} ${s.label} vs ${base.label}: buffers flat in the last third ${s.buf} vs ${base.buf}`);
         if (!ok) fail(`${name} ${s.label} vs ${base.label}: buffers still rising in the last third ${s.buf} vs ${base.buf}`);
       }
@@ -134,7 +135,9 @@ try {
   const tabs = ['Tab_top', 'Tab_bottom', 'Tab_hair', 'Tab_hat', 'Tab_shoes', 'Tab_glasses'];
   const picks0 = lines.filter(l => l.startsWith('WT_AVATAR_PICK')).length;
   let changes = 0, tabAt = -1, goal = CHANGES;
+  const planned = 1 + Math.floor(CHANGES / 50);   // the start sample and one every 50 changes
   const more = (list, tol) => needsMore(list.slice(1).map(s => s.buf), tol);   // ART-J: still climbing at the end: one more interval (two at most)
+  const stepAtEnd = list => list.length >= 4 && needsMoreFlat(list.slice(flatFrom(planned)).map(s => s.buf));   // BUILD31: the one step landed last
   while (changes < goal && !crashed) {
     if (changes % 33 === 0 && tabAt !== (changes / 33 | 0)) {   // a new tab every 33 changes
       tabAt = changes / 33 | 0;
@@ -150,12 +153,12 @@ try {
     changes++;
     await sleep(380);   // the editor rebuilds and logs its new positions after 0.4 s
     if (changes % 50 === 0) await sample(results.editor, `${changes} changes`);
-    if (changes === goal && goal < CHANGES + 100 && more(results.editor, 1.15)) goal += 50;
+    if (changes === goal && goal < CHANGES + 100 && (more(results.editor, 1.15) || stepAtEnd(results.editor))) goal += 50;
   }
   const picks = lines.filter(l => l.startsWith('WT_AVATAR_PICK')).length - picks0;
   console.log(`editor: ${picks} picks logged for ${changes} clicks`);
   if (picks < changes * 0.9) fail(`only ${picks} of ${CHANGES} editor clicks changed anything`);
-  judge(results.editor, 'editor', 1, { bufTol: 1.15, flatLast: true });
+  judge(results.editor, 'editor', 1, { bufTol: 1.15, flatLast: true, planned });
   // close it with Done
   { const m = lines.length; const h = hitsMap(); if (h.Back) await click(h.Back); if (await wait(/^WT_WARDROBE_CLOSE/, 8000, m) < 0) fail('Done did not close the editor'); await wait(/^WT_WORLD_MODE mode=Free/, 8000, m); }
 

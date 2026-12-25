@@ -73,15 +73,23 @@ namespace WorldTour.World.Bake22
         /// <summary>A scalloped shell dish with ribs, the hinge at -x (the madeleine's own outline, a little bigger).</summary>
         static void Mould(BakeFoodData d)
         {
-            const int nu = 48;
+            bool fan = MadeleineShell.On;   // POL33: the floor's grooves run out from the hinge, as the cake's ribs do (not round the middle)
+            int nu = fan ? 72 : 48;
+            var hinge = new Vector2(-0.09f, 0f);
             Color steel = Rgb(0xB9C0C8), deep = Rgb(0x8C949E);
             float[] k = { 0f, 1.04f, 1.26f, 1.2f, 1.06f, 0.55f, 0f };
             float[] y = { 0f, 0f, 0.022f, 0.026f, 0.016f, 0.008f, 0.007f };
             d.Grid(nu, k.Length, (i, j) =>
             {
                 float a = Ang(i, nu), c = Mathf.Cos(a), s = Mathf.Sin(a), rib = 1f + 0.035f * Mathf.Abs(Mathf.Cos(a * 9f));
-                return new Vector3(c * 0.100f * k[j] * rib, y[j], s * 0.066f * (0.78f + 0.22f * c) * k[j] * rib);
-            }, (i, j) => j >= 4 ? Color.Lerp(deep, steel, Mathf.Abs(Mathf.Cos(Ang(i, nu) * 9f))) : steel, 0.65f, 0f);
+                Vector2 m = MadeleineShell.On ? MadeleineShell.Plain(a) : new Vector2(c * 0.100f, s * 0.066f * (0.78f + 0.22f * c));   // POL33
+                if (fan && j >= 5)
+                {
+                    Vector2 f = Vector2.Lerp(hinge, m * (k[4] * rib), j == 5 ? 0.52f : 0f);
+                    return new Vector3(f.x, y[j], f.y);
+                }
+                return new Vector3(m.x * k[j] * rib, y[j], m.y * k[j] * rib);
+            }, (i, j) => j >= 4 ? Color.Lerp(deep, steel, fan ? MadeleineShell.Rib(MadeleineShell.Plain(Ang(i, nu))) : Mathf.Abs(Mathf.Cos(Ang(i, nu) * 9f))) : steel, 0.65f, 0f);
         }
 
         static void Ellipsoid(BakeFoodData d, int nu, int nv, Vector3 r, Vector3 at, Color c, float smooth, float wrap)

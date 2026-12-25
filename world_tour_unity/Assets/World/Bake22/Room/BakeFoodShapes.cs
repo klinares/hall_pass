@@ -401,6 +401,7 @@ namespace WorldTour.World.Bake22
 
         static void Madeleine(BakeFoodData d, float bake, bool low)
         {
+            if (MadeleineShell.On) { MadeleineShell.Build(d, bake, low); return; }   // POL33
             int nu = low ? 44 : 88, nv = low ? 9 : 14;
             Func<int, Vector2> outline = i =>
             {

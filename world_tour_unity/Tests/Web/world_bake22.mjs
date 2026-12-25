@@ -23,8 +23,8 @@ const gpu = opt('--gpu', 'swiftshader') === 'd3d11';
 const shots = opt('--shots', ''), part = opt('--part', ''), outFile = opt('--out', ''), linesOut = opt('--lines', ''), offcheck = argv.includes('--offcheck');
 const finger = argv.includes('--finger');   // an 11-inch iPad's size, and every press is a touch (CDP)
 const PARTS = ['door', 'baguette', 'croissant', 'tart', 'leaving', 'save', 'eclair', 'macaron', 'madeleine', 'dog', 'dogorder'];
-// BAKES31: part -> recipe id, stars it opens at, its button on the free bake card (the recipes open at those stars, in the file's order), steps, pieces
-const LATER = { eclair: ['eclair', 10, 3, 5, 4], madeleine: ['madeleine', 16, 4, 5, 8], macaron: ['macaron', 22, 4, 5, 4], dog: ['dog_biscuit', 28, 6, 4, 8] };
+// BAKES31: part -> recipe id, stars it opens at, its button on the free bake card (the recipes open at those stars, by the stars they need: POL33), steps, pieces
+const LATER = { eclair: ['eclair', 10, 3, 5, 4], madeleine: ['madeleine', 16, 4, 5, 8], macaron: ['macaron', 22, 5, 5, 4], dog: ['dog_biscuit', 28, 6, 4, 8] };
 if (!offcheck && !PARTS.includes(part)) { console.log('give --part ' + PARTS.join('|') + ' (or --offcheck)'); process.exit(2); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const server = await startServer(dir);

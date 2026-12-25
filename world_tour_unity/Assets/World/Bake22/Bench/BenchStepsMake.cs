@@ -132,7 +132,7 @@ namespace WorldTour.World.Bake22.Bench
             _mound.localScale = new Vector3(0.55f + 0.45f * h + s, (0.5f + 0.5f * h) * (1f - s), 0.55f + 0.45f * h + s);
             float tilt = Rig.Still ? 0f : _dip * (Model.Pour ? 55f : 30f);
             _source.localRotation = Quaternion.Euler(0f, 0f, tilt);
-            _source.localPosition = new Vector3(SourceX - (Rig.Still ? 0f : _dip * 0.16f), _dip * 0.1f, 0.02f);
+            _source.localPosition = PourPose.At(Model.Pour, SourceX, Rig.Still, _dip);   // POL33
         }
 
         protected override void OnHint() { Rig.Puff(new Vector2(_gaugeX, HeightOf(Model.Target)), 8); }

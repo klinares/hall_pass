@@ -317,6 +317,7 @@ namespace WorldTour.World.Bake22.Bench
         public BakeModel Model { get; private set; }
         Transform _holder, _shelf, _door;
         GameObject _pastry;
+        System.Collections.Generic.List<GameObject> _pastries;   // POL33
         Quaternion _doorRest;
         Renderer[] _doorParts;
         BenchButton _out, _again, _keep;
@@ -339,6 +340,7 @@ namespace WorldTour.World.Bake22.Bench
             var look = new BenchLook(); look.Slashes.AddRange(BakeSession.Look.Slashes);
             _holder = Rig.Pastry(Spec.RecipeId == "macaron" ? "macaron_shells" : Spec.RecipeId, look.Encode(), 0f, _shelf, out _pastry);   // BAKES31: shells bake apart
             BenchRig.Fit(_holder, new Vector3(0f, 0.02f, 0f), 0.52f, 0.36f);
+            _pastries = OvenTray.Lay(Rig, Spec.RecipeId, Spec.RecipeId == "macaron" ? "macaron_shells" : Spec.RecipeId, look.Encode(), _shelf, _holder, _pastry);   // POL33
             _door = place.ovenDoor;
             if (_door != null) _doorRest = _door.localRotation;
             _doorParts = _door != null ? _door.GetComponentsInChildren<Renderer>() : new Renderer[0];
@@ -418,7 +420,7 @@ namespace WorldTour.World.Bake22.Bench
             if (Mathf.Abs(Model.Level - _shownBake) >= 0.02f || (Model.Level >= 1f && _shownBake < 1f))
             {
                 _shownBake = Model.Level;
-                if (Rig.Meshes != null) Rig.Meshes.SetBake(_pastry, _shownBake);
+                OvenTray.SetBake(Rig.Meshes, _pastries, _shownBake);   // POL33
                 _marker.rectTransform.anchoredPosition = new Vector2(-BarW * 0.5f + BarW * _shownBake / BakeModel.Deep, 232f);
             }
             _open = Mathf.MoveTowards(_open, Model.InOven ? 0f : 1f, Rig.Still ? 1f : dt * 3f);

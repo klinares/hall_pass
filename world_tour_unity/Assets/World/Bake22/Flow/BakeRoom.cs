@@ -196,15 +196,16 @@ namespace WorldTour.World.Bake22
             var st = State;
             var bs = new List<Btn>();
             var sub = new List<string>();
-            foreach (BakeRecipe r in BakeRules.OpenRecipes(_data, st.Stars))
+            foreach (BakeRecipe r in BakeOrder.ByStars(BakeRules.OpenRecipes(_data, st.Stars)))   // POL33
             {
                 BakeRecipe cap = r;
                 bs.Add(new Btn(BakeText.Show(r.Button.Length > 0 ? r.Button : r.French), () => StartBake(cap, cap.Serves, false)));
                 sub.Add(BakeText.Show(r.French) + " = " + BakeText.Show(r.English));
             }
-            foreach (BakeRecipe r in _data.Recipes)
+            foreach (BakeRecipe r in BakeOrder.ByStars(_data.Recipes))
                 if (BakeRules.Offered(r) && !BakeRules.Open(r, st.Stars)) sub.Add(BakeText.Show(r.French) + ": " + _data.Line("locked.stars", "n", N(BakeRules.StarsNeeded(r.Id))));
             bs.Add(new Btn(_data.Line("btn.close"), null, true));
+            _ui.CardRoomy = true;   // POL33: this card only
             Card(Title, _data.Line("start.title"), string.Join("\n", sub), bs);
         }
 
@@ -556,7 +557,7 @@ namespace WorldTour.World.Bake22
             _serveWait -= dt;
             if (_serveWait > 0f) return;
             Card(Title, _customer != null ? BakeText.Show(_customer.Thanks) : "", "", new List<Btn> { new Btn(_data.Line("btn.close"), null) }, true);
-            _ui.Cheer(true);   // the game's own little sparkle (none with reduced motion)
+            _ui.CheerSides = true; _ui.Cheer(true);   // the game's own little sparkle (none with reduced motion); POL33: beside the card, off the pastry
         }
 
         /// <summary>The camera goes back to following her.</summary>

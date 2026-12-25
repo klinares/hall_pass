@@ -62,6 +62,7 @@ namespace WorldTour.World.Gameplay
         public Vector2 CardOffset;
         /// <summary>ART-A: the next centred card (taken by the next OpenDialog, then cleared) sits in the lower part of the screen, so the chart, board or counter it asks about stays in view.</summary>
         public bool CardLow;
+        public bool CardRoomy, CheerSides;   // POL33: one-shot: more room between the next card's rows; the next cheer falls beside the card
         /// <summary>ART-B: when above zero, a dog bubble keeps at least this many canvas units above the bottom edge (the bark button is up, touch only). Zero = the usual floor.</summary>
         public float BubbleKeepAbove;
         bool _low;
@@ -445,6 +446,7 @@ namespace WorldTour.World.Gameplay
         public void OpenDialog(string who, string line, string sub, IList<DialogButton> buttons, Vector2? screenPoint, bool quiet = false, float width = 0f, int columns = 0, bool fit = false)
         {
             _low = CardLow; CardLow = false;
+            bool roomy = CardRoomy; CardRoomy = false;   // POL33
             if (!quiet && !DialogOpen) WorldAudio.Play(Cue.CardOpen);
             if (BubbleHost != null) BubbleHost.gameObject.SetActive(false);   // a card never sits on top of riff's bubble: his lines wait until it closes
             HidePins(); HideHint();
@@ -487,7 +489,8 @@ namespace WorldTour.World.Gameplay
             subBoxRt.offsetMin = new Vector2(Pad, -Pad - whoH - lh - subH); subBoxRt.offsetMax = new Vector2(-Pad, -Pad - whoH - lh);
             // a grid of buttons (columns > 0): equal cells, row by row; a last button alone in its row spans it
             int rows = columns > 0 && _buttons.Count > 0 ? (_buttons.Count + columns - 1) / columns : 1;
-            float rowsH = rows * ButtonH + (rows - 1) * ButtonGap;
+            float gapY = roomy ? FreeCardRows.Gap(rows, ButtonGap, _canvasRt.rect.height, Pad + whoH + lh + (hasSub ? subH : 0f) + 12f + rows * ButtonH + Pad) : ButtonGap;   // POL33
+            float rowsH = rows * ButtonH + (rows - 1) * gapY;
             _buttonRow.offsetMax = new Vector2(-Pad, Pad + rowsH);
             float h = Pad + whoH + lh + (hasSub ? subH : 0f) + 12f + rowsH + Pad;
             if (_buttons.Count == 0) h -= 12f + rowsH;
@@ -518,7 +521,7 @@ namespace WorldTour.World.Gameplay
                     {
                         int row = i / columns, col = i % columns;
                         bool alone = col == 0 && i == n - 1;
-                        float cw = (bw - 2 * Pad - (columns - 1) * ButtonGap) / columns, left = col * (cw + ButtonGap), top = row * (ButtonH + ButtonGap);
+                        float cw = (bw - 2 * Pad - (columns - 1) * ButtonGap) / columns, left = col * (cw + ButtonGap), top = row * (ButtonH + gapY);
                         box.anchorMin = box.anchorMax = new Vector2(0, 1); box.pivot = new Vector2(0, 1);
                         box.offsetMin = new Vector2(left, -top - ButtonH); box.offsetMax = new Vector2(left + (alone ? bw - 2 * Pad : cw), -top);
                     }
@@ -982,9 +985,11 @@ namespace WorldTour.World.Gameplay
 
         public void Cheer(bool right)
         {
+            bool sides = CheerSides; CheerSides = false;   // POL33
             WorldTour.Game.Audio.Snd.Answer(right);   // SND1
             if (right) LifeRoster.Happy();   // LIFE1: a small happy move (the director checks reduce motion)
             if (GameSettings.ReducedMotion || _canvasRt == null) return;
+            if (right && sides && CardSideCheer.On) { StartCoroutine(CardSideCheer.Run(_dialog, _canvasRt, _fade)); return; }   // POL33
             if (right && CheerAboveCard) { StartCoroutine(CheerTop()); return; }   // ART-G
             if (right) StartCoroutine(CheerRight(Time.frameCount - _pressFrame <= 2 ? _pressLocal : new Vector2(0f, -60f)));
             else StartCoroutine(CheerWrong());

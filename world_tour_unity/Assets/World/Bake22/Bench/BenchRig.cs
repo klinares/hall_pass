@@ -50,6 +50,7 @@ namespace WorldTour.World.Bake22.Bench
 
         public static void Enter(StepSpec spec)
         {
+            OvenTray.Note(spec);   // POL33
             bool prep = spec.Kind < StepKind.Bake;
             if (spec.RecipeId != Recipe || spec.Kind == StepKind.Measure || (prep && s_past)) { Reset(); Recipe = spec.RecipeId; }
             if (!prep) s_past = true;

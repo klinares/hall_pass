@@ -43,6 +43,9 @@ namespace WorldTour.World
         readonly List<Renderer[]> _boards = new List<Renderer[]>();
         FollowCamera _follow;
         int _wait = 2;   // TextMeshPro has its bounds after its first frame
+        /// <summary>PERF30: frames between looks (a fade takes far longer). 1 = every frame, as before.</summary>
+        public static int Every = 4;
+        int _frame;
         float _nextLook;
 
         void Pair()
@@ -71,6 +74,8 @@ namespace WorldTour.World
                 _follow = FindFirstObjectByType<FollowCamera>();
                 if (_follow == null) return;
             }
+            if (++_frame < Every) return;
+            _frame = 0;
             for (int i = 0; i < _texts.Count; i++)
             {
                 Renderer t = _texts[i];

@@ -16,6 +16,22 @@ namespace WorldTour.World
 
         public static bool Slender(Bounds b) { return b.size.x < MaxThick && b.size.z < MaxThick && b.size.y > MinTall; }
 
+        static Component s_Owner;
+        static Camera s_Cam;
+        static Matrix4x4 s_View;
+        static bool s_Seen;
+
+        /// <summary>PERF30: read the lens once before a run of <see cref="Hides"/> calls (its camera is looked up once, its matrices once per run).</summary>
+        public static void Lens(Component owner)
+        {
+            if (s_Owner != owner || s_Cam == null) { s_Owner = owner; s_Cam = owner.GetComponent<Camera>(); }
+            s_Seen = On && s_Cam != null;
+            if (s_Seen) s_View = s_Cam.projectionMatrix * s_Cam.worldToCameraMatrix;
+        }
+
+        /// <summary><see cref="Blocks"/> with the lens last given to <see cref="Lens"/>.</summary>
+        public static bool Hides(Bounds b, Vector3 who, bool hidden) { return s_Seen && Blocks(b, s_View, who, hidden); }
+
         /// <summary>viewProjection = projection * world-to-camera of the lens in use.</summary>
         public static bool Blocks(Bounds b, Matrix4x4 viewProjection, Vector3 who, bool hidden)
         {

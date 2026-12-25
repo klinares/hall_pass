@@ -29,6 +29,7 @@ namespace WorldTour.World
         public sealed class Shapes
         {
             public readonly List<Vector3> V = new List<Vector3>(); public readonly List<Color> Col = new List<Color>(); public readonly List<int> T = new List<int>();
+            public void Add(Shapes o) { int i = V.Count; V.AddRange(o.V); Col.AddRange(o.Col); foreach (int t in o.T) T.Add(t + i); }
             public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color ca, Color cb, Color cc, Color cd)
             {
                 int i = V.Count;
@@ -156,6 +157,22 @@ namespace WorldTour.World
             return mesh;
         }
 
+        /// <summary>PERF30: the seven windows as one mesh, so one draw call instead of up to seven. false = one mesh a shop, as before.</summary>
+        public static bool Merged = true;
+
+        static void Place(Scene scene, Material mat, Shapes shapes, string name)
+        {
+            var go = new GameObject(name);
+            SceneManager.MoveGameObjectToScene(go, scene);
+            var owned = ToMesh(shapes, name);
+            go.AddComponent<MeshFilter>().sharedMesh = owned;
+            go.AddComponent<ShopMesh>().mesh = owned;   // goes with the place
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false;
+            mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+        }
+
         /// <summary>Returns how many shops were dressed.</summary>
         public static int Apply(Scene scene)
         {
@@ -166,23 +183,17 @@ namespace WorldTour.World
             Material mat = Shared();
             if (mat == null) return 0;
             int n = 0;
+            var all = new Shapes();
             foreach (Shop s in Shops)
             {
                 Renderer pane;
                 if (!glass.TryGetValue(s.name + "_glass_shop", out pane)) continue;
                 Bounds b = pane.bounds;
                 if (Mathf.Abs(b.center.x - s.x) > 1.5f || b.min.z > RowZ + 0.6f || b.max.z < RowZ - 0.2f) continue;
-                var go = new GameObject("ShopDressing_" + s.name);
-                SceneManager.MoveGameObjectToScene(go, scene);
-                var owned = ToMesh(Make(s), go.name);
-                go.AddComponent<MeshFilter>().sharedMesh = owned;
-                go.AddComponent<ShopMesh>().mesh = owned;   // goes with the place
-                var mr = go.AddComponent<MeshRenderer>();
-                mr.sharedMaterial = mat;
-                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false;
-                mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+                if (Merged) all.Add(Make(s)); else Place(scene, mat, Make(s), "ShopDressing_" + s.name);
                 n++;
             }
+            if (Merged && n > 0) Place(scene, mat, all, "ShopDressing_all");
             Debug.Log("WT_ARTK_SHOPS " + n);
             return n;
         }

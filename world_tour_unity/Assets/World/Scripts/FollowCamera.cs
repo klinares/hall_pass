@@ -714,6 +714,7 @@ namespace WorldTour.World
             Vector3 flat = cam - (CurrentOffset - BaseOffset);
             float clr = ClearNow;
             bool lensInside = false;
+            PoleGuard.Lens(this);   // PERF30: the lens matrices once per pass, not once per thing
             for (int i = 0; i < _items.Count; i++)
             {
                 Item it = _items[i];
@@ -729,7 +730,7 @@ namespace WorldTour.World
                 if (!block && _c12 && fadeOnly != null && fadeOnly.Length > 0 && it.B.size.x < 2.1f && it.B.size.z < 2.1f && it.B.SqrDistance(cam) < (it.Hidden ? 3.9f * 3.9f : 3.4f * 3.4f)) block = true;
                 // (lead, 12P) and one standing in the strip in front of her (between the lens and her, up to 2.5 m to either side of the line): the bollard or lamp along the bottom edge
                 if (!block && _c12 && fadeOnly != null && fadeOnly.Length > 0 && it.B.size.x < 2.1f && it.B.size.z < 2.1f && InFrontStrip(it.B, cam, who, it.Hidden ? 2.9f : 2.5f)) block = true;
-                if (!block && fadeOnly != null && fadeOnly.Length > 0 && PoleGuard.Slender(it.B)) { var c = GetComponent<Camera>(); block = c != null && PoleGuard.Blocks(it.B, c.projectionMatrix * c.worldToCameraMatrix, who, it.Hidden); }   // ART-K
+                if (!block && fadeOnly != null && fadeOnly.Length > 0 && PoleGuard.Slender(it.B)) block = PoleGuard.Hides(it.B, who, it.Hidden);   // ART-K
                 if (block != it.Hidden && now - it.Since < HoldSeconds) block = it.Hidden;
                 if (block != it.Hidden) { it.Hidden = block; it.Since = now; }
                 if (it.B.size.y > 2.5f)

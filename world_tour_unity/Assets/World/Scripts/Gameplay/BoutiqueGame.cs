@@ -649,7 +649,7 @@ namespace WorldTour.World.Gameplay
             if (res.Ok)
             {
                 if (Boot.Store != null) Boot.Store.Save();   // saved at once, as every purchase is
-                Sfx.Play(SfxId.Strum);
+                if (!WorldTour.Game.Audio.Snd.BuyWithoutGuitar || !WorldTour.Game.Audio.Snd.Play("shop.buy")) Sfx.Play(SfxId.Strum);
                 _justBought = g.Kind == GoodKind.Home ? g.Id : null;
             }
             ShowItem();
@@ -660,6 +660,7 @@ namespace WorldTour.World.Gameplay
             SaveBlob s = Blob;
             bool ok = BoutiqueRules.WearOwned(s, g.Id, _color, _pattern);
             Debug.Log("WT_BOUTIQUE_WEAR id=" + g.Id + " ok=" + ok);
+            if (ok) WorldTour.Game.Audio.Snd.Play("cloth");
             if (ok && Boot.Store != null) Boot.Store.Save();
             ShowItem();
         }

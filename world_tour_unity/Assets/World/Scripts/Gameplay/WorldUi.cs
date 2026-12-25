@@ -982,6 +982,7 @@ namespace WorldTour.World.Gameplay
 
         public void Cheer(bool right)
         {
+            WorldTour.Game.Audio.Snd.Answer(right);   // SND1
             if (right) LifeRoster.Happy();   // LIFE1: a small happy move (the director checks reduce motion)
             if (GameSettings.ReducedMotion || _canvasRt == null) return;
             if (right && CheerAboveCard) { StartCoroutine(CheerTop()); return; }   // ART-G

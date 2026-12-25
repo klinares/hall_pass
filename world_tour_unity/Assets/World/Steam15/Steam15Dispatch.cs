@@ -106,6 +106,7 @@ namespace WorldTour.World.Steam15
         protected override void JobRight(int index, int total)
         {
             _sent++; _world.Depart();
+            WorldTour.Game.Audio.Snd.After("brass.bell", 0.4f); WorldTour.Game.Audio.Snd.After("brass.puff", 0.9f); WorldTour.Game.Audio.Snd.After("brass.whistle", 1.4f);
             if (NeutralLamps && _asked != null && _asked.kind == "platform")
             {
                 var pc = _asked.calc != null ? _asked.calc["platforms"] : null;

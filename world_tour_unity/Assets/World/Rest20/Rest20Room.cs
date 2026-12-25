@@ -164,6 +164,7 @@ namespace WorldTour.World.Rest20
 
         void Order()
         {
+            WorldTour.Game.Audio.Snd.Play("cafe.bell");
             Customer c = _shift[_ci];
             Card(c.Dish.name, c.Dish.order, "a table of " + c.Guests + (c.Guests == 1 ? " guest." : " guests."), new List<Btn> { new Btn("OK", () => { _s = S.AwaitCook; }) });
         }
@@ -180,7 +181,7 @@ namespace WorldTour.World.Rest20
                 string line = "the recipe card is for " + c.Dish.serves + " people and says " + what + ".";
                 string ask = c.Ing.unit == "count" ? "how many " + Rest20Questions.Amount(Fr.Of(2), "count", c.Ing.name).Substring(2) : "how much " + c.Ing.name;
                 string sub = "this table has " + c.Guests + (c.Guests == 1 ? " guest. " : " guests. ") + ask + " does the cook need?";
-                Ask(c.Dish.name, line, sub, right, labels, Rest20Questions.Times(c.Guests, c.Dish.serves), (ft, h) => { if (!ft && !h) _scaleMissed = true; _s = S.AwaitServe; });
+                Ask(c.Dish.name, line, sub, right, labels, Rest20Questions.Times(c.Guests, c.Dish.serves), (ft, h) => { if (!ft && !h) _scaleMissed = true; WorldTour.Game.Audio.Snd.After("cafe.oven", 0.6f); _s = S.AwaitServe; });
             };
             if (c.Extra != null) AskQ(c.Extra, (ft, h) => { c.Extra = null; scale(); });
             else scale();
@@ -217,11 +218,12 @@ namespace WorldTour.World.Rest20
 
         void Serve()
         {
-            Card(_shift[_ci].Dish.name, "the food is ready. take it to the table.", "", new List<Btn> { new Btn("serve", () => { _s = S.Eating; _eatUntil = Time.realtimeSinceStartup + (_fast ? 0.2f : 1.5f); }) });
+            Card(_shift[_ci].Dish.name, "the food is ready. take it to the table.", "", new List<Btn> { new Btn("serve", () => { WorldTour.Game.Audio.Snd.Play("cafe.cup"); _s = S.Eating; _eatUntil = Time.realtimeSinceStartup + (_fast ? 0.2f : 1.5f); }) });
         }
 
         void Till()
         {
+            WorldTour.Game.Audio.Snd.Play("shop.buy");
             Customer c = _shift[_ci];
             if (c.Till == null) { _tips += _scaleMissed ? 0 : 1; _s = S.Leaving; _patronTo = doorSpot.position; _patronTo.y = 0.9f; return; }
             AskQ(c.Till, (ft, h) => { _tips += _scaleMissed ? 0 : 1; _s = S.Leaving; _patronTo = doorSpot.position; _patronTo.y = 0.9f; });
@@ -236,6 +238,7 @@ namespace WorldTour.World.Rest20
             int paid = Rest20Rules.Finish(Blob, st, Today, _coins, stars);
             st.Calm = _calm; Rest20Save.Write(Blob, st);
             if (Boot.Store != null) Boot.Store.Save();
+            WorldTour.Game.Audio.Snd.After("job.done", 0.7f);
             Debug.Log("R20_SHIFT_DONE answers=" + _answers + " first=" + _firstTry + " hinted=" + _hinted + " answerCoins=" + _coins + " stars=" + stars + " paid=" + paid + " pays=" + (pays ? 1 : 0) + " dayShifts=" + st.DayShifts + " dayCoins=" + st.DayCoins + " totalStars=" + st.Stars + " tips=" + _tips + " coins=" + (Blob != null ? Blob.Fans.Coins : 0));
             Card("shift done", "you earned " + paid + (paid == 1 ? " coin" : " coins") + " and " + stars + (stars == 1 ? " star." : " stars.") + " " + _tips + " of " + _answersTables() + " tables were extra happy.", pays ? "thank you for your help today!" : "no more coins today, but your stars still count.", new List<Btn> { new Btn("OK", () => { _s = S.Idle; }) });
         }

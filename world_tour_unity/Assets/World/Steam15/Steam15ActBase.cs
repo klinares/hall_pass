@@ -288,6 +288,7 @@ namespace WorldTour.World.Steam15
             st.Calm = Calm; ActSave.Write(blob, SaveKey, st); SaveNow();
             InRound = false;
             RoundFinished(stars, pays);
+            WorldTour.Game.Audio.Snd.After("job.done", 0.7f);
             string time = Data.U("done_time", Clock());
             Log("DONE stars=" + stars + " paid=" + paid + " answers=" + Answers + " first=" + FirstTry + " hinted=" + Hinted + " pays=" + (pays ? 1 : 0) + " dayRounds=" + st.DayRounds + " dayCoins=" + st.DayCoins + " extra=" + extra + " pass=" + bonus + " coins=" + (blob != null ? blob.Fans.Coins : 0));
             string sub = Data.U("done_stars", stars) + "\n" + (pays ? Data.U("done_coins", paid) : Data.U("no_coins")) + (Calm ? "" : "\n" + time) + (bonus > 0 ? "\n" + Data.U("pass_line", bonus) : "");

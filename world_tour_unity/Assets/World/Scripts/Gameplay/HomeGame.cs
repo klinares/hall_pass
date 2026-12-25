@@ -916,7 +916,7 @@ namespace WorldTour.World.Gameplay
             }
             Debug.Log("WT_HOME_BUY id=" + p.Id + " result=Ok price=" + p.Price + " coins=" + CoinRules.Coins(b) + " fans=" + b.Fans.Lifetime + "/" + b.Fans.Balance);
             if (Boot.Store != null) Boot.Store.Save();
-            Sfx.Play(SfxId.Strum);
+            if (!WorldTour.Game.Audio.Snd.BuyWithoutGuitar || !WorldTour.Game.Audio.Snd.Play("shop.buy")) Sfx.Play(SfxId.Strum);
             TakeOut(p);
             Say(HomeRules.Bought, 2.5f);
         }

@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &1050118439
+--- !u!1 &1582596514
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,8 +127,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1050118441}
-  - component: {fileID: 1050118440}
+  - component: {fileID: 1582596517}
+  - component: {fileID: 1582596516}
+  - component: {fileID: 1582596515}
   m_Layer: 0
   m_Name: WorldAudioClips
   m_TagString: Untagged
@@ -136,13 +137,55 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1050118440
+--- !u!114 &1582596515
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1050118439}
+  m_GameObject: {fileID: 1582596514}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4770383f7cfed044814b2ebad58711e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: WorldTour.Game::WorldTour.Game.Audio.SndBank
+  clips:
+  - {fileID: 8300000, guid: e7e360d8d42f1df4f89ff2928234e464, type: 3}
+  - {fileID: 8300000, guid: 831ff402961f8c14a92499cae7e6d759, type: 3}
+  - {fileID: 8300000, guid: 1b74ed882fbc1be40bac9c65dc675f9e, type: 3}
+  - {fileID: 8300000, guid: f2109f84bf26397499681bd227468893, type: 3}
+  - {fileID: 8300000, guid: 64b99ef03fb1905488bc0a18388ffe9e, type: 3}
+  - {fileID: 8300000, guid: f4b29b8d1911a824ab3633ba993436c8, type: 3}
+  - {fileID: 8300000, guid: 3ee35ff4fa281b746a7b9071fa558f3e, type: 3}
+  - {fileID: 8300000, guid: 05d345cceb5e6f14f989709d43140103, type: 3}
+  - {fileID: 8300000, guid: 9ae483c5e6a523a438cb6e9819ea7bca, type: 3}
+  - {fileID: 8300000, guid: a207830c1355f3743a225284a99ed612, type: 3}
+  - {fileID: 8300000, guid: ab48829cac626d0499b1b467eb036095, type: 3}
+  - {fileID: 8300000, guid: 5b1ef46cea44c2844ab286fdc0f4e778, type: 3}
+  - {fileID: 8300000, guid: 02d7071b1b8387745b82ea6b84f4c5e9, type: 3}
+  - {fileID: 8300000, guid: d14c8bb06ba9c3941b8df055c1d84cb6, type: 3}
+  - {fileID: 8300000, guid: fa0aacf925f0460458b02c88284efe66, type: 3}
+  - {fileID: 8300000, guid: a5ba8894a957cf444a7bb276cc6434f2, type: 3}
+  - {fileID: 8300000, guid: d21c2a4c20dda5d4f8a75a2ec9ee379f, type: 3}
+  - {fileID: 8300000, guid: 54b6abe4a0de80045819feeec1cedfd1, type: 3}
+  - {fileID: 8300000, guid: 81b4edb62de326b4387c4a5f02ea5c78, type: 3}
+  - {fileID: 8300000, guid: 44bc674a937cf634f827a903377bd9b6, type: 3}
+  - {fileID: 8300000, guid: 0c3ba79be7629ac4e9f178aa76beea4f, type: 3}
+  - {fileID: 8300000, guid: 74f2714ddb58ba9499ea3bdeb777bfc4, type: 3}
+  - {fileID: 8300000, guid: e46c6ac69681d23439fc95e80adf9da5, type: 3}
+  - {fileID: 8300000, guid: 08d89f99759cbb4468d44ec316853fb6, type: 3}
+  - {fileID: 8300000, guid: 556d2dfce483c2d4c876f415657e0299, type: 3}
+  - {fileID: 8300000, guid: b43ecbb135428bb4fa12e1a7fd986bd2, type: 3}
+  - {fileID: 8300000, guid: b0b6cf94510b89343ad7a3a82b5712f0, type: 3}
+  - {fileID: 8300000, guid: d3260b3f065f6e34ab2a686ac5592181, type: 3}
+  - {fileID: 8300000, guid: b2cffcc5717174143bcdd4015c3fbbfe, type: 3}
+--- !u!114 &1582596516
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1582596514}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 201549df2f69a674988aae0648ed20b7, type: 3}
@@ -153,13 +196,13 @@ MonoBehaviour:
   whoosh: {fileID: 8300000, guid: c4b5fc24875feb546a4e0e6a31b151a3, type: 3}
   done: {fileID: 8300000, guid: f718a03b97a4d5e4094b65529bb2f6cf, type: 3}
   unlock: {fileID: 8300000, guid: 03ba5b9c089a43649916258b96c05726, type: 3}
---- !u!4 &1050118441
+--- !u!4 &1582596517
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1050118439}
+  m_GameObject: {fileID: 1582596514}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -172,4 +215,4 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 1050118441}
+  - {fileID: 1582596517}

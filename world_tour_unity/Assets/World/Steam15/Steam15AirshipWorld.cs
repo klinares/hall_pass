@@ -206,7 +206,7 @@ namespace WorldTour.World.Steam15
                 else { Lat = Steam15AirshipPath.SteerKey(Lat, dir, h); Steering = Mathf.MoveTowards(Steering, dir, 4f * h); }
                 S += Speed * h;
                 for (int i = 0; i < Collected.Length; i++)
-                    if (!Collected[i] && Steam15AirshipPath.Hit(S, Lat, i, Calm)) { Collected[i] = true; Tokens++; _w.Tokens[i].gameObject.SetActive(false); Debug.Log("S15A_TOKEN n=" + Tokens + " i=" + i); }
+                    if (!Collected[i] && Steam15AirshipPath.Hit(S, Lat, i, Calm)) { Collected[i] = true; Tokens++; WorldTour.Game.Audio.Snd.Play("brass.token"); _w.Tokens[i].gameObject.SetActive(false); Debug.Log("S15A_TOKEN n=" + Tokens + " i=" + i); }
                 if (S >= Steam15AirshipPath.Length) { S = Steam15AirshipPath.Length; break; }
             }
             Place();
@@ -238,7 +238,7 @@ namespace WorldTour.World.Steam15
         public void Finish()
         {
             if (!Flying) return;
-            Flying = false; S = 0f; Lat = 0f; Steering = 0f; Place(); ReleaseCamera();
+            Flying = false; S = 0f; Lat = 0f; Steering = 0f; Place(); ReleaseCamera(); WorldTour.Game.Audio.Snd.Loop("brass.propeller", false);
             if (_ui != null) _ui.SetPin("s15a_hud", "", Vector2.zero, false);
             foreach (Transform t in _w.Tokens) if (t != null) t.gameObject.SetActive(false);
             Debug.Log("S15A_FLIGHT_END tokens=" + Tokens + " seconds=" + (Time.realtimeSinceStartup - _t0).ToString("F1", System.Globalization.CultureInfo.InvariantCulture));

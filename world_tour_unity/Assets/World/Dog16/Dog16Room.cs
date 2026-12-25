@@ -212,6 +212,7 @@ namespace WorldTour.World.Dog16
             int right = _first + _hinted; bool ribbon = right >= Dog16Rules.ForRibbon && _round.Count >= Dog16Rules.RoundSize;
             if (ribbon) st.Ribbons++;
             Dog16Save.Write(Blob, st); Save(); RebuildRibbons();
+            WorldTour.Game.Audio.Snd.After("job.done", 0.7f);
             Debug.Log("D16_ROUND_DONE mode=" + _mode + " right=" + right + " first=" + _first + " hinted=" + _hinted + " missed=" + _missed + " ribbon=" + (ribbon ? 1 : 0) + " rounds=" + st.Rounds + " buzzers=" + st.Buzzers + " ribbons=" + st.Ribbons);
             Debug.Log("D16_PROGRESS " + Dog16Rules.ProgressLine(st));
             Mode m = _mode; Division d = _div; string u = _unit;
@@ -242,6 +243,7 @@ namespace WorldTour.World.Dog16
             finish = ok =>
             {
                 if (ended) return; ended = true; StopTyping(); _timerRun = false;
+                WorldTour.Game.Audio.Snd.Answer(ok);
                 int result = revealed || wrong ? 2 : hints > 0 ? 1 : 0;
                 string line = ok ? T(q.Explanation) : T(SubjectRules.AnswerText(q));
                 Card(ok ? "Right!" : "The answer", line, ok ? q.SourceNote : T(q.Explanation) + "\n" + q.SourceNote, new List<Btn> { new Btn("Next", () => done(result)) });
@@ -252,7 +254,7 @@ namespace WorldTour.World.Dog16
             Action<bool> judged = ok =>
             {
                 if (ok) { finish(true); return; }
-                wrong = true; sub = q.Kind == SubjectKind.Match ? SubjectRules.MatchCount(q, pairs) + " of " + q.Pairs.Count + " are right. " + T(q.Mistake) : q.Kind == SubjectKind.Order ? T(q.Mistake) : "Not quite. Try again.";
+                WorldTour.Game.Audio.Snd.Answer(false); wrong = true; sub = q.Kind == SubjectKind.Match ? SubjectRules.MatchCount(q, pairs) + " of " + q.Pairs.Count + " are right. " + T(q.Mistake) : q.Kind == SubjectKind.Order ? T(q.Mistake) : "Not quite. Try again.";
             };
             show = () =>
             {
@@ -269,7 +271,7 @@ namespace WorldTour.World.Dog16
                             bs.Add(new Btn(cap, () =>
                             {
                                 if (Dog16Rules.CheckChoice(q, cap)) { Debug.Log("D16_CHECK kind=choice ok=1"); finish(true); return; }
-                                wrong = true; removed.Add(cap); sub = Dog16Rules.WhyNot(q, cap) != null ? T(Dog16Rules.WhyNot(q, cap)) : "Not that one. Try again."; Debug.Log("D16_CHECK kind=choice ok=0"); show();
+                                WorldTour.Game.Audio.Snd.Answer(false); wrong = true; removed.Add(cap); sub = Dog16Rules.WhyNot(q, cap) != null ? T(Dog16Rules.WhyNot(q, cap)) : "Not that one. Try again."; Debug.Log("D16_CHECK kind=choice ok=0"); show();
                             }));
                         }
                         break;
@@ -391,6 +393,7 @@ namespace WorldTour.World.Dog16
             bs.Add(new Btn("Next card", () => StudyCard(l, i + 1, false)));
             if (i > 0) bs.Add(new Btn("Previous", () => StudyCard(l, i - 1, false), true));
             bs.Add(new Btn("Done", () => _state = "idle", true));
+            WorldTour.Game.Audio.Snd.Play("page.turn");
             Card("Card " + (i + 1) + " of " + l.Count, back ? T(SubjectRules.AnswerText(q)) : T(q.Prompt), back ? T(q.Explanation) + "\n" + q.SourceNote : UnitName(q.Unit), bs);
             if (Test) Debug.Log("D16_CARD i=" + i + " back=" + (back ? 1 : 0) + " id=" + q.Id);
         }
@@ -560,6 +563,7 @@ namespace WorldTour.World.Dog16
         {
             int i = _run.Next;
             Debug.Log("D16_RING_STATION kind=" + _run.Course.Id + " i=" + i + " of=" + _run.Course.Stations.Length);
+            WorldTour.Game.Audio.Snd.Play("dog.station");
             if (!_run.Course.Questions) { if (_run.Advance()) Complete(); else UpdateMarkers(); return; }
             SubjectQuestion q = _ringItems != null && i < _ringItems.Count ? _ringItems[i] : null;
             if (q == null) { if (_run.Advance(0)) Complete(); else UpdateMarkers(); return; }

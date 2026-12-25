@@ -224,13 +224,18 @@ namespace WorldTour.World.Audio
             if (_loggedSurface != _surface) { _loggedSurface = _surface; Debug.Log(LogTag + "step synth:" + _surface + " place=" + _placeId); }
             float stepVol = AudioPlan.StepVolume(_surface) * UnityEngine.Random.Range(0.85f, 1f) * Sfx.EffectsVolume;
             if (stepVol <= 0f) return;
+            if (Snd.Step(SurfaceNames[(int)_surface], stepVol)) return;   // SND1
             _step.PlayOneShot(c, stepVol);
             if (AudioMeter.Active) AudioMeter.OneShot("steps", c, stepVol * (Sfx.Enabled ? AudioListener.volume : 0f), _step.pitch);
         }
 
+        static readonly string[] SndCues = { "card.open", "card.close", "bus.go", "gig.done", "stop.unlocked", "crowd.cheer" };   // Cue order
+        static readonly string[] SurfaceNames = System.Enum.GetNames(typeof(Surface));   // SND1: no new string at every step
+
         void PlayCue(Cue cue)
         {
             if (!Sfx.Unlocked || !Sfx.Enabled) return;
+            if (Snd.Override(SndCues[(int)cue])) return;   // SND1
             Debug.Log(LogTag + "cue " + cue + " source=" + (cue == Cue.Cheer ? "synth:applause" : "clip:" + CueName(cue) + (CueClip(cue) == null ? " (MISSING)" : "")));
             switch (cue)
             {

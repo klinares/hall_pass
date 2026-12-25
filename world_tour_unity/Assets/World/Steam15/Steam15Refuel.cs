@@ -49,7 +49,7 @@ namespace WorldTour.World.Steam15
             if (Sfx.Unlocked && Sfx.EffectsVolume > 0f)
             {
                 if (_src == null) { _src = gameObject.AddComponent<AudioSource>(); _src.playOnAwake = false; _src.spatialBlend = 0f; }
-                _src.PlayOneShot(Hiss(), Sfx.EffectsVolume * 0.6f);
+                if (!WorldTour.Game.Audio.Snd.Override("brass.refuel") && WorldTour.Game.Audio.Snd.OldHiss) _src.PlayOneShot(Hiss(), Sfx.EffectsVolume * 0.6f);
             }
             Debug.Log("S15_REFUEL station=" + stationId + " count=" + count);
         }

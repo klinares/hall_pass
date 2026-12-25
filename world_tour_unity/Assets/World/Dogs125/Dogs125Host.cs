@@ -584,6 +584,7 @@ namespace WorldTour.World.Dogs125
             if (_game.Player != null) { _game.Player.StopWalking(); _game.Player.Face(d.transform.position); }
             d.Pet(o == PetOutcome.Already ? 1.2f : 3.2f);
             SpawnHearts(d, o == PetOutcome.Already ? 1 : 4);
+            WorldTour.Game.Audio.Snd.PetDog();
             Sfx.Play(SfxId.Pop);
             bool all = false; string giftLine = "";
             if (o == PetOutcome.First && Boot.Store != null && Boot.Store.Blob != null)

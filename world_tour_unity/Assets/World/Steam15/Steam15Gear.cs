@@ -254,6 +254,7 @@ namespace WorldTour.World.Steam15
                 _answers++; if (ft) _firstTry++; if (h) _hinted++;
                 _coins += Steam15GearRules.AnswerCoins(ft, h);
                 _world.Turner.Show(_job + 1); _world.Turner.Run(true, 14f);
+                WorldTour.Game.Audio.Snd.After("brass.gear", 0.4f);
                 Steam15GearShow.Present(_world, q, true);   // ART-G: the true result
                 Debug.Log("S15G_ANSWER ok=1 first=" + (ft ? 1 : 0) + " hinted=" + (h ? 1 : 0) + " pending=" + _coins + " installed=" + (_job + 1));
                 if (_job + 1 >= _round.Count) { NextJob(); return; }
@@ -281,7 +282,7 @@ namespace WorldTour.World.Steam15
                     bs.Add(new Btn(_data.Label(q, cap), () =>
                     {
                         if (Steam15GearMath.Same(cap, right)) { if (_ui != null) _ui.Cheer(true); done(!wrong && hintLevel == 0, !wrong && hintLevel > 0); }
-                        else { wrong = true; removed.Add(cap); note = "\n" + _data.U("try_again"); Debug.Log("S15G_ANSWER ok=0"); show(); }
+                        else { WorldTour.Game.Audio.Snd.Answer(false); wrong = true; removed.Add(cap); note = "\n" + _data.U("try_again"); Debug.Log("S15G_ANSWER ok=0"); show(); }
                     }));
                 }
                 if (hintLevel < 2) bs.Add(new Btn(hintLevel == 0 ? _data.U("hint") : _data.U("hint_more"), () =>
@@ -322,6 +323,7 @@ namespace WorldTour.World.Steam15
             st.Calm = _calm; Steam15GearSave.Write(blob, st); SaveNow();
             _inRound = false;
             _world.Turner.Show(Steam15GearWorld.TeethRow.Length); _world.Turner.Run(true, 16f); _world.SetLamp(true);
+            WorldTour.Game.Audio.Snd.After("job.done", 0.7f);
             string time = _data.U("done_time", Clock());
             Debug.Log("S15G_DONE stars=" + stars + " paid=" + paid + " answers=" + _answers + " first=" + _firstTry + " hinted=" + _hinted + " pays=" + (pays ? 1 : 0) + " dayRounds=" + st.DayRounds + " dayCoins=" + st.DayCoins + " coins=" + (blob != null ? blob.Fans.Coins : 0));
             string sub = _data.U("done_stars", stars) + "\n" + (pays ? _data.U("done_coins", paid) : _data.U("no_coins")) + (_calm ? "" : "\n" + time);

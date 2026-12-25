@@ -541,7 +541,7 @@ namespace WorldTour.World.Stickers125
             if (r.Coins > 0) CoinChip.Notify(r.Coins);
             string line = "sticker " + r.InArea + " of " + Data.Area(AreaNow).Stickers.Count + "!  +" + r.Coins + " coins";
             if (r.AreaComplete) { int cnt = Data.Area(AreaNow).Stickers.Count; line = cnt >= Stickers125Data.PerArea ? "all ten here!" : "all " + cnt + " here!"; if (gift.Length > 0) { line += "  " + GiftLine(gift) + " is in your box"; Debug.Log("WT_STICK125 gift area=" + AreaNow + " id=" + gift); } }
-            Sfx.Play(r.AreaComplete ? SfxId.StrumBig : SfxId.Pop);
+            if (r.AreaComplete || !WorldTour.Game.Audio.Snd.Play("sticker.found")) Sfx.Play(r.AreaComplete ? SfxId.StrumBig : SfxId.Pop);
             StartCoroutine(PopRoutine(l, line, r.AreaComplete ? 5f : 3f));
         }
 

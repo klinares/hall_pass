@@ -620,6 +620,7 @@ namespace WorldTour.World.Steam15
             if (d != null && df.Mode == FMode.Live) d.Pet(3.2f);   // the animated dog does its happy dance
             else _hops.Add(new Hop { T = df.T, Base = df.T.position, Until = Time.time + 3.2f });   // a still dog (Lite, or one beyond the nearest few) hops in place instead
             Sfx.Play(SfxId.Pop);
+            WorldTour.Game.Audio.Snd.PetDog();
             for (int i = 0; i < 4; i++) SpawnHeart(df.T.position + Vector3.up * (df.Height + 0.2f) + new Vector3((i - 1.5f) * 0.12f, 0, 0), i * 0.18f);
             Debug.Log("S15_PET " + idx + (d != null && df.Mode == FMode.Live ? "" : " still"));
         }

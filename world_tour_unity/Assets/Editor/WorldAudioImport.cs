@@ -67,6 +67,7 @@ public static class WorldAudioBankBuilder
         var b = go.AddComponent<WorldAudioClips>();
         b.open = Load("ui_open"); b.close = Load("ui_close"); b.whoosh = Load("ui_whoosh");
         b.done = Load("jingle_done"); b.unlock = Load("jingle_unlock");
+        SndBankBuilder.Fill(go);   // SND1: recordings, if any
         Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
         EditorSceneManager.SaveScene(scene, ScenePath);
     }

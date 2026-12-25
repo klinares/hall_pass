@@ -249,11 +249,14 @@ namespace WorldTour.Game.Audio
             Debug.Log(UnlockedLog);
         }
 
+        static readonly string[] SndSlots = { "ui.tap", "ui.pop", "sticker.peel", "answer.wrong", "chime.win", "chime.big", "ui.tick" };   // SfxId order
+
         /// <summary>Plays a fixed sound, unless sound is off, not yet unlocked, or the clip isn't made yet.</summary>
         public static void Play(SfxId id, float volume = 1f)
         {
             Sfx i = s_Instance;
             if (!s_Unlocked || !s_Enabled || i == null) return;
+            if (Snd.Override(SndSlots[(int)id], volume)) return;   // SND1: a recording, when its slot is filled
             if (id == SfxId.Strum || id == SfxId.StrumBig) { i.PlayGuitar(id == SfxId.StrumBig, volume); return; }
             AudioClip c = i._clips[(int)id];
             if (c == null) return;

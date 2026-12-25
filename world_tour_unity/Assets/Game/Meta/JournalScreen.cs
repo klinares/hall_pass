@@ -406,6 +406,7 @@ namespace WorldTour.Game.Meta
             int to = Mathf.Clamp(_pageNo + dir, 0, _pages.Count - 1);
             if (to == _pageNo) return;
             _pageNo = to;
+            WorldTour.Game.Audio.Snd.Play("page.turn");   // SND1
             _pages = JournalBook.Pages(Blob);
             BuildPage();
             DefaultCaption();

@@ -104,6 +104,7 @@ namespace WorldTour.World.Steam15
             CardOpenedByActivity();
             _flights++;
             _world.Flight.Auto = _auto; _world.Flight.Warp = _warp; _world.Flight.SetHint(Data.U("flight_hint"));
+            WorldTour.Game.Audio.Snd.Loop("brass.propeller", true);
             _world.Flight.Begin(Calm, (n, total) => Data.U("flight_tokens", n, total), n =>
             {
                 _tokens = n;

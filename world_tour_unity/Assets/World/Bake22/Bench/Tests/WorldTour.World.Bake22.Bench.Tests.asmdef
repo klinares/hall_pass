@@ -1,0 +1,23 @@
+{
+    "name": "WorldTour.World.Bake22.Bench.Tests",
+    "rootNamespace": "WorldTour.World.Bake22.Bench.Tests",
+    "references": [
+        "WorldTour.World.Bake22",
+        "WorldTour.World",
+        "WorldTour.Core",
+        "WorldTour.Game",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

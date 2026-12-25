@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9daf1622e7b335a4ca1544cd32b20d4f, type: 3}
+  m_Name: Bake22Live
+  m_EditorClassIdentifier: WorldTour.World.Bake22::WorldTour.World.Bake22.Bake22Set
+  data: {fileID: 4900000, guid: 87bcad569558ec54a99c5d597e3ab0d4, type: 3}
+  people:
+  - {fileID: 3617981282431476305, guid: a3017cbe4dadee44c81ec871a8ed684b, type: 3}
+  - {fileID: 2505727031954303716, guid: a6be73005b7cc6845937838a1e57e30c, type: 3}
+  - {fileID: 4196979184264288735, guid: f716aa4ad317dcb46b9db281450d8e79, type: 3}
+  - {fileID: 5446081185772233801, guid: bfd63303aab4313448ec575c7a1fecd8, type: 3}
+  - {fileID: 4856925681223737545, guid: 10e466ee37987744b8cade14f3056725, type: 3}
+  - {fileID: 1410486632487251673, guid: 41ce30a4a6323b742a6c10fba468316b, type: 3}
+  plain: {fileID: 2100000, guid: e5db64db9af14e7438f9a32956b80618, type: 2}
+  text: 1

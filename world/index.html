@@ -43,6 +43,26 @@
       overflow: hidden;
       --p: 0;
     }
+    /* ART-K: an evening opening scene behind the bar: sky, moon, two stage beams and a lit town. CSS only, no image, no words. */
+    #loading { background: linear-gradient(180deg, #221b4a 0%, #4a2f6e 34%, #a4477f 62%, #ee7b73 80%, #ffb877 92%, #3b2f4a 92.2%, #2a2138 100%); }
+    #loading-scene { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; }
+    #loading-scene i { position: absolute; display: block; }
+    #loading-moon { right: 11vw; top: 9vh; width: 11vmin; height: 11vmin; border-radius: 50%; background: #fff3cf; box-shadow: 0 0 4vmin 1vmin rgba(255, 243, 207, 0.45); }
+    .loading-beam { bottom: 8%; width: 22vw; height: 90%; transform-origin: 50% 100%; background: linear-gradient(0deg, rgba(255, 236, 190, 0.34), rgba(255, 236, 190, 0));
+      clip-path: polygon(44% 100%, 56% 100%, 100% 0, 0 0); animation: wt-sweep 5s ease-in-out infinite alternate; }
+    #loading-beam-a { left: 4vw; }
+    #loading-beam-b { right: 4vw; animation-delay: -2.5s; }
+    @keyframes wt-sweep { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+    #loading-town { position: absolute; left: 0; right: 0; bottom: 8%; height: 24vh; display: flex; align-items: flex-end; }
+    #loading-town i { position: relative; flex: 1 1 0; height: var(--h);
+      background-image: linear-gradient(90deg, #33264f 0 7px, transparent 7px 15px, #33264f 15px), linear-gradient(180deg, transparent 0 9px, #33264f 9px 20px, transparent 20px);
+      background-size: 22px 100%, 100% 20px; background-color: #ffcf73; border-top: 8px solid #33264f; border-radius: 6px 6px 0 0; }
+    #loading-town i:nth-child(odd) { background-color: #ffe2a0; }
+    #loading-town i:nth-child(3n) { border-radius: 40% 40% 0 0; }
+    #loading-ground { left: 0; right: 0; bottom: 3.6%; height: 4px; background: repeating-linear-gradient(90deg, #ffe2a0 0 30px, transparent 30px 58px); opacity: 0.6; }
+    #loading-stars { position: absolute; left: 0; top: 0; right: 0; height: 58%; overflow: hidden; }
+    #loading #loading-title { color: #fffaf0; text-shadow: 0 2px 0 #3b2f4a; }
+    #loading-pct { padding: 2px 16px; border: 3px solid #3b2f4a; border-radius: 16px; background: #fffaf0; }
     #loading-stars::before, #loading-stars::after {
       content: "";
       position: absolute;
@@ -141,7 +161,7 @@
       color: #3b2f4a;
     }
     @media (prefers-reduced-motion: reduce) {
-      #loading-stars::before, #loading-stars::after, #loading-bus, #loading-bus::before, #loading-bus::after { animation: none; }
+      #loading-stars::before, #loading-stars::after, #loading-bus, #loading-bus::before, #loading-bus::after, .loading-beam { animation: none; }
       #loading-fill { transition: none; }
     }
     #message {
@@ -188,6 +208,11 @@
 <body>
   <canvas id="unity-canvas" width="1366" height="768" tabindex="-1"></canvas>
   <div id="loading">
+    <div id="loading-scene" aria-hidden="true">
+      <i id="loading-moon"></i><i id="loading-beam-a" class="loading-beam"></i><i id="loading-beam-b" class="loading-beam"></i>
+      <div id="loading-town"><i style="--h:52%"></i><i style="--h:78%"></i><i style="--h:44%"></i><i style="--h:96%"></i><i style="--h:60%"></i><i style="--h:38%"></i><i style="--h:84%"></i><i style="--h:56%"></i><i style="--h:100%"></i><i style="--h:48%"></i><i style="--h:72%"></i><i style="--h:58%"></i></div>
+      <i id="loading-ground"></i>
+    </div>
     <div id="loading-stars"></div>
     <div id="loading-title"></div>
     <div id="loading-road"><div id="loading-bus"></div></div>
@@ -195,6 +220,82 @@
     <div id="loading-pct">0%</div>
   </div>
   <div id="message"></div>
+  <script>
+    // LOAD1: GitHub Pages sends the .unityweb files without Content-Encoding, so Unity's loader unpacks them in JavaScript. Here the browser's own
+    // DecompressionStream does it instead, into one buffer of the final size. The loader is not edited: its request to its unpack worker is answered here.
+    // Missing API, an error, a wrong size or no progress for 15 s: the request goes to Unity's worker as before. Off for one visit: ?wt_unzip=js
+    (function () {
+      var NATIVE_UNZIP_ON = true;
+      var STALL_MS = 15000;
+      if (!NATIVE_UNZIP_ON || /[?&]wt_unzip=js(&|$)/.test(location.search)) return;
+      if (typeof DecompressionStream !== "function" || typeof ReadableStream !== "function" || typeof Worker !== "function") return;
+      var original = Worker.prototype.postMessage;
+      function isUnityGzip(d) {
+        if (d.length < 64 || d[0] !== 0x1f || d[1] !== 0x8b) return false;
+        return String.fromCharCode.apply(null, d.subarray(0, 256)).indexOf("UnityWeb Compressed Content (gzip)") >= 0;
+      }
+      function unpack(data) {
+        return new Promise(function (resolve, reject) {
+          var n = data.length;
+          var size = (data[n - 4] | (data[n - 3] << 8) | (data[n - 2] << 16) | (data[n - 1] << 24)) >>> 0;   // gzip trailer: unpacked length
+          if (size < 1 || size > 0x40000000) throw new Error("unpacked size " + size);
+          var out = new Uint8Array(size), fed = 0, at = 0, rested = 0, timer = 0, reader = null, over = false;
+          var channel = new MessageChannel();   // a pause that a hidden tab does not slow down, so the loading page can redraw
+          var source = new ReadableStream({
+            pull: function (c) {
+              if (fed >= n) { c.close(); return; }
+              c.enqueue(data.subarray(fed, fed + 65536));
+              fed += 65536;
+            }
+          });
+          function end(error) {
+            if (over) return;
+            over = true;
+            clearTimeout(timer);
+            channel.port1.close();
+            channel.port2.close();
+            if (error) { try { reader.cancel().catch(function () {}); } catch (e) {} reject(error); } else resolve(out);
+          }
+          function watch() {
+            clearTimeout(timer);
+            timer = setTimeout(function () { end(new Error("no progress")); }, STALL_MS);
+          }
+          function next() {
+            reader.read().then(function (r) {
+              if (over) return;
+              if (r.done) { end(at === size ? null : new Error("short: " + at + " of " + size)); return; }
+              if (at + r.value.length > size) { end(new Error("longer than " + size)); return; }
+              out.set(r.value, at);
+              at += r.value.length;
+              watch();
+              if (at - rested < 8388608) { next(); return; }
+              rested = at;
+              channel.port2.postMessage(0);
+            }).catch(end);
+          }
+          channel.port1.onmessage = next;
+          try {
+            reader = source.pipeThrough(new DecompressionStream("gzip")).getReader();
+            watch();
+            next();
+          } catch (e) { end(e); }
+        });
+      }
+      Worker.prototype.postMessage = function (m) {
+        if (!(m && typeof m.id === "number" && m.compressed instanceof Uint8Array && isUnityGzip(m.compressed))) return original.apply(this, arguments);
+        var worker = this, args = arguments, started = Date.now();
+        unpack(m.compressed).then(function (out) {
+          console.log("WT_UNZIP native bytes=" + out.length + " ms=" + (Date.now() - started));
+          // let go of the packed bytes at once, as handing them to the worker did
+          try { var bin = new MessageChannel(); bin.port1.postMessage(0, [m.compressed.buffer]); bin.port1.close(); bin.port2.close(); } catch (e) {}
+          worker.onmessage({ data: { id: m.id, decompressed: out } });
+        }, function (error) {
+          console.warn("WT_UNZIP fallback: " + (error && error.message || error));
+          original.apply(worker, args);
+        });
+      };
+    })();
+  </script>
   <script>
     var canvas = document.getElementById("unity-canvas");
     var loading = document.getElementById("loading");
@@ -311,9 +412,9 @@
     }
 
     var config = {
-      dataUrl: "Build/ebb0a7b4a03bb8ab016e6ba570c93256.data.unityweb",
-      frameworkUrl: "Build/c8ab1322a5954873abd05687e393f94f.framework.js.unityweb",
-      codeUrl: "Build/9a0f728782d35e39f0d2d91edc4e546a.wasm.unityweb",
+      dataUrl: "Build/caec2e447103b18cd872366aa54274dd.data.unityweb",
+      frameworkUrl: "Build/d2a794da89afe8857e6c9416241ecb77.framework.js.unityweb",
+      codeUrl: "Build/ab7827aa791507f45344f5bbdbde681d.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
       // 10B perf: never draw more than 1.5 device pixels per CSS pixel (a 2x or 3x laptop screen otherwise draws 4 to 9 times the pixels of the heavy places for no visible gain)
       devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
@@ -338,7 +439,7 @@
     };
 
     var script = document.createElement("script");
-    script.src = "Build/d40ede01d3e48be3719b229541a4de48.loader.js";
+    script.src = "Build/19286b19788cff8102338430ede7407b.loader.js";
     script.onload = function () {
       createUnityInstance(canvas, config, function (progress) {
         setProgress(progress);

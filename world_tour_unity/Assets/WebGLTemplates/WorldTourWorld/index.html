@@ -220,6 +220,82 @@
   </div>
   <div id="message"></div>
   <script>
+    // LOAD1: GitHub Pages sends the .unityweb files without Content-Encoding, so Unity's loader unpacks them in JavaScript. Here the browser's own
+    // DecompressionStream does it instead, into one buffer of the final size. The loader is not edited: its request to its unpack worker is answered here.
+    // Missing API, an error, a wrong size or no progress for 15 s: the request goes to Unity's worker as before. Off for one visit: ?wt_unzip=js
+    (function () {
+      var NATIVE_UNZIP_ON = true;
+      var STALL_MS = 15000;
+      if (!NATIVE_UNZIP_ON || /[?&]wt_unzip=js(&|$)/.test(location.search)) return;
+      if (typeof DecompressionStream !== "function" || typeof ReadableStream !== "function" || typeof Worker !== "function") return;
+      var original = Worker.prototype.postMessage;
+      function isUnityGzip(d) {
+        if (d.length < 64 || d[0] !== 0x1f || d[1] !== 0x8b) return false;
+        return String.fromCharCode.apply(null, d.subarray(0, 256)).indexOf("UnityWeb Compressed Content (gzip)") >= 0;
+      }
+      function unpack(data) {
+        return new Promise(function (resolve, reject) {
+          var n = data.length;
+          var size = (data[n - 4] | (data[n - 3] << 8) | (data[n - 2] << 16) | (data[n - 1] << 24)) >>> 0;   // gzip trailer: unpacked length
+          if (size < 1 || size > 0x40000000) throw new Error("unpacked size " + size);
+          var out = new Uint8Array(size), fed = 0, at = 0, rested = 0, timer = 0, reader = null, over = false;
+          var channel = new MessageChannel();   // a pause that a hidden tab does not slow down, so the loading page can redraw
+          var source = new ReadableStream({
+            pull: function (c) {
+              if (fed >= n) { c.close(); return; }
+              c.enqueue(data.subarray(fed, fed + 65536));
+              fed += 65536;
+            }
+          });
+          function end(error) {
+            if (over) return;
+            over = true;
+            clearTimeout(timer);
+            channel.port1.close();
+            channel.port2.close();
+            if (error) { try { reader.cancel().catch(function () {}); } catch (e) {} reject(error); } else resolve(out);
+          }
+          function watch() {
+            clearTimeout(timer);
+            timer = setTimeout(function () { end(new Error("no progress")); }, STALL_MS);
+          }
+          function next() {
+            reader.read().then(function (r) {
+              if (over) return;
+              if (r.done) { end(at === size ? null : new Error("short: " + at + " of " + size)); return; }
+              if (at + r.value.length > size) { end(new Error("longer than " + size)); return; }
+              out.set(r.value, at);
+              at += r.value.length;
+              watch();
+              if (at - rested < 8388608) { next(); return; }
+              rested = at;
+              channel.port2.postMessage(0);
+            }).catch(end);
+          }
+          channel.port1.onmessage = next;
+          try {
+            reader = source.pipeThrough(new DecompressionStream("gzip")).getReader();
+            watch();
+            next();
+          } catch (e) { end(e); }
+        });
+      }
+      Worker.prototype.postMessage = function (m) {
+        if (!(m && typeof m.id === "number" && m.compressed instanceof Uint8Array && isUnityGzip(m.compressed))) return original.apply(this, arguments);
+        var worker = this, args = arguments, started = Date.now();
+        unpack(m.compressed).then(function (out) {
+          console.log("WT_UNZIP native bytes=" + out.length + " ms=" + (Date.now() - started));
+          // let go of the packed bytes at once, as handing them to the worker did
+          try { var bin = new MessageChannel(); bin.port1.postMessage(0, [m.compressed.buffer]); bin.port1.close(); bin.port2.close(); } catch (e) {}
+          worker.onmessage({ data: { id: m.id, decompressed: out } });
+        }, function (error) {
+          console.warn("WT_UNZIP fallback: " + (error && error.message || error));
+          original.apply(worker, args);
+        });
+      };
+    })();
+  </script>
+  <script>
     var canvas = document.getElementById("unity-canvas");
     var loading = document.getElementById("loading");
     var fill = document.getElementById("loading-fill");

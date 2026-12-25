@@ -422,12 +422,14 @@ namespace WorldTour.World
         /// <summary>
         /// The web player builds a shader program the first time something is drawn with it, which can stall a frame. The first fade in a place would pay for that, in front of her,
         /// so one tiny quad per kind of twin material is drawn for a moment right at the start (the arrival still hides the street). Nothing is seen: they are a centimetre wide and almost clear.
+        /// A lightmapped prop needs its own kind: the quad borrows its lightmap, so the lightmapped program is built too (without it: a 217 ms frame on the rooftop).
         /// </summary>
         void WarmTwins()
         {
             if (_bank == null || _bank.twins.Length == 0) return;
             var seen = new HashSet<string>();
             var warm = new List<Material>();
+            var lit = new List<Renderer>();   // the prop whose lightmap that quad borrows, or null
             var sb = new System.Text.StringBuilder();
             for (int i = 0; i < _items.Count; i++)
             {
@@ -439,7 +441,9 @@ namespace WorldTour.World
                     sb.Clear();
                     sb.Append(twin.shader.name);
                     foreach (LocalKeyword k in twin.enabledKeywords) sb.Append(' ').Append(k.name);
-                    if (seen.Add(sb.ToString())) warm.Add(twin);
+                    Renderer from = _items[i].R.lightmapIndex >= 0 && _items[i].R.lightmapIndex < 0xFFFE ? _items[i].R : null;
+                    if (from != null) sb.Append(" lightmap");
+                    if (seen.Add(sb.ToString())) { warm.Add(twin); lit.Add(from); }
                 }
             }
             if (warm.Count == 0) return;
@@ -462,6 +466,7 @@ namespace WorldTour.World
                 var r = q.AddComponent<MeshRenderer>();
                 r.sharedMaterial = warm[i];
                 r.shadowCastingMode = ShadowCastingMode.Off;
+                if (lit[i] != null) { r.lightmapIndex = lit[i].lightmapIndex; r.lightmapScaleOffset = lit[i].lightmapScaleOffset; }
                 block.Clear();
                 block.SetColor("_BaseColor", new Color(1f, 1f, 1f, 0.003f));
                 r.SetPropertyBlock(block);

@@ -26,7 +26,7 @@ namespace WorldTour.World
             foreach (Vector3 l in lamps) { if (Mathf.Abs(l.z - 16.9f) < 0.6f) north.Add(l); else if (Mathf.Abs(l.z - 8.4f) < 0.6f) south.Add(l); }
             north.Sort((p, q) => p.x.CompareTo(q.x)); south.Sort((p, q) => p.x.CompareTo(q.x));
             var list = new List<Swag>();
-            for (int i = 0; i + 1 < north.Count; i++) if (north[i + 1].x - north[i].x < 13f) list.Add(new Swag(new Vector3(north[i].x, 3.35f, 16.72f), new Vector3(north[i + 1].x, 3.35f, 16.72f), 0.8f));
+            for (int i = 0; i + 1 < north.Count; i++) if (north[i + 1].x - north[i].x < 13f) list.Add(new Swag(new Vector3(north[i].x, 3.35f, 16.72f), new Vector3(north[i + 1].x, 3.35f, 16.72f), ShopWindowClear.Sag(north[i].x, north[i + 1].x, 0.8f)));
             for (int i = 0; i + 1 < south.Count; i++) if (south[i + 1].x - south[i].x < 9f) list.Add(new Swag(new Vector3(south[i].x, 3.35f, 8.55f), new Vector3(south[i + 1].x, 3.35f, 8.55f), 0.6f));
             foreach (var (xn, xs) in new[] { (-48f, -46f), (-36f, -38f), (-24f, -22f), (-12f, -14f) }) list.Add(new Swag(new Vector3(xn, 3.6f, 16.7f), new Vector3(xs, 3.6f, 8.6f), 0.9f));
             return list;

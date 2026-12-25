@@ -5,6 +5,8 @@
 //   baguette, croissant, tart   one free bake with EVERY step played by real clicks and pointer drags; free bake pays nothing; its pieces are in the case (tart: the save is given 4 stars first)
 //   leaving    leaving mid-bake asks first (Escape and the button); with touch=on, portrait in the oven step stops the oven and the pointer, and turning back goes on
 //   save       an order (steps by the test hook "skip") pays and leaves the case when served, a free bake, the street window, and both still there after a reload
+//   eclair, macaron, madeleine, dog   (BAKES31) one free bake of each later bake with every step played by hand (the save is given the stars it opens at); add --finger for one finger
+//   dogorder   (BAKES31) an order of dog biscuits comes from the customer with a dog
 // --offcheck: a build with the switch off: no B22 lines, no bundle request, no bake22 key.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,7 +22,9 @@ const dir = path.resolve(opt('--dir', 'D:/repos/scratchbuild/bake22/site'));
 const gpu = opt('--gpu', 'swiftshader') === 'd3d11';
 const shots = opt('--shots', ''), part = opt('--part', ''), outFile = opt('--out', ''), linesOut = opt('--lines', ''), offcheck = argv.includes('--offcheck');
 const finger = argv.includes('--finger');   // an 11-inch iPad's size, and every press is a touch (CDP)
-const PARTS = ['door', 'baguette', 'croissant', 'tart', 'leaving', 'save'];
+const PARTS = ['door', 'baguette', 'croissant', 'tart', 'leaving', 'save', 'eclair', 'macaron', 'madeleine', 'dog', 'dogorder'];
+// BAKES31: part -> recipe id, stars it opens at, its button on the free bake card (the recipes open at those stars, in the file's order), steps, pieces
+const LATER = { eclair: ['eclair', 10, 3, 5, 4], madeleine: ['madeleine', 16, 4, 5, 8], macaron: ['macaron', 22, 4, 5, 4], dog: ['dog_biscuit', 28, 6, 4, 8] };
 if (!offcheck && !PARTS.includes(part)) { console.log('give --part ' + PARTS.join('|') + ' (or --offcheck)'); process.exit(2); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const server = await startServer(dir);
@@ -30,6 +34,8 @@ const check = (ok, msg) => { if (!ok) fails.push(msg); console.log((ok ? '  ok  
 const seed = JSON.parse(fs.readFileSync(path.join(here, 'fixtures', 'old_save_v1.json'), 'utf8'));
 delete seed.world; seed.shows = []; seed.fans = { balance: 500, lifetime: 500, coins: 100 };
 if (part === 'tart') seed.bake22 = { stars: 4 };   // the tart opens at 4 stars
+if (LATER[part]) seed.bake22 = { stars: LATER[part][1] };
+if (part === 'dogorder') seed.bake22 = { stars: 28, bakes: 6 };   // the seventh order is the seventh recipe
 const W = finger ? 1194 : 1280, H = finger ? 834 : 720, S = Math.min(W / 1194, H / 834);
 const res = { dir, gpu };
 
@@ -95,7 +101,9 @@ async function playStep(recipe, i, from) {
   await sleep(2200); await shot('22_' + recipe + '_' + i + '_' + s.kind);
   check((await probe()).kind === s.kind && s.bench === '1', recipe + ': the hand step ' + s.kind + ' is on the bench');
   const n = +s.count;
-  if (s.kind === 'Measure') {
+  const later = (await probe()).step;
+  if (later && !/^-?\d+$/.test(later)) await playLater(recipe, later, n, over);   // a usual step shows only the step number here
+  else if (s.kind === 'Measure') {
     const [tn, td] = s.target.split('/').map(Number), [un, ud] = s.tool.split('/').map(Number);
     if (un === 10) {   // pouring: held until the line, where it waits a moment
       await g.page.mouse.move(W / 2, H - 76 * S); await sleep(150); await g.page.mouse.down();
@@ -133,6 +141,34 @@ async function playStep(recipe, i, from) {
   }
   const di = await wait(doneRe, 12000, si);
   return check(di >= 0 && /q=[23]/.test(g.lines[di]), recipe + ': step ' + i + ' ' + s.kind + ' finished by hand (' + (g.lines[di] || 'timeout') + ')');
+}
+
+/** BAKES31: the new hand steps, by real presses and drags (places as in LaterModels.cs). */
+async function playLater(recipe, step, count, over) {
+  const lane = (i, n) => (i - (n - 1) / 2) * Math.min(0.3, 1.36 / n);
+  if (step === 'stir') {
+    const pts = []; for (let k = 0; k <= 64; k++) pts.push([0.2 * Math.cos(k * Math.PI / 6), 0.2 * Math.sin(k * Math.PI / 6)]);
+    await drag(pts, 0.12, over);
+  } else if (step === 'pipe') {
+    for (let i = 0; i < count; i++) await drag([[lane(i, count), -0.18], [lane(i, count), 0.18]], 0.03);
+    check((await probe()).piped === String(count), recipe + ': ' + count + ' piped by drags'); await shot('22_' + recipe + '_piped');
+    await unit(220, 70);
+  } else if (step === 'spots') {
+    for (let i = 0; i < 8; i++) {
+      const c = i % 4, x = recipe === 'macaron' ? (c - 1.5) * 0.25 + (c < 2 ? -0.09 : 0.09) : (c - 1.5) * 0.3;
+      await tapBench(x, i < 4 ? 0.17 : -0.13, 0.04);
+      if (i === 3) await shot('22_' + recipe + '_filling_half');
+    }
+  } else if (step === 'sandwich') {
+    for (let i = 0; i < 4; i++) { const x = (i - 1.5) * 0.36; await tapBench(x, -0.02, 0.06); if (i === 1) await shot('22_' + recipe + '_filled'); await tapBench(x, -0.02, 0.06); }
+  } else if (step === 'spread') {
+    for (let i = 0; i < 4; i++) { await drag([[lane(i, 4), -0.18], [lane(i, 4), 0.18]], 0.07); if (i === 1) await shot('22_' + recipe + '_spread_half'); }
+  } else if (step === 'sugar') {
+    const top = +(await probe()).top;
+    await drag([[-0.18, 0], [0.18, 0]], top);
+    check(+(await probe()).mine >= 1, recipe + ': sugar shaken on'); await shot('22_' + recipe + '_sugar');
+    await unit(220, 70);
+  } else check(false, recipe + ': unknown step ' + step);
 }
 
 async function freeBake(index, recipe, steps, pieces) {
@@ -226,6 +262,25 @@ if (part === 'baguette' || part === 'croissant' || part === 'tart') {
   else await freeBake(2, 'strawberry_tart', 5, 1);
   check((await coins()) === c0, 'the purse did not change');
   const saved = JSON.parse(await saveText()).bake22; check(saved && saved.bakes === 1 && saved.window.length === 1, 'the save holds the bake: ' + JSON.stringify(saved));
+}
+
+if (LATER[part]) {
+  const [recipe, , index, steps, pieces] = LATER[part];
+  await enter(false);
+  const c0 = await coins();
+  await freeBake(index, recipe, steps, pieces);
+  check((await coins()) === c0, 'the purse did not change');
+  const saved = JSON.parse(await saveText()).bake22; check(saved && saved.bakes === 1 && saved.window.length === 1 && saved.window[0].r === recipe, 'the save holds the bake: ' + JSON.stringify(saved));
+  const out = await leaveByDoor(); check((await wait(/^B22_WINDOW pastries=1/, 30000, out)) >= 0, 'it stands in the street window');
+  await go('tp:' + sx + ',' + (sz - 1)); await sleep(2500); await shot('22_window_' + recipe);
+}
+
+if (part === 'dogorder') {
+  await enter(false);
+  await tp(sp.bench); await key('e', 700); const mk = g.lines.length; await press(0);
+  check((await wait(/^B22_ORDER recipe=dog_biscuit size=8 customer=c10/, 5000, mk)) >= 0, 'dog biscuits are ordered by the customer with a dog'); await sleep(5000); await shot('22_order_dog'); await press(0);
+  const line = await skipBake(mk); check(/ pieces=8 /.test(line), 'eight biscuits'); await sleep(1200);
+  await press(0); await sleep(700); await shot('22_handover_dog'); await sleep(1500); await press(0);
 }
 
 if (part === 'leaving') {

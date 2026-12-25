@@ -36,7 +36,8 @@ namespace WorldTour.World.Bake22
         }
 
         public static int StarsNeeded(string recipeId) { foreach (var kv in UnlockAt) if (kv.Key == recipeId) return kv.Value; return 0; }
-        public static bool Open(BakeRecipe r, int stars) { return r != null && (!r.Later || LaterRecipes) && stars >= StarsNeeded(r.Id); }
+        public static bool Offered(BakeRecipe r) { return r != null && (!r.Later || LaterRecipes || BakeLater.On(r.Id)); }
+        public static bool Open(BakeRecipe r, int stars) { return Offered(r) && stars >= StarsNeeded(r.Id); }
         public static List<BakeRecipe> OpenRecipes(BakeData d, int stars) { var l = new List<BakeRecipe>(); foreach (BakeRecipe r in d.Recipes) if (Open(r, stars)) l.Add(r); return l; }
 
         /// <summary>The pastries the stars have newly opened between two totals, in unlock order.</summary>

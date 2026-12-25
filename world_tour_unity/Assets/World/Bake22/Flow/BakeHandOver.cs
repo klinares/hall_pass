@@ -23,7 +23,7 @@ namespace WorldTour.World.Bake22
                 case "eclair": return 0.15f;
                 case "macaron": return 0.07f;
                 case "madeleine": return 0.09f;
-                case "dog_biscuit": return 0.10f;
+                case "dog_biscuit": return 0.13f;
                 default: return 0.15f;
             }
         }

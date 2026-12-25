@@ -337,7 +337,7 @@ namespace WorldTour.World.Bake22.Bench
             if (place.ovenShelf != null) _shelf.SetPositionAndRotation(place.ovenShelf.position, place.ovenShelf.rotation);
             Rig.Part("Tray", Rig.Tool("tray"), place.metal, Vector3.zero, new Vector3(0.6f, 0.02f, 0.4f), _shelf, true);
             var look = new BenchLook(); look.Slashes.AddRange(BakeSession.Look.Slashes);
-            _holder = Rig.Pastry(Spec.RecipeId, look.Encode(), 0f, _shelf, out _pastry);
+            _holder = Rig.Pastry(Spec.RecipeId == "macaron" ? "macaron_shells" : Spec.RecipeId, look.Encode(), 0f, _shelf, out _pastry);   // BAKES31: shells bake apart
             BenchRig.Fit(_holder, new Vector3(0f, 0.02f, 0f), 0.52f, 0.36f);
             _door = place.ovenDoor;
             if (_door != null) _doorRest = _door.localRotation;

@@ -25,7 +25,8 @@ namespace WorldTour.World.Bake22.Bench
             _shown = -1; _dip = _squash = _shownFill = 0f; _fromBench = _onBowl = false;
             var place = Rig.Place;
             Rig.Part("Bowl", Rig.Tool("bowl"), place.paper, new Vector3(BowlX, 0f, 0.02f), new Vector3(0.52f, 0.16f, 0.52f), null, true);
-            _mound = Rig.Part("Filling", Rig.Ball(), Filling(), new Vector3(BowlX, 0.11f, 0.02f), new Vector3(0.38f, 0.15f, 0.38f), null, false, true);
+            _mound = Spec.Ingredient == "water" ? Rig.Part("Filling", Rig.Tool("water"), place.glaze, new Vector3(BowlX, 0.07f, 0.02f), new Vector3(0.36f, 0.06f, 0.36f))   // BAKES31
+                : Rig.Part("Filling", Rig.Ball(), Filling(), new Vector3(BowlX, 0.11f, 0.02f), new Vector3(0.38f, 0.15f, 0.38f), null, false, true);
             _source = Rig.Part("Source", Rig.Tool(Model.Pour ? "jug" : "cup"), place.metal, new Vector3(SourceX, 0f, 0.02f), Model.Pour ? new Vector3(0.34f, 0.32f, 0.3f) : new Vector3(0.34f, 0.16f, 0.3f), null, true);
 
             _gaugeX = Mathf.Min(500f, Rig.HalfWidth - 80f); _gaugeY = 190f;

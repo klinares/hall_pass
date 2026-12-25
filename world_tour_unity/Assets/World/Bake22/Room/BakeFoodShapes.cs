@@ -193,7 +193,7 @@ namespace WorldTour.World.Bake22
                 case "macaron": Macaron(d, bake, low); break;
                 case "madeleine": Madeleine(d, bake, low); break;
                 case "dog_biscuit": Biscuit(d, bake, low); break;
-                default: return null;
+                default: if (!BakeLaterShapes.Pastry(d, id, bake, low)) return null; break;   // BAKES31
             }
             d.Seat();
             d.Glow = RawGlow * Mathf.Clamp01(1f - bake / 0.7f);
@@ -405,7 +405,7 @@ namespace WorldTour.World.Bake22
             Func<int, Vector2> outline = i =>
             {
                 float a = Ang(i, nu), c = Mathf.Cos(a), s = Mathf.Sin(a);
-                return new Vector2(c * 0.100f, s * 0.066f * (0.78f + 0.22f * c));   // wide at +x, narrow at the hinge (-x)
+                return new Vector2(c * 0.100f, s * 0.070f * (0.42f + 0.58f * Mathf.Pow(Mathf.Max(0f, 0.5f + 0.5f * c), 0.7f)));   // wide at +x, narrow at the hinge (-x)
             };
             var pos = new Vector3[nu, nv]; var to = new float[nu, nv];
             for (int j = 0; j < nv; j++)
@@ -414,12 +414,12 @@ namespace WorldTour.World.Bake22
                     float rho = 1f - j / (float)(nv - 1);
                     Vector2 o = outline(i) * rho;
                     float fan = Mathf.Atan2(o.y, o.x + 0.118f);                     // angle seen from just behind the hinge
-                    float rib = Mathf.Sqrt(Mathf.Abs(Mathf.Cos(fan * 13f)));
+                    float rib = Mathf.Sqrt(Mathf.Abs(Mathf.Cos(fan * 16f)));
                     float dome = Mathf.Sqrt(Mathf.Max(0f, 1f - rho * rho * 0.93f));
                     float reach = Mathf.Clamp01((o.x + 0.095f) / 0.08f);
-                    float y = 0.012f + 0.040f * dome * (0.55f + 0.45f * reach) * Rise(bake) + 0.014f * (rib - 0.7f) * reach * Mathf.Min(1f, (1f - rho) * 3f + 0.45f);
+                    float y = 0.012f + 0.038f * dome * (0.55f + 0.45f * reach) * Rise(bake) + 0.022f * (rib - 0.7f) * reach * Mathf.Min(1f, (1f - rho) * 3f + 0.45f);
                     pos[i, j] = new Vector3(o.x, y, o.y);
-                    to[i, j] = Mathf.Clamp01(0.02f + 0.80f * Mathf.Pow(rho, 4f) + 0.42f * rib * reach);
+                    to[i, j] = Mathf.Clamp01(0.02f + 0.80f * Mathf.Pow(rho, 4f) + 0.55f * (1f - rib) * reach);   // the grooves browner, so the shell's ribs read
                 }
             var sheet = new BakeFoodData();
             sheet.Grid(nu, nv, (i, j) => pos[i, j], (i, j) => Crust(bake, to[i, j]), Gloss(bake) * 0.7f, 0.4f);
@@ -453,19 +453,19 @@ namespace WorldTour.World.Bake22
             // a shaft with rounded corners, and four round knobs that stand a little proud of it
             var poly = new[] { new Vector2(-0.085f, -0.027f), new Vector2(0.085f, -0.027f), new Vector2(0.085f, 0.027f), new Vector2(-0.085f, 0.027f) };
             var bar = new BakeFoodData();
-            Slab(bar, low ? 32 : 56, a => Ray(poly, a), h * 0.93f, 0.005f, (j, i) => Crust(bake, to[j] * 0.8f), 0.1f, 0.3f);
+            Slab(bar, low ? 32 : 56, a => Ray(poly, a), h * 0.93f, 0.005f, (j, i) => BakeLaterShapes.Pumpkin(bake, to[j] * 0.8f), 0.1f, 0.3f);   // BAKES31
             d.Add(bar, Vector3.zero);
             for (int k = 0; k < 4; k++)
             {
                 var knob = new BakeFoodData();
-                Slab(knob, low ? 14 : 24, a => 0.033f, h + 0.0004f * k, 0.008f, (j, i) => Crust(bake, to[j]), 0.1f, 0.3f);
+                Slab(knob, low ? 14 : 24, a => 0.033f, h + 0.0004f * k, 0.008f, (j, i) => BakeLaterShapes.Pumpkin(bake, to[j]), 0.1f, 0.3f);   // BAKES31
                 d.Add(knob, new Vector3((k < 2 ? -1f : 1f) * 0.082f, 0f, (k % 2 == 0 ? -1f : 1f) * 0.028f));
             }
             // three pricked dots
             foreach (float x in new[] { -0.04f, 0f, 0.04f })
             {
                 var dot = new BakeFoodData();
-                Blob(dot, 8, 3, new Vector3(0.006f, 0.0015f, 0.006f), Crust(bake, 1f) * 0.8f, 0.05f, 0f);
+                Blob(dot, 8, 3, new Vector3(0.006f, 0.0015f, 0.006f), BakeLaterShapes.Pumpkin(bake, 1f) * 0.8f, 0.05f, 0f);   // BAKES31
                 d.Add(dot, new Vector3(x, h * 0.93f, 0f));
             }
         }
@@ -896,7 +896,7 @@ namespace WorldTour.World.Bake22
                     }
                     d.Glow = 0.5f;
                     break;
-                default: return null;
+                default: return BakeLaterShapes.Tool(id);   // BAKES31
             }
             d.Seat();
             return d;

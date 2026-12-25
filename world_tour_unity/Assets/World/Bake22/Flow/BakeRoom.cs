@@ -203,7 +203,7 @@ namespace WorldTour.World.Bake22
                 sub.Add(BakeText.Show(r.French) + " = " + BakeText.Show(r.English));
             }
             foreach (BakeRecipe r in _data.Recipes)
-                if ((!r.Later || BakeRules.LaterRecipes) && !BakeRules.Open(r, st.Stars)) sub.Add(BakeText.Show(r.French) + ": " + _data.Line("locked.stars", "n", N(BakeRules.StarsNeeded(r.Id))));
+                if (BakeRules.Offered(r) && !BakeRules.Open(r, st.Stars)) sub.Add(BakeText.Show(r.French) + ": " + _data.Line("locked.stars", "n", N(BakeRules.StarsNeeded(r.Id))));
             bs.Add(new Btn(_data.Line("btn.close"), null, true));
             Card(Title, _data.Line("start.title"), string.Join("\n", sub), bs);
         }
@@ -217,6 +217,7 @@ namespace WorldTour.World.Bake22
             _size = BakeRules.OrderSize(_recipe, BakeRules.LevelOf(Blob, BakeRules.SkillFor(_recipe)), st.Bakes / open.Count);
             _customer = _data.Customers.Count > 0 ? _data.Customers[st.Bakes % _data.Customers.Count] : null;
             _order = true;
+            _customer = BakeLater.Customer(_data, _recipe, _customer);   // BAKES31: dog biscuits are for dogs only
             _s = S.Customer;
             _opened = true;   // she waits, in card mode, while the customer walks in
             Debug.Log("B22_ORDER recipe=" + _recipe.Id + " size=" + _size + " customer=" + (_customer != null ? _customer.Id : "none"));
@@ -320,7 +321,7 @@ namespace WorldTour.World.Bake22
             _camTo = null;
             try
             {
-                _runner = BakeWire.MakeStep != null ? BakeWire.MakeStep(spec.Kind) : null;
+                _runner = BakeWire.MakeStep != null ? Bench.LaterSteps.Make(spec) ?? BakeWire.MakeStep(spec.Kind) : null;   // BAKES31
                 if (_runner != null) { _runner.Begin(_place, spec, Line, r => { if (token == _token) _pendingResult = r; }); Overlay(false); }
             }
             catch (Exception e) { Debug.LogException(e); StopStep(); Overlay(true); }

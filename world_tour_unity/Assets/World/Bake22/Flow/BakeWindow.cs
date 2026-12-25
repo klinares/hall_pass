@@ -32,7 +32,7 @@ namespace WorldTour.World.Bake22
                 GameObject p = BakeWire.Meshes.Pastry(st.Window[i].Recipe, st.Window[i].Look, 1f, holder);
                 if (p == null) { Object.Destroy(holder.gameObject); continue; }
                 Dress(holder.gameObject, plain);
-                Fit(holder, SlotAt(buildingX, i), Width, Depth);
+                Fit(holder, SlotAt(buildingX, i), Width * BakeLater.WindowShare(st.Window[i].Recipe), Depth * BakeLater.WindowShare(st.Window[i].Recipe));   // BAKES31
                 OverGlass(holder.gameObject);
                 // long thin things vanish from the street: a plumper one in the window; the others stand a little taller too
                 holder.localScale = Vector3.Scale(holder.localScale, st.Window[i].Recipe == "baguette" || st.Window[i].Recipe == "eclair" ? new Vector3(1f, 2.1f, 1.8f) : new Vector3(1f, 1.35f, 1.1f));

@@ -33,6 +33,7 @@ namespace WorldTour.World.Bake22.Bench
             Hinted = false; FirstTry = true; _finishing = false; _demoNow = false; _idle = 0f; _held = null; Gesture.Abort();
             BakeSession.Enter(spec);
             Rig = new BenchRig(place, line);
+            Rig.ForDogs(spec);   // BAKES31
             Application.focusChanged += OnFocus;
             Build();
             Rig.Worktop(spec.Kind);

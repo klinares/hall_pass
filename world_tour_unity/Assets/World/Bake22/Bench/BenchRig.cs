@@ -236,8 +236,11 @@ namespace WorldTour.World.Bake22.Bench
         }
 
         public Mesh Tool(string id) { return Meshes != null ? Meshes.Tool(id) : null; }
-        public Mesh Ball() { return Meshes != null ? Meshes.DoughBall() : null; }
-        public Mesh Sheet(float w, float d, int layers) { return Meshes != null ? Meshes.DoughSheet(w, d, layers) : null; }
+        // BAKES31: the dog biscuit is flour, pumpkin and egg: its dough is pumpkin orange and no butter stands on the table
+        bool _dog, _pumpkin;
+        public void ForDogs(StepSpec spec) { _dog = spec.RecipeId == "dog_biscuit"; _pumpkin = _dog && spec.Kind != StepKind.Measure; }   // the measured heap is flour
+        public Mesh Ball() { return _pumpkin ? Tool("pumpkin_ball") : Meshes != null ? Meshes.DoughBall() : null; }
+        public Mesh Sheet(float w, float d, int layers) { return _pumpkin ? Tool(w > 0.5f ? "pumpkin_sheet" : "pumpkin_piece") : Meshes != null ? Meshes.DoughSheet(w, d, layers) : null; }
         public Mesh Tri() { return Meshes != null ? Meshes.Triangle() : null; }
 
         /// <summary>The bounds of everything under <paramref name="t"/>, in the space of <paramref name="space"/>.</summary>
@@ -419,7 +422,10 @@ namespace WorldTour.World.Bake22.Bench
         {
             switch (kind)
             {
-                case StepKind.Measure: Prop("rolling_pin", -0.84f, 0.13f, 84f, 0.50f); Prop("cloth", -0.72f, 0.39f, 8f, 0.25f); Prop("butter_dish", 0.70f, 0.39f, 0f, 0.21f); break;
+                case StepKind.Measure:   // BAKES31: the dog's egg stands where the number card does not cover it
+                    Prop("rolling_pin", -0.84f, 0.13f, 84f, 0.50f); Prop("cloth", -0.72f, 0.39f, 8f, 0.25f);
+                    if (_dog) Prop("egg", 0.02f, 0.39f, 0f, 0.13f); else Prop("butter_dish", 0.70f, 0.39f, 0f, 0.21f);
+                    break;
                 case StepKind.Knead: Prop("flour", 0.02f, 0.34f, 0f, 0.34f); Prop("flour", -0.46f, -0.12f, 30f, 0.24f); Prop("rolling_pin", 0.80f, 0.06f, 96f, 0.56f); Prop("cloth", -0.72f, 0.36f, -10f, 0.25f); break;
                 case StepKind.Fold: Prop("flour", -0.30f, 0.38f, 0f, 0.34f); Prop("rolling_pin", -0.82f, 0.02f, 86f, 0.52f); Prop("butter_dish", 0.76f, 0.35f, 0f, 0.21f); break;
                 case StepKind.Cut: Prop("flour", 0.34f, 0.37f, 0f, 0.34f); Prop("rolling_pin", -0.82f, 0.02f, 93f, 0.52f); break;
@@ -485,6 +491,10 @@ namespace WorldTour.World.Bake22.Bench
             if (show)
             {
                 _ring.anchoredPosition = from;
+                // BAKES31: on a button with a long label (almond flour) the ring is stretched round the words, never across them
+                var around = new Vector2(120f, 120f);
+                for (int i = 0; i < Buttons.Count; i++) { var b = Buttons[i]; if (b.Shown && b.At == from && b.Text != null && b.Text.preferredWidth > 96f) around.x = b.Text.preferredWidth + 90f; }
+                if (_ring.sizeDelta != around) _ring.sizeDelta = around;
                 float s = Still ? 1f : 1f + 0.08f * Mathf.Sin(_clock * 4f);
                 _ring.localScale = new Vector3(s, s, 1f);
                 if (demo)

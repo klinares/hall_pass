@@ -165,7 +165,7 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
     { return Reg(Plain("t12_" + name, Hex(hex), smooth, metal)); }
 
     // ground
-    static Material mCobble, mBrickPave, mSidewalk, mCurb, mGrass, mGrassHill, mPath, mSand, mDirt, mWater, mRoad, mFieldA, mFieldB, mFieldC;
+    static Material mCobble, mBrickPave, mSidewalk, mCurb, mGrass, mGrassHill, mPath, mSand, mDirt, mWater, mFall, mRoad, mFieldA, mFieldB, mFieldC;
     // walls
     static Material mBrickRed, mBrickMix, mBrickOld, mBrickTan, mSidingPink, mPlasterYellow, mPlasterTan, mPlasterPale, mPlasterMint, mStone, mTrimWhite, mTrimCream,
         mPlasterPeach, mPlasterBlue, mPlasterLilac;
@@ -211,6 +211,7 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
         mSand = P("sand", "sand", "#fff3dc", 2.5f, 1f, 0.6f);
         mDirt = P("dirt", "sand", "#c9a27a", 2.5f, 1f, 0.5f);
         mWater = Reg(Plain("t12_water", Hex("#25505e"), 0.97f));   // 12.2 (TOWN12c): darker, so the sky's reflection reads
+        mFall = Reg(Plain("t12_water_fall", Hex("#b9dcea"), 0.95f));   // BUILD32: falling water, pale and glossy
 
         mBrickRed = P("brick_red", "brick_red3", "#ffffff", 2f);
         mBrickMix = P("brick_mix", "brick_mix", "#ffffff", 2f);
@@ -3028,8 +3029,18 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
         g[mWater].Lathe(m, new[] { V2(2.38f, 0.5f), V2(0, 0.5f) }, 32);
         g[mStone].Lathe(m, new[] { V2(0, 0.3f), V2(0.45f, 0.3f), V2(0.45f, 0.3f), V2(0.3f, 1.0f), V2(0.25f, 1.4f), V2(0.25f, 1.4f), V2(1.2f, 1.5f), V2(1.3f, 1.7f), V2(1.3f, 1.7f), V2(1.1f, 1.72f), V2(1.1f, 1.72f), V2(0.2f, 1.6f), V2(0.2f, 1.6f), V2(0.18f, 2.2f), V2(0.6f, 2.3f), V2(0.62f, 2.45f), V2(0.62f, 2.45f), V2(0.15f, 2.45f), V2(0.15f, 2.45f), V2(0.1f, 2.9f), V2(0.16f, 3.0f), V2(0, 3.1f) }, 24);
         g[mWater].Lathe(m, new[] { V2(1.12f, 1.66f), V2(0, 1.66f) }, 24);
-        // falling water: thin translucent-looking sheets as pale columns
-        for (int i = 0; i < 12; i++) { float a = i * 30f * Mathf.Deg2Rad; Rod(g[cWhite], c + V(Mathf.Sin(a) * 1.28f, 1.62f, Mathf.Cos(a) * 1.28f), c + V(Mathf.Sin(a) * 1.5f, 0.55f, Mathf.Cos(a) * 1.5f), 0.05f, 1); }
+        // falling water: thin pale streams that leave the upper bowl's lip almost level and curve down, finer as they fall, each with a small ring where it lands
+        for (int i = 0; i < 16; i++)
+        {
+            float a = i * 22.5f * Mathf.Deg2Rad; Vector3 o = V(Mathf.Sin(a), 0, Mathf.Cos(a));
+            Vector3 last = c + o * 1.28f + V(0, 1.7f, 0);
+            for (int k = 1; k <= 6; k++)
+            {
+                float u = k / 6f; Vector3 next = c + o * (1.28f + 0.3f * u) + V(0, 1.7f - 1.19f * u * u, 0);
+                Rod(g[mFall], last, next, 0.024f - 0.0022f * k); last = next;
+            }
+            g[mFall].Ball(c + o * 1.58f + V(0, 0.505f, 0), V(0.15f, 0.018f, 0.15f), 8);
+        }
         Mark(c, 3f);
     }
 
@@ -3171,12 +3182,14 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
         Mailbox(g, V(-9.5f, Kerb, StreetS - 0.9f), 0f, cRed);
         // the pink tour bus at the stop, heading east
         { var bg = new Group("Fade12_Bus", t, false); Bus(bg, V(26f, 0, 12.8f), 90f); bg.FlushAs("Fade12_Bus"); }   // 12.2 (TOWN12e): one renderer the follow camera can fade
+        s_PlanterFade = g.parent;   // BUILD32: these fade too (the lamp at x 4.9, z 3.5 stood in front of her)
         for (int i = 4; i < 40; i += 7)   // lamps and benches along the curved street's park-side walk
         {
             Vector3 q = s_Curve[i] + OffsetDir(i) * -6.9f; q.y = Kerb;
             if (q.z > StreetS - 1f) continue;
             if ((i / 7) % 2 == 0) Lamp(g, q); else Bench(g, q, Mathf.Atan2(OffsetDir(i).x, OffsetDir(i).z) * Mathf.Rad2Deg);
         }
+        s_PlanterFade = null;
         // a few parked bikes and a cargo bike on the road edge
         Bike(g, V(-4f, 0, StreetN - 1.1f), 80f, cYellow); Bike(g, V(30f, 0, StreetS + 1.2f), 95f, cBlue);
         g.Flush();

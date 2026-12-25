@@ -96,6 +96,7 @@ namespace WorldTour.World
             // 3) the follow camera's fade bank takes the twins of this overlay's materials
             var follow = Camera.main != null ? Camera.main.GetComponent<FollowCamera>() : FindFirstObjectByType<FollowCamera>();
             if (follow != null && follow.fadeBank != null && fadeBank != null) { follow.fadeBank.AddFrom(fadeBank); _joined = follow.fadeBank; }
+            SnowSoftEdge.Apply(transform, fadeBank);   // SNOW28: the kerb snow thins out instead of ending in a hard line
             ApplySwaps();
             var tb = transform.Find("XmasTree/XmasTree_Block"); if (tb != null) Debug.Log("WT_XMAS_TREE x=" + tb.position.x.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " z=" + tb.position.z.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));
             Debug.Log("WT_XMAS12 overlay hidden=" + _hidden + " swapRenderers=" + _renderers.Count + " swapMaterials=" + fromSet.Count + " bankTwins=" + (fadeBank != null ? fadeBank.twins.Length : 0)

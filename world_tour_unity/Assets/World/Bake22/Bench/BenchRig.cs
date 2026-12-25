@@ -10,7 +10,7 @@ using WorldTour.Game.Ui;
 
 namespace WorldTour.World.Bake22.Bench
 {
-    /// <summary>Named sound events. Only those with a fitting sound already in the game make a noise; the rest are silent until one is chosen.</summary>
+    /// <summary>Named sound events. Only those with a fitting sound already in the game make a noise; the rest are silent.</summary>
     public static class BenchSound
     {
         public static Action<string> Heard;   // tests, and whoever adds the real sounds
@@ -20,6 +20,10 @@ namespace WorldTour.World.Bake22.Bench
             if (!Application.isPlaying) return;
             if (name == "pop") Sfx.Play(SfxId.Pop, 0.8f);
             else if (name == "tap") Sfx.Play(SfxId.Tap, 0.6f);
+            else if (name == "scoop" || name == "pour") Snd.Play("cafe.cup");
+            else if (name == "golden") Snd.Play("cafe.oven");
+            else if (name == "oven" || name == "arrive") Snd.Play("door");
+            else if (name == "serve") Snd.Play("cafe.bell");
         }
         public static void Scoop() { Event("scoop"); }
         public static void Pour() { Event("pour"); }
@@ -29,6 +33,9 @@ namespace WorldTour.World.Bake22.Bench
         public static void Oven() { Event("oven"); }
         public static void Pop() { Event("pop"); }
         public static void Tap() { Event("tap"); }
+        public static void Golden() { Event("golden"); }
+        public static void Arrive() { Event("arrive"); }
+        public static void Serve() { Event("serve"); }
     }
 
     /// <summary>What one bake carries from step to step (how baked, the slashes, the toppings).</summary>

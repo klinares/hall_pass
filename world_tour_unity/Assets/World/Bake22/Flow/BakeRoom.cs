@@ -490,6 +490,7 @@ namespace WorldTour.World.Bake22
         {
             _opened = true;
             _s = S.Serving;
+            Bench.BenchSound.Serve();
             EndBench();
             _game.BeginCard();
             _game.Player.Place(_serveSpot);
@@ -577,6 +578,7 @@ namespace WorldTour.World.Bake22
                 var body = Instantiate(people[pick % people.Length], _guest.transform);
                 body.transform.localPosition = Vector3.zero; body.transform.localRotation = Quaternion.identity;
                 _guest.SetActive(true);
+                Bench.BenchSound.Arrive();
                 _guestAnim = _guest.GetComponentInChildren<Animator>();
                 _guestOut = false;
                 _guestTo = _counterSpot; _guestGoing = true; _guestThen = then;

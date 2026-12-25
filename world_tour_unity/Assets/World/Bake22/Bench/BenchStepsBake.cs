@@ -414,7 +414,7 @@ namespace WorldTour.World.Bake22.Bench
         {
             bool wasGolden = Model.Level >= 0.999f;
             Model.Tick(dt);
-            if (!wasGolden && Model.Level >= 0.999f && Model.InOven) { Rig.ShowHint("oven.golden"); BenchSound.Pop(); }
+            if (!wasGolden && Model.Level >= 0.999f && Model.InOven) { Rig.ShowHint("oven.golden"); BenchSound.Golden(); }
             if (Mathf.Abs(Model.Level - _shownBake) >= 0.02f || (Model.Level >= 1f && _shownBake < 1f))
             {
                 _shownBake = Model.Level;

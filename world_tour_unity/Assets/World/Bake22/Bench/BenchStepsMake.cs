@@ -149,7 +149,7 @@ namespace WorldTour.World.Bake22.Bench
     {
         public KneadModel Model { get; private set; }
         Transform _dough;
-        readonly Transform[] _lumps = new Transform[10];
+        readonly Transform[] _lumps = new Transform[6];
         Image _bar;
         float _squash, _vel, _yaw;
         Vector2 _offset;
@@ -164,10 +164,10 @@ namespace WorldTour.World.Bake22.Bench
             Rig.Part("Ball", Rig.Ball(), Rig.Place.dough, Vector3.zero, new Vector3(0.52f, 0.22f, 0.46f), turn);
             for (int i = 0; i < _lumps.Length; i++)
             {
-                float a = i * 2.4f, r = 0.05f + 0.016f * i;
+                float a = i * 2.4f, r = 0.04f + 0.024f * i;
                 float x = Mathf.Cos(a) * r, z = Mathf.Sin(a) * r;
-                float y = 0.22f * Mathf.Sqrt(Mathf.Max(0f, 1f - (x * x) / (0.26f * 0.26f) - (z * z) / (0.23f * 0.23f))) * 0.5f + 0.082f;
-                _lumps[i] = Rig.Part("Lump", Rig.Ball(), Rig.Place.dough, new Vector3(x, y, z), new Vector3(0.075f, 0.038f, 0.075f), turn);
+                float y = 0.22f * Mathf.Sqrt(Mathf.Max(0f, 1f - (x * x) / (0.26f * 0.26f) - (z * z) / (0.23f * 0.23f))) * 0.5f + 0.074f;
+                _lumps[i] = Rig.Part("Lump", Rig.Ball(), Rig.Place.dough, new Vector3(x, y, z), new Vector3(0.12f, 0.036f, 0.11f), turn);
             }
             var back = BenchRig.Image(Rig.Ui, "BarBack", null, BenchRig.Cream, new Vector2(0f, 60f), new Vector2(520f, 40f));
             _bar = BenchRig.Image(back.rectTransform, "Bar", null, BenchRig.Sage, new Vector2(-250f, 20f), new Vector2(0f, 24f));
@@ -208,7 +208,7 @@ namespace WorldTour.World.Bake22.Bench
             float rough = 1f - Model.Smooth;
             for (int i = 0; i < _lumps.Length; i++)
             {
-                float s = Mathf.Clamp01(rough * 1.6f - i * 0.06f);
+                float s = Mathf.Clamp01(rough * 1.6f - i * 0.09f);
                 _lumps[i].gameObject.SetActive(s > 0.02f);
                 _lumps[i].localScale = new Vector3(s, s, s);
             }

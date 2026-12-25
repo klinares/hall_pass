@@ -50,6 +50,7 @@ namespace WorldTour.World.Bake22.Bench
             {
                 var at = new Vector2(BenchLayout.RowX(i, _tray.Length, Pitch), 72f);
                 _tray[i] = Rig.Button("top" + i, "", at, new Vector2(Pitch - 12f, 108f), BenchRig.Cream);
+                BenchRig.Image(_tray[i].Rt, "Rim", BenchRig.Disc(), new Color(BenchRig.Ink.r, BenchRig.Ink.g, BenchRig.Ink.b, 0.5f), new Vector2(0f, 68f), new Vector2(58f, 58f));   // so the cream shows on the cream button
                 BenchRig.Image(_tray[i].Rt, "Icon", BenchRig.Disc(), Icon[i], new Vector2(0f, 68f), new Vector2(52f, 52f));
                 var text = Rig.Label(_tray[i].Rt, Rig.Line("top." + BenchLook.MeshIds[i]), new Vector2(0f, 20f), new Vector2(Pitch - 16f, 34f), 20f, BenchRig.Ink);
                 text.enableWordWrapping = false;

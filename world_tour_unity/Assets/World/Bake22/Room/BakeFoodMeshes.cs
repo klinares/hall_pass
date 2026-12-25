@@ -68,7 +68,7 @@ namespace WorldTour.World.Bake22
             {
                 uv0.Add(Vector2.zero);
                 uv1.Add(new Vector4(0f, 0f, d.Surf[i].x, 0f));
-                uv2.Add(new Vector4(1f, 0.10f, d.Surf[i].y, 0f));
+                uv2.Add(new Vector4(1f, 0.10f, d.Surf[i].y, d.Glow));
                 cols.Add(d.C[i]);
             }
             m.SetVertices(d.V); m.SetNormals(d.N); m.SetColors(cols); m.SetUVs(0, uv0); m.SetUVs(1, uv1); m.SetUVs(2, uv2);

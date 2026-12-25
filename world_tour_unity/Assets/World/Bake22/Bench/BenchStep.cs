@@ -35,6 +35,7 @@ namespace WorldTour.World.Bake22.Bench
             Rig = new BenchRig(place, line);
             Application.focusChanged += OnFocus;
             Build();
+            Rig.Worktop(spec.Kind);
             Rig.Header(spec.LineId);
         }
 

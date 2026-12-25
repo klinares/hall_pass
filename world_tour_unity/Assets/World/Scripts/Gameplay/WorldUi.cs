@@ -977,6 +977,9 @@ namespace WorldTour.World.Gameplay
         /// ART-A: feedback for an answer, called from the answer's own click (before or after the next card opens). Right: a small burst of confetti flies from the button just pressed.
         /// Wrong: the new card gives a short shake, no red. Nothing under reduce motion; a handful of rects, no per-frame allocation.
         /// </summary>
+        /// <summary>BAKE22: the button that takes the focus on the card just opened (the first otherwise): the one Enter and E press.</summary>
+        public void FocusButton(int i) { if (_buttons.Count > 0) _focus = Mathf.Clamp(i, 0, _buttons.Count - 1); }
+
         public void Cheer(bool right)
         {
             if (right) LifeRoster.Happy();   // LIFE1: a small happy move (the director checks reduce motion)

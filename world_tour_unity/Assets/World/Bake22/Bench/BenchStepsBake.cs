@@ -24,7 +24,7 @@ namespace WorldTour.World.Bake22.Bench
             _triangles = (Spec.RecipeId ?? "").ToLowerInvariant().Contains("croissant");
             Plane = H;
             var place = Rig.Place;
-            _sheet = Rig.Part("Sheet", Rig.Sheet(W, D, 1), place.dough, Vector3.zero, new Vector3(W, H, D));
+            _sheet = Rig.Part("Sheet", Rig.Sheet(W, D, _triangles ? 1 : 0), place.dough, Vector3.zero, new Vector3(W, H, D));
             _lines = Group("Lines"); _pieces = Group("Pieces"); _marks = Group("Marks");
             _preview = Rig.Part("Preview", null, place.wood, new Vector3(0f, H, 0f), new Vector3(0.012f, 0.006f, 1f));
             _preview.gameObject.SetActive(false);
@@ -87,7 +87,7 @@ namespace WorldTour.World.Bake22.Bench
                         t.localRotation = Quaternion.Euler(0f, i % 2 == 0 ? 0f : 180f, 0f);
                         if (i % 2 == 1) t.localPosition += new Vector3(0f, 0.002f, 0f);
                     }
-                    else Rig.Part("Piece", Rig.Sheet(W / Model.Pieces, D, 1), Rig.Place.dough, new Vector3(x + spread, 0f, 0f), new Vector3(Mathf.Max(0.01f, w - 0.006f), H, D), _pieces);
+                    else Rig.Part("Piece", Rig.Sheet(W / Model.Pieces, D, 0), Rig.Place.dough, new Vector3(x + spread, 0f, 0f), new Vector3(Mathf.Max(0.01f, w - 0.006f), H, D), _pieces);
                 }
             }
             float left = -W * 0.5f;
@@ -191,10 +191,16 @@ namespace WorldTour.World.Bake22.Bench
                     _tinDough = Rig.Part("Shell", Rig.Ball(), place.dough, new Vector3(a.x, 0.02f, a.y), new Vector3(0.6f, 0.06f, 0.6f));
                     continue;
                 }
+                if (Model.Slashed)
+                {
+                    // a loaf starts as a soft, round lump that her drags roll out long
+                    _flat[i] = Rig.Part("Lump", Rig.Ball(), place.dough, new Vector3(a.x, 0f, a.y), LumpSize(0f));
+                    continue;
+                }
                 // the flat piece hangs from its far end, so rolling takes it up from the near end
                 var holder = new GameObject("Flat").transform; holder.SetParent(Rig.Root, false);
                 holder.localPosition = new Vector3(a.x, 0f, a.y + Model.HalfD);
-                Rig.Part("Dough", triangle ? Rig.Tri() : Rig.Sheet(Model.HalfW * 1.6f, Model.HalfD * 2f, 1), place.dough, new Vector3(0f, 0f, -Model.HalfD),
+                Rig.Part("Dough", triangle ? Rig.Tri() : Rig.Sheet(Model.HalfW * 1.6f, Model.HalfD * 2f, 0), place.dough, new Vector3(0f, 0f, -Model.HalfD),
                     new Vector3(Model.HalfW * (triangle ? 1.9f : 1.5f), 0.03f, Model.HalfD * 2f), holder);
                 _flat[i] = holder;
                 _roll[i] = Rig.Part("Roll", Rig.Ball(), place.dough, new Vector3(a.x, 0f, a.y - Model.HalfD), new Vector3(Model.HalfW * 1.6f, 0.1f, 0.1f));
@@ -202,10 +208,13 @@ namespace WorldTour.World.Bake22.Bench
             }
         }
 
+        /// <summary>A baguette's dough, <paramref name="r"/> 0 a round lump, 1 rolled out long (the part's mesh is already that size at 0).</summary>
+        Vector3 LumpSize(float r) { return new Vector3(Model.HalfW * Mathf.Lerp(1.8f, 1.05f, r), Mathf.Lerp(0.13f, 0.085f, r), Model.HalfD * Mathf.Lerp(1.15f, 1.9f, r)); }
+
         void Finished(int i)
         {
             Vector2 a = Model.At[i];
-            if (Model.Press) BenchRig.Kill(_tinDough.gameObject); else { _flat[i].gameObject.SetActive(false); _roll[i].gameObject.SetActive(false); }
+            if (Model.Press) BenchRig.Kill(_tinDough.gameObject); else { _flat[i].gameObject.SetActive(false); if (_roll[i] != null) _roll[i].gameObject.SetActive(false); }
             GameObject pastry;
             var h = Rig.Pastry(Spec.RecipeId, "", 0f, Rig.Root, out pastry);
             // baguettes lie away from her on the bench: the long side (local x) is turned to z
@@ -254,6 +263,12 @@ namespace WorldTour.World.Bake22.Bench
                 if (Model.Press)
                 {
                     _tinDough.localScale = new Vector3(0.6f + 0.55f * r + sq, 3f - 2f * r - sq * 3f, 0.6f + 0.55f * r + sq);
+                    continue;
+                }
+                if (Model.Slashed)
+                {
+                    Vector3 at0 = LumpSize(0f), now = LumpSize(r);
+                    _flat[i].localScale = new Vector3(now.x / at0.x + sq, now.y / at0.y - sq, now.z / at0.z);
                     continue;
                 }
                 _flat[i].localScale = new Vector3(1f, 1f, 1f - 0.85f * r);

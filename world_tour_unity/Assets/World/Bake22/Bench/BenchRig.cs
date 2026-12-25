@@ -92,12 +92,17 @@ namespace WorldTour.World.Bake22.Bench
         int _nextPuff, _sw, _sh;
         float _scale = 1f, _clock;
 
-        static Sprite s_disc, s_ring;
+        static Sprite s_disc, s_ring, s_undo;
         static Mesh s_box;
 
         static BenchRig s_current;
         /// <summary>A card of the game is up (or gone): the bench's screen pieces are under the card's canvas order, so they step out of its way.</summary>
-        public static void Cover(bool covered) { if (s_current != null && s_current._canvas != null) s_current._canvas.enabled = !covered; }
+        public static void Cover(bool covered)
+        {
+            if (s_current == null || s_current._canvas == null) return;
+            s_current._canvas.enabled = !covered;
+            if (s_current._fx != null) s_current._fx.enabled = !covered;   // the ring and finger are a canvas of their own, which stayed up over the card
+        }
 
         public BenchRig(BakeBenchPlace place, Func<string, string> line)
         {
@@ -362,9 +367,68 @@ namespace WorldTour.World.Bake22.Bench
         /// <summary>An arrow curling back, for undo: no word needed.</summary>
         public void UndoIcon(BenchButton b)
         {
-            Image(b.Rt, "Loop", RingSprite(), Ink, new Vector2(0f, b.Size.y * 0.5f), new Vector2(50f, 50f));
-            Image(b.Rt, "Gap", null, b.Colour, new Vector2(-18f, b.Size.y * 0.5f - 16f), new Vector2(24f, 26f));
-            for (int i = 0; i < 6; i++) Image(b.Rt, "Head", null, Ink, new Vector2(-22f + i * 3f, b.Size.y * 0.5f - 6f), new Vector2(3.5f, 24f - i * 4f));
+            Image(b.Rt, "Undo", UndoSprite(), Ink, new Vector2(0f, b.Size.y * 0.5f), new Vector2(64f, 64f));
+        }
+
+        /// <summary>Three quarters of a ring, open at the top left, with its head there pointing back the way it came.</summary>
+        static Sprite UndoSprite()
+        {
+            if (s_undo != null) return s_undo;
+            const int n = 64;
+            const float cx = 32f, cy = 29f, mid = 18f, half = 4f, end = 150f * Mathf.Deg2Rad;
+            // the head: its base across the ring at the open end, its tip on along the ring
+            var radial = new Vector2(Mathf.Cos(end), Mathf.Sin(end));
+            var tangent = new Vector2(-radial.y, radial.x);
+            var foot = new Vector2(cx, cy) + radial * mid;
+            Vector2 a = foot + radial * 11f, c = foot - radial * 11f, tip = foot + tangent * 17f;
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float cover = 0f;
+                    for (int sy = 0; sy < 3; sy++)
+                        for (int sx = 0; sx < 3; sx++)
+                        {
+                            var p = new Vector2(x + (sx + 0.5f) / 3f, y + (sy + 0.5f) / 3f);
+                            float dx = p.x - cx, dy = p.y - cy, r = Mathf.Sqrt(dx * dx + dy * dy), ang = Mathf.Atan2(dy, dx) * Mathf.Rad2Deg;
+                            bool ring = Mathf.Abs(r - mid) <= half && !(ang > 60f && ang < 150f);
+                            float d1 = Side(p, a, c), d2 = Side(p, c, tip), d3 = Side(p, tip, a);
+                            bool head = !((d1 < 0f || d2 < 0f || d3 < 0f) && (d1 > 0f || d2 > 0f || d3 > 0f));
+                            if (ring || head) cover += 1f / 9f;
+                        }
+                    px[y * n + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(cover) * 255f));
+                }
+            tex.SetPixels32(px); tex.Apply(false, true);
+            s_undo = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f));
+            s_undo.hideFlags = HideFlags.DontSave;
+            return s_undo;
+        }
+
+        static float Side(Vector2 p, Vector2 a, Vector2 b) { return (p.x - b.x) * (a.y - b.y) - (a.x - b.x) * (p.y - b.y); }
+
+        /// <summary>A few of a baker's things at the edges of the marble, out of the way of her hands: different ones at different steps.</summary>
+        public void Worktop(StepKind kind)
+        {
+            switch (kind)
+            {
+                case StepKind.Measure: Prop("rolling_pin", -0.84f, 0.13f, 84f, 0.50f); Prop("cloth", -0.72f, 0.39f, 8f, 0.25f); Prop("butter_dish", 0.70f, 0.39f, 0f, 0.21f); break;
+                case StepKind.Knead: Prop("flour", 0.02f, 0.34f, 0f, 0.34f); Prop("flour", -0.46f, -0.12f, 30f, 0.24f); Prop("rolling_pin", 0.80f, 0.06f, 96f, 0.56f); Prop("cloth", -0.72f, 0.36f, -10f, 0.25f); break;
+                case StepKind.Fold: Prop("flour", -0.30f, 0.38f, 0f, 0.34f); Prop("rolling_pin", -0.82f, 0.02f, 86f, 0.52f); Prop("butter_dish", 0.76f, 0.35f, 0f, 0.21f); break;
+                case StepKind.Cut: Prop("flour", 0.34f, 0.37f, 0f, 0.34f); Prop("rolling_pin", -0.82f, 0.02f, 93f, 0.52f); break;
+                case StepKind.Shape: Prop("flour", -0.02f, 0.43f, 0f, 0.34f); Prop("cloth", 0.77f, 0.38f, -12f, 0.24f); Prop("rolling_pin", -0.86f, -0.04f, 90f, 0.46f); break;
+                case StepKind.Decorate: Prop("cloth", -0.72f, 0.34f, 10f, 0.25f); Prop("butter_dish", 0.73f, 0.34f, 0f, 0.20f); break;
+            }
+        }
+
+        void Prop(string id, float x, float z, float yaw, float width)
+        {
+            Mesh m = Tool(id);
+            if (m == null) return;
+            float depth = width * m.bounds.size.z / Mathf.Max(1e-4f, m.bounds.size.x);
+            float height = width * m.bounds.size.y / Mathf.Max(1e-4f, m.bounds.size.x);
+            var t = Part("Prop_" + id, m, Place.paper, new Vector3(x, 0f, z), new Vector3(width, height, depth), null, true);
+            t.localRotation = Quaternion.Euler(0f, yaw, 0f);
         }
 
         /// <summary>The instruction line across the top.</summary>

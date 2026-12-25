@@ -9,7 +9,7 @@ namespace WorldTour.World.Bake22
     /// The window bay (Town12Builder.Shell) has its glass at z = front + 0.22 and the cake stands behind z = front + 0.55, so the shelf stands between them.</summary>
     public static class BakeWindow
     {
-        public const float ShelfY = 1.02f, ShelfZ = 0.40f, Slot = 0.72f, FirstX = -2.35f, Width = 0.66f, Depth = 0.36f, Lean = 32f;
+        public const float ShelfY = 1.16f, ShelfZ = 0.30f, Slot = 0.72f, FirstX = -2.35f, Width = 0.70f, Depth = 0.48f, Lean = 38f;
 
         /// <summary>Slot i (0 = newest, at the door side) in the world.</summary>
         public static Vector3 SlotAt(float buildingX, int i)
@@ -34,7 +34,8 @@ namespace WorldTour.World.Bake22
                 Dress(holder.gameObject, plain);
                 Fit(holder, SlotAt(buildingX, i), Width, Depth);
                 OverGlass(holder.gameObject);
-                if (st.Window[i].Recipe == "baguette" || st.Window[i].Recipe == "eclair") holder.localScale = Vector3.Scale(holder.localScale, new Vector3(1f, 1.7f, 1.5f));   // long thin things vanish from the street: a plumper one in the window
+                // long thin things vanish from the street: a plumper one in the window; the others stand a little taller too
+                holder.localScale = Vector3.Scale(holder.localScale, st.Window[i].Recipe == "baguette" || st.Window[i].Recipe == "eclair" ? new Vector3(1f, 2.1f, 1.8f) : new Vector3(1f, 1.35f, 1.1f));
                 holder.RotateAround(SlotAt(buildingX, i), Vector3.right, -Lean);   // leaned toward the street, so its top shows
                 made++;
             }

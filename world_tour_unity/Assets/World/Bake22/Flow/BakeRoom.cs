@@ -22,7 +22,11 @@ namespace WorldTour.World.Bake22
     /// </summary>
     public sealed class BakeRoom : MonoBehaviour
     {
-        const float Near = 2.2f, CaseW = 0.34f, CaseD = 0.26f, WalkSpeed = 1.6f;
+        const float Near = 2.2f, DoorNear = 0.9f, CaseW = 0.34f, CaseD = 0.26f, WalkSpeed = 1.6f;
+        /// <summary>The room's camera stands a little nearer than the street's (it showed the ground past the open front, and made the bakery small).</summary>
+        public const float CameraCloser = 0.85f;
+        /// <summary>How long the hand-over is looked at before the thank-you card.</summary>
+        const float HandOverSeconds = 1.15f;
 
         enum S { Idle, Card, Customer, Bench, Case, Serving }
         S _s = S.Idle;
@@ -73,6 +77,10 @@ namespace WorldTour.World.Bake22
         }
         List<BakeMade> _pendingSeed;
 
+        // the ring on the floor where she bakes (the game's own "walk here" marker), and the look at the hand-over
+        GameObject _mark; float _markSize;
+        float _serveWait; bool _serveCam; Vector3 _serveEye;
+
         static Transform Find(params string[] names)
         {
             foreach (string n in names) { var g = GameObject.Find(n); if (g != null) return g.transform; }
@@ -109,7 +117,15 @@ namespace WorldTour.World.Bake22
             foreach (Vector3 v in new[] { _doorSpot, _benchSpot, _caseSpot }) reach = Mathf.Max(reach, Mathf.Max(Mathf.Abs(v.x), Mathf.Abs(v.z)) + 0.6f);
             _game.Player.bounds = sp != null && sp.bounds > 0f ? sp.bounds : Mathf.Min(reach, 8f);
             _benchFov = sp != null ? sp.benchFov : 0f; _ovenFov = sp != null ? sp.ovenFov : 0f; _caseFov = sp != null ? sp.caseFov : 0f;
-            var f = _game.Follow; if (f != null) f.fadeOccluders = false;
+            var f = _game.Follow; if (f != null) { f.fadeOccluders = false; f.offset *= CameraCloser; }
+            if (_game.Player.marker != null)
+            {
+                _mark = Instantiate(_game.Player.marker.gameObject);
+                _mark.name = "Bake22BenchMark";
+                _mark.transform.position = new Vector3(_benchSpot.x, 0.03f, _benchSpot.z);
+                _markSize = _game.Player.markerSize * 1.7f;
+                _mark.SetActive(false);
+            }
             _prevClick = WorldInput.ClickUsed;
             _myClick = p => OnClick(p) || (_prevClick != null && _prevClick(p));
             WorldInput.ClickUsed = _myClick;
@@ -119,13 +135,14 @@ namespace WorldTour.World.Bake22
         }
         static string V(Vector3 v) { return v.x.ToString("F2", CultureInfo.InvariantCulture) + ":" + v.z.ToString("F2", CultureInfo.InvariantCulture); }
 
-        void OnDisable() { EndBench(); }
+        void OnDisable() { EndServe(); EndBench(); }
 
         void OnDestroy()
         {
             if (Bake22Host.RoomHook == (Func<string, bool>)Hook) Bake22Host.RoomHook = null;
             if (_myClick != null && WorldInput.ClickUsed == _myClick) WorldInput.ClickUsed = _prevClick;
             if (_ui != null) _ui.SetPin("b22_e", "", Vector2.zero, false);
+            if (_mark != null) Destroy(_mark);
         }
 
         void OnApplicationFocus(bool focused) { if (!focused) _letGo = true; }
@@ -153,6 +170,7 @@ namespace WorldTour.World.Bake22
         /// <summary>Back to walking about.</summary>
         void Free()
         {
+            EndServe();
             EndBench();
             if (_s != S.Idle) { _s = S.Idle; if (_guest != null && !_guestOut) GuestLeaves(); }
             _game.EndCard();
@@ -351,9 +369,10 @@ namespace WorldTour.World.Bake22
             _letGo = true;
             Card(Title, _data.Line("leave.ask"), "", new List<Btn>
             {
-                new Btn(_data.Line("btn.leave"), () => { Debug.Log("B22_LEAVE_MIDBAKE yes step=" + _step); Free(); }),
-                new Btn(_data.Line("btn.stay"), () => { Debug.Log("B22_LEAVE_MIDBAKE no"); _opened = true; _ui.CloseDialog(); }, true)
+                new Btn(_data.Line("btn.leave"), () => { Debug.Log("B22_LEAVE_MIDBAKE yes step=" + _step); Free(); }, true),
+                new Btn(_data.Line("btn.stay"), () => { Debug.Log("B22_LEAVE_MIDBAKE no"); _opened = true; _ui.CloseDialog(); })
             });
+            _ui.FocusButton(1);   // staying is the strong button, and the one Enter presses
         }
 
         BakePointer ReadPointer()
@@ -476,22 +495,74 @@ namespace WorldTour.World.Bake22
             _game.Player.Place(_serveSpot);
             if (_guest != null) _game.Player.Face(_guest.transform.position);
             var follow = _game.Follow; if (follow != null) { follow.transform.position = follow.FollowPosition; follow.ResetVelocity(); }
+            Vector3 shown = _serveSpot + Vector3.up;
             // the order leaves the case (its pieces are the newest, so no gap stays); the customer carries one of them
             var taken = _case.Take(BakeRules.Pieces(_specs));
             for (int i = 0; i < taken.Count; i++)
             {
                 if (i == 0 && _guest != null)
                 {
-                    taken[i].transform.SetParent(_guest.transform, true);
-                    Vector3 hold = _guest.transform.position + _guest.transform.forward * 0.19f + Vector3.up * 1.02f;
-                    BakeWindow.Fit(taken[i].transform, hold, 0.46f, 0.32f);
-                    taken[i].transform.RotateAround(hold, Vector3.up, _guest.transform.eulerAngles.y - 50f);   // held slantwise, close to the body, so it is seen
+                    shown = _guest.transform.position + _guest.transform.forward * 0.36f + Vector3.up * 1.05f;
+                    OnPlate(taken[i], shown, _recipe.Id);
                 }
                 else Destroy(taken[i]);
             }
             _guestHop = GameSettings.ReducedMotion ? 0f : 1.2f;
             Debug.Log("B22_SERVE customer=" + (_customer != null ? _customer.Id : "none"));
+            // a moment to see it: the camera comes near, then the thank-you
+            _serveWait = HandOverSeconds;
+            if (follow != null && _game.Cam != null)
+            {
+                Vector3 aim = Vector3.Lerp(shown, _serveSpot + Vector3.up * 1.2f, 0.35f); aim.y = shown.y - 0.28f;
+                _serveEye = aim - _game.Cam.transform.forward * 3.1f;
+                _serveCam = true; follow.frozen = true;
+            }
+        }
+
+        /// <summary>The first of the order on a china plate in the customer's hands, tipped toward the camera.</summary>
+        void OnPlate(GameObject pastry, Vector3 at, string recipe)
+        {
+            var tray = new GameObject("Bake22Plate").transform;
+            tray.SetParent(_guest.transform, true);
+            tray.position = at;
+            Mesh plate = BakeWire.Meshes != null ? BakeWire.Meshes.Tool("plate") : null;
+            if (plate != null)
+            {
+                var g = new GameObject("Plate"); g.transform.SetParent(tray, false);
+                g.AddComponent<MeshFilter>().sharedMesh = plate;
+                var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = BakeFoodMeshes.Food; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                g.transform.position = at - Vector3.up * 0.035f;
+            }
+            pastry.transform.SetParent(tray, true);
+            BakeWindow.Fit(pastry.transform, at, 0.52f, 0.42f);
+            bool loaf = recipe == "baguette" || recipe == "eclair";
+            if (loaf) { pastry.transform.localScale = Vector3.Scale(pastry.transform.localScale, new Vector3(1f, 1.8f, 1.6f)); pastry.transform.RotateAround(at, Vector3.up, -18f); }
+            Camera cam = _game.Cam;
+            if (cam != null) tray.RotateAround(at, cam.transform.right, -26f);
+        }
+
+        void TickServe(float dt)
+        {
+            if (_serveCam && _game.Cam != null)
+            {
+                Transform c = _game.Cam.transform;
+                c.position = Vector3.Lerp(c.position, _serveEye, GameSettings.ReducedMotion ? 1f : 1f - Mathf.Exp(-7f * dt));
+            }
+            if (_serveWait <= 0f) return;
+            _serveWait -= dt;
+            if (_serveWait > 0f) return;
             Card(Title, _customer != null ? BakeText.Show(_customer.Thanks) : "", "", new List<Btn> { new Btn(_data.Line("btn.close"), null) }, true);
+            _ui.Cheer(true);   // the game's own little sparkle (none with reduced motion)
+        }
+
+        /// <summary>The camera goes back to following her.</summary>
+        void EndServe()
+        {
+            _serveWait = 0f;
+            if (!_serveCam) return;
+            _serveCam = false;
+            var f = _game != null ? _game.Follow : null;
+            if (f != null) { f.frozen = false; f.transform.position = f.FollowPosition; f.ResetVelocity(); }
         }
 
         void GuestArrives(int pick, Action then)
@@ -560,24 +631,29 @@ namespace WorldTour.World.Bake22
             foreach (var t in Targets())
             {
                 Vector3 a = _game.Cam.WorldToScreenPoint(t.At + Vector3.up * 0.9f);
-                if (a.z <= 0f || Vector2.Distance(screen, a) > Screen.height * 0.09f) continue;
-                if (Flat(_game.Player.transform.position, t.At) <= Near - 0.3f) { t.Act(); return true; }
-                _pending = transform; _pendingAt = t.At; _pendingAct = t.Act; _game.Player.WalkTo(t.At);
+                bool hit = a.z > 0f && Vector2.Distance(screen, a) <= Screen.height * 0.09f;
+                if (!hit && t.Marked) { Vector3 tag = _game.Cam.WorldToScreenPoint(BenchTag); hit = tag.z > 0f && Vector2.Distance(screen, tag) <= Screen.height * 0.09f; }
+                if (!hit) continue;
+                if (Flat(_game.Player.transform.position, t.At) <= t.Reach - 0.3f) { t.Act(); return true; }
+                _pending = transform; _pendingAt = t.At; _pendingAct = t.Act; _pendingReach = t.Reach; _game.Player.WalkTo(t.At);
                 return true;
             }
             return false;
         }
 
-        struct Target { public Vector3 At; public string Verb; public Action Act; }
+        struct Target { public Vector3 At; public string Verb; public Action Act; public float Reach; public bool Marked; }
+        float _pendingReach;
+        /// <summary>Where the bench's own tag hangs while she is away from everything.</summary>
+        Vector3 BenchTag { get { return (_place != null && _place.bench != null ? _place.bench.position : _benchSpot + Vector3.up) + Vector3.up * 0.55f; } }
 
         Target[] _targets;
         Target[] Targets()
         {
             return _targets ?? (_targets = new[]
             {
-                new Target { At = _benchSpot, Verb = _data.Line("btn.start"), Act = StartCard },
-                new Target { At = _caseSpot, Verb = _data.Line("btn.words"), Act = () => Notebook(0) },
-                new Target { At = _doorSpot, Verb = _data.Line("door.out"), Act = Leave }
+                new Target { At = _benchSpot, Verb = _data.Line("btn.start"), Act = StartCard, Reach = Near, Marked = true },
+                new Target { At = _caseSpot, Verb = _data.Line("btn.words"), Act = () => Notebook(0), Reach = Near },
+                new Target { At = _doorSpot, Verb = _data.Line("door.out"), Act = Leave, Reach = DoorNear }
             });
         }
 
@@ -588,6 +664,17 @@ namespace WorldTour.World.Bake22
             if (!TryBind() || _game.Player == null) return;
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             TickGuest(dt);
+            if (_s == S.Serving) TickServe(dt);
+            if (_mark != null)
+            {
+                bool shown = _s == S.Idle && !_atBench;
+                if (_mark.activeSelf != shown) _mark.SetActive(shown);
+                if (shown)
+                {
+                    float m = _markSize * (GameSettings.ReducedMotion ? 1f : 1f + 0.1f * Mathf.Sin(Time.time * 3f));
+                    _mark.transform.localScale = new Vector3(m, 0.02f, m);
+                }
+            }
             bool dialog = _ui.DialogOpen;
             var k = Keyboard.current;
             if (_atBench && _camTo != null && _game.Cam != null)
@@ -631,11 +718,17 @@ namespace WorldTour.World.Bake22
             if (_pending != null)
             {
                 float dp = Flat(p, _pendingAt);
-                if (dp <= Near - 0.6f || !_game.Player.HasTarget) { _pending = null; if (dp <= Near) { _pendingAct(); return; } }
+                if (dp <= _pendingReach - 0.6f || !_game.Player.HasTarget) { _pending = null; if (dp <= _pendingReach) { _pendingAct(); return; } }
             }
             float bd = float.MaxValue; var best = default(Target);
-            foreach (var t in Targets()) { float d = Flat(p, t.At); if (d < bd) { bd = d; best = t; } }
-            if (bd > Near) { _ui.SetPin("b22_e", "", Vector2.zero, false); return; }
+            foreach (var t in Targets()) { float d = Flat(p, t.At); if (d <= t.Reach && d < bd) { bd = d; best = t; } }
+            if (bd == float.MaxValue)
+            {
+                // nothing in reach: the bench says where to go
+                Vector3 tag = _game.Cam.WorldToScreenPoint(BenchTag);
+                _ui.SetPin("b22_e", Targets()[0].Verb, tag, tag.z > 0f);
+                return;
+            }
             Vector3 sp = _game.Cam.WorldToScreenPoint(best.At + Vector3.up * 1.8f);
             WorldInput.OfferE("b22", bd, best.Verb, new Vector2(sp.x, sp.y), false);
             _ui.SetPin("b22_e", WorldInput.EText("b22", best.Verb), sp, sp.z > 0f);

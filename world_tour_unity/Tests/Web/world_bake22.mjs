@@ -260,7 +260,8 @@ if (part === 'save') {
   check((await wait(/^B22_BAKE_START .*order=1/, 6000, mk)) >= 0, 'the order bake starts');
   const line = await skipBake(mk); const paid = +(/paid=(\d+)/.exec(line) || [0, -1])[1];
   check(/ pieces=2 case=2 /.test(line), 'two made, two in the case'); check(paid === 20, 'the order pays 20 for three stars (' + paid + ')'); await sleep(1200);
-  mk = g.lines.length; await press(0); check((await wait(/^B22_SERVE /, 5000, mk)) >= 0, 'served'); await sleep(900); await shot('22_serve');
+  mk = g.lines.length; await press(0); check((await wait(/^B22_SERVE /, 5000, mk)) >= 0, 'served'); await sleep(600); await shot('22_handover');
+  check((await wait(/^WT_WORLD_BUTTONS /, 6000, mk)) >= 0, 'the thank-you card comes after the hand-over'); await sleep(900); await shot('22_serve');
   check((await state()).case === '0', 'the order left the case'); await press(0);
   check((await coins()) === c1 + paid, 'the purse went up by exactly what was paid');
   const fb = await startBaguette(); await skipBake(fb); await sleep(1500); await press(-1);

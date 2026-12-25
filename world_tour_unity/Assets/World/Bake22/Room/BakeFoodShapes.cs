@@ -17,6 +17,8 @@ namespace WorldTour.World.Bake22
         public readonly List<Vector2> Surf = new List<Vector2>();   // x = smoothness, y = soft wrap light
         public readonly List<int> T = new List<int>();
         public int Triangles { get { return T.Count / 3; } }
+        /// <summary>0..1: how much of the mesh shows its own colour whatever the light (Char12's glow). Raw dough has some, so the room's warm lamps do not turn it orange.</summary>
+        public float Glow;
 
         public void Bounds(out Vector3 min, out Vector3 max)
         {
@@ -194,8 +196,11 @@ namespace WorldTour.World.Bake22
                 default: return null;
             }
             d.Seat();
+            d.Glow = RawGlow * Mathf.Clamp01(1f - bake / 0.7f);
             return d;
         }
+
+        public const float RawGlow = 0.5f;
 
         // ---------------------------------------------------------------- croissant: a crescent of rolled bands with pointed tips
 
@@ -722,20 +727,23 @@ namespace WorldTour.World.Bake22
                 float a = Ang(i, nu), b = -Mathf.PI / 2f + Mathf.PI * j / (nv - 1), lump = 1f + 0.05f * Mathf.Sin(a * 3f + b * 4f) * Mathf.Cos(b) + 0.03f * Mathf.Sin(a * 5f - b * 7f) * Mathf.Cos(b);
                 float y = Mathf.Sin(b) * 0.085f * lump; if (y < 0f) y *= 0.55f;
                 return new Vector3(Mathf.Cos(a) * Mathf.Cos(b) * 0.125f * lump, y, Mathf.Sin(a) * Mathf.Cos(b) * 0.115f * lump);
-            }, (i, j) => Color.Lerp(Rgb(0xEFDCAE), Rgb(0xF9EBC6), j / (float)(nv - 1)), 0.2f, 0.6f);
+            }, (i, j) => Color.Lerp(Rgb(0xF5E8C8), Rgb(0xFCF4DE), j / (float)(nv - 1)), 0.2f, 0.8f);
             d.Seat();
+            d.Glow = RawGlow;
             return d;
         }
 
-        /// <summary>A sheet of dough with rounded corners; its edge shows the layers (1, 3, 9, 27) as ridges, dough and butter in turn.</summary>
+        /// <summary>A soft sheet of dough: round corners, round edge; its side shows the layers (1, 3, 9, 27), dough and butter in turn. Layers 1 has one butter band
+        /// (the croissant's block before it is folded); 0 is plain dough.</summary>
         public static BakeFoodData DoughSheet(float width, float depth, int layers)
         {
             var d = new BakeFoodData();
-            layers = Mathf.Clamp(layers, 1, 27);
-            float w = Mathf.Max(0.05f, width) * 0.5f, z = Mathf.Max(0.05f, depth) * 0.5f, corner = Mathf.Min(0.03f, Mathf.Min(w, z) * 0.4f);
-            float thick = layers <= 1 ? 0.022f : layers <= 3 ? 0.032f : layers <= 9 ? 0.046f : 0.062f;
+            layers = Mathf.Clamp(layers, 0, 27);
+            float w = Mathf.Max(0.05f, width) * 0.5f, z = Mathf.Max(0.05f, depth) * 0.5f, corner = Mathf.Min(0.07f, Mathf.Min(w, z) * 0.45f);
+            float thick = layers <= 1 ? 0.034f : layers <= 3 ? 0.040f : layers <= 9 ? 0.050f : 0.064f;
             const int per = 7;
-            int nu = per * 4, per2 = layers > 12 ? 3 : 4, rows = layers * per2 + 1, nv = rows + 4;
+            int nu = per * 4, per2 = layers <= 1 ? 8 : layers > 12 ? 3 : 4, rows = Mathf.Max(1, layers) * per2 + 1, nv = rows + 4;
+            float soft = Mathf.Min(0.018f, Mathf.Min(w, z) * 0.2f);
             Func<int, float, Vector2> loop = (i, inset) =>
             {
                 int side = i / per; float a = (side * 90f + 90f * (i % per) / (per - 1)) * Mathf.Deg2Rad;
@@ -745,17 +753,22 @@ namespace WorldTour.World.Bake22
             d.Grid(nu, nv, (i, j) =>
             {
                 if (j == 0) return new Vector3(0, 0, 0);
-                if (j == nv - 1) return new Vector3(0, thick, 0);
-                if (j == 1 || j == nv - 2) { var e = loop(i, 0.006f); return new Vector3(e.x, j == 1 ? 0f : thick, e.y); }
+                if (j == nv - 1) return new Vector3(0, thick * 1.04f, 0);
+                if (j == 1) { var e = loop(i, soft); return new Vector3(e.x, 0f, e.y); }
+                if (j == nv - 2) { var e = loop(i, soft * 1.5f); return new Vector3(e.x, thick, e.y); }
                 int r = Mathf.Min(rows - 1, j - 2);
-                float f = (r % per2) / (float)per2, bulge = r == rows - 1 || r == 0 ? 0f : Mathf.Sin(Mathf.PI * f);
-                var p = loop(i, -0.0045f * bulge + 0.001f);
-                return new Vector3(p.x, thick * (0.02f + 0.96f * r / (rows - 1)), p.y);
+                float t = r / (float)(rows - 1), u = 2f * t - 1f, f = (r % per2) / (float)per2;
+                float bulge = layers <= 1 || r == rows - 1 || r == 0 ? 0f : Mathf.Sin(Mathf.PI * f);
+                var p = loop(i, soft * 0.75f * (1f - Mathf.Sqrt(Mathf.Max(0f, 1f - u * u * 0.96f))) - 0.0045f * bulge);
+                return new Vector3(p.x, thick * (0.06f + 0.88f * t), p.y);
             }, (i, j) =>
             {
-                if (layers == 1 || j <= 1 || j >= nv - 2) return Rgb(0xF5E3B4);
-                return ((j - 2) / per2) % 2 == 0 ? Rgb(0xF2DDA8) : Rgb(0xFFE57A);
-            }, 0.22f, 0.5f);
+                if (layers == 0 || j <= 1 || j >= nv - 2) return Rgb(0xF9EFD0);
+                int r = j - 2;
+                if (layers == 1) return r >= 3 && r <= 5 ? Rgb(0xFFD84A) : Rgb(0xF9EFD0);
+                return (r / per2) % 2 == 0 ? Rgb(0xF6E8C2) : Rgb(0xFFDD55);
+            }, 0.18f, 0.7f);
+            d.Glow = RawGlow;
             return d;
         }
 
@@ -779,8 +792,9 @@ namespace WorldTour.World.Bake22
         {
             var d = new BakeFoodData();
             var poly = new[] { new Vector2(-0.095f, -0.085f), new Vector2(0.095f, -0.085f), new Vector2(0.008f, 0.17f), new Vector2(-0.008f, 0.17f) };
-            Slab(d, 90, a => Ray(poly, a), 0.022f, 0.006f, (j, i) => j >= 2 && j <= 3 && j % 2 == 0 ? Rgb(0xFFE57A) : Rgb(0xF5E3B4), 0.22f, 0.5f);
+            Slab(d, 90, a => Ray(poly, a), 0.026f, 0.009f, (j, i) => j >= 2 && j <= 3 ? Rgb(0xFFD84A) : Rgb(0xF9EFD0), 0.18f, 0.7f);
             d.Seat();
+            d.Glow = RawGlow;
             return d;
         }
 
@@ -841,6 +855,47 @@ namespace WorldTour.World.Bake22
                     d.Add(cuff, new Vector3(-0.105f, 0.020f, 0.002f));
                     break;
                 }
+                case "plate":
+                    Lathe(d, 32, new[] { 0f, 0.19f, 0.245f, 0.285f, 0.295f, 0.245f, 0.19f, 0f }, new[] { 0f, 0f, 0.012f, 0.030f, 0.038f, 0.022f, 0.012f, 0.012f }, china, 0.8f, 0.2f);
+                    d.Glow = 0.3f;
+                    break;
+                case "cloth":
+                {
+                    // folded in two, with a stripe
+                    var poly = new[] { new Vector2(-0.11f, -0.075f), new Vector2(0.11f, -0.075f), new Vector2(0.11f, 0.075f), new Vector2(-0.11f, 0.075f) };
+                    var under = new[] { new Vector2(-0.12f, -0.08f), new Vector2(0.11f, -0.085f), new Vector2(0.12f, 0.08f), new Vector2(-0.11f, 0.085f) };
+                    Color blueCloth = Rgb(0x8FB4D9);
+                    Slab(d, 48, a => Ray(under, a), 0.012f, 0.004f, (j, i) => blueCloth, 0.05f, 0.5f);
+                    var top = new BakeFoodData(); Slab(top, 48, a => Ray(poly, a), 0.012f, 0.005f, (j, i) => cloth, 0.05f, 0.5f);
+                    d.Add(top, new Vector3(0.008f, 0.011f, -0.004f), 1f, 4f);
+                    foreach (float x in new[] { 0.05f, 0.075f })
+                    {
+                        var s = new BakeFoodData(); Blob(s, 8, 3, new Vector3(0.006f, 0.0015f, 0.07f), blueCloth, 0.05f, 0f);
+                        d.Add(s, new Vector3(x, 0.0235f, -0.004f), 1f, 4f);
+                    }
+                    break;
+                }
+                case "butter_dish":
+                {
+                    Lathe(d, 28, new[] { 0f, 0.075f, 0.095f, 0.105f, 0.088f, 0f }, new[] { 0f, 0f, 0.012f, 0.026f, 0.014f, 0.014f }, blue, 0.75f, 0.2f);
+                    var poly = new[] { new Vector2(-0.055f, -0.035f), new Vector2(0.055f, -0.035f), new Vector2(0.055f, 0.035f), new Vector2(-0.055f, 0.035f) };
+                    var block = new BakeFoodData(); Slab(block, 40, a => Ray(poly, a), 0.042f, 0.007f, (j, i) => Rgb(0xFFE070), 0.45f, 0.5f);
+                    d.Add(block, new Vector3(0f, 0.014f, 0f), 1f, 12f);
+                    d.Glow = 0.2f;
+                    break;
+                }
+                case "flour":
+                    // a dusting: flat specks, thick in the middle of the patch
+                    for (int k = 0; k < 46; k++)
+                    {
+                        float a = k * 2.399f, rr = 0.13f * Mathf.Sqrt((k + 0.5f) / 46f);
+                        var one = new BakeFoodData();
+                        float s = 0.004f + 0.011f * Mathf.Abs(Mathf.Sin(k * 1.7f));
+                        Blob(one, 6, 3, new Vector3(s, 0.0012f, s * 0.8f), Rgb(0xFFFDF4), 0.02f, 1f);
+                        d.Add(one, new Vector3(Mathf.Cos(a) * rr * 1.3f, 0.001f, Mathf.Sin(a) * rr * 0.7f), 1f, k * 41f);
+                    }
+                    d.Glow = 0.5f;
+                    break;
                 default: return null;
             }
             d.Seat();

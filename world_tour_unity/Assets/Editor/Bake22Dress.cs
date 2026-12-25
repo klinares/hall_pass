@@ -26,7 +26,7 @@ public static class Bake22Dress
 
     // the places everything else is measured from (also read by Bake22Previews)
     public static readonly Vector3 Spawn = new Vector3(0f, 0f, -3.0f);
-    public static readonly Vector3 ArrivalOffset = new Vector3(0f, 2.50f, -6.13f);   // the carried hub camera: Hub12's offset (0, 6.5, -15.31) under the CAM12 hub preset (0.385, 0.40)
+    public static readonly Vector3 ArrivalOffset = new Vector3(0f, 2.50f, -6.13f) * BakeRoom.CameraCloser;   // the carried hub camera: Hub12's offset (0, 6.5, -15.31) under the CAM12 hub preset (0.385, 0.40), a little nearer
     public const float ArrivalTilt = 9f, ArrivalFov = 45f;
     public static readonly Vector3 BenchTop = new Vector3(0f, 0.92f, 1.8f);
     public static readonly Vector3 BenchCam = new Vector3(0f, 2.22f, 0.70f), BenchLook = new Vector3(0f, 0.92f, 1.76f);
@@ -40,7 +40,7 @@ public static class Bake22Dress
 
     sealed class Pal
     {
-        public Material flame, mint, mintDeep, plaster, tileW, tileB, wood, woodDark, brick, marble, brass, copper, iron, steel, glass, china, paper, cream, slate, sack, flour, glow, soot, sky, stone, coral, butter, rose, leafA, leafB, bulb, road;
+        public Material brickDark, flame, mint, mintDeep, plaster, tileW, tileB, wood, woodDark, brick, marble, brass, copper, iron, steel, glass, china, paper, cream, slate, sack, flour, glow, soot, sky, stone, coral, butter, rose, leafA, leafB, bulb, road;
         public Material dough, crust, butterFood, glaze, chocolate, creamFood, fruit, leaf, metal, woodFood, paperFood, flourFood, food;
     }
 
@@ -57,7 +57,12 @@ public static class Bake22Dress
         P.wood = Pbr("d1_bake_wood", "wood", Hex("#d3a877"), 2f, 0.8f, 0.9f);
         P.woodDark = Pbr("d1_bake_wood_dark", "wood", Hex("#85583a"), 2f, 0.8f, 0.9f);
         P.brick = Pbr("d1_bake_brick", "brick_red", Hex("#f0c3a2"), 1.3f, 0.9f, 0.6f);
-        P.marble = Paint("d1_bake_marble", "#c9d5e8", 0.55f);
+        // white marble with soft grey veins, cooler and lighter than any dough: a little light of its own holds off the warm lamps
+        P.marble = Paint("d1_bake_marble", "#e4eefc", 0.6f, 0f, new Color(0.035f, 0.07f, 0.14f));
+        P.marble.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+        P.marble.SetTexture("_BaseMap", Veins()); P.marble.SetTextureScale("_BaseMap", new Vector2(0.53f, 0.53f));
+        EditorUtility.SetDirty(P.marble);
+        P.brickDark = Pbr("d1_bake_brick_dark", "brick_red", Hex("#5c382c"), 0.9f, 0.9f, 0.3f);
         P.brass = Paint("d1_bake_brass", "#d2a955", 0.74f, 0.9f);
         P.copper = Paint("d1_bake_copper", "#c97a4c", 0.72f, 0.9f);
         P.iron = Paint("d1_bake_iron", "#33302f", 0.45f, 0.6f);
@@ -104,6 +109,38 @@ public static class Bake22Dress
         P.food.shader = sh; EditorUtility.SetDirty(P.food);
         // what Dress1's ceiling and surround take
         M = new Dress1.Mats { brass = P.brass, bulb = P.bulb, ceiling = P.plaster, backdrop = Paint("d1_bake_backdrop", "#4a3f48", 0.05f), ground = P.road };
+    }
+
+    public const string VeinsPath = "Assets/World/Bake22/bake22_marble_veins.png";
+
+    /// <summary>The marble's veins, made here (128 px, tiling): near white with a few soft grey lines.</summary>
+    static Texture2D Veins()
+    {
+        const int n = 128;
+        var tex = new Texture2D(n, n, TextureFormat.RGB24, false);
+        var px = new Color32[n * n];
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float u = x / (float)n * Mathf.PI * 2f, v = y / (float)n * Mathf.PI * 2f;
+                // whole numbers of waves both ways, so the edges meet
+                float bend = Mathf.Sin(u + 2f * v) * 1.3f + Mathf.Sin(3f * u - v + 1.7f) * 0.6f + Mathf.Sin(5f * u + 4f * v + 0.4f) * 0.22f;
+                float a = Mathf.Abs(Mathf.Sin((2f * u + v + bend) * 0.5f));
+                float b = Mathf.Abs(Mathf.Sin((u - 3f * v + bend * 1.4f + 2f) * 0.5f));
+                float vein = Mathf.Pow(Mathf.Clamp01(1f - a / 0.22f), 1.6f) * (0.65f + 0.35f * Mathf.Sin(3f * v + u)) + Mathf.Pow(Mathf.Clamp01(1f - b / 0.10f), 1.6f) * 0.4f;
+                float cloud = 0.5f + 0.5f * Mathf.Sin(2f * u - 3f * v + bend);
+                float g = 0.965f - 0.022f * cloud - 0.23f * Mathf.Clamp01(vein);
+                px[y * n + x] = new Color32((byte)(g * 252f), (byte)(g * 253f), (byte)(Mathf.Min(1f, g * 1.012f) * 255f), 255);
+            }
+        tex.SetPixels32(px); tex.Apply();
+        System.IO.File.WriteAllBytes(VeinsPath, tex.EncodeToPNG());
+        UnityEngine.Object.DestroyImmediate(tex);
+        AssetDatabase.ImportAsset(VeinsPath);
+        var ti = (TextureImporter)AssetImporter.GetAtPath(VeinsPath);
+        ti.textureType = TextureImporterType.Default; ti.maxTextureSize = 128; ti.mipmapEnabled = true; ti.wrapMode = TextureWrapMode.Repeat;
+        ti.textureCompression = TextureImporterCompression.Compressed; ti.isReadable = false;
+        ti.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(VeinsPath);
     }
 
     static Transform Spot(Transform parent, string name, Vector3 pos, Vector3? lookAt = null)
@@ -203,6 +240,11 @@ public static class Bake22Dress
         for (int i = 0; i < 20; i++)
             for (int j = 0; j < 18; j++)
                 if (((i + j) & 1) == 0) Box(white, V(-W + 0.25f + i * 0.5f, 0.003f, -D + 0.25f + j * 0.5f), V(0.494f, 0.006f, 0.494f), 0f);
+        // and on past the open front (nothing walks there): the camera looks a little below the room
+        Box(k.R(P.tileB, true), V(0, -0.062f, -D - 1.25f), V(W * 2 + 0.4f, 0.12f, 2.2f), 0f);
+        for (int i = 0; i < 20; i++)
+            for (int j = -5; j < 0; j++)
+                if (((i + j) & 1) == 0) Box(white, V(-W + 0.25f + i * 0.5f, 0.001f, -D + 0.25f + j * 0.5f), V(0.494f, 0.006f, 0.494f), 0f);
         Box(k.R(P.plaster, true), V(0, H * 0.5f, D + 0.15f), V(W * 2 + 0.6f, H, 0.3f), 0f);
         Box(k.R(P.plaster, true), V(W + 0.15f, H * 0.5f, 0), V(0.3f, H, D * 2), 0f);
         SideWall(k, P.plaster, -W, -1f, 0.3f, H, -D, D, new[] { -0.2f }, 4.0f, 0.55f, 2.9f);
@@ -332,7 +374,7 @@ public static class Bake22Dress
         Box(k.R(P.stone, true), V(cx, 2.27f, front + 0.02f), V(2.2f, 0.07f, 0.14f), 0.015f);
         Box(k.R(P.wood, true), V(cx, 2.33f, front + 0.02f), V(2.24f, 0.05f, 0.2f), 0.015f);
         // inside: dark walls, the baking stone, the glow at the back and embers
-        Box(k.R(P.soot), V(cx, 1.20f, D - 0.04f), V(0.94f, 0.66f, 0.02f), 0f);
+        Box(k.R(P.brickDark, true), V(cx, 1.20f, D - 0.078f), V(0.94f, 0.66f, 0.012f), 0f);
         foreach (float sd in new[] { -1f, 1f }) Box(k.R(P.soot), V(cx + sd * 0.462f, 1.20f, zc + 0.05f), V(0.015f, 0.66f, depth - 0.1f), 0f);
         Box(k.R(P.soot), V(cx, 1.512f, zc + 0.05f), V(0.94f, 0.015f, depth - 0.1f), 0f);
         Box(k.R(P.stone), V(cx, 0.895f, zc + 0.05f), V(0.93f, 0.05f, depth - 0.1f), 0.01f);

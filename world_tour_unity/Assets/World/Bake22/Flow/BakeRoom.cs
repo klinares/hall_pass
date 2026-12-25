@@ -504,7 +504,8 @@ namespace WorldTour.World.Bake22
                 if (i == 0 && _guest != null)
                 {
                     shown = _guest.transform.position + _guest.transform.forward * 0.36f + Vector3.up * 1.05f;
-                    OnPlate(taken[i], shown, _recipe.Id);
+                    if (BakeHandOver.On) shown = BakeHandOver.Give(_guest.transform, taken[i], _recipe.Id, _serveSpot, _game.Cam);   // POL31: in her customer's hands, real size
+                    else OnPlate(taken[i], shown, _recipe.Id);
                 }
                 else Destroy(taken[i]);
             }
@@ -516,6 +517,7 @@ namespace WorldTour.World.Bake22
             {
                 Vector3 aim = Vector3.Lerp(shown, _serveSpot + Vector3.up * 1.2f, 0.35f); aim.y = shown.y - 0.28f;
                 _serveEye = aim - _game.Cam.transform.forward * 3.1f;
+                if (BakeHandOver.On && _guest != null) _serveEye = BakeHandOver.Eye(shown, _serveSpot, _game.Cam.transform.forward);   // POL31: nearer
                 _serveCam = true; follow.frozen = true;
             }
         }

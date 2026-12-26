@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using WorldTour.Core.Meta;
 using WorldTour.World.Wardrobe;
 
@@ -34,7 +35,8 @@ namespace WorldTour.World.Characters12
         Char12Body _body;
         StarWardrobe _live;
         AvatarLook _last;
-        int _count = -1, _seek;
+        int _count = -1, _seek, _sceneAt;
+        bool _baker;   // POL34: she is in the bakery
         bool _told;
         readonly List<Renderer> _rs = new List<Renderer>(128);
 
@@ -96,10 +98,18 @@ namespace WorldTour.World.Characters12
                 if (_live == null) { var pc = FindFirstObjectByType<PlayerController>(); if (pc != null) _live = pc.GetComponent<StarWardrobe>(); }
             }
             if (_live != null && kind == Char12Body.Kind.Human && _body != null && !ReferenceEquals(_live.NewBody, this)) _live.NewBody = this;   // LIVE12
+            // POL34: she is carried into the bakery from the town (her own scene is then DontDestroyOnLoad), so it is the active scene that says where she is
+            if (followPlayer && kind == Char12Body.Kind.Human && SceneManager.GetActiveScene().handle != _sceneAt)
+            {
+                _sceneAt = SceneManager.GetActiveScene().handle;
+                bool baker = BakerOutfit.On && SceneManager.GetActiveScene().name == BakerOutfit.Scene;
+                if (baker != _baker) { _baker = baker; _last = null; }
+            }
             if (_live != null && _live.AppliedAvatar != null && !ReferenceEquals(_live.AppliedAvatar, _last) && _body != null)
             {
                 _last = _live.AppliedAvatar;
-                _body.Apply(_last);
+                _body.Apply(_baker ? BakerOutfit.For(_last, BakerOutfit.Scene) : _last);   // POL34
+                if (_baker) Debug.Log("WT_POL34_BAKER worn");
                 if (HideNewParts) _count = -1;   // ART-L
             }
             if (_live != null && _body != null && kind == Char12Body.Kind.Human && _body.guitar != _live.GuitarShown) _body.ShowGuitar(_live.GuitarShown);

@@ -126,7 +126,9 @@ await shot('11A_hub_wide.png', true);
 console.log('a townsperson');
 let talked = false;
 for (let tries = 0; tries < 12 && !talked; tries++) {
-  const l = last(/^WT_HUB_TARGETS/);
+  // they walk, so aim at where they are now: the next list the game logs (every 0.4 s), not the last one, which is up to that much old (BUILD34: 40 px at 12 m, the whole click radius)
+  const at = await wait(/^WT_HUB_TARGETS/, 3000, lines.length);
+  const l = at >= 0 ? lines[at] : last(/^WT_HUB_TARGETS/);
   const cands = l ? [...l.matchAll(/ folk(\d+)=(-?\d+):(-?\d+):(-?[\d.]+):(-?[\d.]+):on/g)].map(m => ({ x: +m[2], y: +m[3] })).filter(p => p.x > 80 && p.x < W - 80 && p.y > 120 && p.y < H - 120) : [];
   if (cands.length) {
     mark0 = lines.length;

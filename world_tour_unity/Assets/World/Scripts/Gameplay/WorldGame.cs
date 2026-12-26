@@ -419,7 +419,7 @@ namespace WorldTour.World.Gameplay
             else if (_mode == Mode.Dialog && _talking != null && _ui.DialogOpen && _cam != null) _ui.MoveDialogAnchor(HeadScreen(_talking.T));
             else if (_mode == Mode.Panel && _ui.PanelCompact && _cam != null) _ui.PlaceDogBubble(DogScreen(), _cam.WorldToScreenPoint(_player.transform.position), _cam.WorldToScreenPoint(_player.transform.position + Vector3.up * 1.9f), _run == Run.Show ? 130f : 0f);
             if (TestMode && Time.unscaledTime >= _nextTargets) { _nextTargets = Time.unscaledTime + 0.4f; LogTargets(); }
-            if (TestMode && _mode == Mode.Free && Time.unscaledTime >= _nextRoutes) { _nextRoutes = Time.unscaledTime + 1f; LogRoutes(); }
+            if (TestMode && _mode == Mode.Free && !_routing && Time.unscaledTime >= _nextRoutes) { _nextRoutes = Time.unscaledTime + 1f; StartCoroutine(LogRoutes()); }
         }
 
         /// <summary>Tells the world sound how full the crowd is and whether a panel or the show is up (the bed ducks, the murmur holds).</summary>
@@ -1422,11 +1422,15 @@ namespace WorldTour.World.Gameplay
         // ---------- the browser test ----------
 
         float _nextRoutes;
+        bool _routing;
 
-        /// <summary>Test only: the way (the path finder's waypoints, last one the goal) from where she stands to each crew member's talking spot, the stage spot, the exit and the wardrobe trunk, in world metres, so the keyboard test can walk it with the keys.</summary>
-        void LogRoutes()
+        /// <summary>Test only: the way (the path finder's waypoints, last one the goal) from where she stands to each crew member's talking spot, the stage spot, the exit and the wardrobe trunk, in world metres, so the keyboard test can walk it with the keys.
+        /// One way a frame: all of them in one frame took up to 110 ms in the festival, once a second, and showed up as the game's own long frames in every timing run (BUILD34).</summary>
+        IEnumerator LogRoutes()
         {
-            if (_player == null) return;
+            if (_player == null) yield break;
+            _routing = true;
+            int scene = SceneManager.GetActiveScene().handle;
             var sb = new System.Text.StringBuilder("WT_WORLD_ROUTE");
             Vector3 from = _player.transform.position;
             void Route(string key, Vector3 goal)
@@ -1457,14 +1461,22 @@ namespace WorldTour.World.Gameplay
                 }
                 sb.Append(" click_").Append(key).Append("=").Append(Mathf.RoundToInt(sp.x).ToString(CultureInfo.InvariantCulture)).Append(":").Append(Mathf.RoundToInt(Screen.height - sp.y).ToString(CultureInfo.InvariantCulture));
             }
+            var goals = new List<KeyValuePair<string, Vector3>>();
             foreach (Crew c in _crew)
             {
                 Vector3 to = from - c.T.position; to.y = 0;
-                Route(c.Name.ToLowerInvariant().Replace("_", ""), c.T.position + (to.sqrMagnitude > 0.01f ? to.normalized : Vector3.back) * 1.7f);
+                goals.Add(new KeyValuePair<string, Vector3>(c.Name.ToLowerInvariant().Replace("_", ""), c.T.position + (to.sqrMagnitude > 0.01f ? to.normalized : Vector3.back) * 1.7f));
             }
-            if (_stage != null) Route("stage", _stage.position);
-            if (_exit != null) Route("exit", _exit.position);
-            Vector3 trunkStand; if (WorldShop.Instance != null && WorldShop.Instance.TrunkStandPoint(out trunkStand)) Route("trunk", trunkStand);   // the wardrobe trunk, for the tour test (it can be behind the camera)
+            if (_stage != null) goals.Add(new KeyValuePair<string, Vector3>("stage", _stage.position));
+            if (_exit != null) goals.Add(new KeyValuePair<string, Vector3>("exit", _exit.position));
+            Vector3 trunkStand; if (WorldShop.Instance != null && WorldShop.Instance.TrunkStandPoint(out trunkStand)) goals.Add(new KeyValuePair<string, Vector3>("trunk", trunkStand));   // the wardrobe trunk, for the tour test (it can be behind the camera)
+            foreach (var g in goals)
+            {
+                Route(g.Key, g.Value);
+                yield return null;
+                if (_player == null || _mode != Mode.Free || SceneManager.GetActiveScene().handle != scene) { _routing = false; yield break; }
+            }
+            _routing = false;
             Debug.Log(sb.ToString());
         }
 

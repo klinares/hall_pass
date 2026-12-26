@@ -218,6 +218,7 @@ async function enter(byKey) {
   const ri = await wait(/^B22_READY|^B22_FAIL/, 240000, mk);
   if (!check(ri >= 0 && /^B22_READY/.test(g.lines[ri]), 'the bakery is up (' + (g.lines[ri] || 'timeout') + ')')) await end();
   check((await wait(/^B22_ROOM ready/, 20000, mk)) >= 0, 'the room has its bench, meshes and steps (' + (g.lines.find(l => /^B22_ROOM /.test(l)) || '') + ')');
+  check((await wait(/^WT_POL34_BAKER worn/, 8000, mk)) >= 0, "the baker's hat and apron are put on her in the room");
   const w = g.lines.slice(mk).find(l => /^B22_WARM /.test(l)); check(/materials=\d+ ms=\d+/.test(w || ''), 'the bench materials were drawn behind the cover (' + w + ')');
   await sleep(2000); await shot('22_room');
   for (const [k, v] of Object.entries(fields(await ask('spots', /^B22_SPOTS /)))) { const [x, z] = v.split(':').map(Number); sp[k] = { x, z }; }

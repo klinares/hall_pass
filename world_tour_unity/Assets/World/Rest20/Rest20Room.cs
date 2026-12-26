@@ -159,6 +159,7 @@ namespace WorldTour.World.Rest20
             Vector3 d = doorSpot.position; _patron.transform.position = new Vector3(d.x, 0.9f, d.z + 0.8f);
             _patronTo = tableSeat[c.Table].position; _patronTo.y = 0.9f;
             _s = S.Walking;
+            CafeGuest.Dress(_patron, _ci, gameObject.scene, tableStand[c.Table].position);   // POL34: a person, not the block
             Debug.Log("R20_CUSTOMER i=" + _ci + " table=" + c.Table + " guests=" + c.Guests + " dish=" + c.Dish.id + " ing=" + (c.Ing != null ? c.Ing.name : "") + " amount=" + c.Amount.Mixed());
         }
 

@@ -149,6 +149,7 @@ namespace WorldTour.World.Characters12
             }
             TopExtras(b, rig, tp, topKey, mTop, mTrim, topPick, mInner, tp.Motif > 0 ? 0 : look.Top.Pattern);
             BottomExtras(b, rig, bt, mBot, mBotTrim, botC, tp);
+            if (hatKey == BakerOutfit.HatKey) BakerOutfit.Apron(b, rig);   // POL34: over the clothes, before the head
 
             // the head, face, hair, hat and glasses in the head frame, then onto the body
             int from = b.Count;

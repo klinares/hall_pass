@@ -242,7 +242,7 @@ namespace WorldTour.World.Gameplay
             float w = Mathf.Clamp(p.Text.GetPreferredValues(p.Text.text, 1000, 0).x + (Ui12.On ? 28f : 40f), Ui12.On ? 90f : 150f, 360f);
             p.Rt.sizeDelta = new Vector2(w, TagH);
             // 12.2 (FIX12): the new neighborhood draws its pins smaller (Hub12Walk.ActivePinScale; 1 everywhere else)
-            float k = Hub12Walk.ActivePinScale;
+            float k = PinSizeRule.Scale(Hub12Walk.ActivePinScale, TouchMode.On);   // POL34
             if (p.Rt.localScale.x != k) p.Rt.localScale = new Vector3(k, k, 1f);
             float bob = Mathf.Sin(Time.unscaledTime * 3f + p.Phase) * 5f * k;
             Vector2 pos = ToLocal(screenPoint, new Vector2(0, (TagH * 0.5f + 16f) * k + bob), p.Rt.sizeDelta * k);
@@ -268,6 +268,8 @@ namespace WorldTour.World.Gameplay
                     pos += OffFace(still, half2, lo, hi, 14f * k, _canvasRt.rect.size * 0.5f) - still;
                 }
             }
+            // BUILD34: nor on the HUD pills
+            if (PinsOffHud && Hud != null && Hud.isActiveAndEnabled) pos = OffHud(pos, p.Rt.sizeDelta * k * 0.5f, _canvasRt.rect.size * 0.5f);
             // 12 (CAM12FIX, UI12 on): a pin never sits on the hint line (boutique and home: the "Exit" pill over "Walk with the arrow keys"); it rides just above the line instead
             if (Ui12.On && _hint != null && _hint.gameObject.activeSelf)
             {
@@ -276,6 +278,18 @@ namespace WorldTour.World.Gameplay
                 if (Mathf.Abs(pos.x) < hx + half.x && pos.y - half.y - 14f < hy1 && pos.y + half.y > hy0) pos.y = hy1 + half.y + 14f;
             }
             p.Rt.anchoredPosition = pos;
+        }
+
+        /// <summary>BUILD34: a prompt pin that would cover the hearts, coins, sound, home, stickers or counter pills hangs just under them. false = as before.</summary>
+        public static bool PinsOffHud = true;
+
+        /// <summary>BUILD34, pure: where a pin (centre, half size; canvas units from the middle) goes so that it is clear of the two HUD corners (the sizes of
+        /// <see cref="MarkerSize"/>): unchanged when it already is, else straight down.</summary>
+        public static Vector2 OffHud(Vector2 pos, Vector2 half, Vector2 canvasHalf)
+        {
+            if (pos.y + half.y > canvasHalf.y - MarkerSize.LeftH && pos.x - half.x < -canvasHalf.x + MarkerSize.LeftW) pos.y = canvasHalf.y - MarkerSize.LeftH - half.y;
+            if (pos.y + half.y > canvasHalf.y - MarkerSize.RightH && pos.x + half.x > canvasHalf.x - MarkerSize.RightW) pos.y = canvasHalf.y - MarkerSize.RightH - half.y;
+            return pos;
         }
 
         /// <summary>12.5 part 3 (test hook): how many "E: verb" prompts are on screen now (the pins and the crew tag), their texts joined with "|" into <paramref name="texts"/>.</summary>

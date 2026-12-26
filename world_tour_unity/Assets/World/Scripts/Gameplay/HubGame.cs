@@ -22,6 +22,9 @@ namespace WorldTour.World.Gameplay
         readonly List<Vector3> _shown = new List<Vector3>();
         readonly List<Townsperson> _order = new List<Townsperson>();
         Townsperson _pending, _talking;
+        Vector3 _aim;   // where the click walk to _pending is going
+        int _follows;
+        const int MaxFollows = 4;
         float _nextTargets;
         bool _on;
 
@@ -92,13 +95,30 @@ namespace WorldTour.World.Gameplay
             {
                 float dp = Flat(p, _pending.transform.position);
                 if (dp <= TalkRange - 0.2f) { Townsperson t = _pending; _pending = null; Talk(t); }
-                else if (!_game.Player.HasTarget)
+                else if (_game.Player.HasTarget) { if (Flat(_game.Player.WalkTarget, _aim) > 0.1f) _pending = null; }   // she was sent somewhere else
+                else if (Flat(p, _aim) > 0.5f) _pending = null;   // stopped short (the keys, the stick, a card): the click is over
+                else
                 {
                     Townsperson t = _pending; _pending = null;
                     if (dp <= TalkRange + 1.5f) Talk(t);
-                    else _game.Player.WalkTo(t.transform.position);   // they walked on: follow once more
+                    else if (_follows < MaxFollows) { _follows++; WalkAfter(t); }   // they walked on: follow them
                 }
             }
+        }
+
+        /// <summary>Screen distance from a click to a person: to the line from their shins to the top of their head.</summary>
+        public static float BodyDistance(Vector2 click, Vector2 low, Vector2 high)
+        {
+            Vector2 d = high - low;
+            float t = d.sqrMagnitude > 0.0001f ? Mathf.Clamp01(Vector2.Dot(click - low, d) / d.sqrMagnitude) : 0f;
+            return Vector2.Distance(click, low + d * t);
+        }
+
+        void WalkAfter(Townsperson t)
+        {
+            _pending = t;
+            _game.Player.WalkTo(t.transform.position);
+            _aim = _game.Player.WalkTarget;
         }
 
         bool OnClick(Vector2 screen)
@@ -108,17 +128,18 @@ namespace WorldTour.World.Gameplay
             Townsperson hit = null; float best = Screen.height * 0.07f;
             foreach (Townsperson t in _folk)
             {
-                Vector3 a = cam.WorldToScreenPoint(t.transform.position + Vector3.up * 0.9f), b = cam.WorldToScreenPoint(t.transform.position + Vector3.up * 1.7f);
-                if (a.z <= 0f) continue;
-                float d = Mathf.Min(Vector2.Distance(screen, a), Vector2.Distance(screen, b));
+                Vector3 a = cam.WorldToScreenPoint(t.transform.position + Vector3.up * 0.3f), b = cam.WorldToScreenPoint(t.transform.position + Vector3.up * 1.75f);
+                if (a.z <= 0f || b.z <= 0f) continue;
+                float d = BodyDistance(screen, a, b);   // the whole body counts, not two points on it
                 if (d < best) { best = d; hit = t; }
             }
-            if (hit == null) return false;
+            if (hit == null) { _pending = null; return false; }   // a click somewhere else ends the walk to a person
+            if (WorldGame.TestMode) Debug.Log("WT_HUB_CLICK who=" + hit.displayName + " px=" + Mathf.RoundToInt(best).ToString(CultureInfo.InvariantCulture));
             // 12.2 (FIX12): a click nearer the wardrobe's own click point than any townsperson's is the wardrobe's (WorldShop takes it next)
             if (WorldShop.Instance != null && WorldShop.Instance.ClickDistance(screen) < best) return false;
             if (Flat(_game.Player.transform.position, hit.transform.position) <= TalkRange - 0.2f) { Talk(hit); return true; }
-            _pending = hit;
-            _game.Player.WalkTo(hit.transform.position);
+            _follows = 0;
+            WalkAfter(hit);
             return true;
         }
 

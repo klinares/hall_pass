@@ -77,8 +77,10 @@ namespace WorldTour.World.Characters12
             return Mathf.Lerp(s.Side, s.Back, Kit12.Smooth(0.62f, 1f, phiN));
         }
 
-        public static bool CoversCrown(string hat) { return AvatarParts.CrownHat(hat); }
-        public static bool TopHat(string hat) { return AvatarParts.TopHat(hat); }
+        public static bool CoversCrown(string hat) { return hat == BakerOutfit.HatKey || AvatarParts.CrownHat(hat); }   // POL34
+        public static bool TopHat(string hat) { return hat == BakerOutfit.HatKey || AvatarParts.TopHat(hat); }
+        /// <summary>POL34: the beret's disc floated over its band with hair showing between; cloth now closes it. Off: false.</summary>
+        public static bool BeretSits = true;
 
         /// <summary>
         /// The hair, in the head frame. The parts that fall below the head (long hair, braid) are placed by the body's landmarks through <paramref name="rig"/>
@@ -299,6 +301,7 @@ namespace WorldTour.World.Characters12
         public static void Hat(Build12 b, Human12.Rig rig, string hat, Color hatC)
         {
             if (hat == null || hat == "none") return;
+            if (hat == BakerOutfit.HatKey) { BakerOutfit.Hat(b, rig, RingAt(rig, 0.16f)); return; }   // POL34
             Vector3 hc = rig.HeadC;
             float R = rig.HeadR.y;
             Mat12 mHat = hat == "beanie" ? Mat12.Knitted(hatC) : Mat12.Cloth(hatC);
@@ -351,6 +354,7 @@ namespace WorldTour.World.Characters12
                 case "beret":
                 {
                     // a soft flat disc tipped to one side, with a little stalk
+                    if (BeretSits) Shell(b, rig, (phiN, phi) => 0.45f, (sx, phiN, phi, y) => R * 0.1f * Edge(sx, 0.86f) + 0.004f, mHat, hd, hl, 14, 48);   // POL34
                     s_R.Clear();
                     Kit12.Ellipsoid(s_R, hc + V(0.05f, R * 0.88f, -0.03f), new Vector3(0.2f, 1f, 0f), Vector3.right, 0.09f, rig.HeadR.x * 1.22f, rig.HeadR.z * 1.22f, mHat, 12, 0.9f);
                     Kit12.Sweep(b, s_R, 40);

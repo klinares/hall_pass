@@ -308,6 +308,8 @@ namespace WorldTour.World.Graphics
     public static class Confetti
     {
         public const string Log = "WT_GFX_CONFETTI";
+        /// <summary>POL34: chips of 10 to 16 cm (they were 18 to 28 cm, sheets of paper beside her). Off: false.</summary>
+        public static bool SmallChips = true;
         static ParticleSystem s_Ps;
 
         static readonly Color[] Colors =
@@ -348,7 +350,7 @@ namespace WorldTour.World.Graphics
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.startLifetime = new ParticleSystem.MinMaxCurve(4f, 5.5f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(7f, 10f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.18f, 0.28f);
+            main.startSize = SmallChips ? new ParticleSystem.MinMaxCurve(0.11f, 0.17f) : new ParticleSystem.MinMaxCurve(0.18f, 0.28f);   // POL34
             main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
             main.gravityModifier = 0.35f;
             main.maxParticles = 400;

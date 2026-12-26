@@ -70,6 +70,7 @@ public static class Dog16Dress
         var trim = M.paintWhite;
         Shell(k, wall, floor, wain, trim);
         RingArea(k, grass, sand, fence);
+        if (WorldTour.World.Pol35Build.ClubTrees) Treeline35(k);   // POL35
         Ribbons(k, felt);
         Leader(k, trim);
         Study(k, cloth);
@@ -185,6 +186,23 @@ public static class Dog16Dress
         Box(k.R(M.F(7), true), V(-4.2f, 0.92f, 10.2f), V(2.1f, 0.04f, 0.9f), 0.015f);
         for (int i = 0; i < 3; i++) { Ball(k.R(M.F(i * 3)), V(-4.7f + i * 0.45f, 1.05f, 10.1f), V(0.2f, 0.06f, 0.2f), null, 10); Box(k.R(M.F(i * 3 + 2)), V(-4.7f + i * 0.45f, 0.98f, 10.1f), V(0.07f, 0.12f, 0.01f), 0.003f); }
         Lathe(k.R(M.brass), V(-3.6f, 0.94f, 10.3f), new[] { V2(0.06f, 0f), V2(0.06f, 0f), V2(0.04f, 0.05f), V2(0.01f, 0.07f), V2(0f, 0.07f) }, 12);
+    }
+
+    // POL35: tree crowns of uneven height behind the back hedge, where there was one band of sky over one straight hedge. The hedge balls' own material and
+    // settings, so no added renderer.
+    static void Treeline35(Kit k)
+    {
+        var rnd = new System.Random(35);
+        var leaf = k.R(M.leafB);
+        for (int i = 0; i < 9; i++)
+        {
+            float x = -10f + i * 2.5f + (float)(rnd.NextDouble() - 0.5), y = 2.55f + (float)rnd.NextDouble() * 1.1f, z = 12.4f + (float)rnd.NextDouble() * 1.2f;
+            for (int j = 0; j < 4; j++)
+            {
+                float s = 1.1f + (float)rnd.NextDouble() * 0.8f;
+                Ball(leaf, V(x + (float)(rnd.NextDouble() - 0.5) * 1.6f, y + (float)(rnd.NextDouble() - 0.5) * 0.9f, z + (float)(rnd.NextDouble() - 0.5)), V(s, s * 0.85f, s), null, 8);
+            }
+        }
     }
 
     // ---------------------------------------------------------------- the ribbon wall (surface stays at x = -6.90) with a trophy shelf at its north end

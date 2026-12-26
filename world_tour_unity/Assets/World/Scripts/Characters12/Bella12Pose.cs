@@ -47,6 +47,7 @@ namespace WorldTour.World.Characters12
         readonly Vector3[] _toe = new Vector3[4], _foot = new Vector3[4], _mid = new Vector3[4];
         readonly Vector3[][] _pawLow = new Vector3[4][];
         Vector3 _rump, _pivot;
+        float _sitDeg;   // POL35
         float _speed, _gait, _trotW, _panting, _phase, _sweep;
         Vector3 _lastPos;
         bool _ready, _seen;
@@ -151,6 +152,7 @@ namespace WorldTour.World.Characters12
             // she sits by tipping back round her shoulders (the front legs stay straight under them), not round the middle of her body
             _pivot = (transform.InverseTransformPoint(_legs[0][0].position) + transform.InverseTransformPoint(_legs[1][0].position)) * 0.5f;
             if (_rig != null) { _rig.localPosition = rp; _rig.localRotation = rr; }
+            _sitDeg = DogSit35.Degrees(sitPitch, _pivot, _rump, 0.03f * transform.lossyScale.y);   // POL35
             _lastPos = transform.position;
         }
 
@@ -200,11 +202,11 @@ namespace WorldTour.World.Characters12
             // the body: tip back and drop so the rump reaches the ground (sitting); bob twice a stride (trotting); breathe (standing)
             if (_rig != null)
             {
-                Quaternion pitch = Quaternion.Euler(sitPitch * e + 1.2f * tw * Mathf.Sin(_gait * 12.566f), 0f, 0f);
+                Quaternion pitch = Quaternion.Euler(_sitDeg * e + 1.2f * tw * Mathf.Sin(_gait * 12.566f), 0f, 0f);
                 float drop = 0f;
                 if (e > 0f)
                 {
-                    Vector3 r = _pivot + Quaternion.Euler(sitPitch, 0f, 0f) * (_rump - _pivot);
+                    Vector3 r = _pivot + Quaternion.Euler(_sitDeg, 0f, 0f) * (_rump - _pivot);
                     drop = Mathf.Max(0f, r.y - 0.03f * scale) * e;
                 }
                 float bob = 0.011f * tw * Mathf.Cos(_gait * 12.566f) + 0.003f * (1f - tw) * Mathf.Sin(Time.time * 2.4f);

@@ -559,7 +559,7 @@ public static class Interior12Builder
                 t.Trim = Paint("i12_trim_music", "#2d2a33", 0.4f);
                 t.Panel = Paint("i12_signpanel_music", "#e8648c", 0.4f);
                 t.Shade = M.iron;
-                t.Pendants = new[] { V2(-2.8f, -1.2f), V2(1.0f, -1.6f), V2(-3.2f, 2.6f) };
+                t.Pendants = new[] { V2(-2.8f, -1.2f), V2(1.0f, -1.6f), V2(Pol35Build.MusicLampX, 2.6f) };   // BUILD35
                 break;
             default:
                 t.Keeper = "Folk12_Grandma"; t.Bg = "#26332e";
@@ -570,7 +570,7 @@ public static class Interior12Builder
                 t.Trim = M.paintWhite;
                 t.Panel = Paint("i12_signpanel_pets", "#ffbb9a", 0.4f);
                 t.Shade = M.lacquer[5];
-                t.Pendants = new[] { V2(-2.8f, -1.2f), V2(2.8f, -1.6f), V2(-3.0f, 2.6f), V2(0.6f, 2.8f) };
+                t.Pendants = new[] { V2(-2.8f, -1.2f), V2(2.8f, -1.6f), V2(-3.0f, 2.6f), V2(Pol35Build.PetsPendantX, 2.8f) };   // POL35
                 break;
         }
         return t;
@@ -642,7 +642,7 @@ public static class Interior12Builder
             Box(k.R(t.Trim, true), V(cx, 0.74f, -5.9f), V(4.5f, 0.06f, 0.05f), 0.015f);
         }
         // the sign high on the back wall: a panel in a frame, the shop's name in the sign font
-        float sx = t.MirrorX > 0f ? 0.2f : 0f, sw = t.Id == ShopRules.Boutique ? 4.2f : 5.0f;
+        float sx = Pol35Build.SignX(t.Id, t.MirrorX > 0f ? 0.2f : 0f), sw = t.Id == ShopRules.Boutique ? 4.2f : 5.0f;   // POL35
         Box(k.R(t.Panel, true), V(sx, 3.55f, 6.4f), V(sw, 0.95f, 0.16f), 0.04f, null, 2);
         Box(k.R(M.gold), V(sx, 3.55f, 6.44f), V(sw + 0.16f, 1.1f, 0.1f), 0.03f, null, 2);
         var text = ShopSign.Text(k.Racks, t.Sign, V(sx, 3.55f, 6.4f - 0.08f - 0.03f), new Vector2(sw - 0.5f, 0.68f), Slice12Kit.Hex("#2b2350"));

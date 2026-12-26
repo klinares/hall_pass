@@ -2727,6 +2727,9 @@ public static partial class Town12Builder   // 12.3 (V12A): partial, so the venu
     {
         string solo = PropName("Bollard"); var own = solo != null ? new Group(solo, s_PlanterFade, false) : null; if (own != null) g = own;
         g[mIron].Lathe(p, new[] { V2(0, 0), V2(0.14f, 0), V2(0.14f, 0), V2(0.11f, 0.78f), V2(0.14f, 0.85f), V2(0.08f, 1.0f), V2(0, 1.03f) }, 10);   // HUB12D: 1.03 m, so it can fade
+        if (WorldTour.World.Pol35Build.BollardBands)   // POL35: two white bands (the planters' white, which already has a fading twin)
+            foreach (var (lo, hi, rad) in new[] { (WorldTour.World.Pol35Build.BandLow, WorldTour.World.Pol35Build.BandHigh, 0.128f), (WorldTour.World.Pol35Build.CapLow, WorldTour.World.Pol35Build.CapHigh, 0.149f) })
+                g[mWoodWhite].Lathe(p, new[] { V2(0.09f, lo), V2(rad, lo), V2(rad, lo), V2(rad, hi), V2(rad, hi), V2(0.09f, hi) }, 10);
         Mark(p, 0.4f);
         if (own != null) own.FlushAs(solo);
     }

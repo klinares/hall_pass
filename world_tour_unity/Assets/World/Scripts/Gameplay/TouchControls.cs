@@ -34,6 +34,8 @@ namespace WorldTour.World.Gameplay
         CanvasGroup _btnGroup, _stickGroup;
         TMP_Text _label;
         float _cssPerPx = 1f, _cssPerUnit = 1f;
+        /// <summary>BUILD35: CSS points in one screen pixel (1 until the controls are laid out).</summary>
+        public static float CssPerPx { get; private set; } = 1f;
         /// <summary>BUILD24: how far beyond the usual gutter the page's safe area reaches in from the top and the right, in canvas units (0 on most screens).</summary>
         public static float ExtraTop { get; private set; }
         public static float ExtraRight { get; private set; }
@@ -249,6 +251,7 @@ namespace WorldTour.World.Gameplay
             _lastW = Screen.width; _lastH = Screen.height;
             float cssW = View(0); if (cssW < 1f) cssW = Screen.width;
             _cssPerPx = cssW / Mathf.Max(1f, Screen.width);
+            CssPerPx = _cssPerPx;
             float sf = _scaler != null ? Mathf.Max(0.01f, ScaleFor(Screen.width, Screen.height)) : 1f;
             _cssPerUnit = _cssPerPx * sf;
             float top = View(2), right = View(3), bottom = View(4), left = View(5);

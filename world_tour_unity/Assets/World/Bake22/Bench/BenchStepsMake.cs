@@ -9,7 +9,8 @@ namespace WorldTour.World.Bake22.Bench
     {
         const float BowlX = -0.18f, SourceX = 0.30f, GaugeH = 380f, GaugeW = 96f;
         public MeasureModel Model { get; private set; }
-        Transform _mound, _source;
+        Transform _mound, _source, _stream;   // POL35: _stream
+        float _holding, _tip, _moundH;
         TextMeshProUGUI _now;
         Image _fill;
         BenchButton _add, _back, _ok;
@@ -28,6 +29,15 @@ namespace WorldTour.World.Bake22.Bench
             _mound = Spec.Ingredient == "water" ? Rig.Part("Filling", Rig.Tool("water"), place.glaze, new Vector3(BowlX, 0.07f, 0.02f), new Vector3(0.36f, 0.06f, 0.36f))   // BAKES31
                 : Rig.Part("Filling", Rig.Ball(), Filling(), new Vector3(BowlX, 0.11f, 0.02f), new Vector3(0.38f, 0.15f, 0.38f), null, false, true);
             _source = Rig.Part("Source", Rig.Tool(Model.Pour ? "jug" : "cup"), place.metal, new Vector3(SourceX, 0f, 0.02f), Model.Pour ? new Vector3(0.34f, 0.32f, 0.3f) : new Vector3(0.34f, 0.16f, 0.3f), null, true);
+
+            // POL35: the stream from the jug, hidden until she pours
+            _holding = _tip = 0f; _stream = null; _moundH = Spec.Ingredient == "water" ? 0.06f : 0.15f;
+            if (Model.Pour && PourStream.On && !Rig.Still)
+            {
+                // BUILD35: the bowl's own water mesh drawn out into a round column: water keeps its blue (the glaze material is pink icing)
+                _stream = Rig.Part("Stream", Rig.Tool("water"), Filling(), Vector3.zero, new Vector3(PourStream.Width, 1f, PourStream.Width), null, false, Spec.Ingredient != "water");
+                _stream.gameObject.SetActive(false);
+            }
 
             _gaugeX = Mathf.Min(500f, Rig.HalfWidth - 80f); _gaugeY = 190f;
             var back = BenchRig.Image(Rig.Ui, "Gauge", null, BenchRig.Cream, new Vector2(_gaugeX, _gaugeY + GaugeH * 0.5f), new Vector2(GaugeW + 16f, GaugeH + 16f));
@@ -98,12 +108,12 @@ namespace WorldTour.World.Bake22.Bench
 
         protected override void OnButton(BenchButton b)
         {
-            if (b == _add) { if (Model.Hold(true, 0f)) Added(); }
+            if (b == _add) { _holding = PourStream.Linger; if (Model.Hold(true, 0f)) Added(); }   // POL35
             else if (b == _back) Took();
             else if (b == _ok && Model.AtLine) Finish(BenchStars.Measure(Model.Overshoots));
         }
 
-        protected override void OnButtonHeld(BenchButton b, float dt) { if (b == _add && Model.Hold(false, dt)) Added(); }
+        protected override void OnButtonHeld(BenchButton b, float dt) { if (b != _add) return; _holding = PourStream.Linger; if (Model.Hold(false, dt)) Added(); }   // POL35
 
         protected override void OnGesture(Grip grip)
         {
@@ -130,9 +140,26 @@ namespace WorldTour.World.Bake22.Bench
             float s = Rig.Still ? 0f : Mathf.Sin(_squash * Mathf.PI) * 0.18f;
             _mound.gameObject.SetActive(Model.Amount > 0);
             _mound.localScale = new Vector3(0.55f + 0.45f * h + s, (0.5f + 0.5f * h) * (1f - s), 0.55f + 0.45f * h + s);
-            float tilt = Rig.Still ? 0f : _dip * (Model.Pour ? 55f : 30f);
+            if (_fromBench && Gesture.Active) _holding = PourStream.Linger;   // POL35
+            bool flows = _stream != null && PourStream.Flows(_holding, Model.Waiting, Model.Amount, Model.Tool, Model.Capacity);
+            _holding = Mathf.Max(0f, _holding - dt);
+            _tip = Mathf.MoveTowards(_tip, flows ? 1f : 0f, dt * 8f);
+            float dip = Mathf.Max(_dip, _tip);
+            float tilt = Rig.Still ? 0f : dip * (Model.Pour ? 55f : 30f);
             _source.localRotation = Quaternion.Euler(0f, 0f, tilt);
-            _source.localPosition = PourPose.At(Model.Pour, SourceX, Rig.Still, _dip);   // POL33
+            _source.localPosition = PourPose.At(Model.Pour, SourceX, Rig.Still, dip);   // POL33
+            if (_stream != null)
+            {
+                bool show = flows && _tip >= PourStream.ShowAt;
+                _stream.gameObject.SetActive(show);
+                if (show)
+                {
+                    Vector3 lip = Rig.Root.InverseTransformPoint(_source.GetChild(0).TransformPoint(PourStream.JugLip)), bottom; float length;
+                    PourStream.Span(lip, _mound.gameObject.activeSelf ? _mound.localPosition.y + _moundH * _mound.localScale.y - 0.02f : 0.03f, out bottom, out length);
+                    _stream.localPosition = bottom;
+                    _stream.localScale = new Vector3(1f, length, 1f);
+                }
+            }
         }
 
         protected override void OnHint() { Rig.Puff(new Vector2(_gaugeX, HeightOf(Model.Target)), 8); }

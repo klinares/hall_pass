@@ -13,6 +13,8 @@ namespace WorldTour.World.Bake22.Bench
         public int Amount, Overshoots, Scoops, TakeBacks;
         float _pourCarry, _hold, _repeat;
         bool _waiting;
+        /// <summary>POL35: the pour has stopped itself at the line.</summary>
+        public bool Waiting { get { return _waiting; } }
 
         public MeasureModel(int targetNum, int targetDen, int toolNum, int toolDen, string unit)
         {

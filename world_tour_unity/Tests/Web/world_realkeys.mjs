@@ -533,6 +533,16 @@ const PARTS = {
     if (ipad) {
       const l0 = await layout(); const i = (l0.put || []).findIndex(p => p[0] === 'furn:riff_bed'); need(i >= 0, 'riff\'s bed is in the room');
       let it = null; for (let n = 0; n < 20 && !(it = target('item' + i)); n++) await sleep(300); need(!!it, 'it has a place on screen');
+      // POL35: opening decorating glides the camera out to the whole room, and the lists are 0.4 s apart: aim when two fresh lists agree (RK_HOMESETTLE=0: as before)
+      if (process.env.RK_HOMESETTLE !== '0') {
+        const early = it[1] + ':' + it[2];
+        for (let n = 0; n < 40; n++) {
+          if ((await S.wait(/^WT_HOME_TARGETS/, 5000, S.lines.length)) < 0) break;
+          const now = target('item' + i), same = !!now && Math.abs(now[1] - it[1]) <= 2 && Math.abs(now[2] - it[2]) <= 2;
+          it = now || it; if (same) break;
+        }
+        note(`the piece: first read at ${early}, settled at ${it[1]}:${it[2]}`);
+      }
       mk = S.lines.length; await S.click(+it[1], +it[2]);
       need((await S.wait(/^WT_HOME_DECO lift id=furn:riff_bed/, 5000, mk)) >= 0, 'a tap on a piece picks it up'); await sleep(500);
       const m2 = S.lines.length; await cmd('cell:8:3'); const c = (await S.line(/^WT_HOME_CELL /, 4000, m2) || '').split(' '); need(c.length >= 5, 'where the free cell is');   // read only

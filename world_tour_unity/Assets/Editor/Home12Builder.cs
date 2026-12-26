@@ -629,11 +629,42 @@ public static class Home12Builder
         k.Lamps.Add(rl);
     }
 
+    // ---- POL35: a garden outside the walls, where decorating's wide view saw bare grass. Only batches View already has (same material, group and flags):
+    // no added renderer. Its own random numbers, so nothing of View moves. All low (under 1.1 m) and outside |x| 7.5, so nothing stands between the camera and her.
+    static void Garden35(Kit k)
+    {
+        const ShadowCastingMode Off = ShadowCastingMode.Off;
+        var rnd = new System.Random(35 + k.Index);
+        Func<float, float, float> R = (a, b) => a + (float)rnd.NextDouble() * (b - a);
+        Material[] leaves = { M.leafA, M.leafB, M.leafC };
+        int blooms = Mathf.Min(5, M.plasterOut.Length);   // the five houses use these: no new batch
+        foreach (float s in new[] { -1f, 1f })
+        {
+            Box(k.R(M.paving, "ViewPorch", false, ShadowCastingMode.On, false), V(s * 8.4f, -0.1f, 1f), V(1.1f, 0.1f, 14f), 0f);
+            var white = k.R(M.paintWhite, "View", false, Off, false);
+            foreach (float y in new[] { 0.22f, 0.55f }) Box(white, V(s * 10.3f, y, 1f), V(0.05f, 0.09f, 14f), 0f);
+            for (float z = -6f; z <= 8f; z += 0.6f) Box(white, V(s * 10.3f, 0.3f, z), V(0.06f, 0.75f, 0.12f), 0f);
+            for (int i = 0; i < 6; i++)
+            {
+                float z = -5f + i * 2.4f + R(-0.5f, 0.5f), x = s * R(9.4f, 9.8f);
+                for (int j = 0; j < 3; j++)
+                    Ball(k.R(leaves[(i + j) % 3], "ViewTrees", false, Off, false), V(x + R(-0.3f, 0.3f), R(0.15f, 0.35f), z + R(-0.4f, 0.4f)), V(R(0.55f, 0.9f), R(0.4f, 0.65f), R(0.55f, 0.9f)), null, 6);
+                var bloom = k.R(M.plasterOut[(i % blooms + k.Index) % M.plasterOut.Length], "View", false, Off, false);
+                for (int j = 0; j < 3; j++) Ball(bloom, V(x - s * R(0.4f, 0.7f), 0.02f, z + R(-0.7f, 0.7f)), V(0.16f, 0.14f, 0.16f), null, 6);
+            }
+            for (int i = 0; i < 8; i++)
+                Ball(k.R(leaves[2], "ViewTrees", false, Off, false), V(s * R(11f, 16f), -0.12f, R(-6f, 8f)), V(R(0.4f, 0.8f), 0.18f, R(0.4f, 0.8f)), null, 6);
+        }
+        for (float x = -14.6f; x <= 14.6f; x += 0.85f)   // the hedge behind the wall was one smooth tube
+            Ball(k.R(leaves[x < 0f ? 0 : 1], "ViewTrees", false, Off, false), V(x, R(0.72f, 0.84f), 7.4f + R(-0.12f, 0.12f)), V(R(0.8f, 1.1f), R(0.45f, 0.65f), R(0.85f, 1.05f)), null, 6);
+    }
+
     // ---- what she sees through the windows: a yard, trees and the neighbours' houses, lit by the sun and the ambient light only
 
     static void View(Kit k, Theme t)
     {
         const ShadowCastingMode Off = ShadowCastingMode.Off;
+        if (Pol35Build.HomeView) Garden35(k);   // POL35
         // the ground: grass round the house, a paved porch in front (the camera sees both)
         Box(k.R(M.grassOut, "View", false, ShadowCastingMode.On, false), V(0, -0.17f, 8f), V(120f, 0.1f, 80f), 0f);
         Box(k.R(M.paving, "ViewPorch", false, ShadowCastingMode.On, false), V(0, -0.1f, -16f), V(60f, 0.1f, 20f), 0f);

@@ -85,6 +85,7 @@ namespace WorldTour.World.Gameplay
         readonly Dictionary<string, RectTransform> _targets = new Dictionary<string, RectTransform>();
         readonly List<string> _dynamic = new List<string>();
         readonly StringBuilder _sb = new StringBuilder();
+        readonly List<HomeTap.Piece> _tapPieces = new List<HomeTap.Piece>();
 
         static SaveBlob Blob { get { return Boot.Store != null ? Boot.Store.Blob : null; } }
         public bool Inside { get { return _inside; } }
@@ -552,7 +553,7 @@ namespace WorldTour.World.Gameplay
             {
                 bool wasTouch = TouchInput.CurrentIsTouch; TouchInput.CurrentIsTouch = true;
                 bool onUi = _ui.PointerOverUi(tap); TouchInput.CurrentIsTouch = wasTouch;
-                if (!onUi) { if (_colorOpen) CloseColor(); else Click(cam, tap); }
+                if (!onUi) { if (_colorOpen) CloseColor(); else Click(cam, tap, true); }
                 return;
             }
             if (m != null && !_colorOpen)
@@ -822,7 +823,7 @@ namespace WorldTour.World.Gameplay
 
         // ---------- decorating: the mouse ----------
 
-        void Click(Camera cam, Vector2 mp)
+        void Click(Camera cam, Vector2 mp, bool finger = false)
         {
             if (_held != null)
             {
@@ -830,17 +831,18 @@ namespace WorldTour.World.Gameplay
                 Drop();
                 return;
             }
-            int hit = PickAt(cam, mp);
+            int hit = PickAt(cam, mp, finger);
             if (hit >= 0) { if (_boxOpen) CloseBox(); if (_colorOpen) CloseColor(); _cursor = hit; Lift(hit); }
             else { _cursor = -1; UpdatePlate(); }
         }
 
         /// <summary>The standing piece under the pointer: the nearest along the ray, rugs only when nothing stands over them.</summary>
-        int PickAt(Camera cam, Vector2 mp)
+        int PickAt(Camera cam, Vector2 mp, bool finger)
         {
             SaveBlob b = Blob;
             Ray ray = cam.ScreenPointToRay(mp);
-            int best = -1, bestRug = -1; float bd = float.MaxValue, bdr = float.MaxValue;
+            float min = HomeTap.MinPixels(finger, TouchControls.CssPerPx);   // BUILD35
+            _tapPieces.Clear();
             for (int i = 0; i < b.Home.Placed.Count && i < _views.Count; i++)
             {
                 HomeItem it = b.Home.Placed[i];
@@ -855,11 +857,11 @@ namespace WorldTour.World.Gameplay
                 Vector3 center = new Vector3(HomeRules.WorldX(it.X + w * 0.5f), y0 + h * 0.5f, HomeRules.WorldZ(z + d * 0.5f));
                 var bounds = new Bounds(center, size);
                 float dist;
-                if (!bounds.IntersectRay(ray, out dist)) continue;
-                if (p.Layer == HomeLayer.Rug) { if (dist < bdr) { bdr = dist; bestRug = i; } }
-                else if (dist < bd) { bd = dist; best = i; }
+                bool own = bounds.IntersectRay(ray, out dist);
+                if (!own && min <= 0f) continue;
+                _tapPieces.Add(new HomeTap.Piece { Index = i, Own = own, Rug = p.Layer == HomeLayer.Rug, Distance = dist, Screen = min > 0f ? HomeTap.ScreenRect(cam, bounds) : default(Rect) });
             }
-            return best >= 0 ? best : bestRug;
+            return HomeTap.Pick(_tapPieces, mp, min);
         }
 
         // ---------- the box ----------

@@ -125,6 +125,7 @@ namespace WorldTour.World.Gameplay
             _canvasRt = (RectTransform)canvas.transform;
             EnsureEventSystem();
             FocusNavigator.Suppress = () => DialogOpen;   // Tab on a card moves between its own buttons (see Update)
+            LookSignals.CardDepth = () => LookSignals.DepthFor(DialogOpen, _low, _dialogAnchor.HasValue, CardOffset != Vector2.zero, PanelOpen, PanelCompact, WorldShop.Instance != null && WorldShop.Instance.IsOpen);   // LIGHT36
 
             // dim behind the panel
             RectTransform dim = ShowUi.Rect("Dim", _canvasRt);

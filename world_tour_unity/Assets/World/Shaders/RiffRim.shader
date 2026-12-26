@@ -32,6 +32,7 @@ Shader "WorldTour/RiffRim"
                 half _RimPower;
             CBUFFER_END
             TEXTURE2D(_GlowMap); SAMPLER(sampler_GlowMap);
+            float4 _WT_HeroRim, _WT_HeroFill;   // LIGHT36 (LookRig): a of the rim = on, a of the fill = how much brighter her dog's edge is; zero otherwise
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 normalWS : TEXCOORD0; float3 viewWS : TEXCOORD1; half fog : TEXCOORD2; float2 uv : TEXCOORD3; };
             Varyings vert(Attributes v)
@@ -49,6 +50,8 @@ Shader "WorldTour/RiffRim"
             {
                 half rim = 1.0h - saturate(dot(normalize(i.normalWS), normalize(i.viewWS)));
                 half3 c = _RimColor.rgb * pow(rim, _RimPower) + SAMPLE_TEXTURE2D(_GlowMap, sampler_GlowMap, i.uv).rgb;
+                // LIGHT36: black on black (night, dark floors): a wider, brighter edge in the place's rim colour
+                c += _WT_HeroRim.rgb * (_WT_HeroRim.a * _WT_HeroFill.a * rim * rim);
                 return half4(MixFogColor(c, half3(0, 0, 0), i.fog), 1);
             }
             ENDHLSL

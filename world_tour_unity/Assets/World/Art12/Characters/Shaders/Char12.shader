@@ -26,6 +26,8 @@ Shader "WorldTour/Char12"
         CBUFFER_END
         TEXTURE2D(_DetailAtlas); SAMPLER(sampler_DetailAtlas);
         float _WT_Lite;     // stage 18: 1 in the Lite graphics level (GfxQuality sets it), 0 otherwise
+        // LIGHT36 (LookRig sets them in Standard, zero otherwise): her position; rim colour (a = on); fill share per channel; (inner, outer metres, others' share)
+        float4 _WT_HeroPos, _WT_HeroRim, _WT_HeroFill, _WT_HeroRange;
         ENDHLSL
 
         Pass
@@ -195,6 +197,16 @@ Shader "WorldTour/Char12"
                 // rim: a soft cool edge so dark fur and hair keep their outline in shade and at night
                 float fres = pow(1 - saturate(dot(N, d.viewDirectionWS)), 3.0);
                 c.rgb += _RimColor.rgb * fres * i.extra.y;
+                // LIGHT36: she, and the people near her, stand out: an edge light in the place's colour (tinted part way by the sun) and a little of
+                // their own colour on the unlit side, so skin and clothes keep their swatch hue. A uniform branch: no keyword, no variant.
+                UNITY_BRANCH if (_WT_HeroRim.a > 0.5)
+                {
+                    float heroNear = lerp(1.0 - smoothstep(_WT_HeroRange.x, _WT_HeroRange.y, distance(i.positionWS.xz, _WT_HeroPos.xz)), 1.0, _WT_HeroRange.z);
+                    half sunMax = max(max(ml.color.r, ml.color.g), max(ml.color.b, 0.001));
+                    half3 sunHue = lerp(half3(1, 1, 1), ml.color / sunMax, 0.35);
+                    c.rgb += _WT_HeroRim.rgb * sunHue * (fres * saturate(N.y * 0.5 + 0.75) * heroNear);
+                    c.rgb += alb * _WT_HeroFill.rgb * ((1.0 - saturate(ndl)) * heroNear);
+                }
                 // glow: catch-lights in the eyes stay bright whatever the light
                 c.rgb = lerp(c.rgb, alb * 1.15, saturate(i.extra.w));
                 c.rgb += alb * spark * 0.6;

@@ -253,7 +253,7 @@ namespace WorldTour.World.Graphics
             urp.shadowDistance = ShadowDistance;
             urp.mainLightShadowmapResolution = ShadowMap;
             urp.shadowCascadeCount = fast ? 1 : 2;
-            urp.msaaSampleCount = fast ? 1 : 2;
+            urp.msaaSampleCount = fast ? 1 : LookTuning.Msaa;   // LIGHT36: 4 in Standard (thin rails and light strings)
             // Lite: render at 0.7 and upscale with the plain bilinear filter (no sharpening). The UI is a screen-space overlay, so it stays at full resolution.
             s_ScaledFor = new Vector2Int(Screen.width, Screen.height);
             urp.renderScale = s_Level == GfxLevel.Lite ? Mathf.Min(s_BaseScale, LiteScaleFor(Screen.width, Screen.height)) : s_BaseScale;

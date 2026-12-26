@@ -248,7 +248,7 @@ namespace WorldTour.Game.Meta
             {
                 string sn = SpriteName(sl.Art, true);
                 Image im = UiKit.Sticker(root, "Art", sp, BoxFor(sl.Art, sn, sp), new Vector2((w - 50f) * 0.5f, y), 50f);   // 50 (was 60): room for the 16 px how-to-earn line (polish 6.2E item 5)
-                Greyscale.Set(im, true, GreyStyle.Unearned);
+                if (!StickerClue36.Apply(im, sp, sl.Art)) Greyscale.Set(im, true, GreyStyle.Unearned);   // POL36
             }
             y += 56f;
             TextMeshProUGUI name = UiKit.Text(root, "Name", sl.Name, FontRole.BodyBold, 14f, ColorRole.Ink, TextAlignmentOptions.Top);

@@ -142,6 +142,7 @@ public static class Rest20Dress
             Lathe(k.R(M.ceramic), t + V(0, 0.752f, 0), new[] { V2(0.05f, 0f), V2(0.05f, 0f), V2(0.07f, 0.07f), V2(0.04f, 0.15f), V2(0.05f, 0.18f), V2(0f, 0.18f) }, 12);
             for (int j = 0; j < 3; j++) Ball(k.R(M.F(i + j * 3)), t + V((j - 1) * 0.05f, 0.98f + (j % 2) * 0.03f, 0), V(0.09f, 0.09f, 0.09f), null, 8);
             Box(k.R(M.brass), t + V(0.3f * r, 0.77f, -0.1f), V(0.04f, 0.04f, 0.04f), 0.01f);
+            if (WorldTour.World.Pol36Build.TopCloth > 0f) Cyl(k.R(M.F(6), true), t + V(0, 0.751f, 0), r * WorldTour.World.Pol36Build.TopCloth, 0.004f, 32);   // POL36
             foreach (float a in ang[i])
             {
                 float rr = a * Mathf.Deg2Rad;
@@ -298,8 +299,8 @@ public static class Rest20Dress
             {
                 float x = s * (2.3f + i * 1.4f);
                 Box(k.R(M.wood), V(x, 1.04f, -6.1f), V(0.9f, 0.16f, 0.26f), 0.02f);
-                Bush(k, V(x, 1.1f, -6.1f), 0.32f, i + (s > 0 ? 5 : 0));
-                for (int f = 0; f < 3; f++) Ball(k.R(M.F(i * 2 + f + (s > 0 ? 3 : 0))), V(x - 0.25f + f * 0.25f, 1.32f, -6.15f), V(0.08f, 0.08f, 0.08f), null, 6);
+                Bush(k, V(x, 1.1f, -6.1f), WorldTour.World.Pol36Build.BushSize(i), i + (s > 0 ? 5 : 0));   // POL36
+                for (int f = 0; f < 3; f++) Ball(k.R(M.F(i * 2 + f + (s > 0 ? 3 : 0))), V(x - 0.25f + f * 0.25f, WorldTour.World.Pol36Build.FlowerY(i), -6.15f), V(0.08f, 0.08f, 0.08f), null, 6);
             }
         }
         Plant(k, V(-5.6f, 0, -5.6f), 1.3f, 12, true);

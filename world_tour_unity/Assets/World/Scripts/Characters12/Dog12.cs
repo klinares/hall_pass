@@ -86,7 +86,7 @@ namespace WorldTour.World.Characters12
         /// <summary>Black with the tan only on her feet (ADVISOR 20:15 / 12.1 r3: "tan only on the paws and toes"): none above 0.11 (design units, the pastern), full on the paws.</summary>
         // 12.2 (POLISH12, advisor 07:20): the tan a little higher, so it shows at play distance: full up to 0.085 (r4: 0.06), black by 0.12, still well below the
         // wrist (0.14) and the hock (0.17)
-        static Color CoatAt(float y) { return Color.Lerp(Coat, Tan, Kit12.Smooth(0.12f, 0.085f, y)); }
+        static Color CoatAt(float y) { return Color.Lerp(DogCoat36.Colour, Tan, Kit12.Smooth(0.12f, 0.085f, y)); }   // POL36
 
         /// <summary>Builds Bellatrix wearing <paramref name="look"/> (a "dog:..." id and its palette colour; null or "dog:none" wears nothing).</summary>
         public static void Build(Build12 b, Rig rig, AvatarPick look = null)
@@ -95,7 +95,7 @@ namespace WorldTour.World.Characters12
             b.UvScale = 1f;
             float cx = rig.Cx;
             Vector3 X(float x, float y, float z) { return new Vector3(cx + x, y, z); }
-            Mat12 fur = Mat12.Fur(Coat, 0.5f);
+            Mat12 fur = Mat12.Fur(DogCoat36.Colour, DogCoat36.Rim);   // POL36
             fur.Smooth = 0.42f;   // slightly glossy
             Color charC = Hex("#26232b");
 

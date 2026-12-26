@@ -14,7 +14,7 @@ namespace WorldTour.World.Bake22
         /// <summary>Slot i (0 = newest, at the door side) in the world.</summary>
         public static Vector3 SlotAt(float buildingX, int i)
         {
-            return new Vector3(buildingX + FirstX + (BakeSave.WindowMax - 1 - i) * Slot, Bake22Host.Kerb + ShelfY, Bake22Host.FrontZ + ShelfZ);
+            return new Vector3(buildingX + BakeWindow36.X(i), Bake22Host.Kerb + ShelfY, Bake22Host.FrontZ + BakeWindow36.ShelfZ);   // POL36
         }
 
         public static GameObject Build(BakeState st, float buildingX, Material plain, Scene scene)
@@ -25,14 +25,14 @@ namespace WorldTour.World.Bake22
             var root = new GameObject("Bake22Window");
             SceneManager.MoveGameObjectToScene(root, scene);
             int made = 0;
-            for (int i = 0; i < st.Window.Count && i < BakeSave.WindowMax; i++)
+            for (int i = 0; i < BakeWindow36.Count(st.Window.Count); i++)
             {
                 var holder = new GameObject("Shown" + i).transform;
                 holder.SetParent(root.transform, false);
                 GameObject p = BakeWire.Meshes.Pastry(st.Window[i].Recipe, st.Window[i].Look, 1f, holder);
                 if (p == null) { Object.Destroy(holder.gameObject); continue; }
                 Dress(holder.gameObject, plain);
-                Fit(holder, SlotAt(buildingX, i), Width * BakeLater.WindowShare(st.Window[i].Recipe), Depth * BakeLater.WindowShare(st.Window[i].Recipe));   // BAKES31
+                Fit(holder, SlotAt(buildingX, i), BakeWindow36.Width * BakeLater.WindowShare(st.Window[i].Recipe), BakeWindow36.Depth * BakeLater.WindowShare(st.Window[i].Recipe));   // BAKES31
                 OverGlass(holder.gameObject);
                 // long thin things vanish from the street: a plumper one in the window; the others stand a little taller too
                 holder.localScale = Vector3.Scale(holder.localScale, st.Window[i].Recipe == "baguette" || st.Window[i].Recipe == "eclair" ? new Vector3(1f, 2.1f, 1.8f) : new Vector3(1f, 1.35f, 1.1f));
@@ -44,8 +44,8 @@ namespace WorldTour.World.Bake22
                 var shelf = GameObject.CreatePrimitive(PrimitiveType.Cube); shelf.name = "Shelf";
                 var col = shelf.GetComponent<Collider>(); if (col != null) Object.Destroy(col);
                 shelf.transform.SetParent(root.transform, false);
-                shelf.transform.position = new Vector3(buildingX + FirstX + (BakeSave.WindowMax - 1) * Slot * 0.5f, Bake22Host.Kerb + ShelfY - 0.025f, Bake22Host.FrontZ + ShelfZ);
-                shelf.transform.localScale = new Vector3(BakeSave.WindowMax * Slot, 0.05f, Depth + 0.04f);
+                shelf.transform.position = new Vector3(buildingX + BakeWindow36.ShelfMid, Bake22Host.Kerb + ShelfY - 0.025f, Bake22Host.FrontZ + BakeWindow36.ShelfZ);
+                shelf.transform.localScale = new Vector3(BakeWindow36.ShelfLength, 0.05f, BakeWindow36.Depth + 0.04f);
                 shelf.GetComponent<Renderer>().sharedMaterial = plain;
                 Dress(shelf, plain);
             }

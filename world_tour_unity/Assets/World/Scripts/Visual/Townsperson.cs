@@ -23,7 +23,7 @@ namespace WorldTour.World
 
         int _next;
         float _wait, _speedNow;
-        Transform _hold, _player;
+        Transform _hold, _player, _await;
         float _findPlayer;
 
         public bool Held { get { return _hold != null; } }
@@ -48,6 +48,14 @@ namespace WorldTour.World
             _hold = who;
         }
 
+        /// <summary>BUILD36: she clicked them and is on her way: they stand and face her (null lets them walk on). The talk itself is <see cref="Hold"/>.</summary>
+        public void Await(Transform who)
+        {
+            _await = who;
+        }
+
+        public bool Waiting { get { return _await != null; } }
+
         void Update()
         {
             float dt = Time.deltaTime;
@@ -59,9 +67,10 @@ namespace WorldTour.World
             }
             float want = 0f;
             Vector3 p = transform.position;
-            if (_hold != null)
+            Transform stand = _hold != null ? _hold : _await;
+            if (stand != null)
             {
-                Face(_hold.position - p, dt);
+                Face(stand.position - p, dt);
             }
             else if (path.Length > 1)
             {

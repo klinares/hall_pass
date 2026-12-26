@@ -25,6 +25,22 @@ namespace WorldTour.World.Gameplay
         Vector3 _aim;   // where the click walk to _pending is going
         int _follows;
         const int MaxFollows = 4;
+        /// <summary>BUILD36: the person she clicked stands and waits for her. Off (?wt_test&amp;wt_folkwait=0) = they walk on and she follows up to four times.</summary>
+        public static bool FolkWait = true;
+
+        /// <summary>Who she is walking to after a click (null = nobody): that person waits; whoever was waiting before walks on.</summary>
+        void Pend(Townsperson t)
+        {
+            if (_pending != null && _pending != t) _pending.Await(null);
+            _pending = t;
+            if (t != null && FolkWait && _game.Player != null) t.Await(_game.Player.transform);
+        }
+
+        void GiveUp(string why, float dp)
+        {
+            if (WorldGame.TestMode && _pending != null) Debug.Log("WT_HUB_GIVEUP who=" + _pending.displayName + " reason=" + why + " follows=" + _follows + " d=" + dp.ToString("0.00", CultureInfo.InvariantCulture));
+            Pend(null);
+        }
         float _nextTargets;
         bool _on;
 
@@ -40,7 +56,9 @@ namespace WorldTour.World.Gameplay
         {
             for (int i = 0; i < _folk.Count; i++) if (_folk[i] != null) _ui.SetPin("t_" + i, "", Vector2.zero, false);
             _folk.Clear();
-            _pending = null; _talking = null;
+            Pend(null); _talking = null;
+            string url = Application.absoluteURL ?? "";
+            FolkWait = !(url.Contains("wt_test") && url.Contains("wt_folkwait=0"));
             _on = onHub;
             if (!onHub) return;
             _folk.AddRange(Object.FindObjectsByType<Townsperson>(FindObjectsSortMode.None));
@@ -57,6 +75,7 @@ namespace WorldTour.World.Gameplay
             if (WorldGame.TestMode && cam != null && Time.unscaledTime >= _nextTargets) { _nextTargets = Time.unscaledTime + 0.4f; try { LogTargets(cam); } catch (System.Exception) { Debug.Log("WT_TARGETS_SKIP hub"); } }
             if (!_game.IsFree || _game.Player == null)
             {
+                if (_pending != null) GiveUp("card", -1f);
                 if (_talking == null) for (int i = 0; i < _folk.Count; i++) _ui.SetPin("t_" + i, "", Vector2.zero, false);
                 return;
             }
@@ -90,19 +109,21 @@ namespace WorldTour.World.Gameplay
                 }
                 _ui.SetPin("t_" + i, text, sp, show);
             }
-            if (k != null && k.eKey.wasPressedThisFrame && nearest != null && WorldInput.EWins("folk")) { _pending = null; Talk(nearest); return; }   // 12.5 part 3: the one E arbiter
+            if (k != null && k.eKey.wasPressedThisFrame && nearest != null && WorldInput.EWins("folk")) { Pend(null); Talk(nearest); return; }   // 12.5 part 3: the one E arbiter
             if (_pending != null)
             {
                 float dp = Flat(p, _pending.transform.position);
-                if (dp <= TalkRange - 0.2f) { Townsperson t = _pending; _pending = null; Talk(t); }
-                else if (_game.Player.HasTarget) { if (Flat(_game.Player.WalkTarget, _aim) > 0.1f) _pending = null; }   // she was sent somewhere else
-                else if (Flat(p, _aim) > 0.5f) _pending = null;   // stopped short (the keys, the stick, a card): the click is over
-                else
+                if (dp <= TalkRange - 0.2f) { Townsperson t = _pending; Pend(null); Talk(t); }
+                else if (_game.Player.HasTarget) { if (Flat(_game.Player.WalkTarget, _aim) > 0.1f) GiveUp("sent-elsewhere", dp); }   // she was sent somewhere else
+                else if (Flat(p, _aim) > 0.5f) GiveUp("stopped-short", dp);   // stopped short (the keys, the stick, a card): the click is over
+                else if (dp <= TalkRange + 1.5f) { Townsperson t = _pending; Pend(null); Talk(t); }
+                else if (_follows < MaxFollows)
                 {
-                    Townsperson t = _pending; _pending = null;
-                    if (dp <= TalkRange + 1.5f) Talk(t);
-                    else if (_follows < MaxFollows) { _follows++; WalkAfter(t); }   // they walked on: follow them
+                    _follows++;   // they walked on: follow them
+                    if (WorldGame.TestMode) Debug.Log("WT_HUB_FOLLOW who=" + _pending.displayName + " n=" + _follows + " d=" + dp.ToString("0.00", CultureInfo.InvariantCulture));
+                    WalkAfter(_pending);
                 }
+                else GiveUp("follow-limit", dp);
             }
         }
 
@@ -116,8 +137,8 @@ namespace WorldTour.World.Gameplay
 
         void WalkAfter(Townsperson t)
         {
-            _pending = t;
-            _game.Player.WalkTo(t.transform.position);
+            _game.Player.WalkTo(t.transform.position);   // first: Pend holds them where she is now headed
+            Pend(t);
             _aim = _game.Player.WalkTarget;
         }
 
@@ -133,7 +154,7 @@ namespace WorldTour.World.Gameplay
                 float d = BodyDistance(screen, a, b);   // the whole body counts, not two points on it
                 if (d < best) { best = d; hit = t; }
             }
-            if (hit == null) { _pending = null; return false; }   // a click somewhere else ends the walk to a person
+            if (hit == null) { if (_pending != null) GiveUp("clicked-elsewhere", -1f); return false; }   // a click somewhere else ends the walk to a person
             if (WorldGame.TestMode) Debug.Log("WT_HUB_CLICK who=" + hit.displayName + " px=" + Mathf.RoundToInt(best).ToString(CultureInfo.InvariantCulture));
             // 12.2 (FIX12): a click nearer the wardrobe's own click point than any townsperson's is the wardrobe's (WorldShop takes it next)
             if (WorldShop.Instance != null && WorldShop.Instance.ClickDistance(screen) < best) return false;
@@ -146,6 +167,7 @@ namespace WorldTour.World.Gameplay
         void Talk(Townsperson t)
         {
             _talking = t;
+            t.Await(null);
             for (int i = 0; i < _folk.Count; i++) _ui.SetPin("t_" + i, "", Vector2.zero, false);
             _game.BeginCard();
             t.Hold(_game.Player.transform);

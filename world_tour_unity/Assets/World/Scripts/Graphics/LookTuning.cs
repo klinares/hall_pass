@@ -23,6 +23,9 @@ namespace WorldTour.World.Graphics
 
         public static int Msaa { get { return All && Msaa4 ? 4 : 2; } }
 
+        // ---------- the town's day light (Standard) ----------
+        public static float SunBoost = 1.25f;        // the sun by day and at sunset. 1 to 1.4
+
         // ---------- ambient occlusion (judge: cafe and home, chair legs and her shoes on the floor; faces up close for grain) ----------
         public static float AoIntensity = 0.6f;      // darkness in creases. 0.4 to 0.9; grain on faces means too high
         public static float AoRadius = 0.24f;        // metres it reaches. 0.15 to 0.35; larger looks like a grey halo
@@ -96,6 +99,7 @@ namespace WorldTour.World.Graphics
                 case "RimB": p.RimB = v; return true;
                 case "Fill": p.Fill = v; return true;
                 case "Dog": p.Dog = v; return true;
+                case "SunBoost": SunBoost = v; return true;
                 case "AoIntensity": AoIntensity = v; return true;
                 case "AoRadius": AoRadius = v; return true;
                 case "AoDirect": AoDirect = v; return true;
@@ -147,36 +151,36 @@ namespace WorldTour.World.Graphics
         }
 
         // judge each on the BUILD34 picture of the same name; ranges: Exposure +-0.25, Contrast 0..12, Saturation 0..16, rim colour x 0.6..1.5
-        public static readonly Place Default = new Place { Name = "default", Exposure = 0.35f, Contrast = 4f, Saturation = 6f };
+        public static readonly Place Default = new Place { Name = "default", Exposure = 0.35f, Contrast = 14.0f, Saturation = 18.0f, ShR = 0.93f, ShG = 1.0f, ShB = 1.12f, HiR = 1.05f, HiG = 1.0f, HiB = 0.93f, Vignette = 0.24f, Bloom = 0.45f, BloomThreshold = 1.05f };
         /// <summary>hub_0: clear warm daylight, faintly blue shade.</summary>
-        public static readonly Place HubDay = new Place { Name = "hub_day", Exposure = 0.40f, Contrast = 8f, Saturation = 10f, Temperature = 4f, ShR = 0.99f, ShB = 1.05f, ShLift = 0.002f, HiR = 1.02f, HiB = 0.97f };
+        public static readonly Place HubDay = new Place { Name = "hub_day", Exposure = 0.35f, Contrast = 18.0f, Saturation = 19.0f, Temperature = 4f, ShR = 0.93f, ShB = 1.16f, ShLift = 0.002f, HiR = 1.05f, HiB = 0.93f, ShG = 1.0f, HiG = 1.0f, Vignette = 0.24f, Bloom = 0.45f, BloomThreshold = 1.05f };
         /// <summary>sunset: gold light, violet shade.</summary>
-        public static readonly Place HubSunset = new Place { Name = "hub_sunset", Exposure = 0.40f, Contrast = 6f, Saturation = 10f, Temperature = 8f, ShR = 0.99f, ShG = 0.99f, ShB = 1.09f, ShLift = 0.002f, HiR = 1.05f, HiG = 0.99f, HiB = 0.93f, Vignette = 0.18f, Bloom = 0.35f, RimR = 0.34f, RimG = 0.24f, RimB = 0.16f, Fill = 0.12f, Dog = 0.7f };
+        public static readonly Place HubSunset = new Place { Name = "hub_sunset", Exposure = 0.35f, Contrast = 16.0f, Saturation = 19.0f, Temperature = 8f, ShR = 0.93f, ShG = 1.0f, ShB = 1.16f, ShLift = 0.002f, HiR = 1.07f, HiG = 1.0f, HiB = 0.9f, Vignette = 0.24f, Bloom = 0.45f, RimR = 0.34f, RimG = 0.24f, RimB = 0.16f, Fill = 0.12f, Dog = 0.7f, BloomThreshold = 1.05f };
         /// <summary>hub_0 by night: blue night, warm lamps and windows; she is the brightest-edged thing in the street.</summary>
-        public static readonly Place HubNight = new Place { Name = "hub_night", Exposure = 0.55f, Contrast = 8f, Saturation = 10f, Temperature = -4f, ShR = 0.99f, ShG = 1.01f, ShB = 1.09f, ShLift = 0.002f, HiR = 1.04f, HiB = 0.95f, Vignette = 0.2f, Bloom = 0.45f, BloomThreshold = 1.0f, RimR = 0.30f, RimG = 0.40f, RimB = 0.62f, Fill = 0.22f, Dog = 1.4f };
+        public static readonly Place HubNight = new Place { Name = "hub_night", Exposure = 0.75f, Contrast = 14.0f, Saturation = 20.0f, Temperature = -4f, ShR = 0.95f, ShG = 1.0f, ShB = 1.1f, ShLift = 0.004f, HiR = 1.08f, HiB = 0.92f, Vignette = 0.24f, Bloom = 0.6f, BloomThreshold = 0.95f, RimR = 0.34f, RimG = 0.46f, RimB = 0.72f, Fill = 0.42f, Dog = 0.2f, HiG = 1.0f };
         /// <summary>tour_coffee: fresh warm morning; skin and pale wood roll off instead of burning.</summary>
-        public static readonly Place Coffee = new Place { Name = "coffee", Exposure = 0.40f, Contrast = 10f, Saturation = 12f, Temperature = 2f, ShR = 0.99f, ShB = 1.04f, HiB = 0.98f, HiG = 0.995f, RimR = 0.26f, RimG = 0.22f, RimB = 0.16f };
+        public static readonly Place Coffee = new Place { Name = "coffee", Exposure = 0.12f, Contrast = 18.0f, Saturation = 16.0f, Temperature = 2f, ShR = 0.93f, ShB = 1.12f, HiB = 0.96f, HiG = 1.0f, RimR = 0.26f, RimG = 0.22f, RimB = 0.16f, ShG = 1.0f, HiR = 1.02f, Vignette = 0.24f, Bloom = 0.25f, BloomThreshold = 1.15f, ShLift = 0.0022f };
         /// <summary>tour_festival: the brightest, most colourful place; highlights held back.</summary>
-        public static readonly Place Festival = new Place { Name = "festival", Exposure = 0.35f, Contrast = 8f, Saturation = 12f, Temperature = 3f, ShR = 0.98f, ShB = 1.05f, ShLift = 0.002f, HiR = 1.03f, HiB = 0.96f };
+        public static readonly Place Festival = new Place { Name = "festival", Exposure = 0.3f, Contrast = 11.0f, Saturation = 14.0f, Temperature = 3f, ShR = 0.93f, ShB = 1.12f, ShLift = 0.002f, HiR = 1.02f, HiB = 0.96f, ShG = 1.0f, HiG = 1.0f, Vignette = 0.24f, Bloom = 0.25f, BloomThreshold = 1.15f };
         /// <summary>cafe_0: cream lamp light against teal shade (the green panelling).</summary>
-        public static readonly Place Cafe = new Place { Name = "cafe", Exposure = 0.70f, Contrast = 2f, Saturation = 6f, ShR = 0.98f, ShG = 1.04f, ShB = 1.08f, ShLift = 0.004f, MidR = 1.02f, MidG = 1.01f, HiR = 1.02f, HiB = 0.97f, RimR = 0.40f, RimG = 0.30f, RimB = 0.20f, Fill = 0.18f, Dog = 1.0f };
+        public static readonly Place Cafe = new Place { Name = "cafe", Exposure = 0.8f, Contrast = 12.0f, Saturation = 18.0f, ShR = 0.93f, ShG = 1.02f, ShB = 1.1f, ShLift = 0.007f, MidR = 1.02f, MidG = 1.01f, HiR = 1.05f, HiB = 0.93f, RimR = 0.40f, RimG = 0.30f, RimB = 0.20f, Fill = 0.18f, Dog = 1.0f, HiG = 1.0f, Vignette = 0.24f, Bloom = 0.45f, BloomThreshold = 1.05f };
         /// <summary>shop_music_0: dark brick room: lifted, violet-blue shade against warm lamps.</summary>
-        public static readonly Place Music = new Place { Name = "music", Exposure = 0.80f, Saturation = 4f, ShG = 1.03f, ShB = 1.12f, ShLift = 0.006f, MidR = 1.02f, MidG = 1.02f, MidB = 1.03f, HiR = 1.02f, HiB = 0.97f, RimR = 0.30f, RimG = 0.34f, RimB = 0.55f, Fill = 0.20f, Dog = 1.2f };
+        public static readonly Place Music = new Place { Name = "music", Exposure = 1.0f, Saturation = 16.0f, ShG = 1.02f, ShB = 1.16f, ShLift = 0.008f, MidR = 1.02f, MidG = 1.02f, MidB = 1.05f, HiR = 1.05f, HiB = 0.93f, RimR = 0.30f, RimG = 0.34f, RimB = 0.55f, Fill = 0.20f, Dog = 1.2f, ShR = 0.96f, HiG = 1.0f, Vignette = 0.24f, Bloom = 0.45f, BloomThreshold = 1.05f, Contrast = 8.0f };
         /// <summary>shop_pets_0: fresh mint shade.</summary>
-        public static readonly Place Pets = new Place { Name = "pets", Exposure = 0.55f, Contrast = 4f, Saturation = 8f, Temperature = -2f, ShG = 1.03f, ShB = 1.04f, ShLift = 0.004f, Fill = 0.16f, RimR = 0.30f, RimG = 0.32f, RimB = 0.30f, Dog = 1.0f };
+        public static readonly Place Pets = new Place { Name = "pets", Exposure = 0.75f, Contrast = 12.0f, Saturation = 18.0f, Temperature = -2f, ShG = 1.0f, ShB = 1.12f, ShLift = 0.007f, Fill = 0.16f, RimR = 0.30f, RimG = 0.32f, RimB = 0.30f, Dog = 1.0f, ShR = 0.93f, HiR = 1.05f, HiG = 1.0f, HiB = 0.93f, Vignette = 0.24f, Bloom = 0.45f, BloomThreshold = 1.05f };
         /// <summary>shop_furniture_0: homely warm.</summary>
-        public static readonly Place Furniture = new Place { Name = "furniture", Exposure = 0.55f, Contrast = 4f, Saturation = 6f, Temperature = 3f, ShR = 1.01f, ShB = 1.04f, ShLift = 0.004f, HiR = 1.03f, HiB = 0.96f, Fill = 0.16f, RimR = 0.34f, RimG = 0.27f, RimB = 0.20f, Dog = 0.9f };
+        public static readonly Place Furniture = new Place { Name = "furniture", Exposure = 0.88f, Contrast = 10.0f, Saturation = 12.0f, Temperature = 3f, ShR = 0.93f, ShB = 1.12f, ShLift = 0.008f, HiR = 1.05f, HiB = 0.93f, Fill = 0.16f, RimR = 0.34f, RimG = 0.27f, RimB = 0.20f, Dog = 0.9f, ShG = 1.0f, HiG = 1.0f, Vignette = 0.24f, Bloom = 0.45f, BloomThreshold = 1.05f };
         /// <summary>shop_boutique_0: neutral on purpose, so clothes look like their swatches.</summary>
-        public static readonly Place Boutique = new Place { Name = "boutique", Exposure = 0.35f, Contrast = 2f, Saturation = 6f, ShLift = 0.003f, Vignette = 0.12f, Bloom = 0.15f, Fill = 0.12f, RimR = 0.24f, RimG = 0.24f, RimB = 0.26f, Dog = 0.8f };
+        public static readonly Place Boutique = new Place { Name = "boutique", Exposure = 0.65f, Contrast = 10.0f, Saturation = 8.0f, ShLift = 0.007f, Vignette = 0.18f, Bloom = 0.2f, Fill = 0.12f, RimR = 0.24f, RimG = 0.24f, RimB = 0.26f, Dog = 0.8f };
         /// <summary>dog_0: clear cool daylight against the warm wood.</summary>
-        public static readonly Place DogClub = new Place { Name = "dogclub", Exposure = 0.45f, Contrast = 5f, Saturation = 8f, Temperature = -4f, ShG = 1.02f, ShB = 1.07f, ShLift = 0.003f, HiB = 0.98f, Fill = 0.16f, RimR = 0.30f, RimG = 0.30f, RimB = 0.34f, Dog = 1.0f };
+        public static readonly Place DogClub = new Place { Name = "dogclub", Exposure = 0.82f, Contrast = 12.0f, Saturation = 12.0f, Temperature = -4f, ShG = 1.0f, ShB = 1.12f, ShLift = 0.008f, HiB = 0.97f, Fill = 0.16f, RimR = 0.30f, RimG = 0.30f, RimB = 0.34f, Dog = 1.0f, ShR = 0.93f, HiR = 1.05f, HiG = 1.0f, Vignette = 0.24f, Bloom = 0.45f, BloomThreshold = 1.05f };
         /// <summary>home_0: cosy, soft.</summary>
-        public static readonly Place Home = new Place { Name = "home", Exposure = 0.55f, Contrast = 3f, Saturation = 6f, Temperature = 3f, ShR = 1.01f, ShB = 1.04f, ShLift = 0.004f, Fill = 0.16f, RimR = 0.34f, RimG = 0.27f, RimB = 0.20f, Dog = 0.9f };
-        public static readonly Place Bakery = new Place { Name = "bakery", Exposure = 0.45f, Contrast = 5f, Saturation = 8f, Temperature = 3f, ShB = 1.03f, ShLift = 0.003f, HiR = 1.02f, HiB = 0.97f, Fill = 0.14f };
+        public static readonly Place Home = new Place { Name = "home", Exposure = 0.5f, Contrast = 14.0f, Saturation = 20.0f, Temperature = 3f, ShR = 0.93f, ShB = 1.12f, ShLift = 0.005f, Fill = 0.16f, RimR = 0.34f, RimG = 0.27f, RimB = 0.20f, Dog = 0.9f, ShG = 1.0f, HiR = 1.05f, HiG = 1.0f, HiB = 0.93f, Vignette = 0.24f, Bloom = 0.45f, BloomThreshold = 1.05f };
+        public static readonly Place Bakery = new Place { Name = "bakery", Exposure = 0.45f, Contrast = 14.0f, Saturation = 18.0f, Temperature = 3f, ShB = 1.08f, ShLift = 0.004f, HiR = 1.05f, HiB = 0.93f, Fill = 0.14f, ShR = 0.93f, ShG = 1.0f, HiG = 1.0f, Vignette = 0.24f, Bloom = 0.45f, BloomThreshold = 1.05f };
         /// <summary>brass_0: warm brass and lamps against teal shade.</summary>
-        public static readonly Place Brass = new Place { Name = "brass", Exposure = 0.50f, Contrast = 8f, Saturation = 8f, Temperature = 2f, ShR = 0.96f, ShG = 1.04f, ShB = 1.09f, ShLift = 0.002f, HiR = 1.03f, HiB = 0.95f, Bloom = 0.35f, RimR = 0.28f, RimG = 0.34f, RimB = 0.40f, Fill = 0.16f, Dog = 1.0f };
+        public static readonly Place Brass = new Place { Name = "brass", Exposure = 0.75f, Contrast = 14.0f, Saturation = 18.0f, Temperature = 2f, ShR = 0.92f, ShG = 1.04f, ShB = 1.14f, ShLift = 0.006f, HiR = 1.05f, HiB = 0.93f, Bloom = 0.45f, RimR = 0.28f, RimG = 0.34f, RimB = 0.40f, Fill = 0.16f, Dog = 1.0f, HiG = 1.0f, Vignette = 0.24f, BloomThreshold = 1.05f };
         /// <summary>the show places (club, theater, arena, rec, records): deep violet shade, coloured rim.</summary>
-        public static readonly Place Show = new Place { Name = "show", Exposure = 0.50f, Contrast = 6f, Saturation = 10f, Temperature = -2f, ShB = 1.10f, ShLift = 0.003f, Bloom = 0.45f, BloomThreshold = 1.05f, RimR = 0.40f, RimG = 0.32f, RimB = 0.60f, Fill = 0.18f, Dog = 1.2f };
+        public static readonly Place Show = new Place { Name = "show", Exposure = 0.35f, Contrast = 14.0f, Saturation = 16.0f, Temperature = -2f, ShB = 1.14f, ShLift = 0.004f, Bloom = 0.45f, BloomThreshold = 1.05f, RimR = 0.40f, RimG = 0.32f, RimB = 0.60f, Fill = 0.18f, Dog = 1.2f, ShR = 0.93f, ShG = 1.0f, HiR = 1.02f, HiG = 1.0f, HiB = 0.96f, Vignette = 0.24f };
 
         /// <summary>
         /// The place a scene name asks for and how strongly it wins when several scenes are loaded (rooms over places over the town); null for a scene that says nothing
@@ -205,7 +209,7 @@ namespace WorldTour.World.Graphics
                 string s = scene.ToLowerInvariant();
                 if (s.Contains("coffee")) return Coffee;
                 if (s.Contains("festival")) return Festival;
-                if (s.Contains("rooftop")) return HubSunset;
+                if (s.Contains("rooftop")) return Show;   // BUILD36: the town's sunset grade made the rooftop all orange
                 return Show;
             }
             rank = 0;

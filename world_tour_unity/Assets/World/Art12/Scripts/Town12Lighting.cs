@@ -153,6 +153,9 @@ namespace WorldTour.World.Art12
                 ts.key.gameObject.SetActive(true);
                 RenderSettings.sun = ts.key;
                 ts.key.shadows = GfxQuality.SunShadows;
+                // BUILD36: by day and at sunset, in Standard, a stronger sun, so the fronts, the street and people get a light and a shaded side
+                if (!_keyBase.ContainsKey(ts.key)) _keyBase.Add(ts.key, ts.key.intensity);
+                ts.key.intensity = _keyBase[ts.key] * (!_fast && LookTuning.All && LookTuning.Grade && ts.name != "night" ? LookTuning.SunBoost : 1f);
             }
             foreach (TimeSet o in times) foreach (GameObject g in o.only) if (g != null) g.SetActive(false);
             foreach (GameObject g in ts.only) if (g != null) g.SetActive(true);
@@ -173,6 +176,8 @@ namespace WorldTour.World.Art12
             Debug.Log("WT_TOWN12 time=" + ts.name + " gfx=" + (_fast ? "fast" : "pretty") + " why=" + why + " lightmaps=" + LightmapSettings.lightmaps.Length
                 + " probes=" + (lp2 != null ? lp2.count : 0) + " sky=" + (RenderSettings.skybox != null ? RenderSettings.skybox.name : "none") + " swaps=" + swaps);
         }
+
+        readonly System.Collections.Generic.Dictionary<Light, float> _keyBase = new System.Collections.Generic.Dictionary<Light, float>();
 
         void Pipeline()
         {

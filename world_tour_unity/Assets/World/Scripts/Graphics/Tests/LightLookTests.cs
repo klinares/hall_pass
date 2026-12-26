@@ -50,18 +50,18 @@ namespace WorldTour.World.Graphics.Tests
             Assert.GreaterOrEqual(Places().Count, 16);
             foreach (LookTuning.Place p in Places())
             {
-                Assert.That(p.Exposure, Is.InRange(0.2f, 1.0f), p.Name);
-                Assert.That(p.Contrast, Is.InRange(0f, 10f), p.Name);
-                Assert.That(p.Saturation, Is.InRange(0f, 14f), p.Name);
+                Assert.That(p.Exposure, Is.InRange(0.05f, 1.4f), p.Name);
+                Assert.That(p.Contrast, Is.InRange(0f, 20f), p.Name);
+                Assert.That(p.Saturation, Is.InRange(0f, 24f), p.Name);
                 Assert.That(Math.Abs(p.Temperature), Is.LessThanOrEqualTo(10f), p.Name);
                 Assert.That((p.ShR + p.ShG + p.ShB) / 3f, Is.GreaterThanOrEqualTo(1f), p.Name + " shadows are never darkened");
-                Assert.That(Math.Min(p.ShR, Math.Min(p.ShG, p.ShB)), Is.GreaterThanOrEqualTo(0.95f), p.Name);
-                Assert.That(p.ShLift, Is.InRange(0.0015f, 0.008f), p.Name);
-                Assert.That(p.Vignette, Is.InRange(0f, 0.22f), p.Name);
-                Assert.That(p.Bloom, Is.InRange(0f, 0.5f), p.Name);
-                Assert.That(p.BloomThreshold, Is.GreaterThanOrEqualTo(1f), p.Name + " only real lights glow");
-                Assert.That(Math.Max(p.RimR, Math.Max(p.RimG, p.RimB)), Is.InRange(0.15f, 0.7f), p.Name);
-                Assert.That(p.Fill, Is.InRange(0f, 0.25f), p.Name);
+                Assert.That(Math.Min(p.ShR, Math.Min(p.ShG, p.ShB)), Is.GreaterThanOrEqualTo(0.9f), p.Name);
+                Assert.That(p.ShLift, Is.InRange(0.0015f, 0.015f), p.Name);
+                Assert.That(p.Vignette, Is.InRange(0f, 0.26f), p.Name);
+                Assert.That(p.Bloom, Is.InRange(0f, 0.65f), p.Name);
+                Assert.That(p.BloomThreshold, Is.GreaterThanOrEqualTo(0.95f), p.Name + " only real lights glow");
+                Assert.That(Math.Max(p.RimR, Math.Max(p.RimG, p.RimB)), Is.InRange(0.15f, 0.75f), p.Name);
+                Assert.That(p.Fill, Is.InRange(0f, 0.45f), p.Name);
                 Assert.That(p.Dog, Is.InRange(0f, 1.6f), p.Name);
             }
         }

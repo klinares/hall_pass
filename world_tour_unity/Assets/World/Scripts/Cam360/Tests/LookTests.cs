@@ -116,9 +116,9 @@ namespace WorldTour.World.CamTests
             Assert.IsTrue(LookMath.LimitsFor("Steam15", true).Full);
             foreach (string p in new[] { "Home12", "Interior12_Pets", "Rest20", "SomewhereNew" }) Assert.AreEqual(35f, LookMath.LimitsFor(p, false).Yaw, p);
             Assert.AreEqual(35f, LookMath.LimitsFor("Dog16", false).Yaw);
-            Assert.AreEqual(45f, LookMath.LimitsFor("Place_Theater12", false).Yaw);
-            Assert.AreEqual(75f, LookMath.LimitsFor("Place_Coffee12", false).Yaw);
-            Assert.AreEqual(75f, LookMath.LimitsFor("Street125_club", false).Yaw);
+            Assert.IsTrue(LookMath.LimitsFor("Place_Theater12", false).Full, "BUILD36: all the way round in the venues");
+            Assert.IsTrue(LookMath.LimitsFor("Place_Coffee12", false).Full);
+            Assert.IsTrue(LookMath.LimitsFor("Street125_club", false).Full, "and in their streets");
             Assert.Less(LookMath.LimitsFor("Hub12", true).ZoomOut, Town.ZoomOut, "Lite zooms out less");
         }
 

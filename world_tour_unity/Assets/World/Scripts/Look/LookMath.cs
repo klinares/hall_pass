@@ -24,7 +24,7 @@ namespace WorldTour.World
             if (town) l = new Limits { Yaw = 180f, PitchDown = 14f, PitchUp = 22f, ZoomIn = 0.6f, ZoomOut = lite ? 1.2f : 1.35f };
             else if (place.StartsWith("Place_", System.StringComparison.Ordinal) || place.StartsWith("Street125_", System.StringComparison.Ordinal))
             {
-                l = new Limits { Yaw = place.StartsWith("Place_Theater", System.StringComparison.Ordinal) ? 45f : 75f, PitchDown = 10f, PitchUp = 18f, ZoomIn = 0.65f, ZoomOut = lite ? 1.1f : 1.25f };
+                l = new Limits { Yaw = 180f, PitchDown = 10f, PitchUp = 18f, ZoomIn = 0.65f, ZoomOut = lite ? 1.1f : 1.25f };   // BUILD36: all the way round
             }
             else if (place == "Dog16") l.Yaw = 35f;
             return l;

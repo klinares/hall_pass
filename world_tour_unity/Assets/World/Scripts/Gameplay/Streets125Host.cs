@@ -173,6 +173,7 @@ namespace WorldTour.World.Gameplay
             _arrive = e.arrive.Position;
             _gate = at.Position;
             _root = BuildGate(scene, at.yaw, _where == Where.Venue ? e.label : "back");
+            if (_where == Where.Street) StreetClose36.Apply(scene, _venue);
             Vector3 p = _game.Player.transform.position;
             _armed = Flat(p, _gate) > AutoRange + 0.6f;
             Debug.Log("WT_STREET125 gate venue=" + _venue + " side=" + (_where == Where.Venue ? "venue" : "street") + " x=" + F(_gate.x) + " z=" + F(_gate.z) + " built=" + (_root != null ? 1 : 0));

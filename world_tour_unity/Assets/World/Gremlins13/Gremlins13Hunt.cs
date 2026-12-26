@@ -501,7 +501,11 @@ namespace WorldTour.World.Gremlins13
                 ShowUi.Stretch(_pillText.rectTransform);
             }
             if (_pill.gameObject.activeSelf != show) _pill.gameObject.SetActive(show);
-            if (show && _pillText != null) _pillText.text = text;
+            if (show && _pillText != null)
+            {
+                if (Ui36.Counters) CounterFold36.For(_pill, _pillText, CounterFold36.Bolt).Set(text, CounterFold36.FirstNumber(text));   // UI36: bolt and number at rest
+                else _pillText.text = text;
+            }
         }
 
         // ---------- tests ----------

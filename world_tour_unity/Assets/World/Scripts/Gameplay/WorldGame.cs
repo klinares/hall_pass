@@ -95,6 +95,7 @@ namespace WorldTour.World.Gameplay
         int _stageModeIndex;
         bool _soundUnlocked;
         bool _hintOn;
+        readonly HintRest36 _hintRest36 = new HintRest36();   // UI36
         Vector3 _hintFrom;
         float _hintUntil;
         float _nextSave, _nextTargets;
@@ -518,6 +519,7 @@ namespace WorldTour.World.Gameplay
                 if (FlatDist(p, _hintFrom) > 0.8f || Time.time >= _hintUntil) { _hintOn = false; _ui.HideHint(); }
                 else if (TouchMath.WalkHintShown(TouchMode.On)) _ui.ShowHint(WalkHint, Mathf.Clamp01((_hintUntil - Time.time) / HintFade));   // ART-B: a keyboard hint, never on touch
             }
+            _hintRest36.Tick(_ui, p, _hintOn, WalkHint, TouchMode.On);   // UI36
         }
 
         void PinOver(string key, string text, Transform spot, Vector3 lift, Vector3 player)

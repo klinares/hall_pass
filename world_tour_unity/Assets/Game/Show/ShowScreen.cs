@@ -518,7 +518,7 @@ namespace WorldTour.Game.Show
                 Tokens.Fs0, FontRole.BodyBold, ColorRole.Ink, TextAlignmentOptions.Left);
             RectTransform songBox = ShowUi.Rect("SongNo", where);
             songBox.anchorMin = new Vector2(0, 0); songBox.anchorMax = new Vector2(1, .55f); songBox.offsetMin = songBox.offsetMax = Vector2.zero;
-            _songNo = ShowUi.Label(songBox, "Text", "", compact ? 28f : Tokens.Fs3, FontRole.Display, ColorRole.Ink, TextAlignmentOptions.Left);
+            _songNo = ShowUi.Label(songBox, "Text", "", Ui36.Question ? Ui36.SongNoSize : compact ? 28f : Tokens.Fs3, FontRole.Display, ColorRole.Ink, TextAlignmentOptions.Left);
 
             _fans = Chip(bar, "Fans", new Vector2(-150, 0), "fans");
             _streak = Chip(bar, "Streak", new Vector2(-40, 0), null, streakIcon);

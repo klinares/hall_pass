@@ -215,11 +215,13 @@ namespace WorldTour.Game.Ui
         /// </summary>
         public static RectTransform Card(RectTransform rt, Color edge, float radius = 14f, float edgeWidth = 2f, Color? face = null)
         {
+            if (Ui36.Cards) { edge = Ui36.Hairline; edgeWidth = Ui36.Edge; radius = Mathf.Max(radius, Ui36.CardRadius); }   // UI36: one card style
             var edgeImg = rt.gameObject.GetComponent<UnityEngine.UI.Image>();
             if (edgeImg == null) edgeImg = rt.gameObject.AddComponent<UnityEngine.UI.Image>();
             Round(edgeImg, radius, false);
             edgeImg.color = edge;
             edgeImg.raycastTarget = false;
+            if (rt.name != "Tail") Ui36.Lift(edgeImg);   // UI36
             var go = new GameObject("Face", typeof(RectTransform));
             go.layer = rt.gameObject.layer;
             var f = (RectTransform)go.transform;

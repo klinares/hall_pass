@@ -55,6 +55,7 @@ namespace WorldTour.Game.Ui
             b._icon.preserveAspect = true;
             b._icon.raycastTarget = false;
             ThemeColor.Add(b._icon.gameObject, ColorRole.Ink);      // the ui icons are white, for tinting
+            Ui36.DressRound(b._body, Tokens.Tap);   // UI36
             return b;
         }
 

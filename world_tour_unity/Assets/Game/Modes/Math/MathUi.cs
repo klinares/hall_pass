@@ -74,7 +74,7 @@ namespace WorldTour.Game.Modes
             label = BattleSkin.LabelOr(label);   // 13: a gremlin battle names the gremlin
             RectTransform card = ShowUi.Rect("Prompt", parent);
             TopPivot(card);
-            ShowUi.Panel(card, ColorRole.Card, 1f, SpriteRole.PaperPanel);
+            Ui36.Lift(ShowUi.Panel(card, ColorRole.Card, 1f, SpriteRole.PaperPanel));   // UI36
             var c = card.gameObject.AddComponent<VerticalLayoutGroup>();
             c.padding = new RectOffset(20, 20, 18, 30);                        // 30 at the bottom: a 4-line prompt clears the torn edge (P10)
             c.spacing = 8;
@@ -88,18 +88,18 @@ namespace WorldTour.Game.Modes
             RectTransform chip = ShowUi.Rect("Label", chipRow);
             chip.anchorMin = chip.anchorMax = new Vector2(0, .5f);
             chip.pivot = new Vector2(0, .5f);
-            ShowUi.Panel(chip, ColorRole.Ink);
-            TMP_Text lt = ShowUi.Label(chip, "Text", label, Tokens.Fs2, FontRole.Display, ColorRole.OnInk);
+            ShowUi.Panel(chip, Ui36.Question ? ColorRole.PaperDeep : ColorRole.Ink);   // UI36: a quiet chip, so the question leads
+            TMP_Text lt = ShowUi.Label(chip, "Text", label, Tokens.Fs2, FontRole.Display, Ui36.Question ? ColorRole.Ink : ColorRole.OnInk);
             float w = lt.GetPreferredValues(lt.text, 1000, 0).x + 20;
             chip.sizeDelta = new Vector2(w, 28);
             chip.anchoredPosition = new Vector2(0, 0);
-            chip.localEulerAngles = new Vector3(0, 0, 3f);                     // CSS rotate(-3deg) is clockwise-negative
+            chip.localEulerAngles = new Vector3(0, 0, Ui36.Question ? 0f : 3f);   // UI36: straight; CSS rotate(-3deg) is clockwise-negative
 
             // .mathq p: 1.15rem, line-height 1.6; the problem keeps its own case (.clue p text-transform none)
             RectTransform pr = ShowUi.Rect("Text", card);
             var t = pr.gameObject.AddComponent<TextMeshProUGUI>();
             Theme.ApplyFont(t, ShowLayout.Compact ? FontRole.BodyBold : FontRole.Body);   // docked panel: the question is the point of the screen, so it is bold, ink-dark and larger than riff's bubble
-            t.fontSize = ShowLayout.Compact ? 25f : 18.4f;   // docked panel is drawn at 0.87: 25 lands at 21.8 px, over riff's 18 px bubble; a long prompt steps down to 20 (17.4 px) before CompactFit shrinks the song
+            t.fontSize = Ui36.Question ? (ShowLayout.Compact ? Ui36.PromptCompact : Ui36.PromptWide) : ShowLayout.Compact ? 25f : 18.4f;   // docked panel is drawn at 0.87: 25 lands at 21.8 px, over riff's 18 px bubble; a long prompt steps down to 20 (17.4 px) before CompactFit shrinks the song
             t.color = Theme.Color(ColorRole.Ink);
             t.alignment = TextAlignmentOptions.TopLeft;
             t.textWrappingMode = TextWrappingModes.Normal;
@@ -111,6 +111,7 @@ namespace WorldTour.Game.Modes
             var fit = pr.gameObject.AddComponent<PromptFit>();
             fit.MaxHeight = maxTextHeight;
             if (ShowLayout.Compact) fit.MinFont = 20f;
+            if (ShowLayout.Compact && Ui36.Question && maxTextHeight <= 0f) fit.MaxHeight = Ui36.PromptMaxHeight;   // BUILD36: large, stepping down only for a very long prompt
             return card;
         }
 
@@ -278,6 +279,7 @@ namespace WorldTour.Game.Modes
             UiKit.Stretch(ring.rectTransform);
             Image f = UiKit.Box(rt, "Face", face);
             UiKit.Stretch(f.rectTransform, border);
+            Ui36.MathCard(sh, ring, f.rectTransform, shadow, false);   // UI36
             return f.rectTransform;
         }
 

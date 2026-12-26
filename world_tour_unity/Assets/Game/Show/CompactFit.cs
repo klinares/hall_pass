@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using WorldTour.Game.Ui;
 
 namespace WorldTour.Game.Show
 {
@@ -47,6 +48,32 @@ namespace WorldTour.Game.Show
             _rt.localScale = new Vector3(s, s, 1f);
         }
 
+        /// <summary>Layout units left free under a filled song.</summary>
+        public const float Spare = 10f;
+
+        /// <summary>Pure: how far to grow, from the column's height now, what growth it already holds, what it can hold, and the room.</summary>
+        public static float FillShare(float pref, float held, float range, float room)
+        {
+            if (range <= 0f) return 0f;
+            return Mathf.Clamp01((room - Spare - (pref - held)) / range);
+        }
+
+        // while the song settles it may grow or shrink; afterwards (a hint opens, a receipt appears) it only gives room back
+        float FillRoom(RectTransform content, float pref, bool settling)
+        {
+            IRoomy[] all = content.GetComponentsInChildren<IRoomy>(false);
+            if (all.Length == 0) return pref;
+            float range = 0f, held = 0f, now = 0f;
+            foreach (IRoomy r in all) { range += r.Range; held += r.Range * r.Grown; now = Mathf.Max(now, r.Grown); }
+            float t = _scale < 0.999f ? 0f : FillShare(pref, held, range, _h);
+            if (!settling) t = Mathf.Min(t, now);
+            bool changed = false;
+            foreach (IRoomy r in all) if (Mathf.Abs(r.Grown - t) > 0.02f || (t == 0f && r.Grown > 0f)) { r.Grow(t); changed = true; }
+            if (!changed) return pref;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(content);
+            return LayoutUtility.GetPreferredHeight(content);
+        }
+
         void LateUpdate()
         {
             if (_rt == null || _rt.childCount == 0) return;
@@ -62,6 +89,7 @@ namespace WorldTour.Game.Show
             if (content == null) return;
             float pref = LayoutUtility.GetPreferredHeight(content);
             if (pref <= 1f) return;
+            if (Ui36.Question) pref = FillRoom(content, pref, settling);   // BUILD36: spare height goes to the keys, the answer box and the choices
 
             // the pictures give way first: every ink desk is drawn smaller by the same factor, down to DeskFit.MinScale
             DeskFit[] desks = content.GetComponentsInChildren<DeskFit>(false);

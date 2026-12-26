@@ -84,9 +84,36 @@ namespace WorldTour.Game.Modes
     /// pad's (the hint, next song), as on the web. The text rules are <see cref="KeypadText"/>.
     /// Logs "WT_KEYPAD pos=k:x:y,..." (each key's centre in page pixels) for mouse-only browser tests.
     /// </summary>
-    public sealed class MathKeypad : MonoBehaviour, IMathPadView
+    public sealed class MathKeypad : MonoBehaviour, IMathPadView, IRoomy
     {
         public const float ReadoutHeight = 66f, KeyHeight = 48f, Gap = 8f;
+        // BUILD36: how much taller each part gets in a panel with room to spare (48 + 20 = 68 layout units, about 57 points on an 11 inch iPad)
+        public const float KeyGrow = 20f, GoGrow = 16f, ReadoutGrow = 18f, DigitGrow = 4f;
+
+        private float _grown;
+        private GridLayoutGroup _grid;
+        private LayoutElement _gridLe, _readoutLe;
+        private int _rows;
+        private readonly List<LayoutElement> _rowKeys = new List<LayoutElement>();
+        private readonly List<float> _rowBase = new List<float>();
+        private readonly List<TMP_Text> _digits = new List<TMP_Text>();
+
+        public float Grown { get { return _grown; } }
+        public float Range { get { return ShowLayout.Compact ? ReadoutGrow + _rows * KeyGrow + _rowKeys.Count * GoGrow : 0f; } }
+
+        public void Grow(float t)
+        {
+            if (!ShowLayout.Compact || _grid == null) return;
+            _grown = Mathf.Clamp01(t);
+            float h = KeyHeight + KeyGrow * _grown;
+            _grid.cellSize = new Vector2(_grid.cellSize.x, h);
+            _gridLe.preferredHeight = _rows * h + (_rows - 1) * Gap;
+            for (int i = 0; i < _rowKeys.Count; i++) _rowKeys[i].preferredHeight = _rowKeys[i].minHeight = _rowBase[i] + GoGrow * _grown;
+            _readoutLe.preferredHeight = _readoutLe.minHeight = ReadoutHeight + ReadoutGrow * _grown;
+            foreach (TMP_Text d in _digits) if (d != null) d.fontSize = 25.6f + DigitGrow * _grown;
+            LayoutRebuilder.MarkLayoutForRebuild((RectTransform)transform);
+            if (isActiveAndEnabled) LogPositions();   // test log: the keys moved
+        }
 
         private KeypadText _text;
         private RectTransform _readout, _content, _ring, _readoutBody;
@@ -129,6 +156,7 @@ namespace WorldTour.Game.Modes
             MathUi.TopPivot(_readout);
             var le = _readout.gameObject.AddComponent<LayoutElement>();
             le.preferredHeight = le.minHeight = ReadoutHeight;   // a tall prompt above may not squeeze the answer box
+            _readoutLe = le;
             // .readout.nudge: a 4px accent ring round it and an accent-2 shadow, for 650 ms
             _ring = ShowUi.Rect("NudgeRing", _readout);
             ShowUi.Stretch(_ring, -5f);
@@ -138,6 +166,7 @@ namespace WorldTour.Game.Modes
             ShowUi.Stretch(_readoutBody);
             RectTransform face = MathUi.Card(_readoutBody, Tokens.ShadowMd, ColorRole.Card, ColorRole.Ink);
             _readoutFace = face.GetComponent<Image>();
+            Ui36.MathCard(null, face.parent.Find("Ring").GetComponent<Image>(), face, 0f, true);   // UI36: the box she types in keeps a clear edge
             _content = ShowUi.Rect("Content", face);
             ShowUi.Stretch(_content);
             var row = _content.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -167,6 +196,7 @@ namespace WorldTour.Game.Modes
             g.spacing = new Vector2(9f, Gap);
             g.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             g.constraintCount = cols;
+            _grid = g; _gridLe = gle; _rows = wide ? 2 : 4;
             foreach (string k in keys)
             {
                 if (k == "") { ShowUi.Rect("Blank", grid); continue; }
@@ -181,7 +211,7 @@ namespace WorldTour.Game.Modes
         private void MakeKey(RectTransform parent, string k, KeyLook look, float height, string label = null)
         {
             RectTransform rt = ShowUi.Rect(KeyName(k), parent);
-            if (height > 0) { var le = rt.gameObject.AddComponent<LayoutElement>(); le.preferredHeight = le.minHeight = height; }
+            if (height > 0) { var le = rt.gameObject.AddComponent<LayoutElement>(); le.preferredHeight = le.minHeight = height; _rowKeys.Add(le); _rowBase.Add(height); }
             var hit = rt.gameObject.AddComponent<Image>();
             hit.color = new Color(1, 1, 1, 0);
             var key = rt.gameObject.AddComponent<MathKey>();
@@ -190,7 +220,7 @@ namespace WorldTour.Game.Modes
             key.Body = ShowUi.Rect("Body", rt);
             ShowUi.Stretch(key.Body);
             ColorRole shadow = look == KeyLook.Go ? ColorRole.Accent : ColorRole.Ink;
-            RectTransform face = MathUi.Card(key.Body, 3f, look == KeyLook.Go ? ColorRole.Ink : ColorRole.Card, shadow);
+            RectTransform face = MathUi.Card(key.Body, 3f, look == KeyLook.Go ? (Ui36.Buttons ? ColorRole.Accent2 : ColorRole.Ink) : ColorRole.Card, shadow);   // UI36: the one accent
             key.Face = face.GetComponent<Image>();
             if (look == KeyLook.Fn || look == KeyLook.Wide) key.Face.color = MathUi.Mix(ColorRole.Accent, .4f, ColorRole.Card);
             key.Rest = key.Face.color;
@@ -198,7 +228,7 @@ namespace WorldTour.Game.Modes
             else if (k == "/") { RectTransform f = MathUi.Frac(face, null, "", "", ShowLayout.Compact ? 25f : 17f, ColorRole.Ink, true); Centre(f); }
             else if (look == KeyLook.Go) ShowUi.Label(face, "Label", label ?? MathLines.LockItIn, 27.2f, FontRole.Display, ColorRole.OnInk);
             else if (look == KeyLook.Wide) ShowUi.Label(face, "Label", MathLines.And, 24f, FontRole.Display, ColorRole.Ink);
-            else ShowUi.Label(face, "Label", k == "." ? MathLines.DotFace : k, 25.6f, FontRole.BodyBold, ColorRole.Ink);
+            else _digits.Add(ShowUi.Label(face, "Label", k == "." ? MathLines.DotFace : k, 25.6f, FontRole.BodyBold, ColorRole.Ink));
             _keys[k] = key;
         }
 

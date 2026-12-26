@@ -266,6 +266,7 @@ namespace WorldTour.Game.Meta
                 if (w.Fill == null) continue;
                 bool on = w.On();
                 UiKit.Stretch(w.Fill, on ? 7f : 3f);
+                Ui36.Swatch(w.Fill.parent.GetComponent<Image>(), on);   // UI36
                 if (w.Mark != null && w.Mark.activeSelf != on) w.Mark.SetActive(on);
                 if (on) { _pickedName = w.Name; Picked(w.Fill.parent.GetComponent<Selectable>()); }
             }
@@ -364,6 +365,7 @@ namespace WorldTour.Game.Meta
                 StickerButton b = MetaUi.Button(buttonPrefab, _root, "Tab_" + tabs[i], tabLabels[i], on ? StickerButton.Style.Ink : StickerButton.Style.Ghost,
                     Tokens.FontButtonSm * 0.9f, new Vector2(gut + col * (tw + gap), ty + row * 54f), 46f, tw);
                 if (b == null) continue;
+                b.Quiet = Ui36.Wardrobe;   // UI36: a calmer grid
                 string tab = tabs[i];
                 _styled.Add(new KeyValuePair<StickerButton, Func<bool>>(b, () => _tab == tab));
                 Reg(tabGroup, b, on);
@@ -482,6 +484,7 @@ namespace WorldTour.Game.Meta
                 Color c; ColorUtility.TryParseHtmlString(hex[i], out c);
                 fill.color = c;
                 fill.raycastTarget = false;
+                Ui36.Swatch(ring, on);   // UI36
                 Image dot = UiKit.Box(rt, "Mark", ColorRole.Card);   // the picked swatch's dot (11A: always made, shown only on the picked one, so a pick needs no rebuild)
                 UiKit.Place(dot.rectTransform, new Vector2(size * 0.5f, size * 0.5f), new Vector2(size * 0.16f, size * 0.16f), UiKit.Center);
                 dot.color = AvatarContrast(c);

@@ -167,6 +167,8 @@ namespace WorldTour.Game.Modes
             if (le == null) le = b.Go.AddComponent<LayoutElement>();
             le.preferredWidth = width; le.preferredHeight = h; le.minHeight = h;
             b.Rect.localEulerAngles = Vector3.zero;   // long labels read better level
+            if (ShowLayout.Compact && Ui36.Question)   // BUILD36: taller where there is room; a row of two counts once
+                b.Go.AddComponent<RoomyHeight>().Counts = parent.GetComponent<HorizontalLayoutGroup>() == null || b.Go.transform.GetSiblingIndex() == 0;
             return b;
         }
 

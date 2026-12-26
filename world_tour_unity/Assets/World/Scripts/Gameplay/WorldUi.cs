@@ -34,7 +34,9 @@ namespace WorldTour.World.Gameplay
     /// </summary>
     public sealed class WorldUi : MonoBehaviour
     {
-        const float BubbleWidth = 600f, Pad = 20f, ButtonH = 56f, ButtonGap = 12f;
+        const float BubbleWidth = 600f, ButtonH = 56f;
+        static float Pad { get { return Ui36.Cards ? 24f : 20f; } }   // UI36: the 8-unit grid (three buttons get the same room)
+        static float ButtonGap { get { return Ui36.Cards ? 8f : 12f; } }
         // type sizes on the cards: the typewriter face reads small, so these are bigger than the 2D game's 16 px body (fix round 1: nothing under 18)
         const float WhoSize = 20f, LineSize = 26f, SubSize = 22f, TagSize = 22f, PinSize = 22f, HintSize = 26f;
         const float WhoH = 30f, LineH = 94f, SubH = 36f;
@@ -152,6 +154,7 @@ namespace WorldTour.World.Gameplay
             Sprite paper = Theme.Sprite(SpriteRole.RoundedRect);
             if (paper != null) bg.sprite = paper;
             ThemeColor.Add(card.gameObject, ColorRole.Paper);
+            Ui36.Panel(bg);   // UI36
             RectTransform screens = ShowUi.Rect("Screens", PanelRoot);
             PanelRoot.gameObject.AddComponent<PanelCardFit>().Init(this, card, screens);
             ShowUi.Stretch(screens);
@@ -398,6 +401,7 @@ namespace WorldTour.World.Gameplay
                 _hint.anchoredPosition = new Vector2(0, 84f);
                 if (Ui12.On) _hint.sizeDelta = new Vector2(760, 48);
                 Box(_hint, 3f, Ui12.EdgeGold);
+                Ui36.Hint(_hint, TouchMode.On);   // UI36
                 _hintText = ShowUi.Label(_hint, "Text", "", HintType, FontRole.BodyBold, ColorRole.Ink);
                 _hintText.textWrappingMode = TextWrappingModes.NoWrap;
                 _hintGroup = _hint.gameObject.AddComponent<CanvasGroup>();

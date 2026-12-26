@@ -226,7 +226,9 @@ namespace WorldTour.World.Stickers125
             // 15C: a place with no stickers (its area is not one of ours, e.g. a place entered without a scene Apply) shows no empty pill and no button; one with stickers shows both
             if (_bookBtn != null && _bookBtn.gameObject.activeSelf != (t.Length > 0)) _bookBtn.gameObject.SetActive(t.Length > 0);
             if (t == _bookLblText) return;
-            _bookLblText = t; _bookLbl.text = t;
+            _bookLblText = t;
+            if (Ui36.Counters && t.Length > 0) CounterFold36.For((RectTransform)_bookBtn.transform.Find("CountPill"), _bookLbl, null).Set(t, t.Substring(t.IndexOf(' ') + 1));   // UI36: "3/10" at rest
+            else _bookLbl.text = t;
         }
 
         /// <summary>Opens the journal over the world (she stands still meanwhile) at the sticker page of this area, or at page <paramref name="page"/> when it is 0 or more.</summary>

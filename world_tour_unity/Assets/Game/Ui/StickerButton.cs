@@ -63,6 +63,10 @@ namespace WorldTour.Game.Ui
         /// <summary>Whether a click plays the button's own sound (off when the screen plays its own, as backstage's buy does).</summary>
         public bool PlaySound { get { return playSound; } set { playSound = value; } }
 
+        /// <summary>UI36: an unpicked choice in a big grid (the wardrobe tabs): words only, no edge or shadow. Picked, it is the blue button as ever.</summary>
+        public bool Quiet { get { return _quiet; } set { _quiet = value; Paint(); } }
+        bool _quiet;
+
         /// <summary>How faded the button is while disabled: .btn:disabled 0.42; backstage's mirror uses .55 (screens.css .mirror .btn[disabled]).</summary>
         public float DisabledAlpha { get { return _disabledAlpha; } set { _disabledAlpha = value; Paint(); } }
         float _disabledAlpha = 0.42f;
@@ -75,7 +79,7 @@ namespace WorldTour.Game.Ui
         }
 
         /// <summary>The tilt this button uses, in degrees.</summary>
-        public float TiltDegrees { get { return tilt ? StickerMath.Tilt(EffectiveSeed()) : 0f; } }
+        public float TiltDegrees { get { return tilt && !Ui36.Buttons ? StickerMath.Tilt(EffectiveSeed()) : 0f; } }   // UI36: straight
 
         int EffectiveSeed()
         {
@@ -92,6 +96,7 @@ namespace WorldTour.Game.Ui
             if (body != null) _bodyGroup = body.GetComponent<CanvasGroup>();
             if (label != null) { if (Ui12.On) label.SetUi(label.text); else label.text = Lower.Of(label.text); }
             Theme.ApplyFont(label, FontRole.Display);
+            Ui36.Dress(shadow, shadowImage, ring, pad, face, focusRing);   // UI36
         }
 
         protected override void OnEnable()
@@ -110,8 +115,8 @@ namespace WorldTour.Game.Ui
             base.OnDisable();
         }
 
-        static Vector2 ShadowRest { get { return new Vector2(Tokens.ShadowMd, -Tokens.ShadowMd); } }
-        static Vector2 ShadowPressed { get { return new Vector2(Tokens.ShadowPressed, -Tokens.ShadowPressed); } }
+        static Vector2 ShadowRest { get { return Ui36.Buttons ? new Vector2(0f, -Ui36.ShadowDrop) : new Vector2(Tokens.ShadowMd, -Tokens.ShadowMd); } }
+        static Vector2 ShadowPressed { get { return Ui36.Buttons ? new Vector2(0f, -1f) : new Vector2(Tokens.ShadowPressed, -Tokens.ShadowPressed); } }
 
         // ------------------------------------------------------------------ input
 
@@ -219,6 +224,13 @@ namespace WorldTour.Game.Ui
                 if (label != null) label.color = inkStyle ? Theme.Color(ColorRole.OnInk) : ink;
                 if (_bodyGroup == null && body != null) _bodyGroup = body.GetComponent<CanvasGroup>();
                 if (_bodyGroup != null) _bodyGroup.alpha = _disabled ? _disabledAlpha : 1f;
+                if (Ui36.Buttons)
+                {
+                    // one accent for the main button; the rest quiet: cream with one hairline. The main button's ring is its own colour (no border).
+                    if (ring != null) { ring.color = inkStyle ? f12 : Ui36.Hairline; ring.enabled = inkStyle || !_quiet; }
+                    if (shadowImage != null) { shadowImage.color = new Color(ink.r, ink.g, ink.b, inkStyle ? .3f : .2f); shadowImage.enabled = inkStyle || !_quiet; }
+                    if (focusRing != null) focusRing.color = ink;   // ink on cream reads far better than gold
+                }
                 return;
             }
             Color faceColor = inkStyle ? (_hover ? accent2 : ink) : (_hover ? Color.Lerp(card, accent, 0.35f) : card);

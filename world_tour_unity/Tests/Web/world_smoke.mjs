@@ -124,6 +124,9 @@ async function gameplay() {
   const clickToward = async (name, doneRe, ms, from) => {
     const end = Date.now() + ms;
     while (Date.now() < end) {
+      // CAM37: a screen position is read in the place's own view (a target behind a turned lens comes out mirrored)
+      await page.evaluate(() => window.__wtInstance && window.__wtInstance.SendMessage('Cam37Hook', 'Cmd', 'home'));
+      await sleep(700);
       await settle();
       const t = target(name);
       const p = onScreen(t) ? t : routeClick(name);

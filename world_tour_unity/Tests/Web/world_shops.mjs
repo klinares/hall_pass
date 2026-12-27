@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { holdUntil } from './camkeys37.mjs';   // CAM37
 import { startServer } from './server.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -150,10 +151,14 @@ if (only === '' || only === 'furniture') shops.push(async () => {
   check(/furn:sofa/.test(boxOf(save1)), 'the sofa waits in her put-away box: ' + boxOf(save1));
   // out by the mat
   let mark = s.lines.length;
-  for (let k = 0; k < 6; k++) { const t = s.spot('door_out'); if (t && t.y < H - 70) break; await s.click({ x: W / 2, y: H - 80 }); await sleep(2500); }
+  // CAM37: as world_boutique does it. Walk toward the door (world south) with the keys until the mat is on the screen, then click it (the mat asks by itself if she walks onto it).
+  const matOn = t => !!t && t.x > 40 && t.x < W - 40 && t.y > 90 && t.y < H - 60;
+  const asked = () => s.lines.slice(mark).some(l => /^WT_BOUTIQUE_DOOR ask=leave/.test(l));
+  for (let k = 0; k < 8 && !asked(); k++) { if (matOn(s.spot('door_out'))) break; await holdUntil(s.page, s.lines, 0, -1, sleep(700)); await sleep(500); }
   const mat = s.spot('door_out');
+  console.log('  mat target ' + JSON.stringify(mat) + ' asked=' + asked());
   await s.shot('exit_tag');
-  await s.click(mat || { x: W / 2, y: H - 60 });
+  if (!asked()) { if (matOn(mat)) await s.click(mat); else await holdUntil(s.page, s.lines, 0, -1, sleep(3000)); }
   check((await s.wait(/^WT_BOUTIQUE_DOOR ask=leave/, 25000, mark)) >= 0, 'a click on the mat asks "go out"');
   await sleep(900);
   const b = s.button('go_out');

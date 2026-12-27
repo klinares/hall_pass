@@ -32,6 +32,12 @@ export async function camTurn(page, lines, dx, dz, down, thr = 0.35) {
   return !down || down.size === 0 || same(kept) ? kept : by(h.view);
 }
 
+/** World (dx, dz) as [right, forward] in the view as it is now (not the held keys' heading): for reading where something lies on the screen. */
+export async function viewTurn(page, lines, dx, dz) {
+  const h = await heading(page, lines), s = Math.sin(h.view), c = Math.cos(h.view);
+  return [dx * c - dz * s, dx * s + dz * c];
+}
+
 /** Holds the keys toward the world direction (dx, dz) while `pending` runs; resolves to what it resolves to. */
 export async function holdUntil(page, lines, dx, dz, pending) {
   let done = false, value, error;

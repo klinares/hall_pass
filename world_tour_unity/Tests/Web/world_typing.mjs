@@ -110,6 +110,8 @@ const lm = lotsI >= 0 && / science=(-?[\d.]+):(-?[\d.]+):(-?[\d.]+):(-?[\d.]+):/
 check(!!lm, 'the science lot is there');
 await S.walk(+lm[3], +lm[4] - 3, 40000); await sleep(900);
 let talked = false;
+// CAM37: the camera comes round behind her as she walks; the card is tapped in the place's own view
+await S.send('Cam37Hook', 'Cmd', 'home'); await sleep(1500);
 for (let t = 0; t < 8 && !talked; t++) {
   await sleep(600);
   const tl = S.last(/^WT_SUBJ_TARGETS/); const m = tl && / science=(-?\d+):(-?\d+):on/.exec(tl); if (!m) continue;

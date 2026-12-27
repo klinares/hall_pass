@@ -14,7 +14,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './server.mjs';
-import { camTurn } from './camkeys37.mjs';   // CAM37
+import { camTurn, viewTurn } from './camkeys37.mjs';   // CAM37
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const project = path.resolve(here, '..', '..');
@@ -201,7 +201,8 @@ async function approach(name, doneRe, label, tries = 150) {   // 8.4: 90 tries (
       const far = w && sp ? Math.hypot(w[0] - sp.x, w[1] - sp.z) : 0;
       // TEST12C: the Star's screen y comes from the page (WT_CAM12 feetY, bottom-up fraction) instead of the old camera's vh * 0.58
       const camL = lastLine(/^WT_CAM12 /), camM = camL && /feetY=([\d.]+)/.exec(camL), starY = camM ? (1 - +camM[1]) * vh : vh * 0.58;
-      const sane = !(w && sp) || Math.abs(w[1] - sp.z) < 3 || ((t.y - starY) * -(w[1] - sp.z) > 0);   // a target behind the camera comes out mirrored
+      const ahead = w && sp ? (await viewTurn(page, lines, w[0] - sp.x, w[1] - sp.z))[1] : 0;   // CAM37: how far the target is ahead in the view as it is now
+      const sane = !(w && sp) || Math.abs(ahead) < 3 || ((t.y - starY) * -ahead > 0);   // a target behind the camera comes out mirrored
       if (onScreen(t) && sane && far < 30 && Date.now() - lastClick > 6000) {
         for (const c of [...down]) await set(c, false);
         await settle(name === 'trunk' ? /^WT_SHOP_TARGET trunk=/ : /^WT_WORLD_TARGETS/);

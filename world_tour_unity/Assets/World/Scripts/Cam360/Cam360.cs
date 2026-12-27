@@ -289,6 +289,15 @@ namespace WorldTour.World
         /// <summary>The share (0..1) of the way from her head to the wanted lens position the lens may go: the first stretch with solid things in it ends it.</summary>
         public static float ClearTarget(Vector3 head, Vector3 lens) { return ClearTarget(s_Grid, head, lens); }
 
+        /// <summary>BUILD37: set by the third-person camera (CAM37) around its own questions: a low thing (a gate pillar, a fence, a stall counter: nothing of it 3 m up or higher) between her
+        /// and the lens does not pull the lens in or lift it. The lens itself still never sits inside one.</summary>
+        public static bool LowPass;
+        const float LowTop1 = 3.3f, LowTop2 = 4.3f;
+        public static bool Low(Cam360Set.VoxelGrid g, Vector3 p)
+        {
+            return p.y >= GroundMin && p.y < LowTop1 && !g.Outside(p.x, p.y, p.z) && !g.Solid(p.x, LowTop1, p.z, Pad) && !g.Solid(p.x, LowTop2, p.z, Pad);
+        }
+
         public static float ClearTarget(Cam360Set.VoxelGrid g, Vector3 head, Vector3 lens)
         {
             if (g == null) return 1f;
@@ -306,7 +315,7 @@ namespace WorldTour.World
                 Vector3 p = head + dir * t;
                 if (own && t <= MinDist && p.y >= GroundMin && (SameCell(g, head, p) || !g.Solid(p.x, p.y, p.z, 0f))) { lastClear = t; continue; }
                 own = false;
-                if (Solid(g, p) || (t + RayStep > len && Solid(g, lens))) return Mathf.Clamp((lastClear - 0.05f) / len, min, 1f);
+                if ((Solid(g, p) && !(LowPass && Low(g, p))) || (t + RayStep > len && Solid(g, lens))) return Mathf.Clamp((lastClear - 0.05f) / len, min, 1f);
                 lastClear = t;
             }
             if (Solid(g, lens)) return Mathf.Clamp((lastClear - 0.05f) / len, min, 1f);

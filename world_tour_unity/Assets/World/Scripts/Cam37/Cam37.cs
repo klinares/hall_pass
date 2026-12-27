@@ -220,6 +220,7 @@ namespace WorldTour.World
             // the wall map is used (and in Brasswick made) only once the view is turned: the place's own view costs what it did
             Cam360Set.VoxelGrid g = turnedShare > 0f ? MouseLook.Grid(place) : null;
             bool hasMap = g != null && g.occ.Length > 0;
+            Cam360.LowPass = true;   // BUILD37: low things do not pull or lift the lens (switched off again below)
             float lift = g != null ? Cam360.Relocate(g, head, lens, 0f).y : 0f;   // hard against a wall: rise over it, never swing round by itself
             if (fresh || resumed) { s_Lift = lift; s_LiftVel = 0f; }
             else s_Lift = Mathf.SmoothDamp(s_Lift, lift, ref s_LiftVel, 0.3f, 90f, Mathf.Max(0.0001f, dt));
@@ -234,6 +235,7 @@ namespace WorldTour.World
                 float ahead = Cam360.ClearTarget(g, head, head + Quaternion.Euler(0f, 12f * s_TurnSign, 0f) * (lens - head));
                 s_FollowStop = ahead < 0.6f && ahead < ct - 0.05f;
             }
+            Cam360.LowPass = false;
             s_Cs = fresh || resumed ? ct : (ct < s_Cs ? Mathf.MoveTowards(s_Cs, ct, dt * PullIn) : Mathf.MoveTowards(s_Cs, ct, dt * PullOut));
             Vector3 pos = head + (lens - head) * s_Cs;
             pos.y = Mathf.Max(pos.y, Cam37Math.MinLensY);
@@ -245,6 +247,7 @@ namespace WorldTour.World
             Vector3 look = pulled ? aim - pos : -off;
             Quaternion rot = Quaternion.LookRotation(look, Vector3.up) * Quaternion.Euler(-(tilt * Mathf.Clamp01(2f - s_Zoom)), 0f, 0f);
             if (pulled || Turned) rot = MouseLook.KeepInView(rot, pos, her.position, cam.fieldOfView - s_FovAdd);
+            if (pulled) rot = WholeHer(rot, pos, her.position);
 
             s_HasRest = !framed && (Turned || pulled);
             if (!framed) { s_RestRel = pos - s_Focus; s_RestRot = rot; }
@@ -261,6 +264,19 @@ namespace WorldTour.World
 
             if (IpadProfile.On && IpadFar > 0f && Turned) { if (s_FarSaved <= 0f) s_FarSaved = cam.farClipPlane; cam.farClipPlane = Mathf.Min(s_FarSaved, IpadFar); }
             else if (s_FarSaved > 0f) { cam.farClipPlane = s_FarSaved; s_FarSaved = 0f; }
+        }
+
+        /// <summary>BUILD37: come in close, the lens tilts to the middle of her (top of head to feet) instead of looking at her head, so her legs are not cut off.</summary>
+        static Quaternion WholeHer(Quaternion rot, Vector3 lens, Vector3 feet)
+        {
+            float x = lens.x - feet.x, z = lens.z - feet.z, flat = Mathf.Sqrt(x * x + z * z);
+            float share = Mathf.Clamp01((4.2f - flat) / 1.5f);
+            if (share <= 0f) return rot;
+            float away = Mathf.Max(0.3f, flat);
+            float top = Mathf.Atan2(lens.y - (feet.y + 1.75f), away) * Mathf.Rad2Deg, low = Mathf.Atan2(lens.y - feet.y, away) * Mathf.Rad2Deg;
+            Vector3 e = rot.eulerAngles;
+            float pitch = e.x > 180f ? e.x - 360f : e.x;
+            return Quaternion.Euler(Mathf.Lerp(pitch, Mathf.Min(60f, (top + low) * 0.5f), share), e.y, e.z);
         }
 
         static void Keys(float dt)
@@ -439,7 +455,7 @@ namespace WorldTour.World
             for (float t = 1.3f; t <= len + 0.001f; t += 0.1f)
             {
                 Vector3 p = Vector3.Lerp(head, lens, Mathf.Min(1f, t / Mathf.Max(0.01f, len)));
-                if (g.Solid(p.x, p.y, p.z, 0f)) return 0;
+                if (g.Solid(p.x, p.y, p.z, 0f) && !Cam360.Low(g, p)) return 0;   // BUILD37: a low thing may stand in the line (it no longer pulls the lens)
             }
             return 1;
         }

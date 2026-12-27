@@ -503,7 +503,9 @@ namespace WorldTour.World.Gameplay
             {
                 string name = (Streets125.CrewName(_interior, seen.Index) ?? CrewLines.Role(seen.Index));
                 bool close = FlatDist(p, seen.T.position) <= TalkRange;
-                _ui.ShowTag(_cam.WorldToScreenPoint(seen.T.position + Vector3.up * 2.6f), close ? WorldInput.EText("crew", name) : name);
+                Vector3 at = _cam.WorldToScreenPoint(seen.T.position + Vector3.up * 2.6f);
+                if (at.z > 0f) _ui.ShowTag(at, close ? WorldInput.EText("crew", name) : name);
+                else _ui.HideTag();   // BUILD37: behind a turned lens the point comes out mirrored
             }
             else _ui.HideTag();
 

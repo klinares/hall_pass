@@ -24,7 +24,7 @@ namespace WorldTour.World
         static bool s_TextDone;
         static readonly Dictionary<Material, Material> s_FrontOnly = new Dictionary<Material, Material>();
 
-        static void FrontTextOnly()
+        internal static void FrontTextOnly()
         {
             s_TextDone = true;
             if (!HideBackText) return;
@@ -43,7 +43,7 @@ namespace WorldTour.World
         public static Renderer[] NearLens;
         public const float NearClear = 2.5f;
 
-        static void HideNear(bool turned, Vector3 lens)
+        internal static void HideNear(bool turned, Vector3 lens)
         {
             if (NearLens == null) return;
             bool near = false;
@@ -76,7 +76,9 @@ namespace WorldTour.World
             if (float.TryParse(IpadProfile.Query(url, "lookfar"), NumberStyles.Float, CultureInfo.InvariantCulture, out f) && f >= 20f) TurnedFar = f;
         }
 
-        public static bool Enabled { get { Read(); return !Off && !s_UrlOff; } }
+        public static bool Enabled { get { Read(); return Cam37.On || (!Off && !s_UrlOff); } }
+        internal static void MarkLive() { s_LiveFrame = Time.frameCount; }   // CAM37
+        static void Home37() { if (Cam37.Driving) Cam37.Recentre(); else State.Home(); }
 
         /// <summary>True when the follow camera of the last frame is one the look works on: a drag may turn it, and clicks happen on release.</summary>
         public static bool Live { get { return Enabled && Time.frameCount - s_LiveFrame <= 1; } }
@@ -88,6 +90,7 @@ namespace WorldTour.World
         {
             if (d.x == 0f && d.y == 0f) return;
             s_DragTime = Time.unscaledTime;
+            if (Cam37.Driving) { Cam37.Orbit(d.x * Cam37Math.DragYawPerWidth / Mathf.Max(200f, Screen.width), -d.y * Cam37Math.DragPitchPerHeight / Mathf.Max(200f, Screen.height)); return; }
             // a drag across the whole width turns 270 degrees, the whole height tilts 90: the same on every screen, no acceleration
             State.Input(d.x * 270f / Mathf.Max(200f, Screen.width), -d.y * 90f / Mathf.Max(200f, Screen.height), 0f, Limits);
         }
@@ -106,7 +109,7 @@ namespace WorldTour.World
             click = false; at = default(Vector2);
             if (!Live) { s_Mouse.Cancel(); return false; }
             var k = Keyboard.current;
-            if (k != null && k.homeKey.wasPressedThisFrame) State.Home();
+            if (k != null && k.homeKey.wasPressedThisFrame) Home37();
             if (m == null) return false;
             if (TouchMode.On && s_Touch.Count > 0) { s_Mouse.Cancel(); return true; }   // a browser may send mouse events for a finger: the finger has it
             Vector2 p = m.position.ReadValue();
@@ -121,7 +124,7 @@ namespace WorldTour.World
             if (!onUi && wheel != 0f)
             {
                 float n = Mathf.Clamp(Mathf.Abs(wheel) >= 10f ? wheel / 120f : wheel, -2f, 2f);
-                State.Input(0f, 0f, -0.09f * n, Limits);
+                if (Cam37.Driving) Cam37.ZoomBy(-0.12f * n); else State.Input(0f, 0f, -0.09f * n, Limits);
             }
             if (!onUi && lDown) s_Mouse.Press(0, p, !closedACard);
             else if (!onUi && rDown) s_Mouse.Press(1, p, false);
@@ -133,7 +136,7 @@ namespace WorldTour.World
                 bool c, dbl; Vector2 start;
                 s_Mouse.Release(b, Time.unscaledTime, out c, out start, out dbl);
                 if (c) { click = true; at = start; }
-                if (dbl) State.Home();
+                if (dbl) Home37();
             }
             return true;
         }
@@ -148,28 +151,28 @@ namespace WorldTour.World
             s_Touch.Down(id, pos, Time.unscaledTime, onUi);
         }
         public static bool TouchOwned(int id) { return s_Touch.Has(id); }
-        public static void TouchMove(int id, Vector2 pos) { Drag(s_Touch.Move(id, pos, TouchMath.TapMaxPixels)); }
+        public static void TouchMove(int id, Vector2 pos) { s_Touch.KeepStart = Cam37.Driving; Drag(s_Touch.Move(id, pos, TouchMath.TapMaxPixels)); }
         /// <summary>Once a frame, after the moves: two fingers zoom.</summary>
         public static void TouchPinch()
         {
             float z = s_Touch.Pinch();
-            if (z != 0f) { s_DragTime = Time.unscaledTime; State.Input(0f, 0f, z, Limits); }
+            if (z != 0f) { s_DragTime = Time.unscaledTime; if (Cam37.Driving) Cam37.ZoomBy(z); else State.Input(0f, 0f, z, Limits); }
         }
         public static void TouchUp(int id, out bool tap, out Vector2 at)
         {
             bool two;
             s_Touch.Up(id, Time.unscaledTime, out tap, out at, out two);
-            if (two) State.Home();
+            if (two) Home37();
         }
 
         // ---------------------------------------------------------------- what the rest of the game asks
 
         static float AppliedYaw { get { return s_Applied ? State.Yaw : 0f; } }
         /// <summary>The walking direction for a key (or joystick) vector: away from the camera, left and right as seen on screen.</summary>
-        public static Vector3 WalkDir(Vector2 key) { return LookMath.Turn(key, AppliedYaw); }
+        public static Vector3 WalkDir(Vector2 key) { if (Cam37.Driving) return Cam37.WalkDir(key); return LookMath.Turn(key, AppliedYaw); }
         /// <summary>The camera's right vector as in the standard view.</summary>
-        public static Vector3 StandardRight(Vector3 camRight) { return LookMath.Unturn(camRight, AppliedYaw); }
-        public static bool Turned { get { return s_Applied; } }
+        public static Vector3 StandardRight(Vector3 camRight) { if (Cam37.Driving) return Cam37.StandardRight(camRight); return LookMath.Unturn(camRight, AppliedYaw); }
+        public static bool Turned { get { return Cam37.Driving || s_Applied; } }
 
         // ---------------------------------------------------------------- the camera
 
@@ -198,13 +201,15 @@ namespace WorldTour.World
             s_FarSaved = 0f; s_Applied = false; s_HasFocus = false; s_W = 0f;
         }
 
-        static Cam360Set.VoxelGrid Grid(string place)
+        internal static void DropGrid(string place) { s_Grids.Remove(place); }
+        internal static Cam360Set.VoxelGrid Grid(string place)
         {
             Cam360Set.VoxelGrid g;
             if (s_Grids.TryGetValue(place, out g)) return g;
             if (place == Cam360Runtime.Brasswick) g = Cam360Runtime.Build(place);
             else if (place == "Rest20") g = LookMath.Box(place, 5.8f, 6.0f);
             else if (place == "Dog16") g = LookMath.Box(place, 6.8f, 10.3f);
+            else if (place == "Bake22") g = LookMath.Box(place, 5.0f, 4.5f);   // CAM37: the bakery room
             else
             {
                 var t = Resources.Load<TextAsset>("Look/" + place);

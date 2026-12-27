@@ -61,6 +61,7 @@ namespace WorldTour.World
         public static bool Enabled(string scene)
         {
             Read();
+            if (Cam37.On) return false;   // CAM37: one camera
             if (!Available) return false;
             if (s_Set.GridFor(scene) == null && !Cam360Runtime.Wants(scene)) return false;
             return Mode != 0;

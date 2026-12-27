@@ -14,6 +14,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './server.mjs';
+import { camTurn } from './camkeys37.mjs';   // CAM37
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const project = path.resolve(here, '..', '..');
@@ -103,7 +104,7 @@ async function walkUp(k, until, ms = 16000) {
       if (!g || !p) continue;
       const dx = g.x - p.x, dz = g.z - p.z;
       if (Math.hypot(dx, dz) < 2.2 && Date.now() - t0 > 3000) { await page.keyboard.press('KeyE'); await sleep(150); }
-      await set('KeyD', dx > 0.35); await set('KeyA', dx < -0.35); await set('KeyW', dz > 0.35); await set('KeyS', dz < -0.35);
+      { const [rx, fz] = await camTurn(page, lines, dx, dz, down, 0.35); await set('KeyD', rx > 0.35); await set('KeyA', rx < -0.35); await set('KeyW', fz > 0.35); await set('KeyS', fz < -0.35); }   // CAM37
     }
   } finally { for (const c of [...down]) await set(c, false); }
   return -1;

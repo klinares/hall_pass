@@ -7,6 +7,7 @@
 //
 // Shots go to the --shots folder as place_<id>_<what>_<size>.png.
 import path from 'node:path';
+import { camTurn } from './camkeys37.mjs';   // CAM37
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const FANS = { coffee: 0, records: 20000, rec: 60000, rooftop: 125000, club: 225000, theater: 375000, festival: 600000, arena: 900000 };
@@ -122,8 +123,9 @@ export async function walkKeys(h, tx, tz, tol = 1.0, ms = 14000) {
       if (!p) { await sleep(100); continue; }
       const dx = tx - p.x, dz = tz - p.z;
       if (Math.hypot(dx, dz) < tol) break;
-      await set('KeyD', dx > 0.4); await set('KeyA', dx < -0.4);
-      await set('KeyW', dz > 0.4); await set('KeyS', dz < -0.4);
+      const [rx, fz] = await camTurn(h.page, h.lines, dx, dz);   // CAM37
+      await set('KeyD', rx > 0.4); await set('KeyA', rx < -0.4);
+      await set('KeyW', fz > 0.4); await set('KeyS', fz < -0.4);
       await sleep(120);
     }
   } finally { for (const c of [...down]) await set(c, false); }
@@ -347,7 +349,7 @@ async function placeTour(env, only) {
                   const sp = h.star(); if (!sp) { await sleep(120); continue; }
                   const dx = to[0] - sp.x, dz = to[1] - sp.z;
                   if (Math.hypot(dx, dz) < 1.0) break;
-                  await setK('KeyD', dx > 0.5); await setK('KeyA', dx < -0.5); await setK('KeyW', dz > 0.5); await setK('KeyS', dz < -0.5);
+                  { const [rx, fz] = await camTurn(page, h.lines, dx, dz, downK, 0.5); await setK('KeyD', rx > 0.5); await setK('KeyA', rx < -0.5); await setK('KeyW', fz > 0.5); await setK('KeyS', fz < -0.5); }   // CAM37
                   await sleep(120);
                 }
               } finally { for (const c of [...downK]) await setK(c, false); }

@@ -14,6 +14,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './server.mjs';
+import { camTurn } from './camkeys37.mjs';   // CAM37
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const project = path.resolve(here, '..', '..');
@@ -117,7 +118,7 @@ async function walkWorld(wx, wz, tol = 1.2, ms = 25000) {
       if (Date.now() - lastMove > 1500) { flip++; lastMove = Date.now(); lastPos = sp; }
       if (Date.now() - lastMove < 1200 && flip % 3 === 1) dx = 0;
       if (Date.now() - lastMove < 1200 && flip % 3 === 2) dz = 0;
-      await set('KeyD', dx > 0.5); await set('KeyA', dx < -0.5); await set('KeyW', dz > 0.5); await set('KeyS', dz < -0.5);
+      { const [rx, fz] = await camTurn(page, lines, dx, dz, down, 0.5); await set('KeyD', rx > 0.5); await set('KeyA', rx < -0.5); await set('KeyW', fz > 0.5); await set('KeyS', fz < -0.5); }   // CAM37
       await sleep(120);
     }
   } finally { for (const c of [...down]) await set(c, false); }
@@ -232,7 +233,7 @@ async function approach(name, doneRe, label, tries = 150) {   // 8.4: 90 tries (
           }
         }
         if (Date.now() < escapeUntil) { dx = escapeDir[0] * 5; dz = escapeDir[1] * 5; }
-        await set('KeyD', dx > 0.6); await set('KeyA', dx < -0.6); await set('KeyW', dz > 0.6); await set('KeyS', dz < -0.6);
+        { const [rx, fz] = await camTurn(page, lines, dx, dz, down, 0.6); await set('KeyD', rx > 0.6); await set('KeyA', rx < -0.6); await set('KeyW', fz > 0.6); await set('KeyS', fz < -0.6); }   // CAM37
       }
       const hit = await waitLine(doneRe, 300, m0);
       if (hit) return hit;

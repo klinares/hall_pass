@@ -14,6 +14,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './server.mjs';
+import { holdUntil } from './camkeys37.mjs';   // CAM37
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const project = path.resolve(here, '..', '..');
@@ -357,9 +358,7 @@ if (only === '' || only === 'routes') {
   await s.shot('inside');
   // out by the mat and back on the street by the door
   mark = s.lines.length;
-  await s.page.keyboard.down('ArrowDown');
-  const ask = await s.wait(/^WT_HOME_DOOR ask=leave/, 20000, mark);
-  await s.page.keyboard.up('ArrowDown');
+  const ask = await holdUntil(s.page, s.lines, 0, -1, s.wait(/^WT_HOME_DOOR ask=leave/, 20000, mark));   // CAM37
   check(ask >= 0, 'walking onto the mat asks "go out"');
   await sleep(700);
   mark = s.lines.length;
@@ -374,10 +373,8 @@ if (only === '' || only === 'routes') {
   await sleep(1500);
   mark = m.lines.length;
   // from the spawn down to the road's far side, then east to the exit spot
-  await m.page.keyboard.down('ArrowDown'); await sleep(450); await m.page.keyboard.up('ArrowDown');
-  await m.page.keyboard.down('ArrowRight');
-  const card = await m.wait(/^WT_WORLD_MAP/, 12000, mark);
-  await m.page.keyboard.up('ArrowRight');
+  await holdUntil(m.page, m.lines, 0, -1, sleep(450));   // CAM37
+  const card = await holdUntil(m.page, m.lines, 1, 0, m.wait(/^WT_WORLD_MAP/, 12000, mark));
   check(card >= 0, 'walking to the exit opens the tour map');
   await sleep(900);
   await m.shot('map_card');
@@ -398,10 +395,8 @@ if (only === '' || only === 'rooms') {
   let mark = s.lines.length;
   // the den's door (locked: 200 coins) is on the east wall at the room's middle (x 5.9, z 0), three metres north of the spawn (0, -3).
   // 11A fix: walking straight east from the spawn slid along the wall below it. Walk north first, then east (the door asks when she reaches it).
-  await s.page.keyboard.down('ArrowUp'); await sleep(650); await s.page.keyboard.up('ArrowUp');
-  await s.page.keyboard.down('ArrowRight');
-  let ask = await s.wait(/^WT_HOME_DOOR ask=buy room=1 price=200/, 8000, mark);
-  await s.page.keyboard.up('ArrowRight');
+  await holdUntil(s.page, s.lines, 0, 1, sleep(650));   // CAM37
+  let ask = await holdUntil(s.page, s.lines, 1, 0, s.wait(/^WT_HOME_DOOR ask=buy room=1 price=200/, 8000, mark));
   if (ask < 0) {   // her walking speed differs a little by frame rate: a click on the door walks her there
     const d = s.target('door_e');
     if (d) { await s.click(d); ask = await s.wait(/^WT_HOME_DOOR ask=buy room=1 price=200/, 15000, mark); }

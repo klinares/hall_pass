@@ -14,6 +14,9 @@ namespace WorldTour.World
     /// </summary>
     public class FollowCamera : MonoBehaviour
     {
+        /// <summary>The dog's GameObject root name (the Riff prefab).</summary>
+        public const string DogRootName = "Riff";
+
         public Transform target;
         [Tooltip("From her feet to the lens. Height over distance gives the pitch (6.6 / 11.4 = 30 degrees).")]
         public Vector3 offset = new Vector3(0, 6.6f, -11.4f);
@@ -244,9 +247,18 @@ namespace WorldTour.World
         bool Wall(Vector3 from, Vector3 dir, float t) { return _grid.Solid(from.x + dir.x * t, from.z + dir.z * t); }
 
         /// <summary>Where this camera sits when it follows the target now (no lead: used when handing the camera back).</summary>
-        public Vector3 FollowPosition { get { return target != null ? target.position + Guarded(RestOffset) : transform.position; } }
+        void Drive37()
+        {
+            var shift = GetComponent<PanelLensShift>();
+            Vector3 std = BaseOffset, guarded = Guarded(std);
+            float flat = _c12 && !Cam12Full ? GuardTarget(target.position, target.position + leadNow + guarded) : 1f;
+            Cam37.Drive(GetComponent<Camera>(), target, _pc, leadNow, std, guarded, TiltNow + _arrive, _c12 ? _p12.smooth : smoothTime, _scene360,
+                Cam12Full || BattleZoom != 1f || alsoClear.Count > 0, WorldInput.Paused || (shift != null && shift.Target != 0f), flat);
+        }
+
+        public Vector3 FollowPosition { get { Vector3 p37; Quaternion q37; if (Cam37.TryRest(target, _scene360, out p37, out q37)) return p37; return target != null ? target.position + Guarded(RestOffset) : transform.position; } }
         /// <summary>The fixed follow rotation.</summary>
-        public Quaternion FollowRotation { get { return RotationFor(Guarded(RestOffset)); } }
+        public Quaternion FollowRotation { get { Vector3 p37; Quaternion q37; if (Cam37.TryRest(target, _scene360, out p37, out q37)) return q37; return RotationFor(Guarded(RestOffset)); } }
 
         Quaternion RotationFor(Vector3 off) { return Quaternion.LookRotation(-off, Vector3.up) * Quaternion.Euler(-(TiltNow + _arrive), 0f, 0f); }
 
@@ -288,7 +300,7 @@ namespace WorldTour.World
             if (pk != _scene360) { if (_c360) { Cam360.End(); _c360 = false; } _scene360 = pk; _freeValid = false; _gait.Reset(); _paneLike.Clear(); SetArrival(); }   // CAM360E: a camera carried into another place (Brasswick) gets that place's map
             if (_c360 != Cam360.Enabled(_scene360)) Switch360();
             StepFades();
-            if (frozen) { if (_c360) Cam360.NoteCard(); else MouseLook.Cut(_scene360); return; }   // LOOK1
+            if (frozen) { if (_c360) Cam360.NoteCard(); else if (Cam37.On) Cam37.Frozen(); else MouseLook.Cut(_scene360); return; }   // LOOK1
             if (_pc == null) _pc = target.GetComponent<PlayerController>();
             if (_arrive > 0f)
             {
@@ -305,6 +317,9 @@ namespace WorldTour.World
             if (LogFades) LogCam12();   // test page only
             leadNow = Vector3.SmoothDamp(leadNow, want, ref leadVel, 0.6f);
             _bz = Mathf.SmoothDamp(_bz, BattleZoom, ref _bzVel, 0.45f, 10f, Time.unscaledDeltaTime);   // GREMFIX
+            if (Cam37.On) Drive37();   // CAM37: the one camera; the braces below are the old follow, used with it off
+            else
+            {
             if (_c360)
             {
                 Cam360.SetBase(RawRest.magnitude, GetComponent<Camera>() != null ? GetComponent<Camera>().fieldOfView : 45f);
@@ -368,6 +383,7 @@ namespace WorldTour.World
                 bool noInput = Cam12Full || BattleZoom != 1f;
                 var shift = GetComponent<PanelLensShift>();
                 MouseLook.Apply(GetComponent<Camera>(), target, leadNow, CurrentOffset, TiltNow + _arrive, _c12 ? _p12.smooth : smoothTime, _scene360, noInput || WorldInput.Paused || (shift != null && shift.Target != 0f), noInput);
+            }
             }
             if (!fadeOccluders) return;
 
@@ -770,7 +786,7 @@ namespace WorldTour.World
             _resnap = false;
             _hiddenCount = hidden;
             // 12 (CAM12): where only named pieces fade (the new places), a prop the lens is inside fades itself: no lift, so she keeps her size on screen
-            if (_c12 && fadeOnly != null && fadeOnly.Length > 0) lensInside = false;
+            if ((_c12 && fadeOnly != null && fadeOnly.Length > 0) || Cam37.On) lensInside = false;
             // the lens is inside or hard against something tall (a wall, a tree): rise and back off a little until it has been clear for a moment
             if (lensInside) _liftHold = now + 1.2f;
             float wantLift = now < _liftHold ? liftAmount : 0f;

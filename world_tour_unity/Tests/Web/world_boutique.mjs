@@ -11,6 +11,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './server.mjs';
+import { holdUntil } from './camkeys37.mjs';   // CAM37
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const project = path.resolve(here, '..', '..');
@@ -69,10 +70,10 @@ if (only === '' || only === 'keyboard') {
   await s.shot('inside');
 
   // walk up to the mirror with the up arrow
-  await s.page.keyboard.down('ArrowUp');
-  const end = Date.now() + 15000;
-  while (Date.now() < end) { const m = s.spot('mirror'); if (m && m.d <= 2.4) break; await sleep(100); }
-  await s.page.keyboard.up('ArrowUp');
+  await holdUntil(s.page, s.lines, 0, 1, (async () => {   // CAM37
+    const end = Date.now() + 15000;
+    while (Date.now() < end) { const m = s.spot('mirror'); if (m && m.d <= 2.4) break; await sleep(100); }
+  })());
   const m1 = s.spot('mirror');
   check(!!m1 && m1.d <= 2.6, 'the arrow keys brought her to the mirror (distance ' + (m1 ? m1.d : '?') + ' m)');
   let mark = s.lines.length;
@@ -118,9 +119,7 @@ if (only === '' || only === 'keyboard') {
 
   // walk down onto the mat and go out
   mark = s.lines.length;
-  await s.page.keyboard.down('ArrowDown');
-  const ask = await s.wait(/^WT_BOUTIQUE_DOOR ask=leave/, 20000, mark);
-  await s.page.keyboard.up('ArrowDown');
+  const ask = await holdUntil(s.page, s.lines, 0, -1, s.wait(/^WT_BOUTIQUE_DOOR ask=leave/, 20000, mark));   // CAM37
   check(ask >= 0, 'walking onto the mat asks "go out"');
   await sleep(900);
   await s.shot('go_out_card');
@@ -194,13 +193,13 @@ if (only === '' || only === 'mouse') {
   const matOn = t => !!t && t.x > 40 && t.x < W - 40 && t.y > 90 && t.y < H - 60;
   for (let k = 0; k < 8; k++) {
     const t = s.spot('door_out'); if (matOn(t) || s.lines.slice(mark).some(l => /^WT_BOUTIQUE_DOOR ask=leave/.test(l))) break;
-    await s.page.keyboard.down('KeyS'); await sleep(700); await s.page.keyboard.up('KeyS'); await sleep(500);
+    await holdUntil(s.page, s.lines, 0, -1, sleep(700)); await sleep(500);   // CAM37
   }
   const mat = s.spot('door_out');
   console.log('  mat target ' + JSON.stringify(mat) + ' ' + s.last(/^WT_BOUTIQUE_TARGETS/));
   if (s.lines.slice(mark).some(l => /^WT_BOUTIQUE_DOOR ask=leave/.test(l))) console.log('  the walk by key reached the mat: the card is already up');
   else if (matOn(mat)) await s.click(mat);
-  else { console.log('  mat still off screen: finishing the walk with the key'); await s.page.keyboard.down('KeyS'); await sleep(3000); await s.page.keyboard.up('KeyS'); }
+  else { console.log('  mat still off screen: finishing the walk with the key'); await holdUntil(s.page, s.lines, 0, -1, sleep(3000)); }   // CAM37
   check((await s.wait(/^WT_BOUTIQUE_DOOR ask=leave/, 25000, mark)) >= 0, 'a click on the mat walks her onto it and asks "go out"');
   await sleep(900);
   b = s.button('go_out');

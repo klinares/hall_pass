@@ -16,6 +16,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './server.mjs';
+import { camTurn } from './camkeys37.mjs';   // CAM37
 import { makePage, loadReady } from './world_places.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -115,7 +116,7 @@ async function visit(browser, server, id, size, mode) {
         if (Date.now() - lastMove > 1800) { wiggleUntil = Date.now() + 700; wig = [[1, 0], [-1, 0], [0, 1], [0, -1]][Math.floor(Math.random() * 4)]; lastMove = Date.now() + 700; lastPos = sp; }
         if (Date.now() < wiggleUntil) { dx = wig[0] * 5; dz = wig[1] * 5; }
         if (process.env.TRACE && (process.env.TRACE === "2" || Date.now() % 7 < 2)) console.log(`    trace ${name} star ${sp.x.toFixed(2)},${sp.z.toFixed(2)} -> ${wp.x},${wp.z} keys ${[...down].join('')}`);
-        await hold('KeyD', dx > 0.3); await hold('KeyA', dx < -0.3); await hold('KeyW', dz > 0.3); await hold('KeyS', dz < -0.3);
+        { const [rx, fz] = await camTurn(page, h.lines, dx, dz, down, 0.3); await hold('KeyD', rx > 0.3); await hold('KeyA', rx < -0.3); await hold('KeyW', fz > 0.3); await hold('KeyS', fz < -0.3); }   // CAM37
         await sleep(100);
       }
       return done();

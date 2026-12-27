@@ -45,12 +45,12 @@ const vec = (l, k) => { const m = new RegExp(' ' + k + '=(-?[\\d.]+):(-?[\\d.]+)
 const shot = async name => { const p = path.join(shots, name + '.png'); await page.screenshot({ path: p }); console.log('  shot ' + p); };
 
 async function camState() {
-  const mk = lines.length; await send('Cam360Hook', 'Cmd', 'state');
-  const i = await wait(/^WT_CAM360 state/, 3000, mk); if (i < 0) return null;
+  const mk = lines.length; await send('Cam37Hook', 'Cmd', 'state');   // CAM37
+  const i = await wait(/^WT_CAM37 state/, 3000, mk); if (i < 0) return null;
   const l = lines[i]; const her = vec(l, 'her'), fwd = vec(l, 'fwd');
   if (!her || !fwd) return null;
-  const n = Math.hypot(fwd.x, fwd.z) || 1;
-  return { line: l, her, fwd: { x: fwd.x / n, z: fwd.z / n }, active: num(l, 'active'), dist: num(l, 'dist') };
+  const k = num(l, 'keyyaw') * Math.PI / 180;   // CAM37: the heading the held keys use
+  return { line: l, her, fwd: { x: Math.sin(k), z: Math.cos(k) }, active: num(l, 'active'), dist: num(l, 'dist') };
 }
 async function ePrompt() {
   const mk = lines.length; await send('WorldGame', 'TestEPrompt', 'state');

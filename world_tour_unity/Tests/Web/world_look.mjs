@@ -56,7 +56,7 @@ async function open(query, device) {
   S.wait = async (re, ms, from = 0) => { const end = Date.now() + ms; while (Date.now() < end) { for (let i = from; i < S.lines.length; i++) if (re.test(S.lines[i])) return i; await sleep(60); } return -1; };
   S.last = re => { for (let i = S.lines.length - 1; i >= 0; i--) if (re.test(S.lines[i])) return S.lines[i]; return null; };
   S.send = (o, f, v) => page.evaluate(([o, f, a]) => window.__wtInstance.SendMessage(o, f, a), [o, f, v]);
-  await page.goto(server.url + '?wt_test=1' + (query ? '&' + query : '') + extra, { waitUntil: 'load' });
+  await page.goto(server.url + '?wt_test=1&cam37=off' + (query ? '&' + query : '') + extra, { waitUntil: 'load' });
   check((await S.wait(/^WT_WORLD_GAME_READY/, 240000)) >= 0, 'the game is ready (' + query + ')');
   await page.evaluate(() => { const c = document.getElementById('unity-canvas'); if (c) c.focus(); });
   S.shot = async name => { if (!noShots) await page.screenshot({ path: path.join(shots, name + '.png') }); };

@@ -40,7 +40,7 @@ async function open(url, label) {
   const lines = [], errs = [];
   page.on('console', m => { lines.push(m.text().trim()); if (m.type() === 'error') errs.push(m.text()); });
   page.on('pageerror', e => errs.push(String(e)));
-  await page.goto(world.url + url, { waitUntil: 'load' });
+  await page.goto(world.url + url + '&cam37=off', { waitUntil: 'load' });
   return { ctx, page, lines, errs, label };
 }
 const S = {};

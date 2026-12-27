@@ -291,12 +291,15 @@ namespace WorldTour.World
             Vector2 d = Vector2.zero;
             if (!f.Drag)
             {
-                if ((pos - f.Start).magnitude > threshold) { f.Drag = true; f.Last = pos; _twoStill = false; }
+                if ((pos - f.Start).magnitude > threshold) { f.Drag = true; f.Last = pos; _twoStill = false; if (KeepStart) d = pos - f.Start; }
             }
             else { d = pos - f.Last; f.Last = pos; }
             _f[id] = f;
             return _f.Count == 1 && !f.Multi && !f.OnUi ? d : Vector2.zero;
         }
+
+        /// <summary>BUILD37 (CAM37): the step that turns a press into a drag turns the view too, not just starts it (eight short swipes fell short of a full turn).</summary>
+        public bool KeepStart;
 
         /// <summary>The change of the log of the lens distance from the pinch this frame (fingers apart = closer). Call once after the frame's moves.</summary>
         public float Pinch()

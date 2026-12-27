@@ -159,11 +159,17 @@ async function goTo(S, name, done, ms = 60000) {
 
 // ---------------------------------------------------------------- songs (a gig, the show, a battle): spelling words and math
 const answerOf = l => { const r = /answer=([0-9./ -]+?)(?: right=| builder=| kind=|\s*$)/.exec(l.trim()); return r ? r[1].replace(/[^0-9./ -]/g, '').trim() : null; };
+// BUILD37: a card moves up about a second after it appears, and the keys are read where they came to rest: the newest line, unchanged for 1.2 s
+async function settled(S, re, from, ms = 6000) {
+  const end = Date.now() + ms; let last = S.last(re, from), since = Date.now();
+  while (Date.now() < end) { await sleep(100); const l = S.last(re, from); if (l !== last) { last = l; since = Date.now(); } else if (l && Date.now() - since >= 1200) break; }
+  return last;
+}
 async function mathAnswer(S, hit) {
   const l = S.lines[hit], right = +((/ right=(-?\d+)/.exec(l) || [])[1] ?? -1), ans = answerOf(l);
   await sleep(900);
   if (right >= 0) {
-    const c = await S.line(/^WT_CHOICES pos=/, 3000, hit);
+    const c = (await S.wait(/^WT_CHOICES pos=/, 3000, hit)) >= 0 ? await settled(S, /^WT_CHOICES pos=/, hit) : null;
     if (c) { const pts = [...c.matchAll(/(\d+):(\d+)/g)].map(x => [+x[1], +x[2]]); need(pts.length > right, 'the right choice is on screen'); await S.click(pts[right][0], pts[right][1]); return; }
   }
   need(ans !== null, 'the log gives the answer: ' + l);
@@ -173,7 +179,7 @@ async function mathAnswer(S, hit) {
     if (pts.length && load) { for (const p of pts) for (let n = 0; n < +ans; n++) { await S.click(p[0], p[1]); await sleep(80); } await S.click(+load[1], +load[2]); return; }
   }
   if (ipad) {   // the pad's own keys by finger
-    need((await S.wait(/^WT_KEYPAD pos=/, 3000, hit)) >= 0, 'the number pad is logged'); await sleep(1600); const k = S.last(/^WT_KEYPAD pos=/, hit);   // the newest: where the keys came to rest
+    need((await S.wait(/^WT_KEYPAD pos=/, 3000, hit)) >= 0, 'the number pad is logged'); await sleep(400); const k = await settled(S, /^WT_KEYPAD pos=/, hit);   // the newest: where the keys came to rest
     const keys = {}; for (const x of k.slice('WT_KEYPAD pos='.length).split(',')) { const [n, px, py] = x.split(':'); keys[n] = [+px, +py]; }
     for (const ch of ans) { const n = ch === ' ' ? 'and' : ch === '.' ? 'dot' : ch === '/' ? 'frac' : ch; need(!!keys[n], 'the pad has the key ' + n); await S.click(keys[n][0], keys[n][1]); await sleep(180); }
     need(!!keys.go, 'the pad has its go key'); await S.click(keys.go[0], keys.go[1]);

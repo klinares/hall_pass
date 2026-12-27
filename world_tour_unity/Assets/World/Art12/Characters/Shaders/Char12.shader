@@ -204,7 +204,8 @@ Shader "WorldTour/Char12"
                     float heroNear = lerp(1.0 - smoothstep(_WT_HeroRange.x, _WT_HeroRange.y, distance(i.positionWS.xz, _WT_HeroPos.xz)), 1.0, _WT_HeroRange.z);
                     half sunMax = max(max(ml.color.r, ml.color.g), max(ml.color.b, 0.001));
                     half3 sunHue = lerp(half3(1, 1, 1), ml.color / sunMax, 0.35);
-                    c.rgb += _WT_HeroRim.rgb * sunHue * (fres * saturate(N.y * 0.5 + 0.75) * heroNear);
+                    float heroOwn = 0.12 + 0.88 * saturate(dot(alb, float3(2.5, 5.0, 1.0)));   // BUILD37: a black coat stays black (the added edge light made her blue-grey)
+                    c.rgb += _WT_HeroRim.rgb * sunHue * (fres * saturate(N.y * 0.5 + 0.75) * heroNear * heroOwn);
                     c.rgb += alb * _WT_HeroFill.rgb * ((1.0 - saturate(ndl)) * heroNear);
                 }
                 // glow: catch-lights in the eyes stay bright whatever the light

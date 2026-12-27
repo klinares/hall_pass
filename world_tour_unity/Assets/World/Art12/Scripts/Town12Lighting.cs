@@ -156,6 +156,11 @@ namespace WorldTour.World.Art12
                 // BUILD36: by day and at sunset, in Standard, a stronger sun, so the fronts, the street and people get a light and a shaded side
                 if (!_keyBase.ContainsKey(ts.key)) _keyBase.Add(ts.key, ts.key.intensity);
                 ts.key.intensity = _keyBase[ts.key] * (!_fast && LookTuning.All && LookTuning.Grade && ts.name != "night" ? LookTuning.SunBoost : 1f);
+                if (ts.name == "day")   // BUILD37: a warm white sun by day (the baked one was orange), in Lite too
+                {
+                    ts.key.color = new Color(LookTuning.SunR, LookTuning.SunG, LookTuning.SunB);
+                    ts.key.intensity *= LookTuning.DaySunScale;
+                }
             }
             foreach (TimeSet o in times) foreach (GameObject g in o.only) if (g != null) g.SetActive(false);
             foreach (GameObject g in ts.only) if (g != null) g.SetActive(true);

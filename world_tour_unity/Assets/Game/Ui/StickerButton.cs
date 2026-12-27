@@ -228,7 +228,7 @@ namespace WorldTour.Game.Ui
                 {
                     // one accent for the main button; the rest quiet: cream with one hairline. The main button's ring is its own colour (no border).
                     if (ring != null) { ring.color = inkStyle ? f12 : Ui36.Hairline; ring.enabled = inkStyle || !_quiet; }
-                    if (shadowImage != null) { shadowImage.color = new Color(ink.r, ink.g, ink.b, inkStyle ? .3f : .2f); shadowImage.enabled = inkStyle || !_quiet; }
+                    if (shadowImage != null) { shadowImage.color = new Color(ink.r, ink.g, ink.b, inkStyle ? .3f : .2f); shadowImage.enabled = !Ui36.NoShadow && (inkStyle || !_quiet); }
                     if (focusRing != null) focusRing.color = ink;   // ink on cream reads far better than gold
                 }
                 return;

@@ -225,8 +225,8 @@ public static class Dress1
         m.water = Paint("d1_water", "#4aa2c4", 0.95f, 0f, null, 0.5f);
         m.terracotta = Paint("d1_terracotta", "#c56d4c", 0.25f);
         m.soil = Paint("d1_soil", "#4a3626", 0.1f);
-        m.leafA = Paint("d1_leaf_a", "#5c9a49", 0.35f);
-        m.leafB = Paint("d1_leaf_b", "#8cbd5c", 0.35f);
+        m.leafA = Paint("d1_leaf_a", WorldTour.World.Rooms37.Leaf("#5c9a49", "#2f6b3f"), 0.35f);
+        m.leafB = Paint("d1_leaf_b", WorldTour.World.Rooms37.Leaf("#8cbd5c", "#5d9350"), 0.35f);
         m.ceramic = Paint("d1_ceramic", "#f1e9dc", 0.7f);
         m.bulb = Paint("d1_bulb", "#fff1d2", 0.5f, 0f, new Color(2.4f, 1.9f, 1.25f));
         m.bulb.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;   // DRESS2: the lamp lights already carry the bulbs' light into the bake (no double count). CAM360H: RealtimeEmissive, not EmissiveIsBlack: with flag 4 URP's validation drops _EMISSION and the bulb stops glowing (EmissionKeywordTests); flag 1 adds nothing to the bake (no realtime GI)
@@ -359,9 +359,11 @@ public static class Dress1
     /// <summary>A potted plant: a pot, soil and a crown of overlapping leaf balls in two greens.</summary>
     public static void Plant(Kit k, Vector3 at, float size, int seed = 0, bool tall = false)
     {
+        if (WorldTour.World.Rooms37.Plants) WorldTour.World.Plant37.Front(at, ref size, ref tall);   // ROOMS37
         var rnd = new System.Random(seed + 7);
         float pr = 0.18f * size, ph = 0.32f * size;
         Lathe(k.R(M.terracotta), at, new[] { V2(0, 0), V2(pr * 0.78f, 0), V2(pr * 0.78f, 0), V2(pr, ph * 0.9f), V2(pr * 1.08f, ph * 0.92f), V2(pr * 1.08f, ph), V2(pr * 0.95f, ph), V2(0, ph * 0.94f) }, 16);
+        if (WorldTour.World.Rooms37.Plants) { Rooms37Build.Leaves(k.R(M.leafA), k.R(M.leafB), k.R(M.woodDark), at + V(0, ph * 0.94f, 0), size, seed, tall); return; }   // ROOMS37
         var leaves = k.R(M.leafA); var light = k.R(M.leafB);
         Vector3 c = at + V(0, ph + (tall ? 0.55f : 0.28f) * size, 0);
         int from = leaves.VertexCount, from2 = light.VertexCount;
@@ -422,6 +424,12 @@ public static class Dress1
     public static void Bush(Kit k, Vector3 at, float size, int seed)
     {
         var rnd = new System.Random(seed + 31);
+        if (WorldTour.World.Rooms37.Plants)   // ROOMS37: two rings of fronds, one over the other
+        {
+            Rooms37Build.Leaves(k.R(M.leafA), k.R(M.leafB), k.R(M.woodDark), at + V(0, 0.12f * size, 0), 1.5f * size, seed * 2 + 1, false);
+            Rooms37Build.Leaves(k.R(M.leafA), k.R(M.leafB), k.R(M.woodDark), at + V(0, 0.45f * size, 0), 1.2f * size, seed * 2 + 3, false);
+            return;
+        }
         var a = k.R(M.leafA); var b = k.R(M.leafB);
         int fa = a.VertexCount, fb = b.VertexCount;
         Vector3 c = at + V(0, 0.55f * size, 0);
@@ -708,6 +716,7 @@ public static class Dress1
         float yaw = Mathf.Atan2(-(toward.x - at.x), -(toward.z - at.z)) * Mathf.Rad2Deg;
         var o = Matrix4x4.TRS(at, Yaw(yaw), Vector3.one);
         var oak = k.R(M.wood);
+        if (WorldTour.World.Rooms37.Furniture) { Rooms37Build.Chair(oak, k.R(cushion), o); return; }   // ROOMS37
         foreach (float sx in new[] { -1f, 1f })
         {
             LBox(oak, o, V(sx * 0.18f, 0.21f, -0.18f), V(0.035f, 0.42f, 0.035f), 0.008f, null, 1);

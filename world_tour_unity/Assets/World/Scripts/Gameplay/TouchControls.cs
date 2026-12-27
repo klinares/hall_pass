@@ -39,6 +39,8 @@ namespace WorldTour.World.Gameplay
         /// <summary>BUILD24: how far beyond the usual gutter the page's safe area reaches in from the top and the right, in canvas units (0 on most screens).</summary>
         public static float ExtraTop { get; private set; }
         public static float ExtraRight { get; private set; }
+        /// <summary>BUILD37: the stick's centre from the left and its top from the bottom, canvas units (0 until laid out): what else sits bottom left keeps clear of it.</summary>
+        public static Vector2 StickTop { get; private set; }
         int _lastW = -1, _lastH = -1;
         bool _portrait, _hidden;
         string _verb = "";
@@ -261,6 +263,7 @@ namespace WorldTour.World.Gameplay
             Hud.SafeRight = ExtraRight; Hud.SafeTop = ExtraTop;   // BUILD25: the sound and sticker buttons keep inside the safe area too
             _stickRt.anchorMin = _stickRt.anchorMax = Vector2.zero; _stickRt.pivot = new Vector2(.5f, .5f);
             _stickRt.anchoredPosition = new Vector2(mL + StickR, mB + StickR + 8f);
+            StickTop = new Vector2(mL + StickR, mB + StickR * 2f + 8f);
             _btnRt.anchorMin = _btnRt.anchorMax = new Vector2(1f, 0f); _btnRt.pivot = new Vector2(.5f, .5f);
             _btnRt.anchoredPosition = new Vector2(-(mR + ButtonD * .5f), mB + ButtonD * .5f + 8f);
         }

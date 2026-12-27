@@ -79,7 +79,7 @@ namespace WorldTour.World.Graphics
 
         void OnLoaded(Scene s, LoadSceneMode m) { _her = null; _nextFind = 0f; _ssaoDirty = true; }
         void OnUnloaded(Scene s) { _her = null; _nextFind = 0f; }
-        void OnLevel() { _shown = null; _ssaoDirty = true; }
+        void OnLevel() { _shown = null; _ssaoDirty = true; _nextFind = 0f; }
 
         static bool Standard { get { return GfxQuality.Level == GfxLevel.Pretty; } }
 
@@ -122,16 +122,17 @@ namespace WorldTour.World.Graphics
         {
             bool standard = Standard;
             bool post = standard && LookTuning.All && LookTuning.Post;
-            Cameras(post);
-            _volume.enabled = post;
-            if (Time.unscaledTime >= _nextFind)
+            bool tick = Time.unscaledTime >= _nextFind;
+            // BUILD37: outside Standard there is nothing to follow from frame to frame (no post, no rim), so look twice a second only
+            if (standard || tick) { Cameras(post); _volume.enabled = post; }
+            if (tick)
             {
                 _nextFind = Time.unscaledTime + 0.5f;
                 if (_her == null) { var pc = FindFirstObjectByType<PlayerController>(); _her = pc != null ? pc.transform : null; }
                 Pick();
             }
             if (_ssaoDirty) { _ssaoDirty = false; ApplySsao(); }
-            Hero(standard);
+            if (standard || tick) Hero(standard);
             if (post) Grade();
             else _depth = 0f;
         }

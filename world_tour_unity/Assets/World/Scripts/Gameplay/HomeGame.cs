@@ -293,6 +293,8 @@ namespace WorldTour.World.Gameplay
             {
                 bool want = _inside && _game.IsFree && !_deco;
                 if (_decorBtn.gameObject.activeSelf != want) _decorBtn.gameObject.SetActive(want);
+                // BUILD37: with the touch controls up the bottom left corner is the stick's: the button sits above it
+                if (want && TouchMode.On && TouchControls.StickTop.y > 0f) _decorBtn.anchoredPosition = new Vector2(Mathf.Max(TouchControls.StickTop.x, 87f), TouchControls.StickTop.y + 62f);
             }
             if (_deco) { UpdateDeco(); return; }
             if (_spots.Count == 0) return;

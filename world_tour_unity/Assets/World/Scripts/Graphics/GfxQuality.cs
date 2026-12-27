@@ -201,6 +201,7 @@ namespace WorldTour.World.Graphics
 
         static void Apply(string why)
         {
+            if (Application.isPlaying) WorldTour.Game.Ui.Ui36.NoShadow = s_Level == GfxLevel.Lite;   // BUILD37: from the first card (Lite draws no soft shadows)
             Shader.SetGlobalFloat("_WT_Sway", 1f);
             Shader.SetGlobalFloat("_WT_Lite", s_Level == GfxLevel.Lite ? 1f : 0f);
             QualitySettings.globalTextureMipmapLimit = IpadProfile.On ? IpadProfile.TextureLimit : (s_Level == GfxLevel.Lite ? 1 : 0);   // Stage 21: the iPad profile caps textures one step lower than Lite

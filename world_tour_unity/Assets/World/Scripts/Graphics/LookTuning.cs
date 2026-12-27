@@ -25,6 +25,9 @@ namespace WorldTour.World.Graphics
 
         // ---------- the town's day light (Standard) ----------
         public static float SunBoost = 1.25f;        // the sun by day and at sunset. 1 to 1.4
+        // BUILD37: the day sun was (1, 0.70, 0.42): paving, wood and whites all came out the same orange. A warm white sun against the cool sky fill, on every level
+        public static float SunR = 1f, SunG = 0.89f, SunB = 0.76f;
+        public static float DaySunScale = 0.78f;     // the whiter colour carries more light: the same brightness from a weaker sun
 
         // ---------- ambient occlusion (judge: cafe and home, chair legs and her shoes on the floor; faces up close for grain) ----------
         public static float AoIntensity = 0.6f;      // darkness in creases. 0.4 to 0.9; grain on faces means too high
@@ -37,9 +40,9 @@ namespace WorldTour.World.Graphics
         public static float HeroInner = 2.5f;        // metres from her with the full rim and fill
         public static float HeroOuter = 7f;          // metres at which people fall to the share below
         public static float HeroOthers = 0.2f;       // share for people further away. 0 to 0.5
-        public static float RimScale = 1f;           // all rims together. 0.5 to 1.6
+        public static float RimScale = 0.75f;        // all rims together. 0.5 to 1.6. BUILD37: was 1, people looked cut out with a glowing line
         public static float FillScale = 1f;          // all fills together. 0 to 1.6; above that her clothes drift from their swatches
-        public static float DogScale = 1f;           // Bellatrix's extra edge light. 0 to 2
+        public static float DogScale = 0.18f;        // Bellatrix's extra edge light. 0 to 2. BUILD37: was 1, she read blue-grey; she is a black dog
 
         // ---------- depth behind a card (judge: a talk card, the bus card, the ticket) ----------
         public static float DepthFade = 0.18f;       // seconds; with reduced motion it is instant
@@ -100,6 +103,10 @@ namespace WorldTour.World.Graphics
                 case "Fill": p.Fill = v; return true;
                 case "Dog": p.Dog = v; return true;
                 case "SunBoost": SunBoost = v; return true;
+                case "SunR": SunR = v; return true;
+                case "SunG": SunG = v; return true;
+                case "SunB": SunB = v; return true;
+                case "DaySunScale": DaySunScale = v; return true;
                 case "AoIntensity": AoIntensity = v; return true;
                 case "AoRadius": AoRadius = v; return true;
                 case "AoDirect": AoDirect = v; return true;
@@ -153,11 +160,11 @@ namespace WorldTour.World.Graphics
         // judge each on the BUILD34 picture of the same name; ranges: Exposure +-0.25, Contrast 0..12, Saturation 0..16, rim colour x 0.6..1.5
         public static readonly Place Default = new Place { Name = "default", Exposure = 0.35f, Contrast = 14.0f, Saturation = 18.0f, ShR = 0.93f, ShG = 1.0f, ShB = 1.12f, HiR = 1.05f, HiG = 1.0f, HiB = 0.93f, Vignette = 0.24f, Bloom = 0.45f, BloomThreshold = 1.05f };
         /// <summary>hub_0: clear warm daylight, faintly blue shade.</summary>
-        public static readonly Place HubDay = new Place { Name = "hub_day", Exposure = 0.35f, Contrast = 18.0f, Saturation = 19.0f, Temperature = 4f, ShR = 0.93f, ShB = 1.16f, ShLift = 0.002f, HiR = 1.05f, HiB = 0.93f, ShG = 1.0f, HiG = 1.0f, Vignette = 0.24f, Bloom = 0.45f, BloomThreshold = 1.05f };
+        public static readonly Place HubDay = new Place { Name = "hub_day", Exposure = 0.35f, Contrast = 18.0f, Saturation = 12.0f, Temperature = -3f, ShR = 0.93f, ShB = 1.16f, ShLift = 0.002f, HiR = 1.02f, HiB = 0.99f, ShG = 1.0f, HiG = 1.0f, Vignette = 0.24f, Bloom = 0.45f, BloomThreshold = 1.05f };
         /// <summary>sunset: gold light, violet shade.</summary>
         public static readonly Place HubSunset = new Place { Name = "hub_sunset", Exposure = 0.35f, Contrast = 16.0f, Saturation = 19.0f, Temperature = 8f, ShR = 0.93f, ShG = 1.0f, ShB = 1.16f, ShLift = 0.002f, HiR = 1.07f, HiG = 1.0f, HiB = 0.9f, Vignette = 0.24f, Bloom = 0.45f, RimR = 0.34f, RimG = 0.24f, RimB = 0.16f, Fill = 0.12f, Dog = 0.7f, BloomThreshold = 1.05f };
         /// <summary>hub_0 by night: blue night, warm lamps and windows; she is the brightest-edged thing in the street.</summary>
-        public static readonly Place HubNight = new Place { Name = "hub_night", Exposure = 0.75f, Contrast = 14.0f, Saturation = 20.0f, Temperature = -4f, ShR = 0.95f, ShG = 1.0f, ShB = 1.1f, ShLift = 0.004f, HiR = 1.08f, HiB = 0.92f, Vignette = 0.24f, Bloom = 0.6f, BloomThreshold = 0.95f, RimR = 0.34f, RimG = 0.46f, RimB = 0.72f, Fill = 0.42f, Dog = 0.2f, HiG = 1.0f };
+        public static readonly Place HubNight = new Place { Name = "hub_night", Exposure = 0.75f, Contrast = 14.0f, Saturation = 20.0f, Temperature = -4f, ShR = 0.95f, ShG = 1.0f, ShB = 1.1f, ShLift = 0.004f, HiR = 1.08f, HiB = 0.92f, Vignette = 0.24f, Bloom = 0.6f, BloomThreshold = 0.95f, RimR = 0.22f, RimG = 0.30f, RimB = 0.46f, Fill = 0.30f, Dog = 0.2f, HiG = 1.0f };
         /// <summary>tour_coffee: fresh warm morning; skin and pale wood roll off instead of burning.</summary>
         public static readonly Place Coffee = new Place { Name = "coffee", Exposure = 0.12f, Contrast = 18.0f, Saturation = 16.0f, Temperature = 2f, ShR = 0.93f, ShB = 1.12f, HiB = 0.96f, HiG = 1.0f, RimR = 0.26f, RimG = 0.22f, RimB = 0.16f, ShG = 1.0f, HiR = 1.02f, Vignette = 0.24f, Bloom = 0.25f, BloomThreshold = 1.15f, ShLift = 0.0022f };
         /// <summary>tour_festival: the brightest, most colourful place; highlights held back.</summary>

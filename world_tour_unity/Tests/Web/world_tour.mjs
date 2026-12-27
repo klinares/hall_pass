@@ -80,7 +80,7 @@ function aim(t) {
 const WORLD = {
   coffee:   { crew1: [-5.0, 1.6], crew2: [3.0, 3.4], crew3: [-9.2, 5.9], stage: [9.0, 9.2], exit: [11.5, -9.5] },
   records:  { crew1: [-5.6, 1.5], crew2: [3.4, 0.6], crew3: [1.5, 8.2], stage: [8.0, 10.4], exit: [-11.5, -9.6] },
-  rec:      { crew1: [-5.4, -3.4], crew2: [5.2, -0.4], crew3: [6.0, 3.9], stage: [0.0, 10.4], exit: [11.2, -9.6] },
+  rec:      { crew1: [-5.4, -3.4], crew2: [5.3, -2.1], crew3: [6.0, 3.9], stage: [0.0, 10.4], exit: [11.2, -9.6] },
   rooftop:  { crew1: [-5.8, -2.6], crew2: [-7.6, 5.6], crew3: [-1.2, 2.6], stage: [5.5, 10.2], exit: [10.4, -8.0] },
   club:     { crew1: [-5.6, -0.6], crew2: [3.4, -0.2], crew3: [2.2, 6.8], stage: [7.8, 10.2], exit: [11.4, -10.2] },
   theater:  { crew1: [-4.2, -8.6], crew2: [7.0, -3.2], crew3: [-6.6, 2.0], stage: [0.0, 11.8], exit: [11.4, -11.2] },
@@ -182,6 +182,17 @@ async function approach(name, doneRe, label, tries = 150) {   // 8.4: 90 tries (
             for (const q of rm[1].split(',')) { const [x, z] = q.split(':').map(Number); await walkWorld(x, z, 1.0, 9000); if (modeNow() !== 'Free') break; }
             continue;
           }
+        }
+      }
+      // BUILD37: the straight key walk can hold her in a corner (rec: the sign wall and the green bin, crew on the other side). After a while, walk the game's own route to the crew member with the keys, as for the trunk
+      if (name.startsWith('crew') && n >= 30 && routed < 3 && modeNow() === 'Free') {
+        const rl = lastLine(/^WT_WORLD_ROUTE/), rm = rl && new RegExp(` ${name}=ok;([-\\d.:,]+)`).exec(rl);
+        if (rm) {
+          routed++; for (const c of [...down]) await set(c, false);
+          log(`  ${curPlace}: walking the game's path to ${name} (${rm[1]})`);
+          for (const q of rm[1].split(',')) { const [x, z] = q.split(':').map(Number); await walkWorld(x, z, 1.0, 9000); if (modeNow() !== 'Free') break; }
+          const hitR = await waitLine(doneRe, 3000, m0); if (hitR) return hitR;
+          n += 10; continue;
         }
       }
       if (!t) { await sleep(300); continue; }

@@ -26,9 +26,9 @@ namespace WorldTour.World
         public static bool ReducedMotion;
 
         const float KeyYawRate = 100f, KeyPitchRate = 45f, KeyZoomRate = 1.2f, FramedEase = 0.22f, DragEase = 0.045f, HomeEase = 0.16f;
-        const float PullIn = 14f, PullOut = 0.9f, WallFace = 0.35f, WallMin = 2.2f;
-        static float s_TurnSign;
-        static bool s_FollowStop;
+        const float ShareEase = 0.22f, LiftEase = 0.3f;
+        static float s_CsVel, s_NearSaved;
+        static bool s_Moved;   // she has got somewhere during the key that is held now
         
 
         static bool s_Read, s_UrlOff, s_Test, s_Hook;
@@ -108,7 +108,7 @@ namespace WorldTour.World
         static void Standard()
         {
             s_Yaw = s_Pitch = s_WantYaw = s_WantPitch = 0f; s_Zoom = s_WantZoom = 1f; s_VYaw = s_VPitch = s_VZoom = 0f;
-            s_Framed = s_Easing = s_HasRest = false; s_Cs = 1f; s_Lift = s_LiftVel = 0f; s_Follow.Reset(); s_Keys.Reset(); s_Gait.Reset();
+            s_Framed = s_Easing = s_HasRest = false; s_Cs = 1f; s_CsVel = 0f; s_Moved = false; s_Lift = s_LiftVel = 0f; s_Follow.Reset(); s_Keys.Reset(); s_Gait.Reset();
         }
 
         // ---------------------------------------------------------------- the camera
@@ -134,7 +134,8 @@ namespace WorldTour.World
         /// <summary>Undoes what was borrowed from the camera: the far clip and the widened lens.</summary>
         static void Restore()
         {
-            if (s_Cam == null) { s_FarSaved = 0f; s_FovAdd = 0f; return; }
+            if (s_Cam == null) { s_FarSaved = 0f; s_FovAdd = 0f; s_NearSaved = 0f; return; }
+            if (s_NearSaved > 0f) { s_Cam.nearClipPlane = s_NearSaved; s_NearSaved = 0f; }
             if (s_FarSaved > 0f) { s_Cam.farClipPlane = s_FarSaved; s_FarSaved = 0f; }
             if (s_FovAdd != 0f) { s_Cam.fieldOfView -= s_FovAdd; s_FovAdd = 0f; }
         }
@@ -174,16 +175,14 @@ namespace WorldTour.World
             else if (!framed) Keys(dt);
 
             // follow: ease round behind her
-            bool steering = pc != null && (s_Keys.Held(frame) || pc.HasTarget);
+            bool keyed = s_Keys.Held(frame), steering = pc != null && (keyed || pc.HasTarget);
             bool walking = Cam360Follow.Walking(s_Gait, her.position, Time.deltaTime, steering);
+            // BUILD37: a held key that has taken her somewhere still counts while she is up against something, so the view comes round after a corner in a small room too
+            if (!keyed) s_Moved = false; else if (walking) s_Moved = true;
+            walking |= keyed && s_Moved;
             Vector3 f = her.forward;
             float heading = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg, behind = Mathf.DeltaAngle(Cam37Math.Heading(s_Std), heading);
             float turn = s_Follow.Step(dt, walking, heading, s_WantYaw, behind, AutoFollow && !ReducedMotion && !framed && !held);
-            if (turn != 0f)
-            {
-                s_TurnSign = Mathf.Sign(turn);
-                if (s_FollowStop) turn = 0f;   // BUILD37: the follow never carries the view into a wall
-            }
             if (turn != 0f) { s_WantYaw += turn; s_Yaw += turn; }
             if (s_Follow.Swinging && s_WantPitch != 0f) { float p = Mathf.MoveTowards(s_WantPitch, 0f, 6f * dt); s_Pitch += p - s_WantPitch; s_WantPitch = p; }
 
@@ -217,43 +216,46 @@ namespace WorldTour.World
             Vector3 head = her.position + Vector3.up * 1.5f;
             Vector3 lens = s_Focus + up + off;
 
-            // the wall map is used (and in Brasswick made) only once the view is turned: the place's own view costs what it did
-            Cam360Set.VoxelGrid g = turnedShare > 0f ? MouseLook.Grid(place) : null;
+            // the wall map is used (and in Brasswick made) only once the view is turned: the place's own view costs what it did. Rooms use none: their walls are drawn from inside only
+            bool room = Cam37Math.IsRoomPlace(place);
+            Cam360Set.VoxelGrid g = turnedShare > 0f && !room ? MouseLook.Grid(place) : null;
             bool hasMap = g != null && g.occ.Length > 0;
             Cam360.LowPass = true;   // BUILD37: low things do not pull or lift the lens (switched off again below)
-            float lift = g != null ? Cam360.Relocate(g, head, lens, 0f).y : 0f;   // hard against a wall: rise over it, never swing round by itself
-            if (fresh || resumed) { s_Lift = lift; s_LiftVel = 0f; }
-            else s_Lift = Mathf.SmoothDamp(s_Lift, lift, ref s_LiftVel, 0.3f, 90f, Mathf.Max(0.0001f, dt));
-            if (s_Lift > 0.01f) lens = Cam360.Move(head, lens, new Vector2(0f, s_Lift));
-            float ct = g != null ? Cam360.ClearTarget(g, head, lens) : 1f;
-            ct = hasMap ? Mathf.Lerp(flatGuard, ct, turnedShare) : Mathf.Min(ct, Mathf.Lerp(flatGuard, 1f, turnedShare));
-            ct = Mathf.Min(ct, RoomShare(her.position, head, lens));
-            // BUILD37: a little further round, would the lens have to jump in close? Then the follow waits where it is (a hand may still turn there)
-            s_FollowStop = false;
-            if (g != null && s_Follow.Swinging && s_TurnSign != 0f)
-            {
-                float ahead = Cam360.ClearTarget(g, head, head + Quaternion.Euler(0f, 12f * s_TurnSign, 0f) * (lens - head));
-                s_FollowStop = ahead < 0.6f && ahead < ct - 0.05f;
-            }
+            Cam37Math.Fit fit = Cam37Math.Settle(g, head, lens);
             Cam360.LowPass = false;
-            s_Cs = fresh || resumed ? ct : (ct < s_Cs ? Mathf.MoveTowards(s_Cs, ct, dt * PullIn) : Mathf.MoveTowards(s_Cs, ct, dt * PullOut));
+            if (fresh || resumed) { s_Lift = fit.Lift; s_LiftVel = 0f; }
+            else s_Lift = Mathf.SmoothDamp(s_Lift, fit.Lift, ref s_LiftVel, LiftEase, 60f, Mathf.Max(0.0001f, dt));
+            if (s_Lift > 0.01f) lens = Cam360.Move(head, lens, new Vector2(0f, s_Lift));
+            float len = (lens - head).magnitude;
+            float ct = room ? Mathf.Lerp(flatGuard, 1f, turnedShare) : hasMap ? Mathf.Lerp(flatGuard, fit.Share, turnedShare) : Mathf.Min(fit.Share, Mathf.Lerp(flatGuard, 1f, turnedShare));
+            ct = Mathf.Max(ct, Mathf.Min(1f, Cam37Math.NearMin / Mathf.Max(0.1f, len)));   // never nearer than the minimum
+            if (fresh || resumed) { s_Cs = ct; s_CsVel = 0f; }
+            else s_Cs = Mathf.SmoothDamp(s_Cs, ct, ref s_CsVel, ShareEase, 2f, Mathf.Max(0.0001f, dt));
+            s_Cs = Mathf.Clamp01(s_Cs);
             Vector3 pos = head + (lens - head) * s_Cs;
             pos.y = Mathf.Max(pos.y, Cam37Math.MinLensY);
+            // passing through: what is behind the wall (the inside of a building) is cut away
+            float near = fit.Through && turnedShare >= 1f ? Mathf.Clamp((pos - head).magnitude - fit.Wall - 0.3f, 0f, Mathf.Max(0f, (pos - head).magnitude - 1.6f)) : 0f;
+            if (near > 0.3f) { if (s_NearSaved <= 0f) s_NearSaved = cam.nearClipPlane; cam.nearClipPlane = Mathf.Max(s_NearSaved, near); }
+            else if (s_NearSaved > 0f) { cam.nearClipPlane = s_NearSaved; s_NearSaved = 0f; }
 
-            // where it looks: the place's own angle; pulled in, more at her and level
-            Vector3 aim = Vector3.Lerp(want + up, s_Focus + up, Mathf.Clamp01((s_Cs - 0.25f) / 0.5f));
+            // where it looks: the place's own heading; pulled in or raised, pitched so she is framed as before
             bool pulled = s_Cs < 0.999f || s_Lift > 0.01f;
-            if (pulled) aim = Cam360.AimPast(aim, pos, head);
-            Vector3 look = pulled ? aim - pos : -off;
+            Vector3 look = -off;
+            if (pulled && off.sqrMagnitude > 0.01f)
+            {
+                float p = Cam37Math.FramePitch(s_Focus + up + off, -off, pos, her.position) * Mathf.Deg2Rad, y = Cam37Math.Heading(off) * Mathf.Deg2Rad;
+                look = new Vector3(Mathf.Sin(y) * Mathf.Cos(p), -Mathf.Sin(p), Mathf.Cos(y) * Mathf.Cos(p));
+            }
             Quaternion rot = Quaternion.LookRotation(look, Vector3.up) * Quaternion.Euler(-(tilt * Mathf.Clamp01(2f - s_Zoom)), 0f, 0f);
             if (pulled || Turned) rot = MouseLook.KeepInView(rot, pos, her.position, cam.fieldOfView - s_FovAdd);
-            if (pulled) rot = WholeHer(rot, pos, her.position);
 
             s_HasRest = !framed && (Turned || pulled);
             if (!framed) { s_RestRel = pos - s_Focus; s_RestRot = rot; }
 
             tr.SetPositionAndRotation(pos, rot);
             s_SetPos = tr.position;
+            if (s_WallScans == 0 || (s_WallScans == 1 && Time.unscaledTime - s_PlaceTime > 2f && s_Walls.Count == 0)) FindWalls();
             s_Inside = s_Walls.Count > 0 && InARoom(pos);
             KeepOnScreen(cam, her, held);
             if (s_Test && !fresh && !resumed && dt > 0f) { float a = Vector3.Angle(s_LastFwd, tr.forward); s_MaxStep = Mathf.Max(s_MaxStep, a); s_MaxRate = Mathf.Max(s_MaxRate, a / dt); }
@@ -264,19 +266,6 @@ namespace WorldTour.World
 
             if (IpadProfile.On && IpadFar > 0f && Turned) { if (s_FarSaved <= 0f) s_FarSaved = cam.farClipPlane; cam.farClipPlane = Mathf.Min(s_FarSaved, IpadFar); }
             else if (s_FarSaved > 0f) { cam.farClipPlane = s_FarSaved; s_FarSaved = 0f; }
-        }
-
-        /// <summary>BUILD37: come in close, the lens tilts to the middle of her (top of head to feet) instead of looking at her head, so her legs are not cut off.</summary>
-        static Quaternion WholeHer(Quaternion rot, Vector3 lens, Vector3 feet)
-        {
-            float x = lens.x - feet.x, z = lens.z - feet.z, flat = Mathf.Sqrt(x * x + z * z);
-            float share = Mathf.Clamp01((4.2f - flat) / 1.5f);
-            if (share <= 0f) return rot;
-            float away = Mathf.Max(0.3f, flat);
-            float top = Mathf.Atan2(lens.y - (feet.y + 1.75f), away) * Mathf.Rad2Deg, low = Mathf.Atan2(lens.y - feet.y, away) * Mathf.Rad2Deg;
-            Vector3 e = rot.eulerAngles;
-            float pitch = e.x > 180f ? e.x - 360f : e.x;
-            return Quaternion.Euler(Mathf.Lerp(pitch, Mathf.Min(60f, (top + low) * 0.5f), share), e.y, e.z);
         }
 
         static void Keys(float dt)
@@ -298,7 +287,7 @@ namespace WorldTour.World
             else if (!s_Signs2 && Time.unscaledTime - s_PlaceTime > 6f) { s_Signs2 = true; MouseLook.FrontTextOnly(); }
         }
 
-        // ---------------------------------------------------------------- rooms with a near wall (ROOMS37's "NearWall37"; nothing here when there is none)
+        // ---------------------------------------------------------------- rooms with a near wall (ROOMS37's "NearWall37"): only the test line asks whether the lens is inside
 
         static readonly List<Bounds> s_Walls = new List<Bounds>();
         static int s_WallScans;
@@ -319,24 +308,6 @@ namespace WorldTour.World
                 }
                 if (any) s_Walls.Add(b);
             }
-        }
-
-        /// <summary>Below the top of the wall the lens stays in the room (its own side of the near wall); above it, it may look over.</summary>
-        static float RoomShare(Vector3 her, Vector3 head, Vector3 lens)
-        {
-            float age = Time.unscaledTime - s_PlaceTime;
-            if (s_WallScans == 0 || (s_WallScans == 1 && age > 2f && s_Walls.Count == 0)) FindWalls();
-            float best = 1f;
-            for (int i = 0; i < s_Walls.Count; i++)
-            {
-                Bounds b = s_Walls[i];
-                if (her.x < b.min.x - 0.5f || her.x > b.max.x + 0.5f || her.z < b.min.z || her.z > b.max.z + 14f) continue;
-                float face = b.min.z + WallFace;
-                if (lens.y >= b.max.y || lens.z >= face || head.z <= lens.z) continue;
-                float len = (lens - head).magnitude;
-                best = Mathf.Min(best, Mathf.Clamp01(Mathf.Max((head.z - face) / (head.z - lens.z), WallMin / Mathf.Max(0.1f, len))));
-            }
-            return best;
         }
 
         static bool InARoom(Vector3 p)
@@ -480,7 +451,7 @@ namespace WorldTour.World
             s_WantYaw = s_Yaw = yaw;
             s_WantPitch = s_Pitch = Mathf.Clamp(pitch, -l.PitchDown, l.PitchUp);
             s_WantZoom = s_Zoom = Mathf.Clamp(zoom, l.ZoomIn, l.ZoomOut);
-            s_VYaw = s_VPitch = s_VZoom = 0f; s_Cs = 1f; s_Easing = false; s_Follow.Hand();
+            s_VYaw = s_VPitch = s_VZoom = 0f; s_Cs = 1f; s_CsVel = 0f; s_Easing = false; s_Follow.Hand();
         }
     }
 

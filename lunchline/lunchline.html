@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Fallsmead ES family edition">
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-21">
 
 <title>lunchline</title>
 <style>
@@ -3124,7 +3124,7 @@ vertical-align: -.125em;
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 21, 2026</p>
     </div>
   </div>
   
@@ -3343,19 +3343,17 @@ vertical-align: -.125em;
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">10</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 10 × 3
-   date       meal_type     n
-   &lt;date&gt;     &lt;chr&gt;     &lt;int&gt;
- 1 2026-12-07 Breakfast     7
- 2 2026-12-07 Lunch         9
- 3 2026-12-08 Breakfast     6
- 4 2026-12-08 Lunch         5
- 5 2026-12-09 Breakfast     6
- 6 2026-12-09 Lunch         6
- 7 2026-12-10 Breakfast     6
- 8 2026-12-10 Lunch         6
- 9 2026-12-11 Breakfast     6
-10 2026-12-11 Lunch         7</code></pre>
+<pre><code># A tibble: 8 × 3
+  date       meal_type     n
+  &lt;date&gt;     &lt;chr&gt;     &lt;int&gt;
+1 2026-12-21 Breakfast     7
+2 2026-12-21 Lunch         9
+3 2026-12-22 Breakfast     6
+4 2026-12-22 Lunch         7
+5 2026-12-23 Breakfast     6
+6 2026-12-23 Lunch         5
+7 2027-01-04 Breakfast     6
+8 2027-01-04 Lunch         6</code></pre>
 </div>
 </div>
 </section>
@@ -3443,30 +3441,20 @@ vertical-align: -.125em;
 <span id="cb10-75"><a href="#cb10-75" aria-hidden="true" tabindex="-1"></a>events <span class="sc">|&gt;</span> <span class="fu">select</span>(date, meal_type, summary) <span class="sc">|&gt;</span> <span class="fu">print</span>(<span class="at">n =</span> <span class="dv">20</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 31 × 3
-   date       meal_type summary                                                 
-   &lt;date&gt;     &lt;chr&gt;     &lt;glue&gt;                                                  
- 1 2026-12-07 Breakfast Breakfast: Mini Strawberry Bagel                        
- 2 2026-12-07 Lunch     Lunch 1: Spicy Chicken Tenders w/ Green Beans &amp; Roll    
- 3 2026-12-07 Lunch     Lunch 2: Veggie Burger w/ Bun &amp; Green Beans             
- 4 2026-12-08 Breakfast Breakfast: Mini Pancakes                                
- 5 2026-12-08 Lunch     Lunch 1: Chicken Walking Taco w/ Corn &amp; Chips           
- 6 2026-12-08 Lunch     Lunch 2: Spicy Chik&#39;n Sandwich                          
- 7 2026-12-09 Breakfast Breakfast: Banana Bread                                 
- 8 2026-12-09 Lunch     Lunch 1: Lasagna w/ Marinara Sauce &amp; Dinner Roll        
- 9 2026-12-09 Lunch     Lunch 2: Mini Chicken Bites w/ Green Beans, Corn, and D…
-10 2026-12-10 Breakfast Breakfast: Beef Sausage &amp; Cheese WG Mini Bagel          
-11 2026-12-10 Lunch     Lunch 1: Korean BBQ Turkey w/ Veggie Rice &amp; Dinner Roll 
-12 2026-12-10 Lunch     Lunch 2: Mini Pancakes, Yogurt &amp; Cheese                 
-13 2026-12-11 Breakfast Breakfast: Maryland Made Cinnamon Roll                  
-14 2026-12-11 Lunch     Lunch 1: Cheese Pizza                                   
-15 2026-12-11 Lunch     Lunch 2: Pepperoni Pizza                                
-16 2026-12-11 Lunch     Lunch 3: Mandarin Orange Salad w/ Crispy Noodles        
-17 2026-12-14 Breakfast Breakfast: Chicken Sausage &amp; Cheese Waffle              
-18 2026-12-14 Lunch     Lunch 1: French Toast w/ Veggie Sausage                 
-19 2026-12-14 Lunch     Lunch 2: Hamburger w/ Bun &amp; Tater Tots                  
-20 2026-12-15 Breakfast Breakfast: Turkey Sausage Egg &amp; Cheese Pocket           
-# ℹ 11 more rows</code></pre>
+<pre><code># A tibble: 11 × 3
+   date       meal_type summary                                         
+   &lt;date&gt;     &lt;chr&gt;     &lt;glue&gt;                                          
+ 1 2026-12-21 Breakfast Breakfast: Mini Strawberry Bagel                
+ 2 2026-12-21 Lunch     Lunch 1: Lasagna w/ Marinara Sauce &amp; Dinner Roll
+ 3 2026-12-21 Lunch     Lunch 2: Crispy Chicken Sandwich                
+ 4 2026-12-22 Breakfast Breakfast: Mini Pancakes                        
+ 5 2026-12-22 Lunch     Lunch 1: Chicken Walking Taco w/ Corn &amp; Chips   
+ 6 2026-12-22 Lunch     Lunch 2: Veggie Burger w/ Bun &amp; Green Beans     
+ 7 2026-12-23 Breakfast Breakfast: Banana Bread                         
+ 8 2026-12-23 Lunch     Lunch 1: Cheese Pizza                           
+ 9 2026-12-23 Lunch     Lunch 2: Pepperoni Pizza                        
+10 2027-01-04 Breakfast Breakfast: Chicken Sausage &amp; Cheese Waffle      
+11 2027-01-04 Lunch     Lunch: French Toast w/ Pork Sausage             </code></pre>
 </div>
 </div>
 </section>

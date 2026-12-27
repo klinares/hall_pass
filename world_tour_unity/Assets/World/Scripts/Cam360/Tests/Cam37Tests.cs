@@ -158,5 +158,95 @@ namespace WorldTour.World.CamTests
             Assert.IsFalse(Cam37Math.PersonInWay(lens, her, new Vector3(2f, 0f, -3f), false), "off the line");
             Assert.IsFalse(Cam37Math.PersonInWay(new Vector3(0f, 8f, -14f), her, new Vector3(0f, 0f, -9f), false), "the lens looks over them");
         }
+
+        // ---------- BUILD37 round 2: walls outdoors, rooms ----------
+
+        /// <summary>A wall across z = -2.5 (everything from 1 m up to 1 + layers) 40 m wide, behind her.</summary>
+        static Cam360Set.VoxelGrid Wall(int layers, int j = 17)
+        {
+            var g = new Cam360Set.VoxelGrid { scene = "t", x0 = -20f, z0 = -20f, cell = 1f, w = 40, h = 40, occ = new uint[1600] };
+            uint bits = layers >= 32 ? 0xFFFFFFFFu : (1u << layers) - 1u;
+            for (int i = 0; i < 40; i++) g.occ[i + j * 40] = bits;
+            return g;
+        }
+        static readonly Vector3 Head = new Vector3(0f, 1.5f, 0f), Lens = new Vector3(0f, 2.5f, -6f);
+
+        [Test]
+        public void WithNothingInTheWayTheLensIsNotMoved()
+        {
+            var f = Cam37Math.Settle(Wall(32, 2), Head, Lens);
+            Assert.AreEqual(0f, f.Lift); Assert.AreEqual(1f, f.Share); Assert.IsFalse(f.Through);
+            Assert.AreEqual(1f, Cam37Math.Settle(null, Head, Lens).Share);
+        }
+
+        [Test]
+        public void ALowWallIsLookedOverByASmallRiseNotByComingIn()
+        {
+            var g = Wall(2, 16);   // z -4..-3, up to 3 m
+            var f = Cam37Math.Settle(g, Head, Lens);
+            Assert.IsFalse(f.Through);
+            Assert.That((Lens - Head).magnitude * f.Share, Is.GreaterThanOrEqualTo(Cam37Math.NearMin - 0.01f));
+            Assert.That(Cam37Math.Elevation(Cam360.Move(Head, Lens, new Vector2(0f, f.Lift)) - Head), Is.LessThanOrEqualTo(Cam37Math.ElevComfort + 0.01f));
+        }
+
+        [Test]
+        public void AHighWallNeverBringsTheLensUnderTheMinimumOrLookingSteeplyDown()
+        {
+            for (int j = 10; j <= 19; j++)
+            {
+                var f = Cam37Math.Settle(Wall(32, j), Head, Lens);
+                float d = (Lens - Head).magnitude * f.Share;
+                Assert.That(d, Is.GreaterThanOrEqualTo(Cam37Math.NearMin - 0.01f), "wall row " + j);
+                Assert.That(Cam37Math.Elevation(Cam360.Move(Head, Lens, new Vector2(0f, f.Lift)) - Head), Is.LessThanOrEqualTo(Cam37Math.ElevComfort + 0.01f));
+                if (f.Through) Assert.That(f.Wall, Is.LessThan(Cam37Math.NearMin));
+            }
+            Assert.IsTrue(Cam37Math.Settle(Wall(32, 18), Head, Lens).Through, "her back to a house: the lens passes through it");
+        }
+
+        [Test]
+        public void AZoomSheChoseCloserThanTheMinimumIsKept()
+        {
+            Vector3 near = Head + (Lens - Head).normalized * 2.6f;
+            var f = Cam37Math.Settle(Wall(32, 19), Head, near);
+            Assert.AreEqual(1f, f.Share, 0.001f);
+        }
+
+        [Test]
+        public void APulledInLensFramesHerWholeAndNeverStepsAtTheChange()
+        {
+            Vector3 lensStd = new Vector3(0f, 2.5f, -6f), feet = Vector3.zero;
+            float same = Cam37Math.FramePitch(lensStd, -lensStd, lensStd, feet);
+            Assert.AreEqual(Mathf.Atan2(2.5f, 6f) * Mathf.Rad2Deg, same, 0.01f);
+            foreach (float share in new[] { 0.95f, 0.8f, 0.66f })
+            {
+                Vector3 pos = Head + (lensStd - Head) * share;
+                float p = Cam37Math.FramePitch(lensStd, -lensStd, pos, feet), flat = Mathf.Abs(pos.z);
+                float toFeet = Mathf.Atan2(pos.y, flat) * Mathf.Rad2Deg, toHead = Mathf.Atan2(pos.y - 1.75f, flat) * Mathf.Rad2Deg;
+                Assert.That(p, Is.LessThan(30f), "not looking down at " + share);
+                Assert.That(toFeet - p, Is.LessThan(22f), "feet in a 44 degree view at " + share);
+                Assert.That(p - toHead, Is.LessThan(22f), "head in view at " + share);
+            }
+        }
+
+        [Test]
+        public void RoomsAreTheOnesWhoseWallsAreDrawnFromInside()
+        {
+            foreach (var p in new[] { "Interior12_Boutique", "Home12", "Rest20", "Dog16", "Bake22" }) Assert.IsTrue(Cam37Math.IsRoomPlace(p), p);
+            foreach (var p in new[] { "Hub12", "Street125_coffee", "Place_Rec12", "Steam15", null }) Assert.IsFalse(Cam37Math.IsRoomPlace(p), p);
+        }
+
+        [Test]
+        public void OnlyOutsideFacesOfSideAndBackWallsAreCut()
+        {
+            System.Func<Vector3, Vector3, bool> cut = (c, n) => Cam37Math.Outward(c, n, -6f, 6f, -6.3f, 6f, 4f);
+            Assert.IsTrue(cut(new Vector3(-6.3f, 2f, 0f), Vector3.left));
+            Assert.IsTrue(cut(new Vector3(6.3f, 2f, 0f), Vector3.right));
+            Assert.IsTrue(cut(new Vector3(0f, 2f, 6.3f), Vector3.forward));
+            Assert.IsFalse(cut(new Vector3(-6f, 2f, 0f), Vector3.right), "the face the room sees");
+            Assert.IsFalse(cut(new Vector3(0f, 2f, 6f), Vector3.back));
+            Assert.IsFalse(cut(new Vector3(-2f, 1f, 0f), Vector3.left), "furniture out in the room");
+            Assert.IsFalse(cut(new Vector3(-9f, 2f, 0f), Vector3.left), "far outside");
+            Assert.IsFalse(cut(new Vector3(-6.3f, 5f, 0f), Vector3.left), "above the room");
+        }
     }
 }

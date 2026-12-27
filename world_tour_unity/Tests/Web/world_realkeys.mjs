@@ -297,6 +297,7 @@ const PARTS = {
     let talked = false;
     for (let t = 0; t < 30 && !talked; t++) {
       await sleep(1000);
+      await S.send('Cam37Hook', 'Cmd', 'home'); await sleep(800);   // BUILD37: the walk turns the view; a point read with the scientist behind the lens is a mirrored one
       const p = / science=(-?\d+):(-?\d+):on/.exec(S.last(/^WT_SUBJ_TARGETS/) || ''); if (!p) continue;
       const mk = S.lines.length; await S.click(+p[1], +p[2]);
       talked = (await S.wait(/^WT_SUBJ_TALK subject=science open=true/, 12000, mk)) >= 0;

@@ -229,8 +229,8 @@ public static class Interior12Builder
         m.water = Paint("i12_water", "#4aa2c4", 0.95f, 0f, null, 0.42f);
         m.terracotta = Paint("i12_terracotta", "#c56d4c", 0.25f);
         m.soil = Paint("i12_soil", "#4a3626", 0.1f);
-        m.leafA = Paint("i12_leaf_a", "#5c9a49", 0.35f);
-        m.leafB = Paint("i12_leaf_b", "#8cbd5c", 0.35f);
+        m.leafA = Paint("i12_leaf_a", Rooms37.Leaf("#5c9a49", "#2f6b3f"), 0.35f);
+        m.leafB = Paint("i12_leaf_b", Rooms37.Leaf("#8cbd5c", "#56904a"), 0.35f);
         m.display = Paint("i12_display_form", "#efe4d8", 0.55f);
         m.ceramic = Paint("i12_ceramic_cat", "#e9a463", 0.62f);
         m.bulb = Paint("i12_bulb", "#fff1d2", 0.5f, 0f, new Color(2.4f, 1.9f, 1.25f));
@@ -441,9 +441,11 @@ public static class Interior12Builder
     /// <summary>A potted plant: a pot, soil and a crown of overlapping leaf balls in two greens (normals bent so the crown shades as one mass).</summary>
     static void Plant(Kit k, Vector3 at, float size, int seed = 0, bool tall = false)
     {
+        if (Rooms37.Plants) Plant37.Front(at, ref size, ref tall);   // ROOMS37
         var rnd = new System.Random(seed + 7);
         float pr = 0.18f * size, ph = 0.32f * size;
         Lathe(k.R(M.terracotta), at, new[] { V2(0, 0), V2(pr * 0.78f, 0), V2(pr * 0.78f, 0), V2(pr, ph * 0.9f), V2(pr * 1.08f, ph * 0.92f), V2(pr * 1.08f, ph), V2(pr * 0.95f, ph), V2(0, ph * 0.94f) }, 16);
+        if (Rooms37.Plants) { Rooms37Build.Leaves(k.R(M.leafA), k.R(M.leafB), k.R(M.woodDark), at + V(0, ph * 0.94f, 0), size, seed, tall); return; }   // ROOMS37
         var leaves = k.R(M.leafA); var light = k.R(M.leafB);
         Vector3 c = at + V(0, ph + (tall ? 0.55f : 0.28f) * size, 0);
         int from = leaves.VertexCount, from2 = light.VertexCount;
@@ -541,8 +543,8 @@ public static class Interior12Builder
                 break;
             case ShopRules.Furniture:
                 t.Keeper = "Folk12_Dad"; t.Bg = "#33302a"; t.Mirror = false;
-                t.Floor = Pbr("i12_floor_furniture", "wood", Slice12Kit.Hex("#c48d5c"), 2f, 0.9f, 1f);
-                t.Walls = Pbr("i12_wall_furniture", "plaster", Slice12Kit.Hex("#efe2cc"), 2.5f, 0.5f, 0.5f);
+                t.Floor = Pbr("i12_floor_furniture", "wood", Slice12Kit.Hex(Rooms37.C("#c48d5c", Rooms37.FloorFurniture)), 2f, 0.9f, 1f);
+                t.Walls = Pbr("i12_wall_furniture", "plaster", Slice12Kit.Hex(Rooms37.C("#efe2cc", Rooms37.WallFurniture)), 2.5f, 0.5f, 0.5f);
                 t.BackWall = Pbr("i12_brick_furniture", "brick_tan", Slice12Kit.Hex("#f2e4d4"), 2.2f, 1f, 0.8f);
                 t.Wainscot = Paint("i12_wainscot_furniture", "#a8bf9f", 0.35f);
                 t.Trim = M.paintWhite;
@@ -552,10 +554,10 @@ public static class Interior12Builder
                 break;
             case ShopRules.Music:
                 t.Keeper = "Crew12_Orange"; t.Bg = "#241d24";
-                t.Floor = Pbr("i12_floor_music", "wood", Slice12Kit.Hex("#93613d"), 2f, 0.9f, 1.1f);
+                t.Floor = Pbr("i12_floor_music", "wood", Slice12Kit.Hex(Rooms37.C("#93613d", Rooms37.FloorMusic)), 2f, 0.9f, 1.1f);
                 t.Walls = Pbr("i12_wall_music", "brick_red", Slice12Kit.Hex("#f4dccd"), 2.2f, 1f, 0.8f);
                 t.BackWall = t.Walls;
-                t.Wainscot = Pbr("i12_wainscot_music", "wood", Slice12Kit.Hex("#5a3a2a"), 2f, 0.8f, 0.9f);
+                t.Wainscot = Rooms37.Colours ? Paint("i12_wainscot_music37", Rooms37.WainMusic, 0.4f) : Pbr("i12_wainscot_music", "wood", Slice12Kit.Hex("#5a3a2a"), 2f, 0.8f, 0.9f);
                 t.Trim = Paint("i12_trim_music", "#2d2a33", 0.4f);
                 t.Panel = Paint("i12_signpanel_music", "#e8648c", 0.4f);
                 t.Shade = M.iron;
@@ -563,8 +565,8 @@ public static class Interior12Builder
                 break;
             default:
                 t.Keeper = "Folk12_Grandma"; t.Bg = "#26332e";
-                t.Floor = Pbr("i12_floor_pets", "i12_tile", Color.white, 1.6f, 1f, 1f);
-                t.Walls = Pbr("i12_wall_pets", "plaster", Slice12Kit.Hex("#d2ecdf"), 2.5f, 0.5f, 0.5f);
+                t.Floor = Pbr("i12_floor_pets", "i12_tile", Rooms37.Colours ? Slice12Kit.Hex(Rooms37.FloorPets) : Color.white, 1.6f, 1f, 1f);
+                t.Walls = Pbr("i12_wall_pets", "plaster", Slice12Kit.Hex(Rooms37.C("#d2ecdf", Rooms37.WallPets)), 2.5f, 0.5f, 0.5f);
                 t.BackWall = t.Walls;
                 t.Wainscot = Paint("i12_wainscot_pets", "#f3b48c", 0.35f);
                 t.Trim = M.paintWhite;
@@ -635,7 +637,7 @@ public static class Interior12Builder
         // the shop front from inside: corner piers, the window bay ledges either side of the doorway with their back boards
         foreach (float s in new[] { -1f, 1f })
         {
-            Box(k.R(t.Trim, true), V(s * 6.45f, H * 0.5f, -6.5f), V(0.5f, H, 0.5f), 0.04f, null, 2);
+            if (!Rooms37.NoFrame) Box(k.R(t.Trim, true), V(s * 6.45f, H * 0.5f, -6.5f), V(0.5f, H, 0.5f), 0.04f, null, 2);
             float cx = s * 4.1f;
             Box(k.R(M.woodDark, true), V(cx, 0.38f, -6.3f), V(4.4f, 0.76f, 0.75f), 0.03f, null, 2);
             Box(k.R(M.woodPale, true), V(cx, 0.78f, -6.3f), V(4.5f, 0.05f, 0.82f), 0.02f);
@@ -648,6 +650,7 @@ public static class Interior12Builder
         var text = ShopSign.Text(k.Racks, t.Sign, V(sx, 3.55f, 6.4f - 0.08f - 0.03f), new Vector2(sw - 0.5f, 0.68f), Slice12Kit.Hex("#2b2350"));
         var bold = AssetDatabase.LoadAssetAtPath<Material>("Assets/World/Art12/Town12/t12_sign_bold.mat");
         if (bold != null) text.GetComponent<TMPro.TextMeshPro>().fontSharedMaterial = bold;
+        Rooms37Build.Lettering(text, new Vector2(sw - 0.5f, 0.68f));   // ROOMS37
         foreach (var p in t.Pendants) Pendant(k, p.x, p.y, 3.25f, t.Shade);
     }
 
@@ -670,7 +673,8 @@ public static class Interior12Builder
     static void Counter(Kit k, Theme t)
     {
         Box(k.R(t.Wainscot, true), V(4.9f, 0.5f, -2.45f), V(0.75f, 1.0f, 3.5f), 0.04f, null, 2);
-        for (float z = -3.9f; z <= -1.0f; z += 0.72f) Box(k.R(t.Trim), V(4.51f, 0.5f, z + 0.36f), V(0.03f, 0.7f, 0.56f), 0.01f);
+        if (Rooms37.Furniture) Rooms37Build.CounterFront(k.R(t.Trim), k.R(M.brass), 4.53f, -4.1f, -0.75f);   // ROOMS37
+        else for (float z = -3.9f; z <= -1.0f; z += 0.72f) Box(k.R(t.Trim), V(4.51f, 0.5f, z + 0.36f), V(0.03f, 0.7f, 0.56f), 0.01f);
         Box(k.R(M.stone, true), V(4.85f, 1.03f, -2.45f), V(0.95f, 0.06f, 3.7f), 0.02f, null, 2);
         Box(k.R(M.black), V(4.95f, 1.18f, -2.0f), V(0.42f, 0.24f, 0.4f), 0.04f, null, 2);
         Box(k.R(M.black), V(4.8f, 1.4f, -2.0f), V(0.05f, 0.24f, 0.36f), 0.02f, Quaternion.Euler(0, 0, -18f));
@@ -736,6 +740,7 @@ public static class Interior12Builder
         Box(k.R(M.coir), V(0, 0.03f, -5.0f), V(2.7f, 0.036f, 1.2f), 0.012f);
         var t = ShopSign.Text(door.transform, "OUT", V(0, 0.06f, 0), new Vector2(1.4f, 0.55f), Slice12Kit.Hex("#f7efe0"));
         t.transform.localRotation = Quaternion.Euler(90f, 0, 0);
+        Rooms37Build.Lettering(t, new Vector2(1.4f, 0.55f));   // ROOMS37
     }
 
     /// <summary>The mirror on the back wall (the live "Mirror" at x, z 6.3, its Stand at z 3.4): a gold frame with a crest, real reflecting glass, a round try-on rug.</summary>
@@ -821,6 +826,12 @@ public static class Interior12Builder
         Keeper(k, t);
         Contract(k, t);
         Lighting(k, t);
+        Rooms37Build.NearWall(new Rooms37Build.Spec   // ROOMS37: the fourth wall and the beams
+        {
+            Parent = world, Prefix = "i12_nw37_" + id, MeshDir = MeshDir, FaceZ = -6.6f, XMin = -WallIn, XMax = WallIn, Height = H, FarZ = WallIn,
+            WindowX = new[] { -3.9f, 3.9f }, WindowWidth = 3.4f, Sill = 1.0f, Head = 3.2f, Wall = t.Walls, Wain = t.Wainscot, Trim = t.Trim, Door = t.Wainscot,
+            Glass = M.daylight, Brass = M.brass, Beam = M.woodDark, Art = M.F(3), Art2 = M.F(10), Pot = M.terracotta, LeafA = M.leafA, LeafB = M.leafB, Wood = M.woodDark,
+        });
         string path = ScenePathOf(id);
         SaveScene(scene, path);
         if (bake)
@@ -1360,14 +1371,15 @@ public static class Interior12Builder
         Box(k.R(M.paintWhite, true), V(4.3f, 0.4f, -5.1f), V(0.6f, 0.8f, 0.6f), 0.04f, null, 2);
         SleepingCat(k, V(4.3f, 0.8f, -5.1f), Yaw(-30f), 1f, M.ceramic);
         PlaceKit.Block(k.Blocks, 4.3f, -5.1f, 0.45f);
+        float catH = Rooms37.NoFrame ? 0.55f : 1f;   // ROOMS37: it stood between the lens and her
         Vector3 ct = V(-2.0f, 0, -5.0f);
         Box(k.R(M.F(7), true), ct + V(0, 0.04f, 0), V(0.8f, 0.08f, 0.8f), 0.03f, null, 2);
-        foreach (var p in new[] { V(-0.2f, 0, -0.15f), V(0.22f, 0, 0.18f) }) Cyl(k.R(M.coir), ct + p, 0.08f, 1.55f, 12);
-        Box(k.R(M.F(7)), ct + V(-0.1f, 0.85f, -0.05f), V(0.6f, 0.06f, 0.55f), 0.03f, null, 2);
-        Box(k.R(M.F(7)), ct + V(0.15f, 1.6f, 0.15f), V(0.55f, 0.06f, 0.5f), 0.03f, null, 2);
-        Ball(k.R(M.L(7)), ct + V(-0.2f, 0.75f, 0.2f), V(0.08f, 0.08f, 0.08f), null, 8);
-        Box(k.R(M.iron), ct + V(-0.2f, 0.82f, 0.2f), V(0.005f, 0.06f, 0.005f), 0f);
-        SleepingCat(k, ct + V(0.15f, 1.63f, 0.15f), Yaw(60f), 0.7f, M.F(11));
+        foreach (var p in new[] { V(-0.2f, 0, -0.15f), V(0.22f, 0, 0.18f) }) Cyl(k.R(M.coir), ct + p, 0.08f, 1.55f * catH, 12);
+        Box(k.R(M.F(7)), ct + V(-0.1f, 0.85f * catH, -0.05f), V(0.6f, 0.06f, 0.55f), 0.03f, null, 2);
+        Box(k.R(M.F(7)), ct + V(0.15f, 1.6f * catH, 0.15f), V(0.55f, 0.06f, 0.5f), 0.03f, null, 2);
+        Ball(k.R(M.L(7)), ct + V(-0.2f, 0.75f * catH, 0.2f), V(0.08f, 0.08f, 0.08f), null, 8);
+        Box(k.R(M.iron), ct + V(-0.2f, 0.82f * catH, 0.2f), V(0.005f, 0.06f, 0.005f), 0f);
+        SleepingCat(k, ct + V(0.15f, 1.6f * catH + 0.03f, 0.15f), Yaw(60f), 0.7f, M.F(11));
         PlaceKit.Block(k.Blocks, ct.x, ct.z, 0.5f);
         // the round rug, the shop window (plush toys, baskets, a cat bed and a big paw print), a tall plant, the turning stand
         Cyl(k.R(M.F(3), true), V(-1.0f, 0, -0.6f), 1.5f, 0.02f, 40);

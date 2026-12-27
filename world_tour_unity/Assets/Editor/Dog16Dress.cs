@@ -58,19 +58,20 @@ public static class Dog16Dress
         Prepare();
         M.daylight = Paint("d1_daylight_club", "#fff3df", 0.1f, 0f, new Color(1.2f, 1.05f, 0.8f));   // DRESS2: the club's own window light (was the shared 1.9)
         var k = NewKit("dog16", RootName);
-        var wall = Pbr("d1_d16_wall", "plaster", Hex("#dbe8cf"), 2.5f, 0.5f, 0.5f);
-        var floor = Pbr("d1_d16_floor", "wood", Hex("#d3a46f"), 2f, 0.9f, 1f);
+        var wall = Pbr("d1_d16_wall", "plaster", Hex(WorldTour.World.Rooms37.C("#dbe8cf", WorldTour.World.Rooms37.WallClub)), 2.5f, 0.5f, 0.5f);
+        var floor = Pbr("d1_d16_floor", "wood", Hex(WorldTour.World.Rooms37.C("#d3a46f", WorldTour.World.Rooms37.FloorClub)), 2f, 0.9f, 1f);
         var grass = Pbr("d1_d16_grass", "grass", Hex("#9ccc72"), 3f, 0.7f, 0.3f);
         var sand = Pbr("d1_d16_sand", "sand", Hex("#e6d3a8"), 2.5f, 0.6f, 0.2f);
         var wain = Paint("d1_d16_wainscot", "#4a6fa5", 0.4f);
         var felt = Pbr("d1_d16_felt", "linen", Hex("#a9bbec"), 0.5f, 0.9f, 0.3f);   // DRESS2: was #44588f (black in the bake), then #7a90cc (still near black)
         var cork = Pbr("d1_d16_cork", "linen", Hex("#b98a5a"), 0.4f, 1.2f, 0.2f);
-        var cloth = Pbr("d1_d16_cloth", "linen", Hex("#f4efe2"), 0.5f, 0.9f, 0.3f);
+        var cloth = Pbr("d1_d16_cloth", "linen", Hex(WorldTour.World.Rooms37.C("#f4efe2", "#9fc4b4")), 0.5f, 0.9f, 0.3f);
         var fence = Paint("d1_d16_fence", "#f4f0e6", 0.4f);
         var trim = M.paintWhite;
         Shell(k, wall, floor, wain, trim);
         RingArea(k, grass, sand, fence);
-        if (WorldTour.World.Pol35Build.ClubTrees) Treeline35(k);   // POL35
+        if (WorldTour.World.Rooms37.Backdrop) Rooms37Build.Horizon(k.R(M.leafB), k.R(M.leafA), k.R(M.woodDark), k.R(M.paintWhite));   // ROOMS37
+        else if (WorldTour.World.Pol35Build.ClubTrees) Treeline35(k);   // POL35
         Ribbons(k, felt);
         Leader(k, trim);
         Study(k, cloth);
@@ -86,6 +87,12 @@ public static class Dog16Dress
         BakedPoint(k, V(6.0f, 2.8f, -2.4f), new Color(1f, 0.88f, 0.7f), 1.0f, 4f);
         BulbString(k, V(-8.8f, 2.6f, 10.5f), V(8.8f, 2.6f, 10.5f), 14, 0.35f, 5);
         k.Flush();
+        Rooms37Build.NearWall(new Rooms37Build.Spec   // ROOMS37: the club's south wall
+        {
+            Parent = k.Dress, Prefix = "d1_dog16_nw37", MeshDir = MeshDir, FaceZ = -11.0f, XMin = -7f, XMax = 7f, Height = H, FarZ = -1f,
+            WindowX = new[] { -4.1f, 4.1f }, WindowWidth = 3.4f, Sill = 0.9f, Head = 2.9f, DoorHeight = 2.6f, Wall = wall, Wain = wain, Trim = trim, Door = wain,
+            Glass = M.daylight, Brass = M.brass, Beam = M.woodDark, Art = M.F(5), Art2 = M.F(3), Pot = M.terracotta, LeafA = M.leafA, LeafB = M.leafB, Wood = M.woodDark,
+        });
         BakeAndSave(sc, ScenePath);
         int meshes = FinishMeshes();
         int rend = k.Dress.GetComponentsInChildren<Renderer>(true).Length;
@@ -129,7 +136,7 @@ public static class Dog16Dress
         Box(so, V(0, 2.4f, -11.1f), V(14f, 0.08f, 0.08f), 0f);
         foreach (float x in new[] { -5.5f, -3.5f, -1.7f, 1.7f, 3.5f, 5.5f }) Box(so, V(x, 1.7f, -11.1f), V(0.1f, 1.4f, 0.1f), 0f);
         // the south front: low sill ledges (the camera looks over them), a door gap x -1.1..1.1 (DoorOut stays), a door mat
-        foreach (float s in new[] { -1f, 1f })
+        foreach (float s in WorldTour.World.Rooms37.NoFrame ? new float[0] : new[] { -1f, 1f })   // ROOMS37: ledges, posts and piers only framed the open side
         {
             Box(k.R(M.woodDark, true), V(s * 4.1f, 0.45f, -11.15f), V(5.8f, 0.9f, 0.3f), 0.03f, null, 2);
             Box(k.R(M.woodPale, true), V(s * 4.1f, 0.93f, -11.15f), V(5.9f, 0.05f, 0.42f), 0.02f);
@@ -178,7 +185,7 @@ public static class Dog16Dress
         Box(k.R(M.woodDark, true), V(0, 0.25f, 11.0f), V(18.4f, 0.5f, 0.5f), 0.03f);
         Box(k.R(M.leafA, true), V(0, 1.6f, 11.0f), V(18.4f, 2.2f, 0.7f), 0.3f, null, 3);
         var hedge = k.R(M.leafB);
-        for (int i = 0; i < 26; i++) Ball(hedge, V(-9f + i * 0.7f, 2.4f + (i % 3) * 0.12f, 10.75f), V(0.8f, 0.6f, 0.5f), null, 8);
+        if (!WorldTour.World.Rooms37.Backdrop) for (int i = 0; i < 26; i++) Ball(hedge, V(-9f + i * 0.7f, 2.4f + (i % 3) * 0.12f, 10.75f), V(0.8f, 0.6f, 0.5f), null, 8);
         Bush(k, V(-8.2f, 0, 10.0f), 1.6f, 31);
         Bush(k, V(8.2f, 0, 10.0f), 1.6f, 32);
         // the judge's table (the grey one's spot): cloth, a rosette stand and a bell
@@ -252,6 +259,7 @@ public static class Dog16Dress
     {
         Vector3 t = V(4.8f, 0, -6.2f);
         Lathe(k.R(cloth, true), t, new[] { V2(0.97f, 0.58f), V2(0.97f, 0.58f), V2(0.96f, 0.72f), V2(0.9f, 0.752f), V2(0, 0.752f) }, 32);
+        if (WorldTour.World.Rooms37.Tables) Cyl(k.R(M.wood, true), t + V(0, 0.741f, 0), 0.915f, 0.012f, 32);   // ROOMS37: a wooden top
         Lathe(k.R(M.woodDark, true), t, new[] { V2(0.3f, 0f), V2(0.3f, 0f), V2(0.12f, 0.05f), V2(0.06f, 0.15f), V2(0.06f, 0.7f), V2(0, 0.7f) }, 20);
         // flip cards fanned on the cloth
         for (int i = 0; i < 4; i++) Box(k.R(i % 2 == 0 ? M.paper : M.F(3)), V(4.45f + i * 0.2f, 0.77f + i * 0.004f, -6.3f), V(0.22f, 0.006f, 0.32f), 0.003f, Yaw(-20f + 14f * i));

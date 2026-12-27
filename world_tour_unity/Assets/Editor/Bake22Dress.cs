@@ -191,6 +191,12 @@ public static class Bake22Dress
         k.Flush();
         BakeAndSave(sc, ScenePath);
         var sight = Sightlines(k.Dress);
+        Rooms37Build.NearWall(new Rooms37Build.Spec   // ROOMS37: the bakery's fourth wall and beams (after the sightlines: it is off unless the lens is inside)
+        {
+            Parent = k.Dress, Prefix = "d1_bake22_nw37", MeshDir = MeshDir, FaceZ = -D, XMin = -W, XMax = W, Height = H, FarZ = D,
+            DoorWidth = 1.7f, DoorHeight = 2.5f, WindowX = new[] { -3.0f, 3.0f }, WindowWidth = 2.6f, Sill = 0.9f, Head = 2.6f, Wall = P.plaster, Wain = P.mint, Trim = P.cream, Door = P.wood,
+            Glass = P.sky, Brass = P.brass, Beam = P.woodDark, Art = P.rose, Art2 = P.coral, Pot = P.coral, LeafA = P.leafA, LeafB = P.leafB, Wood = P.woodDark,
+        });
         int meshes = Finish();
         SaveScene(sc, ScenePath);
         long tris = k.Dress.GetComponentsInChildren<MeshFilter>(true).Where(f => f.sharedMesh != null).Sum(f => (long)f.sharedMesh.GetIndexCount(0) / 3);

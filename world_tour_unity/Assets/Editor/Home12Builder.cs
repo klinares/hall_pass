@@ -224,8 +224,8 @@ public static class Home12Builder
         m.windowGlow = Paint("h12_view_window", "#2a3a4c", 0.5f, 0f, new Color(0.05f, 0.07f, 0.1f));
         m.terracotta = Paint("h12_terracotta", "#c56d4c", 0.25f);
         m.soil = Paint("h12_soil", "#4a3626", 0.1f);
-        m.leafA = Paint("h12_leaf_a", "#5c9a49", 0.35f);
-        m.leafB = Paint("h12_leaf_b", "#8cbd5c", 0.35f);
+        m.leafA = Paint("h12_leaf_a", Rooms37.Leaf("#5c9a49", "#2f6b3f"), 0.35f);
+        m.leafB = Paint("h12_leaf_b", Rooms37.Leaf("#8cbd5c", "#5d9350"), 0.35f);
         m.leafC = Paint("h12_leaf_c", "#3f7d46", 0.35f);
         m.trunk = Pbr("h12_trunk", "wood", Slice12Kit.Hex("#7a5034"), 1.5f, 0.8f, 0.5f);
         m.coir = Pbr("h12_coir", "linen", Slice12Kit.Hex("#9b7448"), 0.4f, 1.4f, 0.3f);
@@ -460,7 +460,8 @@ public static class Home12Builder
             Box(cr, V(wx, Head + 0.2f, In - 0.2f), V(WinW + 1.0f, 0.2f, 0.08f), 0.04f, null, 2);
             // a window sill pot of herbs
             Cyl(k.R(M.terracotta, "WallB"), V(wx - 0.4f, Sill + 0.02f, In - 0.1f), 0.07f, 0.12f, 12);
-            Ball(k.R(M.leafA, "WallB"), V(wx - 0.4f, Sill + 0.22f, In - 0.1f), V(0.2f, 0.18f, 0.2f), null, 8);
+            if (Rooms37.Plants) Rooms37Build.Leaves(k.R(M.leafA, "WallB"), k.R(M.leafB, "WallB"), k.R(M.trunk, "WallB"), V(wx - 0.4f, Sill + 0.13f, In - 0.12f), 0.55f, 3, false);   // ROOMS37
+            else Ball(k.R(M.leafA, "WallB"), V(wx - 0.4f, Sill + 0.22f, In - 0.1f), V(0.2f, 0.18f, 0.2f), null, 8);
         }
     }
 
@@ -511,6 +512,7 @@ public static class Home12Builder
         Box(mat, V(0, 0.018f, 0), V(3.0f, 0.036f, 1.5f), 0.015f);
         Box(k.R(M.coir, "DoorOut"), V(0, 0.03f, 0), V(2.7f, 0.036f, 1.2f), 0.012f);
         var text = ShopSign.Text(door, "OUT", V(0, 0.06f, 0), new Vector2(1.4f, 0.55f), Slice12Kit.Hex("#f7efe0"));
+        Rooms37Build.Lettering(text, new Vector2(1.4f, 0.55f));   // ROOMS37
         text.transform.localRotation = Quaternion.Euler(90f, 0, 0);
         // the frame stands just outside the kerb (z -6.15 to -6.3): two posts and NO lintel (nothing may cross the line from the camera to her at the mat), an open leaf, a lantern and the step
         var fr = k.R(M.paintWhite, "StreetDoor");
@@ -571,6 +573,7 @@ public static class Home12Builder
         Box(k.R(M.brass, name), V(0.1f * into, 2.78f, 0), V(0.1f, 0.62f, 2.34f), 0.03f, null, 2);
         Box(k.R(leafMat, name), V(0.15f * into, 2.78f, 0), V(0.08f, 0.52f, 2.2f), 0.03f, null, 2);
         var text = ShopSign.Text(d, DoorText[target], V(0.22f * into, 2.78f, 0), new Vector2(2.0f, 0.4f), Slice12Kit.Hex("#2b2350"), east ? 90f : -90f);
+        Rooms37Build.Lettering(text, new Vector2(2.0f, 0.4f));   // ROOMS37
     }
 
     /// <summary>The put-away box: a chest by the front wall (PutAwayBox, 4.25,0,-5.25): oak body, domed lid, brass bands and corners, a lock plate and a little star.</summary>
@@ -744,10 +747,21 @@ public static class Home12Builder
             if (i == 0) { StreetDoor(k, t); Desk(k, t); }
             if (!t.Garden) Pendant(k, t, 0f, -1.5f, 3.3f);
             k.Flush();
+            var near37 = new List<Renderer>();   // ROOMS37: the fourth side
+            if (t.Garden) Rooms37Build.NearFence(sp.transform, MeshDir, "h12_" + i + "_nw37", -6.2f, -In, In, M.fenceWood, M.paintWhite);
+            else near37 = Rooms37Build.NearWall(new Rooms37Build.Spec
+            {
+                Parent = sp.transform, Prefix = "h12_" + i + "_nw37", MeshDir = MeshDir, FaceZ = -6.2f, XMin = -In, XMax = In, Height = H, FarZ = In, CeilingSlab = true,
+                Slab = Paint("h12_ceiling37", "#e9ddca", 0.05f, 0f, new Color(0.16f, 0.14f, 0.12f)),   // BUILD37: a light ceiling in every room (the trim is navy in the den)
+                DoorWidth = 2.1f, DoorHeight = 2.6f, DoorLeaf = i != 0, WindowX = new[] { -3.6f, 3.6f }, WindowWidth = 2.4f, Sill = 1.2f, Head = 3.2f,
+                Wall = t.Walls, Wain = t.Wain, Trim = t.Trim, Door = t.Wain, Glass = Paint("h12_day37", "#cfe6f7", 0.1f, 0f, new Color(0.45f, 0.55f, 0.65f)), Brass = M.brass, Beam = M.paintWhite,
+                Art = M.F(2 + i), Art2 = M.F(5 + i), Pot = M.terracotta, LeafA = M.leafA, LeafB = M.leafB, Wood = M.trunk,
+            });
             // paintable surfaces: the floor and the three walls (the renderers HomePaint colours with a property block)
             var pf = k.Made.Where(kv => kv.Key.StartsWith("Floor_")).Select(kv => (Renderer)kv.Value).ToArray();
             var pw = k.Made.Where(kv => (kv.Key.StartsWith("WallB_") || kv.Key.StartsWith("WallW_") || kv.Key.StartsWith("WallE_")) && IsMat(kv.Value, t.Walls, t.BackWall)).Select(kv => (Renderer)kv.Value).ToArray();
             if (pf.Length > 0) { var hp = pf[0].gameObject.AddComponent<HomePaint>(); hp.wall = false; hp.own = t.FloorTint; hp.targets = pf; }
+            pw = pw.Concat(near37).ToArray();   // ROOMS37: her wall colour goes on the fourth wall too
             if (pw.Length > 0) { var hp = pw[0].gameObject.AddComponent<HomePaint>(); hp.wall = true; hp.own = t.WallTint; hp.targets = pw; }
             foreach (var kv in k.Made)
             {

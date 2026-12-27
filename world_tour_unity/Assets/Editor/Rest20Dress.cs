@@ -56,13 +56,13 @@ public static class Rest20Dress
         Prepare();
         M.daylight = Paint("d1_daylight_cafe", "#fff3df", 0.1f, 0f, new Color(0.75f, 0.66f, 0.5f));   // the cafe is small and pale: less window light into the bake than the club gets
         var k = NewKit("rest20", RootName);
-        var wall = Pbr("d1_r20_wall", "plaster2", Hex("#f3dfba"), 2.5f, 0.5f, 0.5f);
+        var wall = Pbr("d1_r20_wall", "plaster2", Hex(WorldTour.World.Rooms37.C("#f3dfba", WorldTour.World.Rooms37.WallCafe)), 2.5f, 0.5f, 0.5f);
         var brick = Pbr("d1_r20_brick", "brick_tan", Hex("#f2e4d4"), 2.2f, 1f, 0.8f);
-        var floor = Pbr("d1_r20_floor", "wood", Hex("#c48d5c"), 2f, 0.9f, 1f);
+        var floor = Pbr("d1_r20_floor", "wood", Hex(WorldTour.World.Rooms37.C("#c48d5c", WorldTour.World.Rooms37.FloorCafe)), 2f, 0.9f, 1f);
         var tile = Pbr("d1_r20_tile", "i12_tile", Color.white, 1.6f, 1f, 1f);
         var wain = Paint("d1_r20_wainscot", "#4f9c93", 0.4f);
         var velvet = Pbr("d1_r20_velvet", "linen", Hex("#9c2f3a"), 0.5f, 0.9f, 0.4f);
-        var cloth = Pbr("d1_r20_cloth", "linen", Hex("#f4ecdc"), 0.5f, 0.9f, 0.3f);   // DRESS2: was #e6d8bf; the cloths are now lightmapped (probe-lit they took the dark under-table probes and read khaki-grey)
+        var cloth = Pbr("d1_r20_cloth", "linen", Hex(WorldTour.World.Rooms37.C("#f4ecdc", "#f0b9a0")), 0.5f, 0.9f, 0.3f);   // DRESS2: was #e6d8bf; the cloths are now lightmapped (probe-lit they took the dark under-table probes and read khaki-grey)
         var amp = Paint("d1_r20_amp", "#2c2a2e", 0.45f);
         var trim = M.paintWhite;
         Shell(k, wall, brick, floor, tile, wain, trim);
@@ -80,7 +80,15 @@ public static class Rest20Dress
         // DRESS2: two fill lamps left (kitchen, till); the stage has its bulb string, the tables their pendants
         BakedPoint(k, V(0.5f, 2.4f, 4.0f), new Color(1f, 0.88f, 0.7f), 0.7f, 5f);
         BakedPoint(k, V(4.5f, 2.4f, -3.3f), new Color(1f, 0.85f, 0.65f), 0.8f, 4f);
+        // BUILD37: the door end is seen from inside now (and on the iPad there is no grade to lift it): two warm fills by the door
+        foreach (float x in new[] { -2.6f, 2.6f }) BakedPoint(k, V(x, 2.5f, -3.9f), new Color(1f, 0.86f, 0.66f), 1.1f, 5.5f);
         k.Flush();
+        Rooms37Build.NearWall(new Rooms37Build.Spec   // ROOMS37
+        {
+            Parent = k.Dress, Prefix = "d1_rest20_nw37", MeshDir = MeshDir, FaceZ = -6.3f, XMin = -W, XMax = W, Height = H, FarZ = W,
+            WindowX = new[] { -3.5f, 3.5f }, WindowWidth = 3.4f, Sill = 0.9f, Head = 3.0f, Wall = wall, Wain = wain, Trim = trim, Door = M.woodDark,
+            Glass = M.daylight, Brass = M.brass, Beam = M.woodDark, Art = M.F(3), Art2 = M.F(6), Pot = M.terracotta, LeafA = M.leafA, LeafB = M.leafB, Wood = M.woodDark,
+        });
         BakeAndSave(sc, ScenePath);
         int meshes = FinishMeshes();
         int rend = k.Dress.GetComponentsInChildren<Renderer>(true).Length;
@@ -121,7 +129,7 @@ public static class Rest20Dress
         Box(so, V(0, 3.0f, -6.28f), V(12.8f, 0.08f, 0.08f), 0f);
         foreach (float x in new[] { -4.8f, -3.2f, -1.7f, 1.7f, 3.2f, 4.8f }) Box(so, V(x, 2.0f, -6.28f), V(0.1f, 2.0f, 0.1f), 0f);
         // corner piers
-        foreach (float s in new[] { -1f, 1f }) Box(k.R(trim, true), V(s * 6.15f, H * 0.5f, -6.15f), V(0.5f, H, 0.5f), 0.04f, null, 2);
+        if (!WorldTour.World.Rooms37.NoFrame) foreach (float s in new[] { -1f, 1f }) Box(k.R(trim, true), V(s * 6.15f, H * 0.5f, -6.15f), V(0.5f, H, 0.5f), 0.04f, null, 2);
         // cornice shadow of the room: pendants over the six tables
         float[] px = { -4f, -1f, 2f, -3.8f, 3f, -0.5f }, pz = { 0.8f, 0.8f, 0.8f, -2.2f, -2.2f, -2.2f };
         for (int i = 0; i < 6; i++) Pendant(k, H, px[i], pz[i], 2.3f, M.L(1), 5.0f, 1.05f);
@@ -138,6 +146,7 @@ public static class Rest20Dress
         {
             Vector3 t = tables[i]; float r = rad[i];
             Lathe(k.R(cloth, true), t, new[] { V2(r + 0.07f, 0.56f), V2(r + 0.07f, 0.56f), V2(r + 0.06f, 0.72f), V2(r, 0.752f), V2(0, 0.752f) }, 32);
+            if (WorldTour.World.Rooms37.Tables) Cyl(k.R(M.wood, true), t + V(0, 0.741f, 0), r + 0.015f, 0.012f, 32);   // ROOMS37: a wooden top
             Lathe(k.R(M.woodDark, true), t, new[] { V2(0.28f, 0f), V2(0.28f, 0f), V2(0.12f, 0.05f), V2(0.06f, 0.15f), V2(0.06f, 0.7f), V2(0, 0.7f) }, 20);
             Lathe(k.R(M.ceramic), t + V(0, 0.752f, 0), new[] { V2(0.05f, 0f), V2(0.05f, 0f), V2(0.07f, 0.07f), V2(0.04f, 0.15f), V2(0.05f, 0.18f), V2(0f, 0.18f) }, 12);
             for (int j = 0; j < 3; j++) Ball(k.R(M.F(i + j * 3)), t + V((j - 1) * 0.05f, 0.98f + (j % 2) * 0.03f, 0), V(0.09f, 0.09f, 0.09f), null, 8);
@@ -195,6 +204,7 @@ public static class Rest20Dress
         var text = ShopSign.Text(k.Props, "The Encore Cafe", V(-0.3f, 3.55f, W - 0.16f), V2(2.8f, 0.46f), Hex("#3a1c18"));
         var bold = AssetDatabase.LoadAssetAtPath<Material>("Assets/World/Art12/Town12/t12_sign_bold.mat");
         if (bold != null) text.GetComponent<TMPro.TextMeshPro>().fontSharedMaterial = bold;
+        Rooms37Build.Lettering(text, V2(2.8f, 0.46f));   // ROOMS37
     }
 
     // ---------------------------------------------------------------- ingredient shelf (west of the back wall, x -5.6..-1.8; blocks stay) and the menu board
@@ -290,7 +300,7 @@ public static class Rest20Dress
     {
         Box(k.R(M.F(8), true), V(0, 0.018f, -5.5f), V(1.9f, 0.036f, 1.1f), 0.015f);
         Box(k.R(M.F(7), true), V(0, 0.038f, -5.5f), V(1.6f, 0.01f, 0.8f), 0.004f);
-        foreach (float s in new[] { -1f, 1f })
+        foreach (float s in WorldTour.World.Rooms37.NoFrame ? new float[0] : new[] { -1f, 1f })   // ROOMS37: sills, posts and window boxes only framed the open side
         {
             Box(k.R(M.woodDark, true), V(s * 3.7f, 0.45f, -6.15f), V(5.2f, 0.9f, 0.3f), 0.03f, null, 2);
             Box(k.R(M.woodPale, true), V(s * 3.7f, 0.93f, -6.15f), V(5.3f, 0.05f, 0.42f), 0.02f);

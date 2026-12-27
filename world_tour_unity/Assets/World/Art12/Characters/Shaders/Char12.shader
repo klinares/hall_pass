@@ -120,7 +120,7 @@ Shader "WorldTour/Char12"
 
             half4 frag(Varyings i) : SV_Target
             {
-                float3 N = normalize(i.normalWS);
+                float3 N = SafeNormalize(i.normalWS);
                 float2 uvd = i.cloth * i.extra.x;
 
                 // detail normal from the 2x2 atlas, gradients of the unwrapped coordinate (no seams at the tile edge)
@@ -212,7 +212,7 @@ Shader "WorldTour/Char12"
                 c.rgb = lerp(c.rgb, alb * 1.15, saturate(i.extra.w));
                 c.rgb += alb * spark * 0.6;
                 c.rgb = MixFog(c.rgb, d.fogCoord);
-                return half4(c.rgb, 1);
+                return half4(min(c.rgb, 8.0), 1);   // BUILD37: never a huge value into the bloom
             }
             ENDHLSL
         }

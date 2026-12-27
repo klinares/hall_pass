@@ -151,6 +151,7 @@ namespace WorldTour.World.Graphics
                 if (!c.TryGetComponent(out d)) continue;       // a camera without the data has post off already
                 bool want = post && c.cameraType == CameraType.Game && c.targetTexture == null && d.renderType == CameraRenderType.Base;
                 if (d.renderPostProcessing != want) d.renderPostProcessing = want;
+                if (d.stopNaN != want) d.stopNaN = want;   // BUILD37: one NaN or infinite pixel must not be spread into a glare ball by the bloom (Standard only)
                 _cams[i] = null;
             }
         }

@@ -48,11 +48,11 @@ Shader "WorldTour/RiffRim"
             }
             half4 frag(Varyings i) : SV_Target
             {
-                half rim = 1.0h - saturate(dot(normalize(i.normalWS), normalize(i.viewWS)));
-                half3 c = _RimColor.rgb * pow(rim, _RimPower) + SAMPLE_TEXTURE2D(_GlowMap, sampler_GlowMap, i.uv).rgb;
+                half rim = 1.0h - saturate(dot(SafeNormalize(i.normalWS), SafeNormalize(i.viewWS)));
+                half3 c = _RimColor.rgb * pow(max(rim, 1e-4h), _RimPower) + SAMPLE_TEXTURE2D(_GlowMap, sampler_GlowMap, i.uv).rgb;
                 // LIGHT36: black on black (night, dark floors): a wider, brighter edge in the place's rim colour
                 c += _WT_HeroRim.rgb * (_WT_HeroRim.a * _WT_HeroFill.a * rim * rim);
-                return half4(MixFogColor(c, half3(0, 0, 0), i.fog), 1);
+                return half4(min(MixFogColor(c, half3(0, 0, 0), i.fog), 4.0h), 1);   // BUILD37: never a huge value into the bloom
             }
             ENDHLSL
         }

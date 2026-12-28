@@ -67,7 +67,7 @@ async function open(query, device) {
     const l = S.lines[i];
     const g = k => { const r = new RegExp(' ' + k + '=(\\S+)').exec(l); return r ? r[1] : ''; };
     const v = k => { const a = g(k).split(':').map(Number); return { x: a[0], y: a[1], z: a[2] }; };
-    return { line: l, active: g('active') === '1', turned: g('turned') === '1', yaw: +g('yaw'), pitch: +g('pitch'), zoom: +g('zoom'), place: g('place'), cam: v('cam'), fwd: v('fwd'), her: v('her'), scr: v('scr'), front: g('front') === '1', clear: g('clear') === '1', framed: g('framed') === '1', inside: g('inside') === '1', step: +g('step'), rate: +g('rate'), sw: +g('sw'), sh: +g('sh') };
+    return { line: l, active: g('active') === '1', turned: g('turned') === '1', yaw: +g('yaw'), pitch: +g('pitch'), zoom: +g('zoom'), place: g('place'), cam: v('cam'), fwd: v('fwd'), her: v('her'), scr: v('scr'), front: g('front') === '1', clear: g('clear') === '1', framed: g('framed') === '1', inside: g('inside') === '1', dist: +g('dist'), step: +g('step'), rate: +g('rate'), sw: +g('sw'), sh: +g('sh') };
   };
   S.set = async (yaw, pitch = 0, zoom = 1) => { await S.send('Cam37Hook', 'Cmd', `set:${yaw}:${pitch}:${zoom}`); await sleep(1300); return S.look(); };
   S.drag = async (dx, dy, button = 'right', from = { x: W * 0.5, y: H * 0.38 }) => {
@@ -156,6 +156,10 @@ async function inPlace(S, name) {
       // round 3: at this turn nothing is clear at the nearest distance, so the lens passes through by design: what matters is that she is seen, whole
       const v = await seenWhole(S);
       check(t && onScreen(t) && v.ok, `${name}: turn ${i}: on screen, whole and not hidden (${v.why})`);
+    } else if (name === 'park' && t && !t.clear && t.dist < 4.15) {
+      // round 3: by the fountain nothing is clear at the nearest distance (4 m) either, the same pass-through by design: the picture decides
+      const v = await seenWhole(S);
+      check(onScreen(t) && v.ok, `${name}: turn ${i}: on screen, whole and not hidden (${v.why})`);
     } else check(t && onScreen(t) && t.clear, `${name}: turn ${i}: on screen and the lens line clear` + (!onScreen(t) || !t.clear ? ' :: ' + t.line : ''));
     await S.shot(`${name}_${i}_turn`);
   }

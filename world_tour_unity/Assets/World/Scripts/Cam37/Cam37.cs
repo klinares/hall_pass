@@ -182,7 +182,7 @@ namespace WorldTour.World
             walking |= keyed && s_Moved;
             Vector3 f = her.forward;
             float heading = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg, behind = Mathf.DeltaAngle(Cam37Math.Heading(s_Std), heading);
-            float turn = s_Follow.Step(dt, walking, heading, s_WantYaw, behind, AutoFollow && !ReducedMotion && !framed && !held);
+            float turn = s_Follow.Step(dt, walking, heading, s_WantYaw, behind, AutoFollow && !ReducedMotion && !framed && !held && !LiteLevel.On);   // BUILD37: Lite does not swing the view (looking down a whole street cost 2.5x the draws)
             if (turn != 0f) { s_WantYaw += turn; s_Yaw += turn; }
             if (s_Follow.Swinging && s_WantPitch != 0f) { float p = Mathf.MoveTowards(s_WantPitch, 0f, 6f * dt); s_Pitch += p - s_WantPitch; s_WantPitch = p; }
 

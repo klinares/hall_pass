@@ -11,11 +11,11 @@ Mesh:
   m_SubMeshes:
   - serializedVersion: 2
     firstByte: 0
-    indexCount: 72
+    indexCount: 48
     topology: 0
     baseVertex: 0
-    firstVertex: 0
-    vertexCount: 48
+    firstVertex: 8
+    vertexCount: 40
     localAABB:
       m_Center: {x: 0, y: -0.060999997, z: -1.0999999}
       m_Extent: {x: 5.2, y: 0.060999997, z: 5.75}
@@ -146,8 +146,8 @@ Mesh:
       m_Data: 
       m_BitSize: 0
     m_Triangles:
-      m_NumItems: 72
-      m_Data: 402008c1401446711848a228c9c2344ef338502449d1445556755958a669d9c6755ef77960288ae1489666799a68aaaae9cab66efbba
+      m_NumItems: 48
+      m_Data: 48a228c9c2344ef338502449d184651ad77960288ae1489666799a68aaaae9cab66efbba
       m_BitSize: 6
     m_UVInfo: 85
   m_LocalAABB:

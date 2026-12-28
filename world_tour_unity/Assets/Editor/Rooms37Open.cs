@@ -26,6 +26,20 @@ public static class Rooms37Open
         yield return new Room { Scene = Bake22Dress.ScenePath, Prefix = "d1_bake22", XMin = -5f, XMax = 5f, FarZ = 4.5f, Top = 3.4f };
     }
 
+    /// <summary>The cafe's surround ground was cobbles: with the view turned it showed past the room's edge as a street. It takes the dark of the surround's walls.</summary>
+    static bool DarkGround(UnityEngine.SceneManagement.Scene scene, string prefix)
+    {
+        var all = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<MeshRenderer>(true)).ToList();
+        var ground = all.FirstOrDefault(r => r.name.StartsWith(prefix + "_Backdrop_d1_ground", StringComparison.Ordinal));
+        var dark = all.FirstOrDefault(r => r.name.StartsWith(prefix + "_Backdrop_d1_backdrop", StringComparison.Ordinal));
+        if (ground == null || dark == null) throw new Exception("no surround in " + scene.path);
+        if (ground.sharedMaterial == dark.sharedMaterial) return false;
+        ground.sharedMaterial = dark.sharedMaterial;
+        EditorUtility.SetDirty(ground);
+        Debug.Log("WT_ROOMS37_OPEN " + prefix + " ground=dark");
+        return true;
+    }
+
     public static void Run()
     {
         foreach (var room in Rooms())
@@ -67,8 +81,9 @@ public static class Rooms37Open
                 meshes++; removed += cut;
                 Debug.Log("WT_ROOMS37_OPEN " + room.Prefix + " " + mesh.name + " cut=" + cut);
             }
+            bool ground = room.Prefix == "d1_rest20" && DarkGround(scene, room.Prefix);
             AssetDatabase.SaveAssets();
-            if (meshes > 0) { EditorSceneManager.MarkSceneDirty(scene); if (!EditorSceneManager.SaveScene(scene)) throw new Exception("could not save " + room.Scene); }
+            if (meshes > 0 || ground) { EditorSceneManager.MarkSceneDirty(scene); if (!EditorSceneManager.SaveScene(scene)) throw new Exception("could not save " + room.Scene); }
             Debug.Log("WT_ROOMS37_OPEN_BUILD " + room.Scene + " meshes=" + meshes + " triangles_removed=" + removed);
         }
     }

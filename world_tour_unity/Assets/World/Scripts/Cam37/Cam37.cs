@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
 namespace WorldTour.World
@@ -68,6 +69,8 @@ namespace WorldTour.World
         public static bool Driving { get { return On && Time.frameCount - s_DriveFrame <= 1; } }
         static float Wide { get { return IpadProfile.On ? Cam37Math.WideIpad : LiteLevel.On ? Cam37Math.WideLite : Cam37Math.WideStandard; } }
         static bool Turned { get { return s_Yaw != 0f || s_Pitch != 0f || s_Zoom != 1f; } }
+        /// <summary>0 in the place's own view, 1 once it is really turned.</summary>
+        public static float TurnedShare { get { return LookMath.Weight(s_Yaw, s_Pitch, s_Zoom); } }
 
         // ---------------------------------------------------------------- what she does by hand
 
@@ -455,7 +458,7 @@ namespace WorldTour.World
         }
     }
 
-    /// <summary>Test hook (only with ?wt_test): SendMessage('Cam37Hook','Cmd','state' | 'set:yaw:pitch:zoom' | 'home' | 'pin:x:z').</summary>
+    /// <summary>Test hook (only with ?wt_test): SendMessage('Cam37Hook','Cmd','state' | 'set:yaw:pitch:zoom' | 'home' | 'pin:x:z' | 'her' | 'show:0' | 'show:1').</summary>
     public sealed class Cam37Hook : MonoBehaviour
     {
         public static void Make()
@@ -466,11 +469,39 @@ namespace WorldTour.World
             DontDestroyOnLoad(go);
         }
 
+        Renderer[] _her; ShadowCastingMode[] _was;
+
+        /// <summary>For the "is she really seen" check: where her head and feet are on screen, and her drawing off (her shadow stays) and on again.</summary>
+        void Her(string cmd)
+        {
+            var ci = CultureInfo.InvariantCulture;
+            var pc = FindFirstObjectByType<PlayerController>();
+            if (pc == null || Camera.main == null) { Debug.Log("WT_CAM37_HER none"); return; }
+            if (cmd == "her")
+            {
+                Vector3 p = pc.transform.position, f = Camera.main.WorldToScreenPoint(p + Vector3.up * 0.05f), h = Camera.main.WorldToScreenPoint(p + Vector3.up * 1.65f);
+                Debug.Log("WT_CAM37_HER head=" + h.x.ToString("0.0", ci) + ":" + h.y.ToString("0.0", ci) + " feet=" + f.x.ToString("0.0", ci) + ":" + f.y.ToString("0.0", ci)
+                    + " front=" + (h.z > 0f && f.z > 0f ? 1 : 0) + " sw=" + Screen.width + " sh=" + Screen.height);
+                return;
+            }
+            if (cmd == "show:0" && _her == null)
+            {
+                _her = pc.GetComponentsInChildren<Renderer>(); _was = new ShadowCastingMode[_her.Length];
+                for (int i = 0; i < _her.Length; i++) { _was[i] = _her[i].shadowCastingMode; if (_was[i] == ShadowCastingMode.Off) _her[i].forceRenderingOff = true; else _her[i].shadowCastingMode = ShadowCastingMode.ShadowsOnly; }
+            }
+            else if (cmd == "show:1" && _her != null)
+            {
+                for (int i = 0; i < _her.Length; i++) if (_her[i] != null) { _her[i].shadowCastingMode = _was[i]; if (_was[i] == ShadowCastingMode.Off) _her[i].forceRenderingOff = false; }
+                _her = null;
+            }
+        }
+
         public void Cmd(string cmd)
         {
             var ci = CultureInfo.InvariantCulture;
             if (cmd == "state") { Debug.Log(Cam37.StateLine()); return; }
             if (cmd == "home") { Cam37.Recentre(); return; }
+            if (cmd == "her" || cmd == "show:0" || cmd == "show:1") { Her(cmd); return; }
             string[] a = cmd.Split(':');
             float x, y, z;
             if (a.Length == 4 && a[0] == "set" && float.TryParse(a[1], NumberStyles.Float, ci, out x) && float.TryParse(a[2], NumberStyles.Float, ci, out y) && float.TryParse(a[3], NumberStyles.Float, ci, out z)) Cam37.TestSet(x, y, z);

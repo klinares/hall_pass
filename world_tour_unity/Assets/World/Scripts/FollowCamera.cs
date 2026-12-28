@@ -250,7 +250,10 @@ namespace WorldTour.World
         void Drive37()
         {
             var shift = GetComponent<PanelLensShift>();
-            Vector3 std = BaseOffset, guarded = Guarded(std);
+            // BUILD37: in a room the old step back (up and away while the lens is against something tall) stays for the place's own view: without it home room 1 opened closer
+            Vector3 std = BaseOffset;
+            if (Cam37Math.IsRoomPlace(_scene360)) std = Vector3.Lerp(CurrentOffset, std, Cam37.TurnedShare);
+            Vector3 guarded = Guarded(std);
             float flat = _c12 && !Cam12Full ? GuardTarget(target.position, target.position + leadNow + guarded) : 1f;
             Cam37.Drive(GetComponent<Camera>(), target, _pc, leadNow, std, guarded, TiltNow + _arrive, _c12 ? _p12.smooth : smoothTime, _scene360,
                 Cam12Full || BattleZoom != 1f || alsoClear.Count > 0, WorldInput.Paused || (shift != null && shift.Target != 0f), flat);
@@ -786,7 +789,7 @@ namespace WorldTour.World
             _resnap = false;
             _hiddenCount = hidden;
             // 12 (CAM12): where only named pieces fade (the new places), a prop the lens is inside fades itself: no lift, so she keeps her size on screen
-            if ((_c12 && fadeOnly != null && fadeOnly.Length > 0) || Cam37.On) lensInside = false;
+            if ((_c12 && fadeOnly != null && fadeOnly.Length > 0) || (Cam37.On && !Cam37Math.IsRoomPlace(_scene360))) lensInside = false;
             // the lens is inside or hard against something tall (a wall, a tree): rise and back off a little until it has been clear for a moment
             if (lensInside) _liftHold = now + 1.2f;
             float wantLift = now < _liftHold ? liftAmount : 0f;

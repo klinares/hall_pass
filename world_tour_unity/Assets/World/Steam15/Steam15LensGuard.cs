@@ -13,6 +13,8 @@ namespace WorldTour.World.Steam15
         /// <summary>Switch: false = the camera of before.</summary>
         public static bool Enabled = true;
         public const float Step = 0.25f, WallRun = 1.5f, Past = 0.1f, MinBack = 0.8f, RaiseMax = 1.8f;
+        /// <summary>Metres a second the lens comes in and goes out. In is 5: at 10 the view tipped down at 199 degrees a second when she walked along a wall (BUILD37).</summary>
+        public const float InSpeed = 5f, OutSpeed = 3f;
 
         /// <summary>How far south of <paramref name="her"/> the lens may stand (up to <paramref name="back"/>; a larger number means no wall there). Pure.</summary>
         public static float Allowed(Func<float, float, bool> open, Vector3 her, float back)
@@ -49,7 +51,7 @@ namespace WorldTour.World.Steam15
                 if (!Enabled || back <= 0f) return off;
                 float want = Mathf.Min(Allowed(open, her, back), back);
                 if (d < 0f || (her - last).sqrMagnitude > 9f) d = want;
-                else d = Mathf.MoveTowards(d, want, (want < d ? 10f : 3f) * Time.deltaTime);   // quick in, slow out: no bob at an alley mouth
+                else d = Mathf.MoveTowards(d, want, (want < d ? InSpeed : OutSpeed) * Time.deltaTime);   // quick in, slow out: no bob at an alley mouth
                 last = her;
                 return Offset(off, d);
             };

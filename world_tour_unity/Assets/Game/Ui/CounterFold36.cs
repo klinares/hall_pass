@@ -23,7 +23,7 @@ namespace WorldTour.Game.Ui
         Image _icon;
         string _full = "", _rest = "";
         float _until, _shownAt;
-        bool _hover, _open, _laid;
+        bool _hover, _open, _laid, _faded;
 
         public bool Open { get { return _open; } }
         public float Width { get { return _chip != null ? _chip.sizeDelta.x : 0f; } }
@@ -96,12 +96,16 @@ namespace WorldTour.Game.Ui
         public void Step(float now)
         {
             if (_open && !_hover && now >= _until) Lay(false, now);
-            if (_words != null && !GameSettings.ReducedMotion) _words.canvasRenderer.SetAlpha(Mathf.Clamp01(0.3f + (now - _shownAt) / Fade));
+            // BUILD37: only while fading. ReducedMotion asks the browser each time, so a chip at rest must not read it every frame.
+            if (_words == null || _faded) return;
+            float a = Mathf.Clamp01(0.3f + (now - _shownAt) / Fade);
+            _faded = a >= 1f;
+            if (!GameSettings.ReducedMotion) _words.canvasRenderer.SetAlpha(a);
         }
 
         void Lay(bool open, float now)
         {
-            if (open != _open || !_laid) _shownAt = now;
+            if (open != _open || !_laid) { _shownAt = now; _faded = false; }
             _open = open; _laid = true;
             if (_words == null) return;
             _words.text = open ? _full : _rest;

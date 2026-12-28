@@ -154,6 +154,16 @@ namespace WorldTour.World
             return a.Head.T != null && a.Skin.enabled && !a.Skin.forceRenderingOff && a.Root.gameObject.activeInHierarchy;
         }
 
+        /// <summary>BUILD37: someone far off who is already at rest costs one distance test, nothing more (her speed is taken afresh when she comes near).</summary>
+        bool TooFar(Actor a, Vector3 her)
+        {
+            if (a.IsPlayer || a.Posed || !a.Found || a.Root == null) return false;
+            float near = NearEnough;
+            if ((a.Root.position - her).sqrMagnitude <= near * near) return false;
+            a.Seen = false; a.Speed = 0f;
+            return true;
+        }
+
         // ---------------------------------------------------------------- people
 
         void IdleClock(float dt)
@@ -173,7 +183,7 @@ namespace WorldTour.World
 
         void Human(Actor a, Vector3 her, float dt)
         {
-            if (a == null || !Ready(a)) return;
+            if (a == null || TooFar(a, her) || !Ready(a)) return;
             Vector3 p = a.Root.position;
             float dist = a.IsPlayer ? 0f : Vector3.Distance(p, her);
             bool player = a.IsPlayer;
@@ -277,7 +287,7 @@ namespace WorldTour.World
 
         void Hound(Actor a, Vector3 her, float dt)
         {
-            if (a == null || !Ready(a)) return;
+            if (a == null || TooFar(a, her) || !Ready(a)) return;
             Vector3 p = a.Root.position;
             float speed = a.Seen ? (p - a.Last).magnitude / dt : 0f;
             a.Last = p; a.Seen = true;

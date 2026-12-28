@@ -16,7 +16,8 @@ namespace WorldTour.World.Gameplay
         string _scene;
         Scene _loaded;   // its name is read only when the scene changes: reading it every frame makes garbage
         string _name = "";
-        bool _inside;
+        bool _inside, _south, _room;
+        string _zone;   // of _scene and _south: worked out when one of them changes, not every frame
         float _trainAt, _sleighAt;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -36,17 +37,17 @@ namespace WorldTour.World.Gameplay
         public static string ZoneFor(string scene, float z)
         {
             if (string.IsNullOrEmpty(scene)) return "";
-            if (scene.StartsWith("Rest20")) return "cafe";
-            if (scene.StartsWith("Dog16")) return "dogclub";
-            if (scene.StartsWith("Steam15")) return "brasswick";
-            if (scene.StartsWith("Home")) return "home";
-            if (scene.StartsWith("Interior")) return "shop";
-            if (scene.StartsWith("Place_") || scene.StartsWith("Street125_")) return "venue";
-            if (scene.StartsWith("Hub")) return z < ParkZ ? "park" : "hub";
+            if (scene.StartsWith("Rest20", System.StringComparison.Ordinal)) return "cafe";
+            if (scene.StartsWith("Dog16", System.StringComparison.Ordinal)) return "dogclub";
+            if (scene.StartsWith("Steam15", System.StringComparison.Ordinal)) return "brasswick";
+            if (scene.StartsWith("Home", System.StringComparison.Ordinal)) return "home";
+            if (scene.StartsWith("Interior", System.StringComparison.Ordinal)) return "shop";
+            if (scene.StartsWith("Place_", System.StringComparison.Ordinal) || scene.StartsWith("Street125_", System.StringComparison.Ordinal)) return "venue";
+            if (scene.StartsWith("Hub", System.StringComparison.Ordinal)) return z < ParkZ ? "park" : "hub";
             return "";
         }
 
-        static bool Room(string scene) { return scene.StartsWith("Rest20") || scene.StartsWith("Dog16"); }
+        static bool Room(string scene) { return scene.StartsWith("Rest20", System.StringComparison.Ordinal) || scene.StartsWith("Dog16", System.StringComparison.Ordinal); }
 
         void Update()
         {
@@ -56,18 +57,23 @@ namespace WorldTour.World.Gameplay
             if (s != _loaded) { _loaded = s; _name = s.name; }
             string scene = _name;
             bool inside = g.InInterior;
+            bool south = g.Player.transform.position.z < ParkZ, changed = scene != _scene;
+            bool room = changed ? Room(scene) : _room;
             // the interior flag is set a few frames after the new scene is up, so a door is watched on its own, not only on the scene's change
-            if (_scene != null && (inside != _inside || Room(scene) != Room(_scene))) Snd.Play("door");
+            if (_scene != null && (inside != _inside || room != _room)) Snd.Play("door");
             if (_scene != null && scene != _scene)
             {
                 Snd.Loop("brass.propeller", false);
                 Snd.DropQueued();   // PREP27: nothing from the place she left
                 _trainAt = _sleighAt = 0f;
             }
+            if (changed || south != _south || _zone == null) _zone = ZoneFor(scene, g.Player.transform.position.z);
             _scene = scene;
             _inside = inside;
+            _south = south;
+            _room = room;
 
-            string zone = ZoneFor(scene, g.Player.transform.position.z);
+            string zone = _zone;
             bool outdoors = zone == "hub" || zone == "park";
             bool snow = outdoors && Season12.Active;
             Snd.OnSnow = snow;

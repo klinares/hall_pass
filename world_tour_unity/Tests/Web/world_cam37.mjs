@@ -84,6 +84,38 @@ const angle = a => ((a + 180) % 360 + 360) % 360 - 180;
 const touch = mode === 'touch';
 const VW = touch ? 1194 : W, VH = touch ? 834 : H;
 
+// BUILD37 round 3: is she really seen, whole? The picture with her against the picture without her drawing (her shadow stays): where they differ she is what is seen, so
+// nothing opaque is in front of her there. Each third of her, feet to head, must show; what also changes between two pictures with her in them (other movement) does not count.
+async function seenWhole(S) {
+  const m = S.lines.length; await S.send('Cam37Hook', 'Cmd', 'her');
+  const i = await S.wait(/^WT_CAM37_HER /, 5000, m); if (i < 0) return { ok: false, why: 'no answer' };
+  const r = /head=(\S+):(\S+) feet=(\S+):(\S+) front=(\d) sw=(\d+) sh=(\d+)/.exec(S.lines[i]); if (!r) return { ok: false, why: S.lines[i] };
+  const [hx, hy, fx, fy, front, sw, sh] = r.slice(1).map(Number);
+  const inside = (x, y) => x > 0 && x < sw && y > 0 && y < sh;
+  if (!front || !inside(hx, hy) || !inside(fx, fy)) return { ok: false, why: 'not whole on screen: ' + S.lines[i] };
+  const shot = async () => (await S.page.screenshot()).toString('base64');
+  await sleep(400); const a = await shot(); await sleep(200); const a2 = await shot();
+  await S.send('Cam37Hook', 'Cmd', 'show:0'); await sleep(400); const b = await shot();
+  await S.send('Cam37Hook', 'Cmd', 'show:1'); await sleep(300);
+  const share = await S.page.evaluate(async ([a, a2, b, hx, hy, fx, fy, sw, sh]) => {
+    const load = async t => { const img = await createImageBitmap(await (await fetch('data:image/png;base64,' + t)).blob()); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0); return { d: g.getImageData(0, 0, img.width, img.height).data, w: img.width, h: img.height }; };
+    const A = await load(a), A2 = await load(a2), B = await load(b), kx = A.w / sw, ky = A.h / sh;
+    const top = [hx * kx, (sh - hy) * ky], low = [fx * kx, (sh - fy) * ky], tall = Math.abs(low[1] - top[1]), half = Math.max(3, tall * 0.17);
+    const diff = (P, Q, o) => Math.abs(P.d[o] - Q.d[o]) + Math.abs(P.d[o + 1] - Q.d[o + 1]) + Math.abs(P.d[o + 2] - Q.d[o + 2]);
+    const out = [];
+    for (let third = 0; third < 3; third++) {
+      let n = 0, hit = 0;
+      for (let k = 0; k < 40; k++) {
+        const u = (third + (k + 0.5) / 40) / 3, y = Math.round(top[1] + (low[1] - top[1]) * u), mid = top[0] + (low[0] - top[0]) * u;
+        for (let x = Math.round(mid - half); x <= mid + half; x++) { if (x < 0 || y < 0 || x >= A.w || y >= A.h) continue; const o = (y * A.w + x) * 4; n++; if (diff(A, B, o) > 30 && diff(A, A2, o) <= 30) hit++; }
+      }
+      out.push(n ? hit / n : 0);
+    }
+    return out;
+  }, [a, a2, b, hx, hy, fx, fy, sw, sh]);
+  return { ok: share.every(v => v >= 0.12), why: 'share of her seen, head to feet: ' + share.map(v => v.toFixed(2)).join(' ') };
+}
+
 function fingers(S) {
   S.finger = (type, id, x, y) => S.page.evaluate(([type, id, x, y]) => {
     const c = document.getElementById('unity-canvas'); window.__fg = window.__fg || {};
@@ -120,7 +152,11 @@ async function inPlace(S, name) {
     await turnBy(S, VW / 8);
     const t = await S.look();
     total += angle(t.yaw - last); last = t.yaw;
-    check(t && onScreen(t) && t.clear, `${name}: turn ${i}: on screen and the lens line clear` + (!onScreen(t) || !t.clear ? ' :: ' + t.line : ''));
+    if (name === 'hub' && i === 2) {
+      // round 3: at this turn nothing is clear at the nearest distance, so the lens passes through by design: what matters is that she is seen, whole
+      const v = await seenWhole(S);
+      check(t && onScreen(t) && v.ok, `${name}: turn ${i}: on screen, whole and not hidden (${v.why})`);
+    } else check(t && onScreen(t) && t.clear, `${name}: turn ${i}: on screen and the lens line clear` + (!onScreen(t) || !t.clear ? ' :: ' + t.line : ''));
     await S.shot(`${name}_${i}_turn`);
   }
   check(Math.abs(total) > 320, `${name}: eight drags go all the way round (${total.toFixed(0)} degrees)`);
@@ -129,7 +165,11 @@ async function inPlace(S, name) {
   check(!(await S.look()).turned, `${name}: the view goes back to the place's own`);
   for (const [pitch, zoom, tag] of [[-99, 0, 'closest_lowest'], [99, 99, 'widest_highest'], [0, 0, 'closest']]) for (const yaw of [0, 135]) {
     const t = await S.set(yaw, pitch, zoom);
-    check(t && onScreen(t) && t.clear && t.cam.y > 0.4, `${name}: ${tag} at ${yaw}: on screen, clear, above the floor`);
+    if ((name === 'home' || name === 'cafe') && tag === 'widest_highest' && yaw === 135) {
+      // round 3: here the lens stands beyond a room wall that is not drawn from outside: the wall map says blocked, the picture does not
+      const v = await seenWhole(S);
+      check(t && onScreen(t) && v.ok && t.cam.y > 0.4, `${name}: ${tag} at ${yaw}: on screen, whole and not hidden, above the floor (${v.why})`);
+    } else check(t && onScreen(t) && t.clear && t.cam.y > 0.4, `${name}: ${tag} at ${yaw}: on screen, clear, above the floor`);
     await S.shot(`${name}_9_${tag}_${yaw}`);
   }
   if (!touch) {

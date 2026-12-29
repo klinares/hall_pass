@@ -9,7 +9,7 @@ namespace WorldTour.World.Characters12
     /// nose, mouth, freckles) is a small shape laid on its surface, and blush is painted into the head's vertex colours. The eight catalogue faces are shapes:
     /// smile, bigsmile, wink, freckles, happy, cheeky, blush, starry. Open eyes write a "Blink" delta that closes them onto the lash line.
     /// </summary>
-    public static class Face12
+    public static partial class Face12   // PEOPLE38: the new features are in Face38.cs
     {
         static readonly List<Ring> s_R = new List<Ring>(128);
         static Color Hex(string h) { Color c; ColorUtility.TryParseHtmlString(h, out c); return c; }
@@ -17,7 +17,8 @@ namespace WorldTour.World.Characters12
         // ---------------------------------------------------------------- the head's surface
 
         /// <summary>The head's half width at height uy (-1 chin .. 1 crown) over its widest: a narrower lower face and chin (12.1: the jaw is the body's, a film face is longer than the 12.0 round one), a soft cheek.</summary>
-        public static float JawX(Human12.Rig rig, float uy) { float d = Mathf.Max(0f, -uy); return 1f - rig.Jaw * d * Mathf.Sqrt(d) + 0.03f * Mathf.Exp(-(uy + 0.28f) * (uy + 0.28f) / 0.03f); }
+        public static float JawX(Human12.Rig rig, float uy) { float d = Mathf.Max(0f, -uy); return 1f - rig.Jaw * d * Mathf.Sqrt(d) + 0.03f * Mathf.Exp(-(uy + 0.28f) * (uy + 0.28f) / 0.03f)
+            + (People38.Face ? 0.022f * Mathf.Exp(-(uy + 0.36f) * (uy + 0.36f) / 0.025f) + 0.11f * Kit12.Smooth(0.45f, 0.95f, d) : 0f); }   // PEOPLE38: a cheek and a round chin
         public static float JawZ(Human12.Rig rig, float uy) { float d = Mathf.Max(0f, -uy); return 1f - 0.07f * d - 0.08f * rig.Jaw * d * d; }
 
         /// <summary>The point of the head's surface in front at model x, y (and its normal), <paramref name="lift"/> out along the normal.</summary>
@@ -95,6 +96,7 @@ namespace WorldTour.World.Characters12
                 Kit12.Ellipsoid(s_R, rig.HeadC + new Vector3(s * (rig.HeadR.x - 0.02f * kx), -0.05f * ky, -0.03f * kx), Vector3.up, Vector3.forward, 0.085f * ky, 0.06f * kx, 0.04f * kx, Mat12.Skin(AvatarColors.Shade(skin, 0.03f)), 10);
                 Kit12.Sweep(b, s_R, 14);
             }
+            if (People38.Face) { Features38(b, rig, skin, hair, face, eyeX, eyeY, f, blushC); b.Rigid(from, head); return; }   // PEOPLE38
             // nose: a small soft bump (a touch longer on adults)
             Vector3 nn;
             float noseY = eyeY - (rig.Adult ? 0.125f : 0.105f) * ky;

@@ -14,7 +14,7 @@ namespace WorldTour.World.Characters12
     /// Her look (the "dog" slot: the new-save purple buckle collar and the ten collars, bandanas and hats) is drawn into the same mesh in its picked colour.
     /// The mesh is designed in the 12.0 rig's units (the Riff prefab at model scale 0.24) and scaled by the rest's design scale: she stands about 0.6 m at the withers.
     /// </summary>
-    public static class Dog12
+    public static partial class Dog12   // PEOPLE38: the sculpted dog is in Dog38.cs
     {
         static readonly List<Ring> s_R = new List<Ring>(128), s_Tmp = new List<Ring>(64);
         static Color Hex(string h) { Color c; ColorUtility.TryParseHtmlString(h, out c); return c; }
@@ -93,6 +93,7 @@ namespace WorldTour.World.Characters12
         {
             b.Clear();
             b.UvScale = 1f;
+            if (People38.Dog) { Build38(b, rig, look); return; }   // PEOPLE38
             float cx = rig.Cx;
             Vector3 X(float x, float y, float z) { return new Vector3(cx + x, y, z); }
             Mat12 fur = Mat12.Fur(DogCoat36.Colour, DogCoat36.Rim);   // POL36
@@ -241,6 +242,7 @@ namespace WorldTour.World.Characters12
             Vector3 cc = Kit12.Curve(np, ct);
             Vector3 axis = (Kit12.Curve(np, ct + 0.02f) - Kit12.Curve(np, ct - 0.02f)).normalized;
             float nrs = Mathf.Lerp(0.11f, 0.082f, ct) * 1.04f, nru = Mathf.Lerp(0.17f, 0.1f, ct) * 1.04f;   // r4: the neck's radii there
+            if (People38.Dog) Neck38(cx, ref cc, ref axis, ref nrs, ref nru);   // PEOPLE38
             Vector3 fwd = Vector3.Cross(Vector3.right, axis).normalized;   // toward her throat (down and forward)
             if (fwd.y > 0f) fwd = -fwd;
             Vector3 throat = cc + fwd * nru;
@@ -329,7 +331,7 @@ namespace WorldTour.World.Characters12
                     {
                         float a = i / 9f * Mathf.PI * 2f;
                         Vector3 dir = (Vector3.right * Mathf.Cos(a) + fwd * Mathf.Sin(a)).normalized;
-                        Vector3 pc = cc + Vector3.right * Mathf.Cos(a) * (nrs + 0.02f) + fwd * Mathf.Sin(a) * (nru + 0.02f);
+                        Vector3 pc = cc + Vector3.right * Mathf.Cos(a) * (nrs + (People38.Dog ? 0.042f : 0.02f)) + fwd * Mathf.Sin(a) * (nru + (People38.Dog ? 0.042f : 0.02f));
                         for (int k = 0; k < 5; k++)
                         {
                             float pa = k / 5f * Mathf.PI * 2f;
@@ -484,11 +486,12 @@ namespace WorldTour.World.Characters12
                     {
                         Vector3 dir = new Vector3(s * 0.45f, 0.3f, -0.84f).normalized;
                         Vector3 ec = skull + Vector3.Scale(dir, new Vector3(0.095f, 0.098f, 0.125f)) + dir * 0.016f;
+                        if (People38.Dog) ec = new Vector3(cx + s * DogData38.Eye.x, DogData38.Eye.y, DogData38.Eye.z) + dir * 0.03f;   // PEOPLE38
                         eyes[(s + 1) / 2] = ec;
                         s_R.Clear();
                         Kit12.Ellipsoid(s_R, ec, dir, Vector3.up, 0.006f, 0.036f, 0.03f, lens, 7);
                         Kit12.Sweep(b, s_R, 18);
-                        Vector3 ear = skull + new Vector3(s * 0.1f, 0.03f, 0.04f);
+                        Vector3 ear = skull + new Vector3(s * (People38.Dog ? 0.14f : 0.1f), 0.03f, 0.04f);   // PEOPLE38
                         s_R.Clear();
                         Kit12.Path(s_R, new[] { ec + new Vector3(s * 0.035f, 0f, 0.005f), ear }, 4, Vector3.up, t => new Vector2(0.004f, 0.004f), frame, true, true);
                         Kit12.Sweep(b, s_R, 6);
@@ -521,6 +524,7 @@ namespace WorldTour.World.Characters12
                     break;
                 }
             }
+            if (People38.Dog && key != "shades") b.Transform(from, skull, skull, Head38);   // PEOPLE38
             if (b.Count > from) b.Rigid(from, rig.Head);
         }
 

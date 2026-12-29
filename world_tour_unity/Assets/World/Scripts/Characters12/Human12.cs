@@ -12,7 +12,7 @@ namespace WorldTour.World.Characters12
     /// 0.4-unit head) and then scaled onto the body; hair below the chin rides on the chest bone. Every catalogue id has its own shape (<see cref="Items12"/>,
     /// <see cref="Hair12"/>, <see cref="Gear12"/>); colours and patterns stay per vertex, the save never changes.
     /// </summary>
-    public static class Human12
+    public static partial class Human12   // PEOPLE38: the new shapes are in Human38.cs
     {
         // ---------------------------------------------------------------- the rig
 
@@ -73,11 +73,14 @@ namespace WorldTour.World.Characters12
         static float Sx(int s) { return s == 0 ? -1f : 1f; }
 
         // the torso's profile, keyed by height (filled per build from the body's landmarks)
-        static readonly float[] s_TY = new float[8], s_TW = new float[8], s_TD = new float[8], s_TZ = new float[8];
+        static readonly float[] s_TY8 = new float[8], s_TW8 = new float[8], s_TD8 = new float[8], s_TZ8 = new float[8];
+        static float[] s_TY = s_TY8, s_TW = s_TW8, s_TD = s_TD8, s_TZ = s_TZ8;   // PEOPLE38: eight keys, or ten
         const float TorsoE = 0.88f;
 
         public static void TorsoKeys(Prop12 p)
         {
+            if (People38.Body) { TorsoKeys38(p); return; }   // PEOPLE38
+            s_TY = s_TY8; s_TW = s_TW8; s_TD = s_TD8; s_TZ = s_TZ8;
             float H = p.H;
             // the top key sits just above the base of the neck, narrower than the neck, so the torso's rounded cap hides inside the neck (12.1 first run: it rose round the neck like a collar)
             float[] y = { p.SeatY, p.HipY, p.WaistY, Mathf.Lerp(p.WaistY, p.ChestY, 0.55f), p.ChestY, Mathf.Lerp(p.ChestY, p.NeckBase, 0.6f), p.NeckBase - 0.014f * H, p.NeckBase + 0.004f * H };
@@ -189,6 +192,7 @@ namespace WorldTour.World.Characters12
 
         static void Torso(Build12 b, Rig rig, Items12.Top tp, Items12.Bottom bt, Mat12 top, Mat12 trim, Mat12 bot, Mat12 skin, Mat12 inner)
         {
+            if (People38.Body) { Torso38(b, rig, tp, bt, top, trim, bot, skin, inner); return; }   // PEOPLE38
             Prop12 p = rig.Pr;
             float H = rig.H;
             float y0 = p.SeatY - 0.004f * H, y1 = s_TY[7];
@@ -247,13 +251,15 @@ namespace WorldTour.World.Characters12
             s_R.Clear();
             Vector3 a = V(0, p.NeckBase - 0.03f * H, -0.004f * H), c = V(0, p.Chin + 0.25f * p.HeadH, p.HeadZ - 0.004f * H);
             Kit12.Path(s_R, new[] { a, Vector3.Lerp(a, c, 0.5f) + V(0, 0, 0.002f * H), c }, 10, Vector3.right,
-                t => { float r = Mathf.Lerp(p.NeckR * 1.12f, p.NeckR * 0.95f, t) * H; return new Vector2(r, r * 0.95f); }, skin, false, false);
+                t => { float r = Mathf.Lerp(p.NeckR * 1.12f, p.NeckR * 0.95f, t) * H * (People38.Body ? 1.07f : 1f); return new Vector2(r, r * 0.95f); }, skin, false, false);
             int from = Kit12.Sweep(b, s_R, 20);
+            NeckShade38(b, rig, from);   // PEOPLE38
             b.Skin(from, 0.012f * H, rig.Seg(rig.Chest, rig.PChest, V(0, p.NeckBase - 0.01f * H, 0)), rig.Seg(rig.Head, rig.PHead, rig.PHead + V(0, 0.4f * p.HeadH, 0)));
         }
 
         static void Arm(Build12 b, Rig rig, int s, Items12.Top tp, Mat12 skin, Mat12 top, Mat12 trim)
         {
+            if (People38.Body) { Arm38(b, rig, s, tp, skin, top, trim); return; }   // PEOPLE38
             Prop12 p = rig.Pr;
             float H = rig.H, sx = Sx(s);
             // 12.1 (CHAR12c): the arm starts under the torso's shoulder slope (it began higher and its thick start stood above the shoulder line: square shoulders)
@@ -301,6 +307,7 @@ namespace WorldTour.World.Characters12
         /// <summary>A hand: a soft palm, four fingers and a thumb (palm down in the rest pose, thumb forward), sized from the body's hand length.</summary>
         static void Hand(Build12 b, Rig rig, int s, Mat12 skin)
         {
+            if (People38.Body) { Hand38(b, rig, s, skin); return; }   // PEOPLE38
             Prop12 p = rig.Pr;
             float L = p.Hand * rig.H;
             Vector3 w = rig.PWR[s];
@@ -512,10 +519,12 @@ namespace WorldTour.World.Characters12
             bool stripe = bt.Stripe || bt.GoldStripe;
             Mat12 stripeM = bt.GoldStripe ? Mat12.Metal(Hex("#ffc533")) : Mat12.Cloth(AvatarColors.Contrast(bot.C));
             float stripeEnd = tEnd;
+            LegRings38(rig, bt, tEnd, tShaft, tKnee);   // PEOPLE38
             int from = Kit12.Sweep(b, s_R, 22, null, stripe ? (int r, float a, Vector3 q, ref Mat12 m) =>
             {
                 if (s_R[r].T < stripeEnd - 0.04f && s_R[r].T > 0.06f && Mathf.Abs(Mathf.Cos(a * 6.2831853f) - sx) < 0.06f) m = stripeM;
             } : (Kit12.PaintFn)null);
+            if (bt.Length == Items12.Leg.Full && bt.Fit != Items12.Fit.Tight) LegSeam38(b, from, Mathf.Min(tEnd, tShaft), 22);   // PEOPLE38
             b.Skin(from, 0.014f * H, rig.Seg(rig.Hips, rig.PHips, rig.PHips + V(0, 0.08f * H, 0)), rig.Seg(rig.UL[s], rig.PUL[s], rig.PLL[s]), rig.Seg(rig.LL[s], rig.PLL[s], rig.PFT[s]), rig.Seg(rig.FT[s], rig.PFT[s], rig.PTO[s]));
         }
 
@@ -524,6 +533,7 @@ namespace WorldTour.World.Characters12
 
         static void Shoe(Build12 b, Rig rig, int s, Items12.Shoe sh, Color shoeC, Color skin)
         {
+            if (People38.Body) { Shoe38(b, rig, s, sh, shoeC, skin); return; }   // PEOPLE38
             Prop12 p = rig.Pr;
             float H = rig.H;
             Vector3 f = rig.PFT[s], toe = rig.PTO[s];
@@ -1010,6 +1020,7 @@ namespace WorldTour.World.Characters12
                 if (puff > 0f) k += 0.04f * Mathf.Sin(a * 6.2831853f * 26f) * depth;
                 return k;
             });
+            if (People38.Cloth) SkirtShade38(b, from, yTop, yHem, pleats);   // PEOPLE38
             // 12.1 r4 (CHAR12d): r3 skinned the cloth by distance to the hips and both thighs, so the front between the legs followed both thighs half way and a
             // knee stepping forward came through it. Now the waist follows the hips and, down the skirt, each side follows its own thigh (the left half the left
             // thigh, blended across the middle), so the cloth over a knee always moves with that knee; the hem is wider in front and behind for the step.

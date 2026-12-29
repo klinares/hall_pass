@@ -53,7 +53,7 @@ namespace WorldTour.World.Characters12
     /// (<see cref="PostAnimate"/>: lower knee lift and step, shorter stride, softer arm swing, soles planted in the idle) and the relaxed arms.
     /// </remarks>
     [DisallowMultipleComponent]
-    public sealed class Char12Body : MonoBehaviour
+    public sealed partial class Char12Body : MonoBehaviour   // PEOPLE38: Body38.cs
     {
         public enum Kind { Human, Dog }
 
@@ -397,6 +397,7 @@ namespace WorldTour.World.Characters12
             StandTall();
             Upright();
             RelaxArms();
+            Breathe38();   // PEOPLE38
             ClothHelpers();
         }
 
@@ -712,7 +713,7 @@ namespace WorldTour.World.Characters12
                         // r5: the swing ANGLE from straight down is scaled by armSwing and kept within 26 degrees (r4 scaled the forward component, which left an
                         // arm swung far back nearly level: in the r5a WebGL stills it stuck out straight behind her)
                         float sag = Mathf.Sqrt(d.y * d.y + d.z * d.z), th = Mathf.Atan2(d.z, -d.y);
-                        float th2 = Mathf.Lerp(th, Mathf.Clamp(th * armSwing, -0.45f, 0.45f), _walkW);
+                        float th2 = Mathf.Lerp(th, Mathf.Clamp(th * Swing38, -SwingLimit38, SwingLimit38), _walkW);   // PEOPLE38
                         Vector3 want = new Vector3(d.x, -Mathf.Cos(th2) * sag, Mathf.Sin(th2) * sag);
                         u.rotation = Quaternion.FromToRotation(transform.TransformDirection(d), transform.TransformDirection(want)) * u.rotation;
                         Vector3 ud = l.position - u.position, fd = w.position - l.position;

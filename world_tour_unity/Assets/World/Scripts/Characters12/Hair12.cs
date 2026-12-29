@@ -11,7 +11,7 @@ namespace WorldTour.World.Characters12
     /// mohawk, spikes) and the new-save "straight": long, parted near the middle, down past the shoulders to mid-back, the lower part riding on her chest
     /// bone. Every hat (13) has its own shape too. Hair that would poke through a hat is tucked the way the live wardrobe does it (AvatarParts.CrownHat / TopHat).
     /// </summary>
-    public static class Hair12
+    public static partial class Hair12   // PEOPLE38: locks and strands are in Hair38.cs
     {
         static readonly List<Ring> s_R = new List<Ring>(128), s_Tmp = new List<Ring>(64);
         static Color Hex(string h) { Color c; ColorUtility.TryParseHtmlString(h, out c); return c; }
@@ -103,7 +103,8 @@ namespace WorldTour.World.Characters12
 
             if (st.Shave > 0f) { mh.C = AvatarColors.Shade(hair, 0.1f); mh.Detail = 0.3f; }
             float hatLine2 = hatLine;
-            Shell(b, rig, (phiN, phi) => Line(st, phiN, phi), (sx, phiN, phi, y) =>
+            s_ShellFrom = b.Count; s_Strands = People38.Hair && st.Shave <= 0f; if (s_Strands && kind == Kind.Long) { st.Fringe = 0f; st.Front = 0.46f; st.Part = 0.85f; } s_Part38 = st.Part;   // PEOPLE38
+            Shell(b, rig, (phiN, phi) => Line(st, phiN, phi) - (s_Strands && st.Part > 0f ? 0.26f * st.Part * Kit12.Smooth(0.01f, st.Fw, phiN) * (1f - Kit12.Smooth(st.Fw, st.Fw + 0.14f, phiN)) : 0f), (sx, phiN, phi, y) =>
             {
                 float edge = Edge(sx, 0.74f);
                 float t = R * ((st.Thick + st.Flare * Kit12.Smooth(0.15f, -0.55f, y)) * edge
@@ -113,7 +114,8 @@ namespace WorldTour.World.Characters12
                 if (st.Part > 0f && phiN < 0.5f) t *= 1f - 0.65f * st.Part * Mathf.Exp(-(phi * phi) / 0.004f) * Kit12.Smooth(0.98f, 0.55f, y);
                 if (crown && y > hatLine2 - 0.08f) t = Mathf.Lerp(t, Mathf.Min(t, 0.012f), Kit12.Smooth(hatLine2 - 0.08f, hatLine2, y));
                 return t;
-            }, mh, dark, light, 30, 72);
+            }, mh, dark, light, s_Strands ? 28 : 30, s_Strands ? 90 : 72);
+            s_Strands = false;   // PEOPLE38
 
             switch (kind)
             {
@@ -213,6 +215,7 @@ namespace WorldTour.World.Characters12
         /// </summary>
         static void LongHair(Build12 b, Human12.Rig rig, Mat12 mh, Color dark, Color light, int style)
         {
+            if (People38.Hair) { LongHair38(b, rig, mh, dark, light, style); return; }   // PEOPLE38
             bool waves = style == 2;
             Prop12 p = rig.Pr;
             float H = p.H, s = rig.HeadS;
@@ -649,9 +652,10 @@ namespace WorldTour.World.Characters12
                     Vector3 p = HeadPoint(rig, uy, th, out nn);
                     float t = tuck ? -0.01f : thick(sx, phiN, phi, uy);
                     int i = r * w + j;
-                    s_GP[i] = p + nn * t;
                     Mat12 mm = m;
                     mm.C = Color.Lerp(dark, light, Kit12.Smooth(-0.7f, 0.95f, uy));
+                    if (s_Strands && !tuck) Shell38(th, phi, sx, uy, ref t, ref mm.C);   // PEOPLE38
+                    s_GP[i] = p + nn * t;
                     s_GM[i] = mm;
                     s_GU[i] = new Vector2(th * rig.HeadR.x, sx * arc);
                 }
@@ -683,6 +687,7 @@ namespace WorldTour.World.Characters12
             }, m, true, true, 1f, null, 4);
             int from = Kit12.Sweep(b, s_R, 16);
             for (int i = from; i < b.Count; i++) b.SetColor(i, Color.Lerp(light, dark, 0.35f));
+            if (People38.Hair) Ends38(b, from, 16, 0.02f, 0.22f, 6, 3);   // PEOPLE38
             if (tie)
             {
                 Vector3 dir = (Kit12.Curve(pts, 0.06f) - pts[0]).normalized;

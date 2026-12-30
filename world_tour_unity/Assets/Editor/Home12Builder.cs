@@ -32,7 +32,7 @@ using WorldTour.World;
 using WorldTour.World.Gameplay;
 using RMB = Slice12Kit.RMB;
 
-public static class Home12Builder
+public static partial class Home12Builder
 {
     public const string ScenePath = "Assets/World/Scenes/Home12.unity";
     public const string Root = "Assets/World/Art12/Home/Room";
@@ -392,6 +392,7 @@ public static class Home12Builder
     {
         float h = t.Garden ? 2.4f : H;
         // the floor reaches under the walls (12.8 m square, top at y = 0 like the old room)
+        if (WorldTour.World.Furn40.Floors && !t.Garden) t.Floor = Floor40(t.Floor.name, t.FloorTint);   // FURN40
         var floor = k.R(t.Floor, "Floor", true);
         Box(floor, V(0, -0.06f, 0), V(12.8f, 0.12f, 12.8f), 0f);
         // the back wall, with an opening for each window; the two side walls
@@ -432,6 +433,7 @@ public static class Home12Builder
         }
         // the front kerb (the room has no south wall: she and the camera look in over it)
         Box(k.R(t.Trim, "FrontKerb", true), V(0, 0.05f, -6.1f), V(12.8f, 0.1f, 0.2f), 0.03f, null, 2);
+        if (WorldTour.World.Furn40.Walls) Mouldings40(k, t.Trim, t.Windows, t.Name != "studio");   // FURN40
         Windows(k, t);
     }
 
@@ -509,8 +511,11 @@ public static class Home12Builder
     {
         var door = k.Grp("DoorOut"); door.localPosition = V(0, 0, -5.0f);
         var mat = k.R(M.rubber, "DoorOut");
+        if (WorldTour.World.Furn40.HomeRoom) StreetMat40(k);   // FURN40
+        else {
         Box(mat, V(0, 0.018f, 0), V(3.0f, 0.036f, 1.5f), 0.015f);
         Box(k.R(M.coir, "DoorOut"), V(0, 0.03f, 0), V(2.7f, 0.036f, 1.2f), 0.012f);
+        }
         var text = ShopSign.Text(door, "OUT", V(0, 0.06f, 0), new Vector2(1.4f, 0.55f), Slice12Kit.Hex("#f7efe0"));
         Rooms37Build.Lettering(text, new Vector2(1.4f, 0.55f));   // ROOMS37
         text.transform.localRotation = Quaternion.Euler(90f, 0, 0);
@@ -568,8 +573,11 @@ public static class Home12Builder
         Box(brass, V(0.14f * into, 1.1f, 0.62f), V(0.05f, 0.2f, 0.07f), 0.02f);
         Ball(brass, V(0.2f * into, 1.1f, 0.62f), V(0.1f, 0.1f, 0.1f), null, 10);
         // a mat in front, and a sign over the door that reads from the room
+        if (WorldTour.World.Furn40.HomeRoom) DoorMat40(k, name, into);   // FURN40
+        else {
         Box(k.R(M.F(5), name), V(0.8f * into, 0.02f, 0), V(1.0f, 0.04f, 1.6f), 0.02f);
         Box(k.R(M.paintWhite, name), V(0.8f * into, 0.045f, 0), V(0.7f, 0.01f, 1.3f), 0f);
+        }
         Box(k.R(M.brass, name), V(0.1f * into, 2.78f, 0), V(0.1f, 0.62f, 2.34f), 0.03f, null, 2);
         Box(k.R(leafMat, name), V(0.15f * into, 2.78f, 0), V(0.08f, 0.52f, 2.2f), 0.03f, null, 2);
         var text = ShopSign.Text(d, DoorText[target], V(0.22f * into, 2.78f, 0), new Vector2(2.0f, 0.4f), Slice12Kit.Hex("#2b2350"), east ? 90f : -90f);
@@ -598,6 +606,8 @@ public static class Home12Builder
     static void Desk(Kit k, Theme t)
     {
         var desk = k.Grp("WritingDesk"); desk.localPosition = V(3.75f, 0, 5.5f);
+        if (WorldTour.World.Furn40.HomeRoom) Desk40(k);   // FURN40
+        else {
         var wood = k.R(M.deskWood, "WritingDesk");
         Box(wood, V(0, 0.76f, 0), V(1.4f, 0.06f, 0.7f), 0.025f, null, 2);
         Box(wood, V(0, 0.62f, 0.3f), V(1.3f, 0.2f, 0.04f), 0.015f);
@@ -613,6 +623,7 @@ public static class Home12Builder
         Cyl(k.R(M.F(3), "WritingDesk"), V(0, 0.4f, -0.75f), 0.21f, 0.06f, 18);
         Cyl(wood, V(0, 0.38f, -0.75f), 0.18f, 0.04f, 14);
         foreach (float a in new[] { 45f, 135f, 225f, 315f }) Box(wood, V(0.13f * Mathf.Cos(a * Mathf.Deg2Rad), 0.19f, -0.75f + 0.13f * Mathf.Sin(a * Mathf.Deg2Rad)), V(0.04f, 0.38f, 0.04f), 0.015f, Quaternion.Euler(Mathf.Sin(a * Mathf.Deg2Rad) * 8f, 0, -Mathf.Cos(a * Mathf.Deg2Rad) * 8f));
+        }
         var spot = new GameObject("NotebookDesk_Spot").transform; spot.SetParent(k.Space, false); spot.localPosition = V(3.75f, 0, 4.0f);
     }
 

@@ -30,7 +30,7 @@ using WorldTour.World;
 using WorldTour.World.Gameplay;
 using RMB = Slice12Kit.RMB;
 
-public static class Interior12Builder
+public static partial class Interior12Builder
 {
     public const string Root = "Assets/World/Art12/Interiors";
     const string MatDir = Root + "/Materials", MeshDir = Root + "/Meshes", TexDir = Root + "/Textures", SetDir = Root + "/Settings";
@@ -476,7 +476,8 @@ public static class Interior12Builder
     static void Pendant(Kit k, float x, float z, float y, Material shade, float range = 6.5f, float intensity = 2.2f)
     {
         Box(k.R(M.iron), V(x, (H + y + 0.3f) * 0.5f, z), V(0.014f, H - y - 0.3f, 0.014f), 0f);
-        Lathe(k.R(shade), V(x, y, z), new[] { V2(0.3f, 0f), V2(0.3f, 0f), V2(0.27f, 0.05f), V2(0.12f, 0.26f), V2(0.05f, 0.3f), V2(0.05f, 0.34f), V2(0f, 0.34f) }, 20);
+        if (WorldTour.World.Furn40.Lamps) Pendant40(k, x, z, y, shade);   // FURN40
+        else Lathe(k.R(shade), V(x, y, z), new[] { V2(0.3f, 0f), V2(0.3f, 0f), V2(0.27f, 0.05f), V2(0.12f, 0.26f), V2(0.05f, 0.3f), V2(0.05f, 0.34f), V2(0f, 0.34f) }, 20);
         Ball(k.R(M.bulb, false, null, ShadowCastingMode.Off), V(x, y + 0.04f, z), V(0.13f, 0.15f, 0.13f), null, 10);
         BakedPoint(k, V(x, y - 0.12f, z), new Color(1f, 0.8f, 0.58f), intensity, range);
     }
@@ -504,6 +505,7 @@ public static class Interior12Builder
     /// <summary>A wall shelf unit: back board, shelves, side cheeks (front faces local -z, origin on the floor at its centre front).</summary>
     static void ShelfUnit(Kit k, Vector3 at, Quaternion face, float w, float h, float d, int shelves, Material wood, Material back = null)
     {
+        if (WorldTour.World.Furn40.Shelves) { Shelf40(k, at, face, w, h, d, shelves, wood, back); return; }   // FURN40
         var o = Matrix4x4.TRS(at, face, Vector3.one);
         LBox(k.R(back ?? wood, true), o, V(0, h * 0.5f, d - 0.02f), V(w, h, 0.04f), 0.01f);
         foreach (float sx in new[] { -1f, 1f }) LBox(k.R(wood, true), o, V(sx * (w * 0.5f - 0.025f), h * 0.5f, d * 0.5f), V(0.05f, h, d), 0.012f);
@@ -578,9 +580,13 @@ public static class Interior12Builder
         return t;
     }
 
+    static Theme s_Theme40;   // FURN40
     static void Shell(Kit k, Theme t)
     {
         // floor, the walls (back and east solid, west with three clerestory windows), wainscot with raised panels, skirting, cornice, ceiling
+        s_Theme40 = t;
+        if (WorldTour.World.Furn40.Floors) t.Floor = Floor40(t.Id);   // FURN40
+        if (WorldTour.World.Furn40.Walls && (t.Id == ShopRules.Furniture || t.Id == ShopRules.Pets)) { bool same = t.BackWall == t.Walls; t.Walls = Wall40(t.Id == ShopRules.Pets ? 1 : 0, t.Id); if (same) t.BackWall = t.Walls; }   // FURN40
         Box(k.R(t.Floor, true), V(0, -0.06f, 0.1f), V(13.4f, 0.12f, 13.6f), 0f);
         Box(k.R(t.BackWall, true), V(0, H * 0.5f, WallIn + 0.15f), V(13.6f, H, 0.3f), 0f);
         Box(k.R(t.Walls, true), V(WallIn + 0.15f, H * 0.5f, 0.1f), V(0.3f, H, 13.6f), 0f);
@@ -672,23 +678,32 @@ public static class Interior12Builder
     /// <summary>The counter at the right front (where the live one stands), a till, a lamp, a plant and a few things on it, and its blocker line.</summary>
     static void Counter(Kit k, Theme t)
     {
+        if (WorldTour.World.Furn40.Counters) Counter40(k, t);   // FURN40
+        else {
         Box(k.R(t.Wainscot, true), V(4.9f, 0.5f, -2.45f), V(0.75f, 1.0f, 3.5f), 0.04f, null, 2);
         if (Rooms37.Furniture) Rooms37Build.CounterFront(k.R(t.Trim), k.R(M.brass), 4.53f, -4.1f, -0.75f);   // ROOMS37
         else for (float z = -3.9f; z <= -1.0f; z += 0.72f) Box(k.R(t.Trim), V(4.51f, 0.5f, z + 0.36f), V(0.03f, 0.7f, 0.56f), 0.01f);
         Box(k.R(M.stone, true), V(4.85f, 1.03f, -2.45f), V(0.95f, 0.06f, 3.7f), 0.02f, null, 2);
+        }
         Box(k.R(M.black), V(4.95f, 1.18f, -2.0f), V(0.42f, 0.24f, 0.4f), 0.04f, null, 2);
         Box(k.R(M.black), V(4.8f, 1.4f, -2.0f), V(0.05f, 0.24f, 0.36f), 0.02f, Quaternion.Euler(0, 0, -18f));
         Box(k.R(M.lacquer[5]), V(4.776f, 1.4f, -2.0f), V(0.01f, 0.19f, 0.3f), 0f, Quaternion.Euler(0, 0, -18f));
         Plant(k, V(4.95f, 1.06f, -3.9f), 0.9f, 3);
+        if (WorldTour.World.Furn40.Lamps) CounterLamp40(k, t);   // FURN40
+        else {
         Lathe(k.R(M.brass), V(5.0f, 1.06f, -0.95f), new[] { V2(0.08f, 0f), V2(0.08f, 0f), V2(0.02f, 0.05f), V2(0.015f, 0.4f), V2(0f, 0.4f) }, 10);
         Lathe(k.R(t.Shade == M.iron ? M.F(7) : t.Shade), V(5.0f, 1.42f, -0.95f), new[] { V2(0.16f, 0f), V2(0.16f, 0f), V2(0.1f, 0.16f), V2(0.1f, 0.16f), V2(0f, 0.16f) }, 14);
+        }
         Ball(k.R(M.bulb, false, null, ShadowCastingMode.Off), V(5.0f, 1.47f, -0.95f), V(0.08f, 0.08f, 0.08f), null, 8);
         BakedPoint(k, V(4.8f, 1.6f, -1.0f), new Color(1f, 0.8f, 0.55f), 0.8f, 3.5f);
         // paper bags under the till end
         for (int i = 0; i < 3; i++) Box(k.R(M.F(i * 4 + 1)), V(4.85f, 1.18f + 0.0f, -2.75f - i * 0.22f), V(0.3f, 0.24f, 0.16f), 0.01f, Yaw(8f * i));
         PlaceKit.BlockLine(k.Blocks, new Vector2(4.9f, -0.7f), new Vector2(4.9f, -4.0f), 0.55f);
         // a wall shelf over it with boxes and jars, and a round clock
+        if (WorldTour.World.Furn40.Shelves) WallShelf40(k);   // FURN40
+        else {
         Box(k.R(M.woodDark, true), V(6.32f, 2.55f, -2.45f), V(0.32f, 0.05f, 3.2f), 0.015f);
+        }
         var rnd = new System.Random(k.Id.Length);
         for (float z = -3.9f; z <= -1.1f; z += 0.42f)
         {
@@ -736,8 +751,11 @@ public static class Interior12Builder
     static void Mat(Kit k)
     {
         var door = new GameObject("DoorOut"); door.transform.position = V(0, 0, -5.0f);
+        if (WorldTour.World.Furn40.Rugs) Mat40(k);   // FURN40
+        else {
         Box(k.R(M.F(8)), V(0, 0.018f, -5.0f), V(3.0f, 0.036f, 1.5f), 0.015f);
         Box(k.R(M.coir), V(0, 0.03f, -5.0f), V(2.7f, 0.036f, 1.2f), 0.012f);
+        }
         var t = ShopSign.Text(door.transform, "OUT", V(0, 0.06f, 0), new Vector2(1.4f, 0.55f), Slice12Kit.Hex("#f7efe0"));
         t.transform.localRotation = Quaternion.Euler(90f, 0, 0);
         Rooms37Build.Lettering(t, new Vector2(1.4f, 0.55f));   // ROOMS37
@@ -761,8 +779,11 @@ public static class Interior12Builder
         }
         Ball(g, V(x, cy + h * 0.5f + 0.1f, 6.4f), V(0.5f, 0.3f, 0.12f), null, 12);
         Ball(g, V(x, cy + h * 0.5f + 0.27f, 6.4f), V(0.16f, 0.16f, 0.12f), null, 10);
+        if (WorldTour.World.Furn40.Rugs) RoundRug40(k, M.F(3), M.F(7), V(x, 0, 3.4f), 0.8f, 0.016f);   // FURN40
+        else {
         Cyl(k.R(M.F(3)), V(x, 0.005f, 3.4f), 0.75f, 0.02f, 28);
         Ring(k.R(M.F(7)), V(x, 0.02f, 3.4f), Quaternion.identity, 0.75f, 0.03f, 28, 6);
+        }
         Sconce(k, V(x - w * 0.5f - 0.45f, 2.3f, 6.45f), Quaternion.identity);
         Sconce(k, V(x + w * 0.5f + 0.45f, 2.3f, 6.45f), Quaternion.identity);
         PlaceKit.BlockLine(k.Blocks, new Vector2(x - 1.3f, 6.0f), new Vector2(x + 1.3f, 6.0f), 0.3f);
@@ -778,9 +799,12 @@ public static class Interior12Builder
     /// <summary>The round display stand ("Preview" at its top, its "Stand" beside it), as the live one but in wood and brass.</summary>
     static void PreviewStand(Kit k, Vector3 at)
     {
+        if (WorldTour.World.Furn40.Layout) Stand40(k, at);   // FURN40
+        else {
         Lathe(k.R(M.woodDark, true), at, new[] { V2(0, 0), V2(1.2f, 0), V2(1.2f, 0), V2(1.2f, 0.16f), V2(1.15f, 0.2f), V2(1.15f, 0.2f), V2(0, 0.2f) }, 40);
         Ring(k.R(M.brass), at + V(0, 0.2f, 0), Quaternion.identity, 1.13f, 0.025f, 40, 6);
         Cyl(k.R(M.F(1)), at + V(0, 0.2f, 0), 1.08f, 0.02f, 40);
+        }
         var prev = new GameObject("Preview"); prev.transform.position = at + V(0, 0.24f, 0);
         var s = new GameObject("Stand"); s.transform.SetParent(prev.transform, false); s.transform.position = at + V(-2.0f, 0, -0.6f);
         PlaceKit.Block(k.Blocks, at.x, at.z, 1.25f);
@@ -874,7 +898,10 @@ public static class Interior12Builder
         PlaceKit.BlockLine(k.Blocks, new Vector2(-6.0f, 6.0f), new Vector2(-3.8f, 6.0f), 0.3f);
 
         RackEmpty(k, AvatarCatalogue.Hair, V(-2.55f, 0, 6.2f), V(-2.55f, 0, 4.4f));
+        if (WorldTour.World.Furn40.Shelves) Display40(k, V(-2.55f, 0.45f, 6.25f), 2.3f, 0.9f, 0.45f, 3);   // FURN40
+        else {
         Box(k.R(M.paintWhite, true), V(-2.55f, 0.45f, 6.25f), V(2.3f, 0.9f, 0.45f), 0.03f, null, 2);
+        }
         for (int i = 0; i < 3; i++) Box(k.R(M.gold), V(-3.25f + i * 0.7f, 0.65f, 6.02f), V(0.16f, 0.03f, 0.03f), 0.01f);
         Box(k.R(M.woodPale, true), V(-2.55f, 1.7f, 6.4f), V(2.3f, 0.04f, 0.3f), 0.01f);
         Material[] hair = { M.hairDark, M.hairBlonde, M.hairRed, M.hairBrown };
@@ -892,7 +919,10 @@ public static class Interior12Builder
         PlaceKit.BlockLine(k.Blocks, new Vector2(-3.8f, 6.0f), new Vector2(-1.3f, 6.0f), 0.3f);
 
         RackEmpty(k, AvatarCatalogue.Glasses, V(3.0f, 0, 6.2f), V(3.0f, 0, 4.4f));
+        if (WorldTour.World.Furn40.Shelves) Display40(k, V(3.0f, 0.42f, 6.2f), 2.2f, 0.84f, 0.55f, 3);   // FURN40
+        else {
         Box(k.R(M.paintWhite, true), V(3.0f, 0.42f, 6.2f), V(2.2f, 0.84f, 0.55f), 0.03f, null, 2);
+        }
         Box(k.R(M.glass), V(3.0f, 1.25f, 6.2f), V(2.1f, 0.8f, 0.5f), 0f);
         Box(k.R(M.woodPale), V(3.0f, 1.66f, 6.2f), V(2.2f, 0.04f, 0.55f), 0.01f);
         foreach (float y in new[] { 0.86f, 1.22f })
@@ -915,7 +945,10 @@ public static class Interior12Builder
             Box(bm, V(x, 1.75f, 6.25f), V(0.36f, 0.32f, 0.14f), 0.05f, null, 2);
             Ring(bm, V(x, 2.0f, 6.25f), Quaternion.Euler(90f, 0, 0), 0.14f, 0.012f, 16, 4);
         }
+        if (WorldTour.World.Furn40.Showroom) Pouffe40(k, V(5.15f, 0.25f, 5.95f), 1.5f, 0.5f, 0.6f, M.F(1));   // FURN40
+        else {
         Box(k.R(M.F(1), true), V(5.15f, 0.25f, 5.95f), V(1.5f, 0.5f, 0.6f), 0.12f, null, 2);
+        }
         for (int i = 0; i < 3; i++) Box(k.R(M.F(i * 2 + 5)), V(4.7f + i * 0.45f, 0.65f, 6.0f), V(0.34f, 0.3f, 0.16f), 0.05f, Yaw(-8f + i * 9f), 2);
         PlaceKit.BlockLine(k.Blocks, new Vector2(4.2f, 6.0f), new Vector2(6.0f, 6.0f), 0.3f);
 
@@ -967,7 +1000,10 @@ public static class Interior12Builder
 
         // front left: two fitting rooms with curtains (one drawn, one open with a stool and a mirror inside)
         var part = k.R(M.paintWhite, true);
+        if (WorldTour.World.Furn40.Layout) Fitting40(k, s_Theme40);   // FURN40
+        else {
         foreach (float z in new[] { -6.0f, -4.2f, -2.4f }) Box(part, V(-5.45f, 1.3f, z), V(2.1f, 2.6f, 0.08f), 0.02f);
+        }
         Box(k.R(M.F(1), true), V(-4.42f, 2.68f, -4.2f), V(0.1f, 0.3f, 3.7f), 0.03f);
         Box(k.R(M.gold), V(-4.36f, 2.68f, -4.2f), V(0.03f, 0.2f, 3.5f), 0.01f);
         Cyl(k.R(M.brass), V(-4.45f, 2.5f, -5.95f), 0.018f, 3.5f, 8, Quaternion.Euler(-90f, 0, 0));
@@ -988,14 +1024,18 @@ public static class Interior12Builder
         for (int i = 0; i < 3; i++) Lathe(k.R(M.F(i * 3 + 1)), V(5.3f + (i == 2 ? 0.1f : 0f), 0.8f + i * 0.0f + (i == 2 ? 0.3f : 0f), -6.3f + (i == 1 ? 0.35f : 0f)), new[] { V2(0, 0), V2(0.2f, 0), V2(0.2f, 0.28f), V2(0.21f, 0.3f), V2(0f, 0.3f) }, 18);
         Plant(k, V(6.0f, 0.8f, -6.2f), 1.4f, 11, true);
         // middle: a big rug with a border; corners: tall plants; upper walls: fashion prints
+        if (WorldTour.World.Furn40.Rugs) Rug40(k, M.F(7), M.F(1), 0.1f, 0.4f, 6.4f, 4.6f);   // FURN40
+        else {
         Box(k.R(M.F(7), true), V(0.1f, 0.012f, 0.4f), V(6.4f, 0.024f, 4.6f), 0.01f);
         Box(k.R(M.F(1), true), V(0.1f, 0.016f, 0.4f), V(5.8f, 0.024f, 4.0f), 0.01f);
+        }
         Plant(k, V(4.2f, 0, -5.1f), 1.6f, 4, true); PlaceKit.Block(k.Blocks, 4.2f, -5.1f, 0.4f);
         Frame(k, V(-4.7f, 3.4f, 6.46f), Quaternion.identity, 1.0f, 0.75f, 2, M.gold);
         Frame(k, V(4.9f, 3.4f, 6.46f), Quaternion.identity, 1.0f, 0.75f, 5, M.gold);
         Frame(k, V(6.44f, 3.2f, 1.0f), FaceWest, 1.1f, 0.8f, 8, M.gold);
         Frame(k, V(6.44f, 3.2f, 3.6f), FaceWest, 0.8f, 1.0f, 3, M.gold);
         Sconce(k, V(6.45f, 2.6f, -4.9f), FaceWest);
+        if (WorldTour.World.Furn40.Layout || WorldTour.World.Furn40.Walls) BoutiqueRoom40(k, s_Theme40);   // FURN40
     }
 
     /// <summary>A dress on a hanger: a fitted bodice and a flared skirt (a lathe flattened front to back), hanging from <paramref name="top"/>.</summary>
@@ -1009,6 +1049,7 @@ public static class Interior12Builder
 
     static void Mannequin(Kit k, Vector3 at, Material dress)
     {
+        if (WorldTour.World.Furn40.Layout) { Mannequin40(k, at, dress); return; }   // FURN40
         Cyl(k.R(M.iron), at, 0.18f, 0.02f, 16);
         Cyl(k.R(M.brass), at, 0.015f, 0.75f, 6);
         var prof = new[] { V2(0, 0), V2(0.32f, 0), V2(0.32f, 0.02f), V2(0.22f, 0.38f), V2(0.13f, 0.66f), V2(0.12f, 0.74f), V2(0.16f, 0.9f), V2(0.15f, 1.0f), V2(0.06f, 1.05f), V2(0f, 1.05f) };
@@ -1024,23 +1065,29 @@ public static class Interior12Builder
         // the back row: five room vignettes (wall colour, a picture, a plinth with its rug and a piece), positions and stands as the live displays
         string[] walls = { "#c9dbe8", "#f2d3d8", "#e8dcb8", "#cfe3c6", "#ddd2ec" };
         var keys = new[] { HomeCatalogue.Seating, HomeCatalogue.Beds, HomeCatalogue.Shelves, HomeCatalogue.Tables, HomeCatalogue.Lamps };
-        for (int i = 0; i < 5; i++)
+        if (WorldTour.World.Furn40.Layout) Showroom40(k, s_Theme40, keys);   // FURN40
+        else for (int i = 0; i < 5; i++)
         {
             float x = -4.8f + i * 2.4f;
             Plinth(k, keys[i], V(x, 0, 5.0f), V(x, 0, 3.3f), new Vector2(2.0f, 1.3f), i * 2 + 1);
             var wall = Paint("i12_vignette_" + i, walls[i], 0.3f);
+            if (WorldTour.World.Furn40.Showroom) Vignette40(k, wall, x);   // FURN40
+            else {
             Box(k.R(wall, true), V(x, 1.45f, 6.44f), V(2.25f, 2.9f, 0.06f), 0.01f);
             Box(k.R(M.paintWhite, true), V(x, 2.94f, 6.42f), V(2.3f, 0.08f, 0.1f), 0.02f);
+            }
             if (i != 2) Frame(k, V(x, 2.35f, 6.4f), Quaternion.identity, 0.8f, 0.6f, i * 3 + 2, M.woodDark);
         }
         Sofa(k, V(-4.8f, 0.17f, 5.05f), Quaternion.identity, M.F(10), 1.8f);
         Bed(k, V(-2.4f, 0.17f, 5.0f));
         Bookcase(k, V(0f, 0.17f, 5.45f));
-        Lathe(k.R(M.wood), V(2.4f, 0.17f, 5.0f), new[] { V2(0.18f, 0), V2(0.18f, 0), V2(0.05f, 0.08f), V2(0.05f, 0.68f), V2(0.45f, 0.7f), V2(0.45f, 0.75f), V2(0f, 0.76f) }, 24);
+        if (WorldTour.World.Furn40.Showroom) RoundTable40(k, V(2.4f, 0.17f, 5.0f));   // FURN40
+        else Lathe(k.R(M.wood), V(2.4f, 0.17f, 5.0f), new[] { V2(0.18f, 0), V2(0.18f, 0), V2(0.05f, 0.08f), V2(0.05f, 0.68f), V2(0.45f, 0.7f), V2(0.45f, 0.75f), V2(0f, 0.76f) }, 24);
         foreach (float s in new[] { -1f, 1f }) Chair(k, V(2.4f + s * 0.72f, 0.17f, 5.0f), Yaw(s > 0 ? -90f : 90f), M.wood, M.F(3));
         Lathe(k.R(M.ceramic), V(2.4f, 0.93f, 5.0f), new[] { V2(0, 0), V2(0.06f, 0), V2(0.08f, 0.1f), V2(0.04f, 0.2f), V2(0.05f, 0.24f), V2(0f, 0.24f) }, 12);
         FloorLamp(k, V(4.25f, 0.17f, 5.2f), M.F(7));
-        Box(k.R(M.wood), V(5.1f, 0.47f, 5.0f), V(0.6f, 0.6f, 0.5f), 0.03f, null, 2);
+        if (WorldTour.World.Furn40.Showroom) Cabinet40(k, V(5.1f, 0.47f, 5.0f), 0.62f, 0.6f, 0.5f, 1);   // FURN40
+        else Box(k.R(M.wood), V(5.1f, 0.47f, 5.0f), V(0.6f, 0.6f, 0.5f), 0.03f, null, 2);
         TableLamp(k, V(5.1f, 0.77f, 5.0f), M.F(3));
         // the left side: plants, rugs (and one hanging), posters on the wall
         Plinth(k, HomeCatalogue.Plants, V(-5.3f, 0, 2.0f), V(-3.6f, 0, 2.0f), new Vector2(1.3f, 1.8f), 9);
@@ -1068,14 +1115,20 @@ public static class Interior12Builder
         DogHouse(k, V(5.35f, 0.17f, 0.5f), FaceWest, 0.9f);
         // the turning stand, the entrance rug, the shop window (an armchair corner, a sideboard), plants, clocks
         PreviewStand(k, V(0f, 0, 1.1f));
+        if (WorldTour.World.Furn40.Rugs) Rug40(k, M.F(8), M.F(3), 0f, -2.6f, 5.0f, 2.6f);   // FURN40
+        else {
         Box(k.R(M.F(8), true), V(0f, 0.012f, -2.6f), V(5.0f, 0.024f, 2.6f), 0.01f);
         Box(k.R(M.F(3), true), V(0f, 0.016f, -2.6f), V(4.6f, 0.024f, 2.2f), 0.01f);
+        }
         Chair(k, V(-4.6f, 0.8f, -6.3f), Yaw(200f), M.woodDark, M.F(6), true);
         Lathe(k.R(M.wood), V(-3.6f, 0.8f, -6.3f), new[] { V2(0.1f, 0), V2(0.1f, 0), V2(0.03f, 0.04f), V2(0.03f, 0.5f), V2(0.25f, 0.52f), V2(0.25f, 0.56f), V2(0f, 0.56f) }, 18);
         TableLamp(k, V(-3.6f, 1.36f, -6.3f), M.F(7));
         Plant(k, V(-5.8f, 0.8f, -6.2f), 1.1f, 8, true);
+        if (WorldTour.World.Furn40.Showroom) Cabinet40(k, V(3.9f, 1.15f, -6.3f), 2.0f, 0.7f, 0.5f, 3);   // FURN40
+        else {
         Box(k.R(M.wood), V(3.9f, 1.15f, -6.3f), V(2.0f, 0.7f, 0.5f), 0.03f, null, 2);
         for (int i = 0; i < 3; i++) Box(k.R(M.woodDark), V(3.25f + i * 0.65f, 1.15f, -6.04f), V(0.58f, 0.6f, 0.02f), 0.01f);
+        }
         Lathe(k.R(M.ceramic), V(3.4f, 1.5f, -6.3f), new[] { V2(0, 0), V2(0.08f, 0), V2(0.12f, 0.16f), V2(0.05f, 0.32f), V2(0.07f, 0.36f), V2(0f, 0.36f) }, 14);
         Plant(k, V(4.5f, 1.5f, -6.3f), 0.8f, 9);
         Plant(k, V(4.3f, 0, -5.2f), 1.5f, 10, true); PlaceKit.Block(k.Blocks, 4.3f, -5.2f, 0.4f);
@@ -1086,6 +1139,7 @@ public static class Interior12Builder
             Ring(k.R(i == 1 ? M.brass : M.woodDark), V(6.43f, 3.3f, z), Quaternion.Euler(0, 0, 90f), r, 0.025f, 20, 5);
         }
         Sconce(k, V(-6.45f, 2.3f, 1.3f), FaceEast);
+        if (WorldTour.World.Furn40.Layout || WorldTour.World.Furn40.Walls) FurnitureRoom40(k, s_Theme40);   // FURN40
         HomeStockOf(HomeCatalogue.Seating, HomeCatalogue.Tables, HomeCatalogue.Beds, HomeCatalogue.Lamps, HomeCatalogue.Plants,
             HomeCatalogue.Rugs, HomeCatalogue.Posters, HomeCatalogue.Shelves, HomeCatalogue.Riff, HomeCatalogue.Decor);
     }
@@ -1094,6 +1148,8 @@ public static class Interior12Builder
     static void Plinth(Kit k, string key, Vector3 at, Vector3 stand, Vector2 size, int rug)
     {
         RackEmpty(k, key, at, stand);
+        if (WorldTour.World.Furn40.Layout && s_Theme40.Id == ShopRules.Furniture) { PlaceKit.Block(k.Blocks, at.x, at.z, Mathf.Max(size.x, size.y) * 0.5f + 0.1f); return; }   // FURN40
+        if (WorldTour.World.Furn40.Showroom) { Plinth40(k, at, size, rug); PlaceKit.Block(k.Blocks, at.x, at.z, Mathf.Max(size.x, size.y) * 0.5f + 0.1f); return; }   // FURN40
         Box(k.R(M.woodDark, true), at + V(0, 0.07f, 0), V(size.x + 0.12f, 0.14f, size.y + 0.12f), 0.03f, null, 2);
         Box(k.R(M.brass), at + V(0, 0.145f, 0), V(size.x + 0.14f, 0.012f, size.y + 0.14f), 0f);
         Box(k.R(M.F(rug)), at + V(0, 0.16f, 0), V(size.x - 0.1f, 0.02f, size.y - 0.1f), 0.008f);
@@ -1102,6 +1158,7 @@ public static class Interior12Builder
 
     static void Sofa(Kit k, Vector3 at, Quaternion face, Material fab, float w)
     {
+        if (WorldTour.World.Furn40.Showroom) { Sofa40(k, at, face, fab, w); return; }   // FURN40
         var o = Matrix4x4.TRS(at, face, Vector3.one);
         var f = k.R(fab);
         LBox(f, o, V(0, 0.25f, 0), V(w, 0.26f, 0.85f), 0.07f, null, 2);
@@ -1115,6 +1172,7 @@ public static class Interior12Builder
 
     static void Bed(Kit k, Vector3 at)
     {
+        if (WorldTour.World.Furn40.Showroom) { Bed40(k, at); return; }   // FURN40
         LBox(k.R(M.wood), Matrix4x4.Translate(at), V(0, 0.16f, 0), V(1.85f, 0.22f, 1.15f), 0.03f, null, 2);
         Box(k.R(M.wood), at + V(-0.95f, 0.55f, 0), V(0.08f, 1.0f, 1.2f), 0.03f, null, 2);
         Box(k.R(M.paintWhite), at + V(0.02f, 0.34f, 0), V(1.75f, 0.16f, 1.08f), 0.06f, null, 2);
@@ -1143,6 +1201,7 @@ public static class Interior12Builder
 
     static void Chair(Kit k, Vector3 at, Quaternion face, Material wood, Material seat, bool arm = false)
     {
+        if (WorldTour.World.Furn40.Showroom) { Chair40(k, at, face, wood, seat, arm); return; }   // FURN40
         var o = Matrix4x4.TRS(at, face, Vector3.one);
         foreach (float sx in new[] { -1f, 1f }) foreach (float sz in new[] { -1f, 1f }) LBox(k.R(wood), o, V(sx * 0.2f, 0.22f, sz * 0.2f), V(0.045f, 0.44f, 0.045f), 0.012f);
         LBox(k.R(seat), o, V(0, 0.47f, 0), V(arm ? 0.62f : 0.48f, 0.1f, 0.48f), 0.04f, null, 2);
@@ -1152,6 +1211,7 @@ public static class Interior12Builder
 
     static void FloorLamp(Kit k, Vector3 at, Material shade)
     {
+        if (WorldTour.World.Furn40.Showroom) { FloorLamp40(k, at, shade); BakedPoint(k, at + V(0, 1.35f, 0), new Color(1f, 0.82f, 0.58f), 1.0f, 3.5f); return; }   // FURN40
         Cyl(k.R(M.brass), at, 0.16f, 0.03f, 16);
         Cyl(k.R(M.brass), at, 0.015f, 1.5f, 6);
         Lathe(k.R(shade), at + V(0, 1.42f, 0), new[] { V2(0.26f, 0), V2(0.26f, 0), V2(0.18f, 0.3f), V2(0.18f, 0.3f), V2(0f, 0.3f) }, 18);
@@ -1161,6 +1221,7 @@ public static class Interior12Builder
 
     static void TableLamp(Kit k, Vector3 at, Material shade)
     {
+        if (WorldTour.World.Furn40.Showroom) { TableLamp40(k, at, shade); BakedPoint(k, at + V(0, 0.25f, 0), new Color(1f, 0.82f, 0.58f), 0.6f, 2.5f); return; }   // FURN40
         Lathe(k.R(M.ceramic), at, new[] { V2(0, 0), V2(0.07f, 0), V2(0.1f, 0.12f), V2(0.03f, 0.24f), V2(0f, 0.24f) }, 12);
         Lathe(k.R(shade), at + V(0, 0.24f, 0), new[] { V2(0.17f, 0), V2(0.17f, 0), V2(0.11f, 0.2f), V2(0.11f, 0.2f), V2(0f, 0.2f) }, 16);
         BakedPoint(k, at + V(0, 0.25f, 0), new Color(1f, 0.82f, 0.58f), 0.6f, 2.5f);
@@ -1168,6 +1229,7 @@ public static class Interior12Builder
 
     static void DogHouse(Kit k, Vector3 at, Quaternion face, float s)
     {
+        if (WorldTour.World.Furn40.Layout) { DogHouse40(k, at, face, s); return; }   // FURN40
         var o = Matrix4x4.TRS(at, face, Vector3.one * s);
         LBox(k.R(M.lacquer[0]), o, V(0, 0.35f, 0), V(0.9f, 0.7f, 0.9f), 0.03f, null, 2);
         LBox(k.R(M.black), o, V(0, 0.27f, -0.452f), V(0.36f, 0.46f, 0.01f), 0.01f);
@@ -1203,8 +1265,11 @@ public static class Interior12Builder
         Frame(k, V(-5.85f, 2.75f, 6.46f), Quaternion.identity, 0.5f, 0.6f, 2, M.brass);
         // the small stage (right back) with its curtain, truss, lights, mic, amps; the live Rack_stage and blockers
         RackEmpty(k, "stage", V(3.6f, 0, 4.9f), V(3.6f, 0, 3.0f));
+        if (WorldTour.World.Furn40.Layout) Stage40(k);   // FURN40
+        else {
         Box(k.R(M.woodDark, true), V(3.6f, 0.15f, 5.2f), V(4.4f, 0.3f, 2.4f), 0.03f, null, 2);
         Box(k.R(M.brass), V(3.6f, 0.29f, 4.0f), V(4.4f, 0.03f, 0.05f), 0.01f);
+        }
         var velvet = Pbr("i12_velvet", "linen", Slice12Kit.Hex("#8c2234"), 0.4f, 1.1f, 0.5f);
         Curtain(k.R(velvet), V(1.35f, 3.6f, 6.35f), V(5.85f, 3.6f, 6.35f), 3.3f, 0.07f, 9f);
         var truss = k.R(M.iron);
@@ -1258,10 +1323,14 @@ public static class Interior12Builder
         Plant(k, V(5.5f, 0.8f, -6.25f), 1.2f, 6, true);
         // the turning stand, a rug in the middle, a bench, a tall plant by the counter
         PreviewStand(k, V(2.6f, 0, 1.0f));
+        if (WorldTour.World.Furn40.Rugs) Rug40(k, M.F(8), M.F(6), -1.2f, 0f, 3.6f, 5.0f);   // FURN40
+        else {
         Box(k.R(M.F(8), true), V(-1.2f, 0.012f, 0.0f), V(3.6f, 0.024f, 5.0f), 0.01f);
         Box(k.R(M.F(6), true), V(-1.2f, 0.016f, 0.0f), V(3.2f, 0.024f, 4.6f), 0.01f);
+        }
         Plant(k, V(4.3f, 0, -5.1f), 1.5f, 12, true); PlaceKit.Block(k.Blocks, 4.3f, -5.1f, 0.4f);
         Sconce(k, V(-6.45f, 2.6f, -2.0f), FaceEast);
+        if (WorldTour.World.Furn40.Layout || WorldTour.World.Furn40.Walls) MusicRoom40(k, s_Theme40);   // FURN40
         HomeStockOf(HomeCatalogue.Stage);
     }
 
@@ -1292,6 +1361,7 @@ public static class Interior12Builder
 
     static void Drums(Kit k, Vector3 at)
     {
+        if (WorldTour.World.Furn40.Layout) { Drums40(k, at); return; }   // FURN40
         Cyl(k.R(M.F(8), true), at + V(0, 0, 0), 1.05f, 0.02f, 32);
         Cyl(k.R(M.lacquer[0]), at + V(0, 0.3f, -0.2f), 0.28f, 0.42f, 20, Quaternion.Euler(90f, 0, 0));
         Cyl(k.R(M.paintWhite), at + V(0, 0.3f, -0.21f), 0.26f, 0.01f, 20, Quaternion.Euler(90f, 0, 0));
@@ -1344,8 +1414,11 @@ public static class Interior12Builder
         Frame(k, V(4.8f, 2.4f, 6.46f), Quaternion.identity, 0.7f, 0.85f, 10);
         // the fish tank on its cabinet (back left, the live tank's blocker)
         Vector3 tk = V(-4.4f, 0, 5.75f);
+        if (WorldTour.World.Furn40.Showroom) Cabinet40(k, tk + V(0, 0.4f, 0), 1.7f, 0.8f, 0.65f, 2, true);   // FURN40
+        else {
         Box(k.R(M.wood, true), tk + V(0, 0.4f, 0), V(1.7f, 0.8f, 0.65f), 0.03f, null, 2);
         for (int i = 0; i < 2; i++) Box(k.R(M.woodDark), tk + V(-0.4f + i * 0.8f, 0.4f, -0.33f), V(0.74f, 0.66f, 0.02f), 0.01f);
+        }
         Box(k.R(M.F(7)), tk + V(0, 0.86f, 0), V(1.56f, 0.06f, 0.55f), 0.01f);
         Box(k.R(M.water), tk + V(0, 1.22f, 0), V(1.5f, 0.66f, 0.5f), 0f);
         Box(k.R(M.glass), tk + V(0, 1.25f, 0), V(1.58f, 0.74f, 0.58f), 0f);
@@ -1382,9 +1455,12 @@ public static class Interior12Builder
         SleepingCat(k, ct + V(0.15f, 1.6f * catH + 0.03f, 0.15f), Yaw(60f), 0.7f, M.F(11));
         PlaceKit.Block(k.Blocks, ct.x, ct.z, 0.5f);
         // the round rug, the shop window (plush toys, baskets, a cat bed and a big paw print), a tall plant, the turning stand
+        if (WorldTour.World.Furn40.Rugs) RoundRug40(k, M.F(3), M.F(7), V(-1.0f, 0, -0.6f), 1.55f, 0.012f, true);   // FURN40
+        else {
         Cyl(k.R(M.F(3), true), V(-1.0f, 0, -0.6f), 1.5f, 0.02f, 40);
         Ring(k.R(M.F(7)), V(-1.0f, 0.02f, -0.6f), Quaternion.identity, 1.45f, 0.04f, 40, 6);
-        Paw(k, V(-1.0f, 0.03f, -0.6f), M.F(7), 0.8f);
+        }
+        if (!WorldTour.World.Furn40.Floors) Paw(k, V(-1.0f, 0.03f, -0.6f), M.F(7), 0.8f);   // FURN40
         for (int i = 0; i < 3; i++) Lathe(k.R(M.coir), V(-5.6f + i * 0.8f, 0.8f, -6.25f), new[] { V2(0, 0), V2(0.2f, 0), V2(0.24f, 0.22f), V2(0.22f, 0.22f), V2(0f, 0.05f) }, 16);
         for (int i = 0; i < 3; i++) Ball(k.R(M.F(i * 4 + 1)), V(-5.6f + i * 0.8f, 1.12f, -6.25f), V(0.26f, 0.26f, 0.26f), null, 12);
         DogBed(k, V(-2.85f, 0.8f, -6.3f), 0.32f, M.F(0), M.F(7));
@@ -1397,6 +1473,7 @@ public static class Interior12Builder
         PreviewStand(k, V(2.6f, 0, 1.0f));
         Frame(k, V(-6.44f, 2.5f, -1.9f), FaceEast, 0.8f, 0.6f, 9);
         Sconce(k, V(-6.45f, 2.3f, -5.1f), FaceEast);
+        if (WorldTour.World.Furn40.Layout || WorldTour.World.Furn40.Walls) PetsRoom40(k, s_Theme40);   // FURN40
         HomeStockOf(HomeCatalogue.Riff);
     }
 

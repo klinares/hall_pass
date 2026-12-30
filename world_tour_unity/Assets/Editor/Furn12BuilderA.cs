@@ -22,7 +22,7 @@ using WorldTour.Core.Meta;
 using WorldTour.World.Art12.HomeFurnA;
 using RMB = Slice12Kit.RMB;
 
-public static class Furn12BuilderA
+public static partial class Furn12BuilderA
 {
     public const string Root = "Assets/World/Art12/Home/Furniture";
     public const string ResDir = Root + "/Resources/Furn12", ADir = Root + "/A", MatDir = ADir + "/Materials", MeshDir = ADir + "/Meshes";
@@ -339,6 +339,7 @@ public static class Furn12BuilderA
 
     static void Sofa()
     {
+        if (WorldTour.World.Furn40.HomePieces) { Sofa40(); return; }   // FURN40
         Bx(M.teal, V(0, 0.27f, 0.02f), V(1.94f, 0.22f, 0.9f), 0.05f);
         foreach (float sx in new[] { -1f, 1f }) Bx(M.teal, V(sx * 0.86f, 0.42f, 0f), V(0.22f, 0.52f, 0.96f), 0.09f, 3);
         Bx(M.teal, V(0, 0.56f, 0.4f), V(1.94f, 0.66f, 0.2f), 0.09f, 3);
@@ -354,6 +355,7 @@ public static class Furn12BuilderA
 
     static void Armchair()
     {
+        if (WorldTour.World.Furn40.HomePieces) { Armchair40(); return; }   // FURN40
         Bx(M.coral, V(0, 0.27f, 0.02f), V(0.92f, 0.22f, 0.88f), 0.05f);
         foreach (float sx in new[] { -1f, 1f }) Bx(M.coral, V(sx * 0.39f, 0.42f, 0f), V(0.18f, 0.5f, 0.92f), 0.08f, 3);
         Bx(M.coral, V(0, 0.56f, 0.38f), V(0.92f, 0.66f, 0.2f), 0.09f, 3);
@@ -365,6 +367,7 @@ public static class Furn12BuilderA
 
     static void Chair()
     {
+        if (WorldTour.World.Furn40.HomePieces) { Chair40(); return; }   // FURN40
         foreach (float sx in new[] { -1f, 1f })
         {
             Rod(M.oak, V(sx * 0.18f, 0f, -0.18f), V(sx * 0.18f, 0.46f, -0.18f), 0.014f, 0.019f);
@@ -382,6 +385,7 @@ public static class Furn12BuilderA
 
     static void Bench()
     {
+        if (WorldTour.World.Furn40.HomePieces) { Bench40(); return; }   // FURN40
         foreach (float z in new[] { -0.14f, 0f, 0.14f }) Bx(M.oak, V(0, 0.44f, z), V(1.46f, 0.035f, 0.125f), 0.012f);
         foreach (float sx in new[] { -1f, 1f })
         {
@@ -398,6 +402,7 @@ public static class Furn12BuilderA
 
     static void Beanbag()
     {
+        if (WorldTour.World.Furn40.HomePieces) { Beanbag40(); return; }   // FURN40
         int a = P.B.VertexCount;
         Ball(M.rose, V(0, 0.285f, 0), V(0.96f, 0.56f, 0.96f), 22);
         P.B.Lumps(a, 0.014f, 9f, 3.1f);
@@ -410,6 +415,7 @@ public static class Furn12BuilderA
 
     static void Stool()
     {
+        if (WorldTour.World.Furn40.HomePieces) { Stool40(); return; }   // FURN40
         Lt(M.mustard, V(0, 0.5f, 0), new[] { V2(0, 0), V2(0.19f, 0), V2(0.215f, 0.015f), V2(0.215f, 0.045f), V2(0.19f, 0.07f), V2(0.1f, 0.079f), V2(0, 0.08f) }, 20);
         Cy(M.oak, V(0, 0.46f, 0), 0.19f, 0.04f, 20);
         for (int i = 0; i < 4; i++)
@@ -424,6 +430,7 @@ public static class Furn12BuilderA
 
     static void TableLow()
     {
+        if (WorldTour.World.Furn40.HomePieces) { TableLow40(); return; }   // FURN40
         Bx(M.oak, V(0, 0.455f, 0), V(1.46f, 0.05f, 0.96f), 0.02f);
         Bx(M.pale, V(0, 0.16f, 0), V(1.3f, 0.025f, 0.8f), 0.01f, 1);
         foreach (float sx in new[] { -1f, 1f }) foreach (float sz in new[] { -1f, 1f })
@@ -435,6 +442,7 @@ public static class Furn12BuilderA
 
     static void TableRound()
     {
+        if (WorldTour.World.Furn40.HomePieces) { TableRound40(); return; }   // FURN40
         Lt(M.oak, V(0, 0.84f, 0), new[] { V2(0, 0), V2(0.455f, 0), V2(0.48f, 0.013f), V2(0.48f, 0.037f), V2(0.455f, 0.05f), V2(0, 0.05f) }, 32);
         Cy(M.walnut, V(0, 0.8f, 0), 0.2f, 0.045f, 20);
         Lt(M.walnut, V(0, 0, 0), new[] { V2(0, 0), V2(0.3f, 0), V2(0.31f, 0.012f), V2(0.3f, 0.026f), V2(0.2f, 0.05f), V2(0.07f, 0.09f), V2(0.055f, 0.2f), V2(0.07f, 0.45f), V2(0.085f, 0.68f), V2(0.13f, 0.79f), V2(0, 0.8f) }, 22);
@@ -443,6 +451,7 @@ public static class Furn12BuilderA
 
     static void Desk()
     {
+        if (WorldTour.World.Furn40.HomePieces) { Desk40(); return; }   // FURN40
         Bx(M.oak, V(0, 0.745f, 0), V(1.96f, 0.045f, 0.96f), 0.016f);
         Bx(M.oak, V(-0.7f, 0.375f, 0f), V(0.5f, 0.72f, 0.88f), 0.016f);
         for (int i = 0; i < 3; i++)
@@ -462,6 +471,7 @@ public static class Furn12BuilderA
 
     static void TableDining()
     {
+        if (WorldTour.World.Furn40.HomePieces) { TableDining40(); return; }   // FURN40
         Bx(M.oak, V(0, 0.775f, 0), V(1.96f, 0.05f, 1.46f), 0.02f);
         Bx(M.walnut, V(0, 0.715f, 0), V(1.76f, 0.07f, 1.26f), 0.012f, 1);
         foreach (float sx in new[] { -1f, 1f }) foreach (float sz in new[] { -1f, 1f })
@@ -475,6 +485,7 @@ public static class Furn12BuilderA
 
     static void TableSide()
     {
+        if (WorldTour.World.Furn40.HomePieces) { TableSide40(); return; }   // FURN40
         Lt(M.oak, V(0, 0.52f, 0), new[] { V2(0, 0), V2(0.2f, 0), V2(0.22f, 0.012f), V2(0.22f, 0.028f), V2(0.2f, 0.04f), V2(0, 0.04f) }, 24);
         for (int i = 0; i < 3; i++)
         {
@@ -490,6 +501,7 @@ public static class Furn12BuilderA
     /// <summary>style 0 cosy single (arched headboard panel, footboard), 1 day bed (back and one arm, bolsters), 2 big bed (tall headboard, four pillows).</summary>
     static void Bed(float W, float D, float H, Material frame, Material blanket, int pillows, int style)
     {
+        if (WorldTour.World.Furn40.HomePieces) { Bed40(W, D, H, frame, blanket, pillows, style); return; }   // FURN40
         Bx(frame, V(0, 0.22f, 0), V(W - 0.04f, 0.16f, D - 0.04f), 0.03f);
         foreach (float sx in new[] { -1f, 1f }) foreach (float sz in new[] { -1f, 1f })
             Rod(frame, V(sx * (W / 2f - 0.12f), 0f, sz * (D / 2f - 0.12f)), V(sx * (W / 2f - 0.12f), 0.15f, sz * (D / 2f - 0.12f)), 0.032f, 0.042f);
@@ -522,6 +534,7 @@ public static class Furn12BuilderA
 
     static void Bunk(float W, float D)
     {
+        if (WorldTour.World.Furn40.HomePieces) { Bunk40(W, D); return; }   // FURN40
         float px = W / 2f - 0.05f, pz = D / 2f - 0.05f;
         foreach (float sx in new[] { -1f, 1f }) foreach (float sz in new[] { -1f, 1f })
             Bx(M.oak, V(sx * px, 0.95f, sz * pz), V(0.07f, 1.9f, 0.07f), 0.03f, 2);
@@ -559,6 +572,7 @@ public static class Furn12BuilderA
 
     static void LampFloor()
     {
+        if (WorldTour.World.Furn40.HomePieces) { LampFloor40(); return; }   // FURN40
         Lt(M.iron, V(0, 0, 0), new[] { V2(0, 0), V2(0.15f, 0), V2(0.17f, 0.012f), V2(0.17f, 0.024f), V2(0.1f, 0.045f), V2(0.025f, 0.065f), V2(0, 0.065f) }, 22);
         Cy(M.brass, V(0, 0.05f, 0), 0.012f, 1.4f, 10, 0.003f);
         Ring(M.brass, V(0, 0.8f, 0), 0.012f, 0.016f, 12, 5);
@@ -570,6 +584,7 @@ public static class Furn12BuilderA
 
     static void LampTable()
     {
+        if (WorldTour.World.Furn40.HomePieces) { LampTable40(); return; }   // FURN40
         Lt(M.ceramicTeal, V(0, 0, 0), new[] { V2(0, 0), V2(0.1f, 0), V2(0.115f, 0.02f), V2(0.13f, 0.08f), V2(0.12f, 0.16f), V2(0.07f, 0.25f), V2(0.04f, 0.29f), V2(0.03f, 0.31f), V2(0, 0.31f) }, 22);
         Cy(M.brass, V(0, 0.3f, 0), 0.012f, 0.05f, 8, 0.003f);
         Lt(M.shade, V(0, 0.31f, 0), new[] { V2(0, 0), V2(0.195f, 0), V2(0.2f, 0.008f), V2(0.15f, 0.24f), V2(0.145f, 0.25f), V2(0, 0.25f) }, 24);
@@ -610,6 +625,7 @@ public static class Furn12BuilderA
 
     static void RugRound(float W)
     {
+        if (WorldTour.World.Furn40.HomePieces) { RugRound40(W); return; }   // FURN40
         float R = W / 2f - 0.02f;
         Lt(M.rose, V(0, 0, 0), RugDisc(R, 0.03f), 56);
         Lt(M.cream, V(0, 0, 0), RugDisc(R * 0.78f, 0.034f), 48);
@@ -620,6 +636,7 @@ public static class Furn12BuilderA
 
     static void RugBig(float W, float D)
     {
+        if (WorldTour.World.Furn40.HomePieces) { RugBig40(W, D); return; }   // FURN40
         float lx = W - 0.04f, lz = D - 0.04f;
         Bx(M.navy, V(0, 0.015f, 0), V(lx - 0.1f, 0.03f, lz), 0.012f);
         Bx(M.sky, V(0, 0.02f, 0), V(lx - 0.5f, 0.036f, lz - 0.5f), 0.01f, 1);
@@ -654,6 +671,7 @@ public static class Furn12BuilderA
 
     static void RugStar(float W)
     {
+        if (WorldTour.World.Furn40.HomePieces) { RugStar40(W); return; }   // FURN40
         float R = W / 2f - 0.02f;
         Lt(M.lilac, V(0, 0, 0), RugDisc(R, 0.03f), 56);
         Lt(M.cream, V(0, 0, 0), new[] { V2(R * 0.86f, 0), V2(R * 0.9f, 0), V2(R * 0.9f, 0.034f), V2(R * 0.86f, 0.034f) }, 56);
@@ -664,6 +682,7 @@ public static class Furn12BuilderA
 
     static void RugRunner(float W, float D)
     {
+        if (WorldTour.World.Furn40.HomePieces) { RugRunner40(W, D); return; }   // FURN40
         float lx = W - 0.14f, lz = D - 0.04f;
         Bx(M.mint, V(0, 0.014f, 0), V(lx, 0.028f, lz), 0.012f);
         for (int i = -2; i <= 2; i++)
@@ -684,6 +703,7 @@ public static class Furn12BuilderA
 
     static void ShelfBooks()
     {
+        if (WorldTour.World.Furn40.HomePieces) { ShelfBooks40(); return; }   // FURN40
         var rnd = new System.Random(7);
         foreach (float sx in new[] { -1f, 1f }) Bx(M.walnut, V(sx * 0.98f, 1.0f, 0f), V(0.04f, 2.0f, 0.46f), 0.012f, 1);
         Bx(M.oak, V(0, 1.98f, 0f), V(2.0f, 0.04f, 0.48f), 0.016f);
@@ -730,6 +750,7 @@ public static class Furn12BuilderA
 
     static void ShelfCubby()
     {
+        if (WorldTour.World.Furn40.HomePieces) { ShelfCubby40(); return; }   // FURN40
         float legH = 0.1f;
         foreach (float sx in new[] { -1f, 1f }) foreach (float sz in new[] { -1f, 1f })
             Rod(M.oak, V(sx * 0.42f, 0f, sz * 0.18f), V(sx * 0.42f, legH + 0.01f, sz * 0.18f), 0.016f, 0.022f, 8);
@@ -802,6 +823,7 @@ public static class Furn12BuilderA
 
     static void ShelfJars()
     {
+        if (WorldTour.World.Furn40.HomePieces) { ShelfJars40(); return; }   // FURN40
         foreach (float sx in new[] { -1f, 1f }) foreach (float sz in new[] { -1f, 1f })
             Bx(M.oak, V(sx * 0.73f, 0.8f, sz * 0.2f), V(0.04f, 1.6f, 0.04f), 0.012f, 1);
         float[] ys = { 0.04f, 0.56f, 1.08f, 1.58f };

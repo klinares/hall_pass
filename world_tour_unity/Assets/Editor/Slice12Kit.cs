@@ -384,6 +384,20 @@ public static class Slice12Kit
         /// outside (a point given twice makes a crease). Smooth normals from the profile, UVs in metres (u round the rim, v along the profile). Cones, cylinders,
         /// domes, basins, columns, posts, trunks, octagonal roofs (seg 8), tori (a circle profile).
         /// </summary>
+        /// <summary>FURN40: ready vertices, normals and triangles (Furn40Geo's parts), placed by <paramref name="m"/> (no uneven scale), UVs in metres.</summary>
+        public void Raw(Matrix4x4 m, IList<Vector3> v, IList<Vector3> n, IList<int> t, int sub = 0)
+        {
+            var tris = Sub(sub);
+            int start = _v.Count;
+            for (int i = 0; i < v.Count; i++)
+            {
+                Vector3 wp = m.MultiplyPoint3x4(v[i]), wn = m.MultiplyVector(n[i]).normalized;
+                _v.Add(wp); _n.Add(wn);
+                _uv.Add(PlanarUV(World.MultiplyPoint3x4(wp), World.MultiplyVector(wn)));
+            }
+            for (int i = 0; i < t.Count; i++) tris.Add(start + t[i]);
+        }
+
         public void Lathe(Matrix4x4 m, Vector2[] prof, int seg, int sub = 0)
         {
             int n = prof.Length;

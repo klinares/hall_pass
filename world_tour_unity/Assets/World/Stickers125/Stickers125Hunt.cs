@@ -522,6 +522,7 @@ namespace WorldTour.World.Stickers125
                 if (d < best) { best = d; hit = l; }
             }
             if (hit == null) return false;
+            if (WorldInput.PersonNearer(screen, best)) return false;   // BUILD39: a townsperson nearer the tap than the sticker is theirs
             if (_game.CrewClickDistance(screen) < best) return false;   // 12.5 part 2: a crew member nearer the click is theirs (records sticker 2 beside crew 3)
             if (Flat(_game.Player.transform.position, hit.T.position) <= PendingRange) { Take(hit); return true; }
             _pending = hit;

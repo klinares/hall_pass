@@ -287,7 +287,7 @@ namespace WorldTour.World.Gremlins
                 float d = Mathf.Min(Vector2.Distance(screen, s0), Vector2.Distance(screen, s1));
                 if (d < best) { best = d; hit = a; }
             }
-            if (hit == null) return false;
+            if (hit == null || WorldInput.PersonNearer(screen, best)) return false;
             _blockId = 0;
             if (Flat(_game.Player.transform.position, hit.Position) <= TalkRange - 0.2f) { Begin(hit); return true; }
             _pending = hit;

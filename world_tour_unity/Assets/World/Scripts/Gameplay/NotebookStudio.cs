@@ -183,6 +183,7 @@ namespace WorldTour.World.Gameplay
             if (_booth == null || _game == null || !_game.IsFree || _game.Cam == null) return false;
             Vector3 a = _game.Cam.WorldToScreenPoint(_booth.position + new Vector3(0, 1.2f, 2f));
             if (a.z <= 0f || Vector2.Distance(screen, a) > Screen.height * 0.12f) return false;
+            if (WorldInput.PersonNearer(screen, Vector2.Distance(screen, a))) return false;   // BUILD39: someone walking past the booth
             if (Flat(_game.Player.transform.position, _stand) <= Range - 0.2f) { Open(); return true; }
             _pending = true;
             _game.Player.WalkTo(_stand);

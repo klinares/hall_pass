@@ -169,7 +169,7 @@ namespace WorldTour.World.Bake22
         {
             if (!AtHub || !_game.IsFree || _game.Player == null) return false;
             float d = ClickDistance(screen);
-            if (d == float.MaxValue || WorldInput.NearestClickOf(screen, "bakery") < d) return false;
+            if (d == float.MaxValue || WorldInput.NearestClickOf(screen, "bakery") < d || WorldInput.PersonNearer(screen, d)) return false;   // BUILD39: someone walking past the bakery
             if (Flat(_game.Player.transform.position, StandAt(_doorX)) <= Range - 0.4f) { Begin(); return true; }
             _pending = true; _game.Player.WalkTo(StandAt(_doorX));
             return true;

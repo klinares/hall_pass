@@ -396,14 +396,15 @@ namespace WorldTour.World.Gameplay
         {
             if (_where == Where.None || _root == null || _going || _game == null || !_game.IsFree || _game.Cam == null) return false;
             Camera cam = _game.Cam;
-            float best = Screen.height * 0.07f; bool hit = false;
+            float best = Screen.height * 0.07f, near = float.MaxValue; bool hit = false;
             foreach (Vector3 w in new[] { _gate + Vector3.up * 0.1f, _gate + Vector3.up * 1.6f, _sign != null ? _sign.position + Vector3.up * 2.5f : _gate + Vector3.up * 2.5f })
             {
                 Vector3 s = cam.WorldToScreenPoint(w);
                 if (s.z <= 0f) continue;
-                if (Vector2.Distance(screen, s) < best) { hit = true; }
+                if (Vector2.Distance(screen, s) < best) { hit = true; near = Mathf.Min(near, Vector2.Distance(screen, s)); }
             }
             if (!hit) return ClickSpot(screen);
+            if (WorldInput.PersonNearer(screen, near)) return false;   // BUILD39: someone walking past the gate
             Vector3 p = _game.Player.transform.position;
             if (Flat(p, _gate) <= TalkRange - 0.2f) { Go(); return true; }
             _pending = true;

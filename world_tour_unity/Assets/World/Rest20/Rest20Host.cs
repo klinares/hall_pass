@@ -139,6 +139,7 @@ namespace WorldTour.World.Rest20
             if (_lot == null || _game == null || !_game.IsFree || _game.Cam == null || _busy || _inPlace) return false;
             Vector3 a = _game.Cam.WorldToScreenPoint(_lot.position + new Vector3(0, 1.4f, 21.5f));
             if (a.z <= 0f || Vector2.Distance(screen, a) > Screen.height * 0.12f) return false;
+            if (WorldInput.PersonNearer(screen, Vector2.Distance(screen, a))) return false;   // BUILD39: someone walking past the door
             if (Flat(_game.Player.transform.position, _stand) <= Range - 0.2f) { Begin(); return true; }
             _pending = true; _game.Player.WalkTo(_stand);
             return true;

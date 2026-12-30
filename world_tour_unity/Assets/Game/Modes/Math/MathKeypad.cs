@@ -441,9 +441,12 @@ namespace WorldTour.Game.Modes
         // the card can still be settling on a slow machine when it is first logged: say where the keys came to rest, if that changed
         private System.Collections.IEnumerator Settled(string first)
         {
-            yield return new WaitForSecondsRealtime(1.2f);
-            string now = Positions();
-            if (now != first) Debug.Log(now);
+            for (int i = 0; i < 15; i++)   // the card can move more than once: look for 6 s and log every move
+            {
+                yield return new WaitForSecondsRealtime(0.4f);
+                string now = Positions();
+                if (now != first) { Debug.Log(now); first = now; }
+            }
         }
 
         private string Positions()

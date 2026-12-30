@@ -132,6 +132,7 @@ namespace WorldTour.World
                 bool closedACard = Time.frameCount - lastPausedFrame <= 1;
                 bool onUi = !closedACard && WorldInput.ClickIsOnUi != null && WorldInput.ClickIsOnUi(sp);
                 bool used = !closedACard && !onUi && WorldInput.ClickUsed != null && WorldInput.ClickUsed(sp);
+                if (WorldInput.TapLog) Debug.Log("WT_TAP at=" + Mathf.RoundToInt(sp.x) + ":" + Mathf.RoundToInt(Screen.height - sp.y) + " touch=" + fromTouch + " ui=" + onUi + " used=" + used + " card=" + closedACard);
                 if (!onUi && !used && !closedACard)
                 {
                     Ray ray = cam.ScreenPointToRay(sp);

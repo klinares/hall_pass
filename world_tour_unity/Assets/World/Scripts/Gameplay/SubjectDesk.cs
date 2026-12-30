@@ -189,7 +189,7 @@ namespace WorldTour.World.Gameplay
                 float d = Mathf.Min(Vector2.Distance(screen, a), Vector2.Distance(screen, b));
                 if (d < best) { best = d; hit = k; }
             }
-            if (hit == null) return false;
+            if (hit == null || WorldInput.PersonNearer(screen, best)) return false;   // BUILD39: a townsperson nearer the tap than the keeper is theirs
             if (Flat(_game.Player.transform.position, hit.Where) <= TalkRange - 0.2f) { Talk(hit); return true; }
             _pending = hit;
             _game.Player.WalkTo(hit.Where + Vector3.back * 1.3f);

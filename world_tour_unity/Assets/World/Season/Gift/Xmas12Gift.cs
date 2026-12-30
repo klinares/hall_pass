@@ -268,7 +268,7 @@ namespace WorldTour.World.Gift
             Vector3 s0 = cam.WorldToScreenPoint(_presentBase + Vector3.up * 0.3f), s1 = cam.WorldToScreenPoint(_presentBase + Vector3.up * 0.8f);
             if (s0.z <= 0f) return false;
             float d = Mathf.Min(Vector2.Distance(screen, s0), Vector2.Distance(screen, s1));
-            if (d > Screen.height * 0.09f) return false;
+            if (d > Screen.height * 0.09f || WorldInput.PersonNearer(screen, d)) return false;
             _block = false;
             if (Flat(_game.Player.transform.position, _presentBase) <= TalkRange - 0.2f) { OpenCard(); return true; }
             _pending = true;

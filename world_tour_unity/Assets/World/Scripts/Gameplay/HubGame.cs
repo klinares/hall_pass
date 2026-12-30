@@ -49,6 +49,8 @@ namespace WorldTour.World.Gameplay
             _game = game; _ui = ui;
             var prev = WorldInput.ClickUsed;
             WorldInput.ClickUsed = p => OnClick(p) || (prev != null && prev(p));
+            WorldInput.PersonProbe = PersonDistance;
+            WorldInput.TapLog = WorldGame.TestMode;
         }
 
         /// <summary>After every scene loads (WorldGame.Bind): the townspeople of this scene, if it is the hub.</summary>
@@ -143,11 +145,11 @@ namespace WorldTour.World.Gameplay
             _aim = _game.Player.WalkTarget;
         }
 
-        bool OnClick(Vector2 screen)
+        /// <summary>The townsperson a click at this screen point is for (within 7% of the screen height of the body), or null.</summary>
+        Townsperson Pick(Vector2 screen, out float best)
         {
-            if (!_on || _folk.Count == 0 || _game == null || !_game.IsFree || _game.Cam == null) return false;
+            Townsperson hit = null; best = Screen.height * 0.07f;
             Camera cam = _game.Cam;
-            Townsperson hit = null; float best = Screen.height * 0.07f;
             foreach (Townsperson t in _folk)
             {
                 Vector3 a = cam.WorldToScreenPoint(t.transform.position + Vector3.up * 0.3f), b = cam.WorldToScreenPoint(t.transform.position + Vector3.up * 1.75f);
@@ -155,6 +157,36 @@ namespace WorldTour.World.Gameplay
                 float d = BodyDistance(screen, a, b);   // the whole body counts, not two points on it
                 if (d < best) { best = d; hit = t; }
             }
+            return hit;
+        }
+
+        string NearestForLog(Vector2 screen)
+        {
+            float best = float.MaxValue; int at = -1; string body = "";
+            for (int i = 0; i < _folk.Count; i++)
+            {
+                Vector3 w = _folk[i].transform.position;
+                Vector3 a = _game.Cam.WorldToScreenPoint(w + Vector3.up * 0.3f), b = _game.Cam.WorldToScreenPoint(w + Vector3.up * 1.75f);
+                if (a.z <= 0f || b.z <= 0f) continue;
+                float d = BodyDistance(screen, a, b);
+                if (d < best) { best = d; at = i; body = Mathf.RoundToInt(a.x) + ":" + Mathf.RoundToInt(Screen.height - a.y) + "-" + Mathf.RoundToInt(b.x) + ":" + Mathf.RoundToInt(Screen.height - b.y) + " world=" + w.x.ToString("0.0", CultureInfo.InvariantCulture) + ":" + w.z.ToString("0.0", CultureInfo.InvariantCulture); }
+            }
+            return "folk=" + at + " px=" + Mathf.RoundToInt(best) + " body=" + body;
+        }
+
+        float PersonDistance(Vector2 screen)
+        {
+            if (!_on || _folk.Count == 0 || _game == null || !_game.IsFree || _game.Cam == null) return float.MaxValue;
+            float best;
+            return Pick(screen, out best) != null ? best : float.MaxValue;
+        }
+
+        bool OnClick(Vector2 screen)
+        {
+            if (!_on || _folk.Count == 0 || _game == null || !_game.IsFree || _game.Cam == null) return false;
+            float best;
+            Townsperson hit = Pick(screen, out best);
+            if (hit == null && WorldGame.TestMode) Debug.Log("WT_HUB_MISS " + NearestForLog(screen));
             if (hit == null) { if (_pending != null) GiveUp("clicked-elsewhere", -1f); return false; }   // a click somewhere else ends the walk to a person
             if (WorldGame.TestMode) Debug.Log("WT_HUB_CLICK who=" + hit.displayName + " px=" + Mathf.RoundToInt(best).ToString(CultureInfo.InvariantCulture));
             // 12.2 (FIX12): a click nearer the wardrobe's own click point than any townsperson's is the wardrobe's (WorldShop takes it next)

@@ -101,6 +101,7 @@ namespace WorldTour.World.Gameplay
             Vector3 spot = _mark.transform.position;
             Vector3 sp = _game.Cam.WorldToScreenPoint(spot + Vector3.up * 0.9f);
             if (sp.z <= 0f || Vector2.Distance(screen, sp) > Screen.height * 0.11f) return false;
+            if (WorldInput.PersonNearer(screen, Vector2.Distance(screen, sp))) return false;   // BUILD39: someone walking past the stall
             if (Flat(_game.Player.transform.position, spot) <= OpenRange - 0.2f) { Open(); return true; }
             Transform stand = _mark.transform.Find("Stand");
             _pending = true;

@@ -380,7 +380,7 @@ namespace WorldTour.World.Gremlins13
                 float d = SegDist(screen, s0, s1);   // 12.5 part 3 (adviser): anywhere on the body, feet to head (two end points missed a click on a boss's middle at close range)
                 if (d < best) { best = d; hit = l; }
             }
-            if (hit == null) return false;
+            if (hit == null || WorldInput.PersonNearer(screen, best)) return false;
             _blockKey = "";
             float reach = hit.IsBoss ? 1.6f : 1f;
             if (Flat(_game.Player.transform.position, hit.Position) <= (TalkRange - 0.2f) * reach) { Begin(hit); return true; }

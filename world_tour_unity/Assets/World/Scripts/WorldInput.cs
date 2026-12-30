@@ -31,6 +31,13 @@ namespace WorldTour.World
             return best;
         }
 
+        /// <summary>BUILD39: the screen distance from a click to the townsperson HubGame would take with it (float.MaxValue when none). Doors, desks and dogs have wide
+        /// click circles and their handlers run before HubGame's: a tap on a person walking past one of them is the person's, not the door's.</summary>
+        public static Func<Vector2, float> PersonProbe;
+        /// <summary>Test only (?wt_test): say where each world click went (WT_TAP).</summary>
+        public static bool TapLog;
+        public static bool PersonNearer(Vector2 screen, float ownDistance) { return PersonProbe != null && PersonProbe(screen) < ownDistance; }
+
         /// <summary>12.5 part 3: the one E arbiter. Each E source calls <see cref="OfferE"/> every frame it has a target in reach, acts on a press only when
         /// <see cref="EWins"/> says it won the last completed frame, and draws <see cref="EText"/> over its target.</summary>
         public static readonly EArbiter E = new EArbiter();
@@ -56,7 +63,7 @@ namespace WorldTour.World
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reset() { Paused = false; ClickIsOnUi = null; ClickUsed = null; ClickProbes.Clear(); E.Clear(); E.WinnerChanged = null; }
+        static void Reset() { Paused = false; ClickIsOnUi = null; ClickUsed = null; PersonProbe = null; TapLog = false; ClickProbes.Clear(); E.Clear(); E.WinnerChanged = null; }
     }
 
     /// <summary>Sets Animator parameters only when the controller really has them (the placeholder figures have no Animator at all).</summary>

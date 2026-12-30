@@ -568,6 +568,7 @@ namespace WorldTour.World.Dogs125
                 if (dist < best) { best = dist; hit = d; }
             }
             if (hit == null) return false;
+            if (WorldInput.PersonNearer(screen, best)) return false;   // BUILD39: a townsperson nearer the tap than the dog is theirs
             if (WorldInput.NearestClickOf(screen, "dog") < best) return false;   // 12.5 part 2: a nearer hidden sticker takes the click (Waffles naps under hub sticker 2)
             if (Flat(_game.Player.transform.position, hit.transform.position) <= PendingRange) { Pet(hit); return true; }
             _pending = hit;
